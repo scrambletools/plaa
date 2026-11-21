@@ -263,17 +263,17 @@
   "page": "index.html",
   "text": "Arch"
  },
- "c351afe9e9fa": {
+ "f96a01b367af": {
   "page": "index.html",
-  "text": "<a1>PKGBUILD</a1> and <a2>plaa.install</a2>"
+  "text": "<a1>PKGBUILD</a1> and <a2>plaa.install</a2>: <span1></span1>"
  },
- "70a4bfafdc84": {
+ "670c9f082abe": {
   "page": "index.html",
-  "text": "<code>makepkg -si</code> in a folder with both"
+  "text": "<code>makepkg -si</code> in a folder with both. It builds plaa from source, as there is no prebuilt package"
  },
- "42c15b0b35f2": {
+ "dda0f5e37d53": {
   "page": "index.html",
-  "text": "On Linux, plaa needs avb-endpointd and gptpd, which no distribution carries yet: their packages are on the <a1>release page</a1> beside plaa's, and the commands above install all three. On Arch, first build gptpd's <a2>PKGBUILD</a2>, then avb-endpointd's <a3>PKGBUILD</a3> with <a4>avb-endpointd.install</a4>, each with <code>makepkg -si</code>."
+  "text": "On Linux, plaa needs avb-endpointd and gptpd, which no distribution carries yet: their packages are on the <a1>release page</a1> beside plaa's, and the commands above install all three. On Arch, first build gptpd's <a2>PKGBUILD</a2>, then avb-endpointd's <a3>PKGBUILD</a3> with <a4>avb-endpointd.install</a4>, each with <code>makepkg -si</code>. Before each release, plaa's PKGBUILD is built and tested on x86_64 only."
  },
  "19585a33a02f": {
   "page": "index.html",

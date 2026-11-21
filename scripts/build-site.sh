@@ -14,11 +14,15 @@ mkdir -p "$out"
 cp -r "$root"/site/. "$out/"
 # The translations go into the pages rather than beside them.
 rm -rf "$out/i18n"
-# The latest release, whose files fill in the download table; gh needs to
-# be signed in, as GH_TOKEN in CI.
+# The latest release, whose files fill in the download table, and its
+# PKGBUILD, whose arch=() the Arch row lists; gh needs to be signed in,
+# as GH_TOKEN in CI.
 release=$(mktemp)
-trap 'rm -f "$release"' EXIT
+pkgbuild=$(mktemp)
+trap 'rm -f "$release" "$pkgbuild"' EXIT
 gh api repos/scrambletools/plaa/releases/latest >"$release"
-python3 "$root/scripts/site-i18n.py" build "$out" "$release"
+gh release download "$(jq -r .tag_name "$release")" --repo scrambletools/plaa \
+    --pattern PKGBUILD --output "$pkgbuild" --clobber
+python3 "$root/scripts/site-i18n.py" build "$out" "$release" "$pkgbuild"
 cp "$root/data/icons/hicolor/scalable/apps/run.plaa.svg" "$out/icon.svg"
 echo "Built the site in $out"

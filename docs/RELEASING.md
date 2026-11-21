@@ -42,8 +42,9 @@ whose libraries come from its RISC-V koji
 (`riscv-koji.fedoraproject.org/repos-dist/f44`), unsigned, into a root
 of their own, and the test runs in Fedora's RISC-V container image from
 its alternative architectures' downloads, checked against its published
-checksum. Arch's PKGBUILD lists riscv64 for Arch's RISC-V port, which
-no test runs.
+checksum. Arch's PKGBUILD lists aarch64 and riscv64 too, for Arch
+Linux ARM and Arch Linux RISC-V, which no test runs: Arch's own
+container, where the PKGBUILD is tested, is x86_64 only.
 
 Packages are built with `PLAA_PRODUCTION=1`, which makes the installed
 copy: settings in `plaa.toml` (`~/.config` on Linux, `%APPDATA%\plaa` on
@@ -155,8 +156,9 @@ x264 and x265 encoders, as other free players' downloads do
    drafts a release with them, `SHA256SUMS`, and a `PKGBUILD` with the
    source checksum filled in, beside its `plaa.install`. Check the draft
    and publish it. Publishing rebuilds plaa.run, whose download table
-   lists the release's files: a row for each kind of package it has, and
-   a .deb or .rpm row for each distribution. The pages need a change only
+   lists the release's files: a row for each kind of package it has, a
+   .deb or .rpm row for each distribution, and the Arch row's processors
+   from the PKGBUILD's `arch=()`. The pages need a change only
    for what the files' names don't say, such as a new macOS minimum or a
    new kind of package.
 5. AUR: in a clone of `ssh://aur@aur.archlinux.org/plaa.git`, replace
@@ -184,7 +186,7 @@ window.
 | Package | Where | What |
 |---|---|---|
 | .deb, .rpm | Fresh containers of Debian 13, Ubuntu 24.04 and 26.04 and Fedora 44, x86_64 and ARM64, and of the Debian, Ubuntu and Fedora releases for RISC-V under QEMU, each with its own package | `packaging/tests/linux/test-package.sh`: installs with the package's dependencies only, then checks its files, that none an older plaa installed for AVB is left, its dependency on avb-endpointd, that only avb-endpointd's `avb-netraw` holds `CAP_NET_RAW`, the AVB check's warning, that every shared library is found, the version line and the FFmpeg it names as a regular user, raw Ethernet as that user through `avb-netraw` (`plaa --interfaces`), and the window opening, drawing and playing the clip under a headless sway, with no sound device; then that removing leaves nothing |
-| Arch | A fresh Arch container | `build-arch.sh` builds the PKGBUILD from this tree and `build-arch-first.sh` avb-endpointd's from its release, then the same test |
+| Arch | A fresh Arch container, x86_64 | `build-arch.sh` builds the PKGBUILD from this tree and `build-arch-first.sh` avb-endpointd's from its release, then the same test |
 | MSI | GitHub's Windows Server 2025 and Windows 11 ARM runners | `packaging/tests/windows/test-msi.ps1`: checks every DLL plaa, FFmpeg and libass import against those Windows itself provides, then installs and checks the files, the entry in Apps, the Start menu shortcut, Open With, Default apps, the version line and the FFmpeg and libass it names, the window and the clip played; then that uninstalling leaves nothing |
 | MSI, x64 | A Windows Server 2022 container, which has nothing installed | The same, without the window and the clip |
 | .pkg | Fresh macOS 15 and 26 runners on Apple Silicon and a macOS 15 runner on Intel, each with its package | `packaging/tests/macos/test-pkg.sh`: Gatekeeper's verdict on a downloaded copy, that plaa and every library it carries link only macOS's own libraries and each other, look nowhere outside the app, and run on the oldest macOS the app claims, then installs and checks the app, the version line, the BPF launch daemon and access for the user, the window and the clip played, keeping the window's picture and plaa's FFmpeg log when it does not; then that the uninstall script leaves nothing |

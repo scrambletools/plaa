@@ -11,7 +11,8 @@ for search engines, and right to left where the language reads so.
 
   site-i18n.py extract           writes site/i18n/en.json, the source
   site-i18n.py check [LANG...]   says what each language lacks or breaks
-  site-i18n.py build OUT RELEASE writes the pages into OUT
+  site-i18n.py build OUT RELEASE PKGBUILD
+                                 writes the pages into OUT
 
 In the catalog, a tag with attributes stands as a short name, such as
 <a1>...</a1> for the block's first link, which the build puts back from
@@ -22,7 +23,8 @@ the translations of a block stale.
 The build fills in the download table from RELEASE, the latest release
 as GitHub's API describes it: the release number the pages show, each
 row's links from the files the release has, a .deb or .rpm row once for
-each distribution it has packages for, and the links to avb-endpointd's
+each distribution it has packages for, the processors the Arch row
+names from PKGBUILD, the release's own, and the links to avb-endpointd's
 and gptpd's PKGBUILDs for the versions it carries. A row whose files the
 release lacks is left out.
 """
@@ -408,6 +410,9 @@ RELEASE_FILES = {
 PROCESSORS = {"x64": "x64", "x86_64": "x86_64", "amd64": "x86_64",
               "arm64": "ARM64", "aarch64": "ARM64", "riscv64": "RISC-V"}
 MAC_PROCESSORS = {"arm64": "Apple Silicon", "x86_64": "Intel"}
+# The Arch port that runs on each processor the PKGBUILD names.
+ARCH_PORTS = {"x86_64": "Arch Linux", "aarch64": "Arch Linux ARM",
+              "riscv64": "Arch Linux RISC-V"}
 PROCESSOR_ORDER = ["x64", "x86_64", "amd64", "arm64", "aarch64", "riscv64"]
 MAC_ORDER = ["arm64", "x86_64"]
 # Where the packages a release carries beside plaa's come from.
@@ -445,9 +450,24 @@ def distro_order(name):
     return rank, [int(part) for part in re.findall(r"\d+", name)], name
 
 
-def fill_release(out, release, shown):
-    """A built page with its download table filled in from the release,
-    and the release number SHOWN in its text made the release's."""
+def pkgbuild_processors(pkgbuild):
+    """The processors the Arch row names, from the PKGBUILD's arch=(),
+    each with the Arch port that runs on it."""
+    found = re.search(r"^arch=\(([^)]*)\)", pkgbuild, re.M)
+    if not found:
+        sys.exit("the release's PKGBUILD names no arch=()")
+    names = re.findall(r"[\w-]+", found.group(1))
+    unknown = [name for name in names if name not in ARCH_PORTS]
+    if unknown or not names:
+        sys.exit(f"no Arch port is named for {unknown or 'no processor'}")
+    names.sort(key=PROCESSOR_ORDER.index)
+    return " · ".join(f"{PROCESSORS[name]} ({ARCH_PORTS[name]})" for name in names)
+
+
+def fill_release(out, release, pkgbuild, shown):
+    """A built page with its download table filled in from the release
+    and its PKGBUILD, and the release number SHOWN in its text made the
+    release's."""
     version = release["tag_name"].removeprefix("v")
     files = {asset["name"]: asset["browser_download_url"] for asset in release["assets"]}
 
@@ -470,7 +490,11 @@ def fill_release(out, release, shown):
     def row(match):
         kind, body = match.group(1), match.group(2)
         if kind == "arch":
-            return f"<tr>{body}</tr>" if "PKGBUILD" in files else ""
+            if "PKGBUILD" not in files:
+                return ""
+            return "<tr>" + body.replace(
+                "<span data-release-links></span>", pkgbuild_processors(pkgbuild)
+            ) + "</tr>"
         if kind not in RELEASE_FILES:
             sys.exit(f"no files fill in a {kind} row")
         matches = found(kind)
@@ -524,7 +548,7 @@ def fill_release(out, release, shown):
     )
 
 
-def build_page(page, language, names, source_texts, release, shown):
+def build_page(page, language, names, source_texts, release, pkgbuild, shown):
     source, found = segments(page)
     found_translations = {} if language == "en" else translations(language)
     replacements = []
@@ -571,7 +595,7 @@ def build_page(page, language, names, source_texts, release, shown):
             count=1,
             flags=re.S,
         )
-    return fill_release(out, release, shown)
+    return fill_release(out, release, pkgbuild, shown)
 
 
 def main(argv):
@@ -597,9 +621,10 @@ def main(argv):
             else:
                 print(f"{language}: ok")
         sys.exit(1 if failed else 0)
-    elif command == "build" and len(argv) == 4:
+    elif command == "build" and len(argv) == 5:
         out = Path(argv[2])
         release = json.loads(Path(argv[3]).read_text())
+        pkgbuild = Path(argv[4]).read_text()
         shown = page_version()
         names = languages()
         texts = catalog()
@@ -607,7 +632,7 @@ def main(argv):
             folder = out if language == "en" else out / language
             folder.mkdir(parents=True, exist_ok=True)
             for page in PAGES:
-                (folder / page).write_text(build_page(page, language, names, texts, release, shown))
+                (folder / page).write_text(build_page(page, language, names, texts, release, pkgbuild, shown))
         print(f"Built {len(PAGES)} pages in {len(names)} languages, for {release['tag_name']}")
     else:
         sys.exit(__doc__)
