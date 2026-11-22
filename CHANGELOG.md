@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- The PKGBUILD depends on hicolor-icon-theme, which owns the folders
+  plaa's icons go in, as namcap asks.
+
 ## [0.6.1] - 2026-11-21
 
 ### Added
