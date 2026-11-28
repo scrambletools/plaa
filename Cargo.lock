@@ -391,9 +391,9 @@ dependencies = [
 
 [[package]]
 name = "avb-mrp"
-version = "0.1.6"
+version = "0.1.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2b0ba64117540c5d0295af103f2630b0e5c7e7e3f45badbee76a85d0c4774a3b"
+checksum = "edf14f9318c7e54e941d81cbb1ccd723665d03675e64b2daf21ef8a6888f0321"
 dependencies = [
  "avb-net",
 ]
@@ -410,9 +410,9 @@ dependencies = [
 
 [[package]]
 name = "avb-stream"
-version = "0.4.0"
+version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cf2a664bb38e50b261d4335e2d13e3b3d770a274e66413685cdcbe22d82d3e44"
+checksum = "a5efcabf1203cf6d0fe79cedd47e2541c6812e0263e5140651da51d08f78dae4"
 dependencies = [
  "atdecc",
  "avb-net",
@@ -1886,9 +1886,9 @@ dependencies = [
 
 [[package]]
 name = "gptp"
-version = "0.2.0"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "54a135d78e91887574b20b2bab724f024709a75505ec54f0f59bf4eab5504bad"
+checksum = "bec299fb0ed734e519d1b004d67a7a7946e33090e2cc65b383987154909e94e1"
 
 [[package]]
 name = "gpu-alloc"
