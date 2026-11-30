@@ -316,6 +316,12 @@ connect-off = Washa “Tuma kinachocheza” katika Mipangilio ili kusikiliza tal
 connect-blocked = plaa haiwezi kusikiliza hapa: { $reason }
 connect-sending = Zinazotuma katika umbizo ambalo plaa hucheza
 connect-changing = Zinazobadilika kuwa umbizo ambalo plaa hucheza
+connect-video = Video
+connect-watch = { $talker } ({ $codec })
+watch-finding = Inatafuta mtiririko wa { $talker }…
+watch-reserving = Inasubiri { $talker } atume…
+watch-failed = Mtiririko wa { $talker } hauwezi kuhifadhiwa: { $reason }
+watch-blocked = plaa haiwezi kutazama { $talker }: { $reason }
 # A talker that changes to $format for plaa, under connect-changing.
 connect-change = { $talker }, katika { $format }
 connect-change-cuts-off = { $talker }, katika { $format }, ikitenganisha { $count ->

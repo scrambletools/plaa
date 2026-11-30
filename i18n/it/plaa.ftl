@@ -321,6 +321,12 @@ connect-off = Attiva “Invia ciò che viene riprodotto” in Impostazioni per a
 connect-blocked = plaa non può ascoltare qui: { $reason }
 connect-sending = Inviano in un formato che plaa riproduce
 connect-changing = Passano a un formato che plaa riproduce
+connect-video = Video
+connect-watch = { $talker } ({ $codec })
+watch-finding = Ricerca del flusso di { $talker }…
+watch-reserving = In attesa che { $talker } trasmetta…
+watch-failed = Impossibile riservare il flusso di { $talker }: { $reason }
+watch-blocked = plaa non può guardare { $talker }: { $reason }
 # A talker that changes to $format for plaa, under connect-changing.
 connect-change = { $talker }, in { $format }
 connect-change-cuts-off = { $talker }, in { $format }, scollegando { $count ->

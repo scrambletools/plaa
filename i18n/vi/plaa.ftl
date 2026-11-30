@@ -314,6 +314,12 @@ connect-off = Hãy bật “Gửi nội dung đang phát” trong Cài đặt đ
 connect-blocked = plaa không thể nghe tại đây: { $reason }
 connect-sending = Đang gửi ở định dạng mà plaa phát
 connect-changing = Chuyển sang định dạng mà plaa phát
+connect-video = Video
+connect-watch = { $talker } ({ $codec })
+watch-finding = Đang tìm luồng của { $talker }…
+watch-reserving = Đang chờ { $talker } gửi…
+watch-failed = Không thể đặt trước luồng của { $talker }: { $reason }
+watch-blocked = plaa không thể xem { $talker }: { $reason }
 # A talker that changes to $format for plaa, under connect-changing.
 connect-change = { $talker }, ở { $format }
 connect-change-cuts-off = { $talker }, ở { $format }, ngắt { $count ->

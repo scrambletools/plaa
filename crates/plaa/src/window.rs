@@ -511,6 +511,8 @@ pub enum Control {
     AvbDisconnect((plaa_avb::EntityId, u16)),
     /// Chooses a listener in the Network Audio sheet, to see its details.
     AvbChoose((plaa_avb::EntityId, u16)),
+    /// Watches a talker's video stream on the AVB network, by its output.
+    AvbWatch((plaa_avb::EntityId, u16)),
     /// Opens or closes the assistant's panel.
     ToggleAssistant,
     /// Casts to the renderer with this id.

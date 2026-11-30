@@ -313,6 +313,12 @@ connect-off = 在“设置”中打开“发送正在播放的内容”，即可
 connect-blocked = plaa 无法在此收听：{ $reason }
 connect-sending = 以 plaa 能播放的格式发送
 connect-changing = 切换为 plaa 能播放的格式
+connect-video = 视频
+connect-watch = { $talker }（{ $codec }）
+watch-finding = 正在查找 { $talker } 的流…
+watch-reserving = 正在等待 { $talker } 发送…
+watch-failed = 无法预留 { $talker } 的流：{ $reason }
+watch-blocked = plaa 无法观看 { $talker }：{ $reason }
 # A talker that changes to $format for plaa, under connect-changing.
 connect-change = { $talker }，采用 { $format }
 connect-change-cuts-off = { $talker }，采用 { $format }，{ $count ->

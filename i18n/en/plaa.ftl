@@ -316,6 +316,14 @@ connect-off = Turn on Send what plays in Settings to listen to talkers here.
 connect-blocked = plaa cannot listen here: { $reason }
 connect-sending = Sending in a format plaa plays
 connect-changing = Changing to a format plaa plays
+# The Connect menu's heading over the talkers of video plaa can watch.
+connect-video = Video
+# A talker of video to watch: its name, and how its video is coded, such as H.264.
+connect-watch = { $talker } ({ $codec })
+watch-finding = Looking for { $talker }'s stream…
+watch-reserving = Waiting for { $talker } to send…
+watch-failed = { $talker }'s stream cannot be reserved: { $reason }
+watch-blocked = plaa cannot watch { $talker }: { $reason }
 # A talker that changes to $format for plaa, under connect-changing.
 connect-change = { $talker }, in { $format }
 connect-change-cuts-off = { $talker }, in { $format }, cutting off { $count ->

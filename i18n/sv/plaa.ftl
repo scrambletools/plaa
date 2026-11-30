@@ -321,6 +321,12 @@ connect-off = Slå på ”Skicka det som spelas” i Inställningar för att lys
 connect-blocked = plaa kan inte lyssna här: { $reason }
 connect-sending = Skickar i ett format som plaa spelar upp
 connect-changing = Byter till ett format som plaa spelar upp
+connect-video = Video
+connect-watch = { $talker } ({ $codec })
+watch-finding = Söker efter strömmen från { $talker }…
+watch-reserving = Väntar på att { $talker } ska sända…
+watch-failed = Strömmen från { $talker } kan inte reserveras: { $reason }
+watch-blocked = plaa kan inte visa { $talker }: { $reason }
 # A talker that changes to $format for plaa, under connect-changing.
 connect-change = { $talker }, i { $format }
 connect-change-cuts-off = { $talker }, i { $format }, vilket kopplar bort { $count ->

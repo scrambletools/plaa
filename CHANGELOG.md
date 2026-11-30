@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Added
+
+- On Linux, plaa watches the talkers' video on an AVB network: IEEE
+  1722 compressed video, H.264 by RFC 6184 and MJPEG by RFC 2435, under
+  a Video heading in the Connect menu, in a window of its own. plaa
+  reserves the stream through the participant avb-endpointd shares on
+  the port, or MSRP and MVRP of its own where no daemon runs there,
+  takes its frames itself, and shows each picture at its presentation
+  time on gPTP. On avb-mrp 0.1.7.
+
 ### Fixed
 
 - The PKGBUILD depends on hicolor-icon-theme, which owns the folders

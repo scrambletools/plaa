@@ -315,6 +315,12 @@ connect-off = برای گوش دادن به فرستنده‌ها در اینج�
 connect-blocked = plaa نمی‌تواند در اینجا گوش دهد: { $reason }
 connect-sending = ارسال با قالبی که plaa پخش می‌کند
 connect-changing = تغییر به قالبی که plaa پخش می‌کند
+connect-video = ویدیو
+connect-watch = { $talker } ({ $codec })
+watch-finding = در حال جستجوی جریان { $talker }…
+watch-reserving = در انتظار ارسال { $talker }…
+watch-failed = جریان { $talker } قابل رزرو نیست: { $reason }
+watch-blocked = plaa نمی‌تواند { $talker } را تماشا کند: { $reason }
 # A talker that changes to $format for plaa, under connect-changing.
 connect-change = { $talker }، با قالب { $format }
 connect-change-cuts-off = { $talker }، با قالب { $format }، با قطع { $count ->

@@ -315,6 +315,12 @@ connect-off = یہاں ٹاکرز کو سننے کے لیے ترتیبات می�
 connect-blocked = plaa یہاں نہیں سن سکتا: { $reason }
 connect-sending = ایسے فارمیٹ میں بھیج رہے ہیں جو plaa چلاتا ہے
 connect-changing = ایسے فارمیٹ پر بدلیں گے جو plaa چلاتا ہے
+connect-video = ویڈیو
+connect-watch = { $talker } ({ $codec })
+watch-finding = { $talker } کی اسٹریم تلاش کی جا رہی ہے…
+watch-reserving = { $talker } کے بھیجنے کا انتظار…
+watch-failed = { $talker } کی اسٹریم محفوظ نہیں کی جا سکتی: { $reason }
+watch-blocked = plaa { $talker } کو نہیں دیکھ سکتا: { $reason }
 # A talker that changes to $format for plaa, under connect-changing.
 connect-change = { $talker }، { $format } میں
 connect-change-cuts-off = { $talker }، { $format } میں، جس سے { $count ->

@@ -333,6 +333,12 @@ connect-off = شغّل “إرسال ما يُشغَّل” في الإعداد�
 connect-blocked = لا يمكن لـ plaa الاستماع هنا: { $reason }
 connect-sending = ترسل بتنسيق يشغّله plaa
 connect-changing = تتحوّل إلى تنسيق يشغّله plaa
+connect-video = فيديو
+connect-watch = { $talker } ({ $codec })
+watch-finding = جارٍ البحث عن بث { $talker }…
+watch-reserving = في انتظار إرسال { $talker }…
+watch-failed = لا يمكن حجز بث { $talker }: { $reason }
+watch-blocked = لا يمكن لـ plaa مشاهدة { $talker }: { $reason }
 # A talker that changes to $format for plaa, under connect-changing.
 connect-change = { $talker }، بتنسيق { $format }
 connect-change-cuts-off = { $talker }، بتنسيق { $format }، مع فصل { $count ->

@@ -321,6 +321,12 @@ connect-off = Activa «Envia el que es reprodueix» a Configuració per escoltar
 connect-blocked = El plaa no pot escoltar aquí: { $reason }
 connect-sending = Envien en un format que el plaa reprodueix
 connect-changing = Canvien a un format que el plaa reprodueix
+connect-video = Vídeo
+connect-watch = { $talker } ({ $codec })
+watch-finding = S'està cercant el flux de { $talker }…
+watch-reserving = S'està esperant que { $talker } emeti…
+watch-failed = No es pot reservar el flux de { $talker }: { $reason }
+watch-blocked = El plaa no pot veure { $talker }: { $reason }
 # A talker that changes to $format for plaa, under connect-changing.
 connect-change = { $talker }, en { $format }
 connect-change-cuts-off = { $talker }, en { $format }, desconnectant { $count ->

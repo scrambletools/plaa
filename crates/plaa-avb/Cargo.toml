@@ -1,6 +1,6 @@
 [package]
 name = "plaa-avb"
-description = "plaa on an AVB network: a Milan controller, and a talker sending what plays, on Linux from plaa's entity in avb-endpointd, on a Mac from the Mac's own"
+description = "plaa on an AVB network: a Milan controller, a talker sending what plays, on Linux from plaa's entity in avb-endpointd, on a Mac from the Mac's own, and a listener watching the talkers' video"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -20,7 +20,15 @@ avb-stream.workspace = true
 # sound server by their node names.
 [target.'cfg(target_os = "linux")'.dependencies]
 avb-endpointd.workspace = true
+# The reservations of the video streams plaa watches, in MRP participants
+# of its own or the one avb-endpointd shares.
+avb-mrp.workspace = true
 cpal = { version = "0.18", features = ["pulseaudio"] }
+
+[dev-dependencies]
+# Codes pictures for the video tests, as plaa-media decodes them; the same
+# features, so a workspace build makes it once.
+ffmpeg-next = { version = "9", default-features = false, features = ["codec", "device", "format", "filter", "software-resampling", "software-scaling"] }
 
 # The Mac's own AVB entity's Core Audio device, found by its UID.
 [target.'cfg(target_os = "macos")'.dependencies]

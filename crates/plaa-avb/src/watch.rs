@@ -1,0 +1,476 @@
+//! The talkers' video streams plaa watches, on Linux: each stream's ID
+//! and address read from its talker's stream output, the stream reserved
+//! on the port (`reservation`), and its frames taken as they come
+//! (`video::receive`). One reservation serves them all, made as the first
+//! is watched and withdrawn as the last stops.
+
+use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
+use std::sync::mpsc::{Sender, SyncSender};
+use std::time::Duration;
+
+use atdecc::aem::StreamInfoFlags;
+use atdecc::controller::Controller;
+use atdecc::descriptor::DescriptorType;
+use atdecc::{EntityId, Instant};
+use avb_mrp::msrp::TalkerDeclaration;
+use avb_mrp::sharing::Notice;
+use avb_net::MacAddress;
+
+use crate::reservation::{Heard, Reservation};
+use crate::runtime::Input;
+use crate::video::receive::Receiving;
+use crate::video::{Coded, Counts, WatchState};
+
+/// A stream's end: an entity, and its stream output's index.
+type End = (EntityId, u16);
+
+/// How often plaa looks for a program sharing the port's participant,
+/// running its own until one does.
+const LOOK: Duration = Duration::from_secs(2);
+
+/// How long plaa waits for a program whose participant it shared, gone
+/// without saying, before it runs its own.
+const BACK: Duration = Duration::from_secs(3);
+
+/// How often a talker's stream output is asked for its stream's ID and
+/// address, while they are unknown.
+const ASK_EVERY: Duration = Duration::from_secs(2);
+
+/// How long after its last frame a stream still counts as coming.
+const FLOWING: Duration = Duration::from_secs(1);
+
+struct Watched {
+    talker: End,
+    sink: SyncSender<Coded>,
+    counts: Arc<Counts>,
+    /// Its stream's ID, and its address where the talker says it.
+    stream: Option<(u64, Option<MacAddress>)>,
+    asked_at: Option<Duration>,
+    /// The reservation has been asked to listen to it.
+    listening: bool,
+    /// The talker's declaration, as the port registers it.
+    declared: Option<TalkerDeclaration>,
+    receiving: Option<Receiving>,
+    /// Why its frames cannot be taken.
+    blocked: Option<String>,
+    /// Its frames counted at the last turn, and when that count last
+    /// rose.
+    frames: u64,
+    frame_at: Option<Duration>,
+    /// Its frames come, whatever the port says of its reservation.
+    flowing: bool,
+}
+
+impl Watched {
+    /// Notes whether its frames still come.
+    fn follow(&mut self, since: Duration) {
+        let frames = self
+            .counts
+            .frames
+            .load(std::sync::atomic::Ordering::Relaxed);
+        if frames != self.frames {
+            self.frames = frames;
+            self.frame_at = Some(since);
+        }
+        self.flowing = self.frame_at.is_some_and(|at| since < at + FLOWING);
+    }
+
+    fn state(&self, unavailable: bool) -> WatchState {
+        // Pictures that come show, however the reservation stands.
+        if self.flowing {
+            return WatchState::Receiving;
+        }
+        if let Some(why) = &self.blocked {
+            return WatchState::Blocked(why.clone());
+        }
+        if unavailable {
+            return WatchState::Blocked(
+                "the program sharing the port's reservations cannot listen for plaa now".into(),
+            );
+        }
+        match (&self.stream, &self.declared) {
+            (None, _) => WatchState::Finding,
+            (Some(_), Some(declared)) => match declared.failure {
+                Some(failure) => WatchState::Failed(failure.code),
+                None => WatchState::Receiving,
+            },
+            (Some(_), None) => WatchState::Reserving,
+        }
+    }
+
+    /// Where its frames come to: the talker's declaration's address, else
+    /// the one its stream output gives.
+    fn destination(&self) -> Option<MacAddress> {
+        self.declared
+            .as_ref()
+            .map(|declared| declared.destination)
+            .or(self.stream.and_then(|(_, destination)| destination))
+            .filter(|mac| mac.0 != [0; 6])
+    }
+}
+
+pub(crate) struct Watcher {
+    interface: String,
+    mac: MacAddress,
+    sender: Sender<Input>,
+    reservation: Option<Reservation>,
+    generation: u64,
+    look_at: Duration,
+    /// When a shared participant went without saying.
+    gone_at: Option<Duration>,
+    /// The program sharing its participant cannot listen for plaa now.
+    unavailable: bool,
+    watched: HashMap<u64, Watched>,
+}
+
+impl Watcher {
+    pub(crate) fn new(interface: &str, mac: MacAddress, sender: Sender<Input>) -> Self {
+        Self {
+            interface: interface.to_owned(),
+            mac,
+            sender,
+            reservation: None,
+            generation: 0,
+            look_at: Duration::ZERO,
+            gone_at: None,
+            unavailable: false,
+            watched: HashMap::new(),
+        }
+    }
+
+    pub(crate) fn watch(
+        &mut self,
+        id: u64,
+        talker: End,
+        sink: SyncSender<Coded>,
+        counts: Arc<Counts>,
+    ) {
+        self.watched.insert(
+            id,
+            Watched {
+                talker,
+                sink,
+                counts,
+                stream: None,
+                asked_at: None,
+                listening: false,
+                declared: None,
+                receiving: None,
+                blocked: None,
+                frames: 0,
+                frame_at: None,
+                flowing: false,
+            },
+        );
+    }
+
+    pub(crate) fn unwatch(&mut self, since: Duration, id: u64) {
+        let Some(watched) = self.watched.remove(&id) else {
+            return;
+        };
+        let Some((stream_id, _)) = watched.stream else {
+            return;
+        };
+        // Another watching the same stream keeps it reserved.
+        if self.streams().contains(&stream_id) {
+            return;
+        }
+        if let Some(reservation) = &mut self.reservation
+            && watched.listening
+        {
+            reservation.unlisten(since, stream_id);
+        }
+    }
+
+    /// The streams watched, by ID.
+    fn streams(&self) -> HashSet<u64> {
+        self.watched
+            .values()
+            .filter_map(|watched| watched.stream.map(|(stream_id, _)| stream_id))
+            .collect()
+    }
+
+    /// How each talker's video watched stands.
+    pub(crate) fn states(&self) -> Vec<(End, WatchState)> {
+        let mut states: Vec<(End, WatchState)> = self
+            .watched
+            .values()
+            .map(|watched| (watched.talker, watched.state(self.unavailable)))
+            .collect();
+        states.sort_by_key(|(end, _)| *end);
+        states.dedup_by_key(|(end, _)| *end);
+        states
+    }
+
+    pub(crate) fn poll_timeout(&self) -> Option<Duration> {
+        self.reservation
+            .as_ref()
+            .and_then(Reservation::poll_timeout)
+    }
+
+    pub(crate) fn handle_msrp(&mut self, since: Duration, bytes: &[u8]) {
+        if let Some(reservation) = &mut self.reservation {
+            reservation.handle_msrp(since, bytes);
+        }
+    }
+
+    pub(crate) fn handle_mvrp(&mut self, since: Duration, bytes: &[u8]) {
+        if let Some(reservation) = &mut self.reservation {
+            reservation.handle_mvrp(since, bytes);
+        }
+    }
+
+    /// What the program sharing its participant said.
+    pub(crate) fn handle_shared(&mut self, since: Duration, notice: Notice) {
+        let streams = self.streams();
+        let heard = self
+            .reservation
+            .as_mut()
+            .and_then(|reservation| reservation.handle_notice(notice, &streams));
+        if let Some(heard) = heard {
+            self.heard(since, heard);
+        }
+    }
+
+    /// The connection `generation` to the program sharing its participant
+    /// closed: plaa listens again through another, or its own after a
+    /// moment.
+    pub(crate) fn shared_closed(&mut self, since: Duration, generation: u64) {
+        let ours = self.reservation.as_ref().and_then(Reservation::generation) == Some(generation);
+        if ours {
+            self.reservation = None;
+            self.gone_at = Some(since);
+            self.look_at = since;
+            self.lost_participant();
+        }
+    }
+
+    fn heard(&mut self, since: Duration, heard: Heard) {
+        match heard {
+            Heard::Talker(stream_id, declared) => {
+                for watched in self.watched.values_mut() {
+                    if watched.stream.map(|(id, _)| id) == Some(stream_id) {
+                        watched.declared = declared;
+                    }
+                }
+                if let Some(reservation) = &mut self.reservation {
+                    reservation.follow(since, stream_id, declared.as_ref());
+                }
+            }
+            Heard::Unavailable => {
+                self.unavailable = true;
+                for watched in self.watched.values_mut() {
+                    watched.listening = false;
+                    watched.declared = None;
+                }
+            }
+            Heard::Available => self.unavailable = false,
+            Heard::Leaving => self.take_over(since),
+        }
+    }
+
+    /// The program sharing its participant stops, saying so, and leaves
+    /// plaa's listeners registered: plaa runs its own participants at
+    /// once, declares them again, and has the bridge declare again what
+    /// they have yet to hear.
+    fn take_over(&mut self, since: Duration) {
+        self.reservation = None;
+        self.lost_participant();
+        if let Ok(mut own) = Reservation::own(&self.interface, self.mac, &self.sender) {
+            own.begin(since);
+            own.leave_all(since);
+            self.reservation = Some(own);
+        }
+        self.look_at = since + LOOK;
+    }
+
+    /// The participant plaa listened through went: plaa asks again in the
+    /// next, and the talkers are as it says.
+    fn lost_participant(&mut self) {
+        self.unavailable = false;
+        for watched in self.watched.values_mut() {
+            watched.listening = false;
+            watched.declared = None;
+        }
+    }
+
+    /// Runs on the runtime's thread at each turn: finds the streams, keeps
+    /// a reservation while any is watched, listens to them, and takes
+    /// their frames. Whether how they stand changed.
+    pub(crate) fn turn(
+        &mut self,
+        now: Instant,
+        since: Duration,
+        controller: &mut Controller,
+    ) -> bool {
+        let before = self.states();
+        if self.watched.is_empty() {
+            if let Some(mut reservation) = self.reservation.take() {
+                reservation.close(since);
+            }
+            self.gone_at = None;
+            return before != self.states();
+        }
+        self.find(now, since, controller);
+        self.reserve(since);
+        if let Some(reservation) = &mut self.reservation {
+            reservation.handle_timeout(since);
+        }
+        let streams = self.streams();
+        let mut heard = Vec::new();
+        let listens = self
+            .reservation
+            .as_ref()
+            .and_then(Reservation::listens)
+            .unwrap_or(false);
+        if let Some(reservation) = &mut self.reservation {
+            if listens && !self.unavailable {
+                let mut asked = HashSet::new();
+                for watched in self.watched.values_mut() {
+                    if let (false, Some((stream_id, _))) = (watched.listening, watched.stream) {
+                        watched.listening = true;
+                        if asked.insert(stream_id)
+                            && let Some(answer) = reservation.listen(stream_id)
+                        {
+                            heard.push(answer);
+                        }
+                    }
+                }
+            }
+            heard.extend(reservation.poll_heard(&streams));
+        }
+        for heard in heard {
+            self.heard(since, heard);
+        }
+        self.receive();
+        for watched in self.watched.values_mut() {
+            watched.follow(since);
+        }
+        if let Some(reservation) = &mut self.reservation {
+            reservation.send();
+        }
+        before != self.states()
+    }
+
+    /// Reads each watched talker's stream output for its stream's ID and
+    /// address, asking again while they are unknown.
+    fn find(&mut self, now: Instant, since: Duration, controller: &mut Controller) {
+        for watched in self.watched.values_mut() {
+            let (entity, index) = watched.talker;
+            let info = controller
+                .model(entity)
+                .and_then(|model| model.stream_info(DescriptorType::STREAM_OUTPUT, index))
+                .copied();
+            // Some talkers give the ID without saying it is valid.
+            let found = info.and_then(|info| {
+                let destination = info
+                    .flags
+                    .contains(StreamInfoFlags::STREAM_DEST_MAC_VALID)
+                    .then_some(info.stream_dest_mac);
+                (info.stream_id.0 != 0).then_some((info.stream_id.0, destination))
+            });
+            match found {
+                Some(stream) => {
+                    if watched.stream.map(|(id, _)| id) != Some(stream.0) {
+                        // Another stream than it listened to.
+                        watched.listening = false;
+                        watched.declared = None;
+                        watched.receiving = None;
+                    }
+                    watched.stream = Some(stream);
+                }
+                None if watched
+                    .asked_at
+                    .is_none_or(|asked| since >= asked + ASK_EVERY) =>
+                {
+                    watched.asked_at = Some(since);
+                    controller.refresh_stream(now, entity, DescriptorType::STREAM_OUTPUT, index);
+                }
+                None => {}
+            }
+        }
+    }
+
+    /// Shares the participant of a program serving the port's where one
+    /// does, else runs plaa's own; and leaves its own for one that starts.
+    fn reserve(&mut self, since: Duration) {
+        let shared = self
+            .reservation
+            .as_ref()
+            .is_some_and(Reservation::is_shared);
+        if shared || since < self.look_at {
+            return;
+        }
+        self.look_at = since + LOOK;
+        let generation = self.generation + 1;
+        if let Some(shared) = Reservation::share(&self.interface, &self.sender, generation, since) {
+            self.generation = generation;
+            // plaa's own go without a word: the bridge holds what they
+            // declared until the shared one declares it.
+            self.reservation = Some(shared);
+            self.gone_at = None;
+            self.lost_participant();
+            return;
+        }
+        if self.reservation.is_some() || self.gone_at.is_some_and(|gone| since < gone + BACK) {
+            return;
+        }
+        match Reservation::own(&self.interface, self.mac, &self.sender) {
+            Ok(mut own) => {
+                own.begin(since);
+                own.leave_all(since);
+                self.reservation = Some(own);
+                self.gone_at = None;
+                self.lost_participant();
+            }
+            Err(error) => {
+                for watched in self.watched.values_mut() {
+                    watched.blocked = Some(format!("cannot reserve the stream: {error}"));
+                }
+            }
+        }
+    }
+
+    /// Takes each stream's frames once its address is known, from where
+    /// it comes now.
+    fn receive(&mut self) {
+        for watched in self.watched.values_mut() {
+            let (Some((stream_id, _)), Some(destination)) = (watched.stream, watched.destination())
+            else {
+                continue;
+            };
+            if watched
+                .receiving
+                .as_ref()
+                .is_some_and(|receiving| receiving.destination == destination)
+            {
+                continue;
+            }
+            watched.receiving = None;
+            match Receiving::start(
+                &self.interface,
+                stream_id,
+                destination,
+                watched.sink.clone(),
+                watched.counts.clone(),
+            ) {
+                Ok(receiving) => {
+                    watched.receiving = Some(receiving);
+                    watched.blocked = None;
+                }
+                Err(error) => {
+                    watched.blocked = Some(format!("cannot take the stream's frames: {error}"));
+                }
+            }
+        }
+    }
+
+    /// plaa goes: its own participants withdraw what they declared.
+    pub(crate) fn close(&mut self, since: Duration) {
+        self.watched.clear();
+        if let Some(mut reservation) = self.reservation.take() {
+            reservation.close(since);
+        }
+    }
+}

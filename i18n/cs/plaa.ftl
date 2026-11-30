@@ -327,6 +327,12 @@ connect-off = Chcete-li zde poslouchat vysílače, zapněte v Nastavení volbu O
 connect-blocked = plaa zde nemůže poslouchat: { $reason }
 connect-sending = Odesílají ve formátu, který plaa přehrává
 connect-changing = Přepnou na formát, který plaa přehrává
+connect-video = Video
+connect-watch = { $talker } ({ $codec })
+watch-finding = Hledání streamu vysílače { $talker }…
+watch-reserving = Čekání, až vysílač { $talker } začne vysílat…
+watch-failed = Stream vysílače { $talker } nelze rezervovat: { $reason }
+watch-blocked = plaa nemůže sledovat vysílač { $talker }: { $reason }
 # A talker that changes to $format for plaa, under connect-changing.
 connect-change = { $talker }, ve formátu { $format }
 connect-change-cuts-off = { $talker }, ve formátu { $format }, s odpojením { $count ->

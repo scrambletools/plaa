@@ -315,6 +315,12 @@ connect-off = Nyalakan “Kirim yang sedang diputar” di Pengaturan untuk mende
 connect-blocked = plaa tidak dapat mendengarkan di sini: { $reason }
 connect-sending = Mengirim dalam format yang diputar plaa
 connect-changing = Beralih ke format yang diputar plaa
+connect-video = Video
+connect-watch = { $talker } ({ $codec })
+watch-finding = Mencari stream { $talker }…
+watch-reserving = Menunggu { $talker } mengirim…
+watch-failed = Stream { $talker } tidak dapat dipesan: { $reason }
+watch-blocked = plaa tidak dapat menonton { $talker }: { $reason }
 # A talker that changes to $format for plaa, under connect-changing.
 connect-change = { $talker }, dalam { $format }
 connect-change-cuts-off = { $talker }, dalam { $format }, memutus { $count ->

@@ -147,6 +147,14 @@ Download it from [plaa.run](https://plaa.run#download) or the
   plaa connects, with the other listeners that would cut off. The
   stream plays in a window as a file plays, and its inspector shows the
   talker and the stream as it comes, and changes its format.
+- **Watch video over AVB** (Linux): under Connect's Video heading, the
+  talkers of IEEE 1722 compressed video, H.264 and MJPEG, each to watch
+  in a window of its own. plaa reserves the stream on the port itself,
+  takes its frames, puts each picture back together (RFC 6184's single
+  NAL units, aggregates and fragments; RFC 2435's JPEG scans, their
+  headers made again) and shows it when its presentation time on gPTP
+  comes. A picture that lost a frame is left out, and with H.264 so are
+  those after it, until the next IDR picture.
 - **AVB Lite** where the switch has no AVB: when gptpd falls back to the
   AVB Lite profile, the computer's entity in avb-endpointd follows,
   reserving with CVU SRP and sending each listener a copy of its own,
@@ -192,8 +200,8 @@ Download it from [plaa.run](https://plaa.run#download) or the
 
 ### Planned
 
-Video over AVB, as IEEE 1722 CVF streams, and an icon in Windows'
-notification area while a screen recording runs hidden. The
+Watching AVB video on a Mac, and an icon in Windows' notification area
+while a screen recording runs hidden. The
 [plan](docs/PLAN.md) says how plaa is built and what it will do.
 
 ## Packages
@@ -301,6 +309,16 @@ and avb-link@, and depend on gptpd's; no distribution carries those, so
 plaa's releases carry their packages beside its own. Sending needs gptpd
 keeping gPTP on the interface, which must have a PTP hardware clock, and
 plaa plays everything else without one.
+
+Watching a talker's video needs no entity. plaa finds the stream's ID
+and address on the talker's stream output and takes its frames on a
+socket from avb-netraw. It reserves the stream through the participant
+avb-endpointd shares on the port, which declares plaa's listener and
+tells it the talker's declaration; where no daemon runs on the port,
+plaa runs MSRP and MVRP participants of its own, and hands over to the
+daemon's, with no Leave, as one starts. Pictures show at their
+presentation times through gptpd's time for the interface, and as they
+come where gptpd keeps none.
 
 The AVB crates come from [scrambletools/avb](https://github.com/scrambletools/avb),
 and the daemon's library, `avb-endpointd`, from Linux-AVB-Endpoint, by

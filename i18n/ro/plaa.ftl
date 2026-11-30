@@ -324,6 +324,12 @@ connect-off = Activează „Trimite ce se redă” în Configurări pentru a asc
 connect-blocked = plaa nu poate asculta aici: { $reason }
 connect-sending = Trimit într-un format pe care plaa îl redă
 connect-changing = Trec la un format pe care plaa îl redă
+connect-video = Video
+connect-watch = { $talker } ({ $codec })
+watch-finding = Se caută fluxul lui { $talker }…
+watch-reserving = Se așteaptă ca { $talker } să transmită…
+watch-failed = Fluxul lui { $talker } nu poate fi rezervat: { $reason }
+watch-blocked = plaa nu poate urmări { $talker }: { $reason }
 # A talker that changes to $format for plaa, under connect-changing.
 connect-change = { $talker }, în { $format }
 connect-change-cuts-off = { $talker }, în { $format }, deconectând { $count ->

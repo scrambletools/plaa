@@ -322,6 +322,12 @@ connect-off = Ota Asetuksissa käyttöön ”Lähetä toistettava ääni”, nii
 connect-blocked = plaa ei voi kuunnella tässä: { $reason }
 connect-sending = Lähettää muodossa, jota plaa toistaa
 connect-changing = Vaihtaa muotoon, jota plaa toistaa
+connect-video = Video
+connect-watch = { $talker } ({ $codec })
+watch-finding = Etsitään lähettimen { $talker } virtaa…
+watch-reserving = Odotetaan, että { $talker } lähettää…
+watch-failed = Lähettimen { $talker } virtaa ei voi varata: { $reason }
+watch-blocked = plaa ei voi katsoa lähetintä { $talker }: { $reason }
 # A talker that changes to $format for plaa, under connect-changing.
 connect-change = { $talker }, muodossa { $format }
 connect-change-cuts-off = { $talker }, muodossa { $format }, jolloin { $count ->

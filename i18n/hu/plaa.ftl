@@ -315,6 +315,12 @@ connect-off = Az adók itteni hallgatásához kapcsolja be a Beállításokban a
 connect-blocked = A plaa itt nem tud hallgatni: { $reason }
 connect-sending = Olyan formátumban küld, amelyet a plaa lejátszik
 connect-changing = Olyan formátumra vált, amelyet a plaa lejátszik
+connect-video = Videó
+connect-watch = { $talker } ({ $codec })
+watch-finding = { $talker } adásának keresése…
+watch-reserving = Várakozás { $talker } adására…
+watch-failed = { $talker } adása nem foglalható le: { $reason }
+watch-blocked = A plaa nem tudja nézni { $talker } adását: { $reason }
 # A talker that changes to $format for plaa, under connect-changing.
 connect-change = { $talker }, { $format } formátumban
 connect-change-cuts-off = { $talker }, { $format } formátumban, ami leválasztja { $count ->

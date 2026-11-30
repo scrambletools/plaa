@@ -4034,9 +4034,11 @@ version = "0.6.1"
 dependencies = [
  "atdecc",
  "avb-endpointd",
+ "avb-mrp",
  "avb-net",
  "avb-stream",
  "cpal",
+ "ffmpeg-next",
  "objc2-core-audio",
  "objc2-core-foundation",
 ]

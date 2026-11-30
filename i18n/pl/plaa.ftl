@@ -327,6 +327,12 @@ connect-off = Włącz „Wysyłaj odtwarzany dźwięk” w Ustawieniach, aby sł
 connect-blocked = plaa nie może tutaj słuchać: { $reason }
 connect-sending = Wysyłają w formacie, który plaa odtwarza
 connect-changing = Przełączą się na format, który plaa odtwarza
+connect-video = Wideo
+connect-watch = { $talker } ({ $codec })
+watch-finding = Wyszukiwanie strumienia nadajnika { $talker }…
+watch-reserving = Oczekiwanie na nadawanie przez { $talker }…
+watch-failed = Nie można zarezerwować strumienia nadajnika { $talker }: { $reason }
+watch-blocked = plaa nie może oglądać nadajnika { $talker }: { $reason }
 # A talker that changes to $format for plaa, under connect-changing.
 connect-change = { $talker }, w formacie { $format }
 connect-change-cuts-off = { $talker }, w formacie { $format }, z odłączeniem { $count ->

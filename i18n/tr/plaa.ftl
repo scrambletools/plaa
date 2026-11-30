@@ -315,6 +315,12 @@ connect-off = Konuşmacıları burada dinlemek için Ayarlar'da Oynatılanı gö
 connect-blocked = plaa burada dinleyemiyor: { $reason }
 connect-sending = plaa'nın oynattığı bir biçimde gönderiyor
 connect-changing = plaa'nın oynattığı bir biçime geçiyor
+connect-video = Video
+connect-watch = { $talker } ({ $codec })
+watch-finding = { $talker } konuşmacısının akışı aranıyor…
+watch-reserving = { $talker } konuşmacısının göndermesi bekleniyor…
+watch-failed = { $talker } konuşmacısının akışı ayrılamıyor: { $reason }
+watch-blocked = plaa { $talker } konuşmacısını izleyemiyor: { $reason }
 # A talker that changes to $format for plaa, under connect-changing.
 connect-change = { $talker }, { $format } biçiminde
 connect-change-cuts-off = { $talker }, { $format } biçiminde, { $count ->

@@ -321,6 +321,12 @@ connect-off = Ενεργοποιήστε την «Αποστολή του ήχο
 connect-blocked = Το plaa δεν μπορεί να κάνει ακρόαση εδώ: { $reason }
 connect-sending = Στέλνουν σε μορφή που αναπαράγει το plaa
 connect-changing = Αλλάζουν σε μορφή που αναπαράγει το plaa
+connect-video = Βίντεο
+connect-watch = { $talker } ({ $codec })
+watch-finding = Αναζήτηση της ροής του { $talker }…
+watch-reserving = Αναμονή για αποστολή από το { $talker }…
+watch-failed = Η ροή του { $talker } δεν μπορεί να δεσμευτεί: { $reason }
+watch-blocked = Το plaa δεν μπορεί να προβάλει το { $talker }: { $reason }
 # A talker that changes to $format for plaa, under connect-changing.
 connect-change = { $talker }, σε { $format }
 connect-change-cuts-off = { $talker }, σε { $format }, με αποσύνδεση { $count ->

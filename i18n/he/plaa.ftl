@@ -324,6 +324,12 @@ connect-off = כדי להאזין כאן למשדרים, יש להפעיל את 
 connect-blocked = plaa לא יכול להאזין כאן: { $reason }
 connect-sending = שולחים בפורמט ש-plaa מנגן
 connect-changing = עוברים לפורמט ש-plaa מנגן
+connect-video = וידאו
+connect-watch = { $talker } ({ $codec })
+watch-finding = מחפש את הזרם של { $talker }…
+watch-reserving = ממתין ש-{ $talker } ישדר…
+watch-failed = לא ניתן לשריין את הזרם של { $talker }: { $reason }
+watch-blocked = plaa לא יכול לצפות ב-{ $talker }: { $reason }
 # A talker that changes to $format for plaa, under connect-changing.
 connect-change = { $talker }, בפורמט { $format }
 connect-change-cuts-off = { $talker }, בפורמט { $format }, תוך ניתוק { $count ->

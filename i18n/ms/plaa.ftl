@@ -315,6 +315,12 @@ connect-off = Hidupkan “Hantar apa yang dimainkan” dalam Tetapan untuk mende
 connect-blocked = plaa tidak dapat mendengar di sini: { $reason }
 connect-sending = Menghantar dalam format yang dimainkan oleh plaa
 connect-changing = Bertukar kepada format yang dimainkan oleh plaa
+connect-video = Video
+connect-watch = { $talker } ({ $codec })
+watch-finding = Mencari strim { $talker }…
+watch-reserving = Menunggu { $talker } menghantar…
+watch-failed = Strim { $talker } tidak dapat ditempah: { $reason }
+watch-blocked = plaa tidak dapat menonton { $talker }: { $reason }
 # A talker that changes to $format for plaa, under connect-changing.
 connect-change = { $talker }, dalam { $format }
 connect-change-cuts-off = { $talker }, dalam { $format }, memutuskan { $count ->

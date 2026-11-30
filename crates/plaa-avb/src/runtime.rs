@@ -9,7 +9,7 @@
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::io;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender, SyncSender};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::JoinHandle;
 use std::time::Duration;
@@ -27,6 +27,9 @@ use crate::daemon::Daemon;
 #[cfg(target_os = "macos")]
 use crate::host::Host;
 use crate::sound::Sound;
+use crate::video::{Coded, Counts, WatchState};
+#[cfg(target_os = "linux")]
+use crate::watch::Watcher;
 use crate::{Config, Found, Ptp, Snapshot, Stream, TalkerState};
 
 /// The middle of plaa's controller's ID, after the interface address's
@@ -109,16 +112,38 @@ pub(crate) enum Input {
     /// The stream plaa's input takes plays into this buffer, which a
     /// player drains, or on the sound output where none.
     ListenInto(Option<avb_stream::audio::SharedBuffer>),
+    /// Watch a talker's video stream, by a number of plaa's own, its
+    /// pictures into the sink, counted.
+    See {
+        id: u64,
+        talker: End,
+        sink: SyncSender<Coded>,
+        counts: Arc<Counts>,
+    },
+    /// Stop watching the one of this number.
+    Unwatch(u64),
+    /// An MSRP or MVRP frame, for plaa's own participants.
+    #[cfg(target_os = "linux")]
+    Msrp(Vec<u8>),
+    #[cfg(target_os = "linux")]
+    Mvrp(Vec<u8>),
+    /// What the program sharing the port's participant said, and that the
+    /// connection of this generation to it closed.
+    #[cfg(target_os = "linux")]
+    Shared(avb_mrp::sharing::Notice),
+    #[cfg(target_os = "linux")]
+    SharedClosed(u64),
     Stop,
 }
 
 /// Reads `socket`'s frames into `sender` on a thread of its own, until
-/// `stop`, each with its source.
-fn read_into(
+/// `stop`, each with its source, as `input` makes them.
+pub(crate) fn read_into(
     socket: Arc<Socket>,
     stop: Arc<AtomicBool>,
     sender: Sender<Input>,
     name: &str,
+    input: fn(MacAddress, Vec<u8>) -> Input,
 ) -> io::Result<()> {
     std::thread::Builder::new()
         .name(name.into())
@@ -128,7 +153,7 @@ fn read_into(
                 match socket.receive(&mut buffer, Some(Duration::from_millis(200))) {
                     Ok(Some(received)) => {
                         let bytes = buffer[..received.length].to_vec();
-                        if sender.send(Input::Avtp(received.source, bytes)).is_err() {
+                        if sender.send(input(received.source, bytes)).is_err() {
                             return;
                         }
                     }
@@ -152,7 +177,13 @@ pub(crate) fn start(
     avtp.join_multicast(ADP_ACMP_MULTICAST)?;
     let (sender, inputs) = mpsc::channel();
     sound.tell(sender.clone());
-    read_into(avtp.clone(), stop.clone(), sender.clone(), "plaa-avtp")?;
+    read_into(
+        avtp.clone(),
+        stop.clone(),
+        sender.clone(),
+        "plaa-avtp",
+        Input::Avtp,
+    )?;
     let mac = avtp.mac();
     let [a, b, c, d, e, f] = mac.0;
     let controller_id = EntityId(u64::from_be_bytes([
@@ -201,6 +232,10 @@ pub(crate) fn start(
         local: OnThread(None),
         #[cfg(target_os = "macos")]
         host: None,
+        #[cfg(target_os = "linux")]
+        watcher: Watcher::new(&config.interface, mac, sender.clone()),
+        #[cfg(not(target_os = "linux"))]
+        unwatchable: HashMap::new(),
         talker: TalkerState::Off,
         failure: None,
         watch: Watch::default(),
@@ -271,6 +306,12 @@ struct Runtime {
     /// The Mac's own entity, as plaa's talker.
     #[cfg(target_os = "macos")]
     host: Option<Host>,
+    /// The talkers' video streams plaa watches.
+    #[cfg(target_os = "linux")]
+    watcher: Watcher,
+    /// Those asked for where plaa cannot watch them.
+    #[cfg(not(target_os = "linux"))]
+    unwatchable: HashMap<u64, End>,
     /// The talker's state where there is no entity to ask.
     talker: TalkerState,
     failure: Option<String>,
@@ -304,6 +345,8 @@ impl Runtime {
             }
             self.turn();
         }
+        #[cfg(target_os = "linux")]
+        self.watcher.close(self.since());
         self.controller.depart();
         self.flush();
     }
@@ -323,7 +366,14 @@ impl Runtime {
             .then_some(LOCAL_WAIT);
         #[cfg(not(target_os = "macos"))]
         let local = None;
-        [controller, local, Some(MOST_WAIT)]
+        #[cfg(target_os = "linux")]
+        let watching = self
+            .watcher
+            .poll_timeout()
+            .map(|at| at.saturating_sub(self.since()));
+        #[cfg(not(target_os = "linux"))]
+        let watching = None;
+        [controller, local, watching, Some(MOST_WAIT)]
             .into_iter()
             .flatten()
             .min()
@@ -371,6 +421,36 @@ impl Runtime {
                 if let Some(host) = &mut self.host {
                     host.sound_changed();
                 }
+            }
+            Input::See {
+                id,
+                talker,
+                sink,
+                counts,
+            } => {
+                #[cfg(target_os = "linux")]
+                self.watcher.watch(id, talker, sink, counts);
+                #[cfg(not(target_os = "linux"))]
+                {
+                    let _ = (sink, counts);
+                    self.unwatchable.insert(id, talker);
+                }
+            }
+            Input::Unwatch(id) => {
+                #[cfg(target_os = "linux")]
+                self.watcher.unwatch(self.since(), id);
+                #[cfg(not(target_os = "linux"))]
+                self.unwatchable.remove(&id);
+            }
+            #[cfg(target_os = "linux")]
+            Input::Msrp(bytes) => self.watcher.handle_msrp(self.since(), &bytes),
+            #[cfg(target_os = "linux")]
+            Input::Mvrp(bytes) => self.watcher.handle_mvrp(self.since(), &bytes),
+            #[cfg(target_os = "linux")]
+            Input::Shared(notice) => self.watcher.handle_shared(self.since(), notice),
+            #[cfg(target_os = "linux")]
+            Input::SharedClosed(generation) => {
+                self.watcher.shared_closed(self.since(), generation);
             }
             Input::Stop => {}
         }
@@ -561,6 +641,10 @@ impl Runtime {
         }
         let _ = since;
         let mut changed = false;
+        #[cfg(target_os = "linux")]
+        {
+            changed |= self.watcher.turn(now, since, &mut self.controller);
+        }
         while let Some(event) = self.controller.poll_event() {
             changed |= self.controller_event(now, event);
         }
@@ -768,6 +852,25 @@ impl Runtime {
         }
     }
 
+    /// How each talker's video plaa watches stands.
+    fn watching(&self) -> Vec<(End, WatchState)> {
+        #[cfg(target_os = "linux")]
+        let states = self.watcher.states();
+        #[cfg(not(target_os = "linux"))]
+        let states = {
+            let why = "plaa watches video from the network on Linux only, for now";
+            let mut states: Vec<(End, WatchState)> = self
+                .unwatchable
+                .values()
+                .map(|talker| (*talker, WatchState::Blocked(why.into())))
+                .collect();
+            states.sort_by_key(|(end, _)| *end);
+            states.dedup_by_key(|(end, _)| *end);
+            states
+        };
+        states
+    }
+
     /// plaa's own entity, where it has one.
     fn own_entity(&self) -> Option<EntityId> {
         #[cfg(target_os = "linux")]
@@ -814,6 +917,7 @@ impl Runtime {
             failure: self.failure.clone(),
             ptp: self.ptp(),
             listen_blocked: self.listen_blocked(),
+            watching: self.watching(),
         };
         let mut shared = self.snapshot.lock().unwrap_or_else(PoisonError::into_inner);
         if *shared != snapshot {

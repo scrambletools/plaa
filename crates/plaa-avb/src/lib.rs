@@ -6,7 +6,9 @@
 //! the computer (`daemon`), whose first stream output sends what plays
 //! into its playback device and whose first stream input plays what a
 //! controller binds it to from its recording device; on a Mac the Mac's
-//! own entity, which macOS runs (`host`).
+//! own entity, which macOS runs (`host`). On Linux plaa also watches the
+//! talkers' video, IEEE 1722's compressed video, H.264 and MJPEG, which
+//! it reserves and takes itself (`video`, `watch`, `reservation`).
 //!
 //! One thread runs the controller on the interface: frames from a raw
 //! socket, and the controller's state machine from atdecc.
@@ -17,14 +19,19 @@ mod daemon;
 mod feed;
 #[cfg(target_os = "macos")]
 mod host;
+#[cfg(target_os = "linux")]
+mod reservation;
 mod runtime;
 mod sound;
+pub mod video;
+#[cfg(target_os = "linux")]
+mod watch;
 
 #[cfg(target_os = "linux")]
 pub use daemon::enable as enable_daemon;
 
 use std::io;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::JoinHandle;
@@ -33,6 +40,7 @@ pub use atdecc::aem::{StreamInfo, StreamInfoFlags, StreamInputCounters};
 pub use atdecc::stream_format::StreamFormat;
 pub use atdecc::{EntityId, MacAddress};
 pub use sound::Sound;
+pub use video::{Codec, Coded, Counts, VideoFormat, WatchState, Watching, video_format};
 
 use runtime::Input;
 
@@ -72,7 +80,8 @@ pub struct Found {
     /// Under another gPTP grandmaster than plaa's entity, so keeping
     /// another time: no stream passes between them.
     pub apart: bool,
-    /// Its audio stream outputs and inputs, media clocks left out.
+    /// Its stream outputs and inputs, audio and video, media clocks left
+    /// out.
     pub outputs: Vec<Stream>,
     pub inputs: Vec<Stream>,
 }
@@ -137,6 +146,8 @@ pub struct Snapshot {
     pub failure: Option<String>,
     pub ptp: Ptp,
     pub listen_blocked: Option<ListenBlocked>,
+    /// The talkers' video streams plaa watches, and how each stands.
+    pub watching: Vec<((EntityId, u16), WatchState)>,
 }
 
 /// plaa on one interface. Dropping it says goodbye to the network: the
@@ -223,6 +234,30 @@ impl Network {
     /// no player takes it.
     pub fn listen_on_output(&self) {
         let _ = self.inputs.send(Input::ListenInto(None));
+    }
+
+    /// Watches the video stream `talker`'s output sends, IEEE 1722's
+    /// compressed video: on Linux plaa reserves it and takes its frames
+    /// itself, with no entity to bind. Its pictures come through what it
+    /// gives until that is dropped.
+    pub fn watch_video(&self, talker: (EntityId, u16)) -> Watching {
+        static NEXT: AtomicU64 = AtomicU64::new(1);
+        let id = NEXT.fetch_add(1, Ordering::Relaxed);
+        // A few pictures' room: a player behind by more skips them.
+        let (sink, pictures) = std::sync::mpsc::sync_channel(8);
+        let counts = Arc::new(Counts::default());
+        let _ = self.inputs.send(Input::See {
+            id,
+            talker,
+            sink,
+            counts: counts.clone(),
+        });
+        Watching {
+            id,
+            pictures,
+            counts,
+            inputs: self.inputs.clone(),
+        }
     }
 }
 

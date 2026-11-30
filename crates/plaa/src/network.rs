@@ -3,15 +3,16 @@
 //! takes plaa's stream as it is; stop, where it plays it; or, where it is
 //! in another format, a menu of the formats both share, to connect in.
 //! Under them, how the one chosen takes its stream. The talkers plaa
-//! listens to are the Connect menu's.
+//! listens to are the Connect menu's, and under them the talkers of
+//! video plaa can watch.
 
 use std::sync::Arc;
 
 use iced::widget::{container, text};
 use iced::{Center, Element, Fill, Length};
 use plaa_avb::{
-    EntityId, Found, ListenBlocked, Ptp, Snapshot, Stream, StreamFormat, StreamInfo,
-    StreamInfoFlags, TalkerState,
+    Codec, EntityId, Found, ListenBlocked, Ptp, Snapshot, Stream, StreamFormat, StreamInfo,
+    StreamInfoFlags, TalkerState, WatchState,
 };
 use scramble_ui::dropdown::{self, Entry};
 use scramble_ui::{Icon, Type, button, column, component, row, style};
@@ -329,8 +330,82 @@ fn change_label(source: &Source, format: StreamFormat) -> String {
 
 /// The Connect menu: what plaa's input takes now, and stopping it; then
 /// the talkers it can take, those sending in a format it plays before
-/// those that change format for it.
+/// those that change format for it; then the talkers of video it can
+/// watch, which need no input of plaa's.
 pub fn connect_entries(snapshot: &Snapshot) -> Vec<Entry<Control>> {
+    let mut entries = listen_entries(snapshot);
+    let video = video_entries(snapshot);
+    if !video.is_empty() {
+        entries.push(Entry::divider());
+        entries.push(Entry::heading(crate::fl!("connect-video")));
+        entries.extend(video);
+    }
+    entries
+}
+
+/// The talkers of video on the network under plaa's grandmaster, each to
+/// watch, the ones watched checked, and how each that is not yet seen
+/// stands.
+fn video_entries(snapshot: &Snapshot) -> Vec<Entry<Control>> {
+    let mut entries = Vec::new();
+    for entity in snapshot
+        .entities
+        .iter()
+        .filter(|entity| !entity.own && !entity.apart)
+    {
+        let videos: Vec<(&Stream, Codec)> = entity
+            .outputs
+            .iter()
+            .filter_map(|output| Some((output, plaa_avb::video_format(output.format)?.codec)))
+            .collect();
+        for &(output, codec) in &videos {
+            let end = (entity.id, output.index);
+            let talker = name(entity, output, videos.len() > 1);
+            let codec = match codec {
+                Codec::H264 => "H.264",
+                Codec::Mjpeg => "MJPEG",
+            };
+            let state = snapshot
+                .watching
+                .iter()
+                .find(|(watched, _)| *watched == end)
+                .map(|(_, state)| state);
+            entries.push(
+                Entry::item(
+                    crate::fl!("connect-watch", talker = talker.clone(), codec = codec),
+                    Control::AvbWatch(end),
+                )
+                .checked(state.is_some()),
+            );
+            if let Some(note) = state.and_then(|state| watch_note(state, &talker)) {
+                entries.push(Entry::note(note));
+            }
+        }
+    }
+    entries
+}
+
+/// How watching a talker's video stands, where it is not yet seen.
+fn watch_note(state: &WatchState, talker: &str) -> Option<String> {
+    let talker = talker.to_owned();
+    Some(match state {
+        WatchState::Receiving => return None,
+        WatchState::Finding => crate::fl!("watch-finding", talker = talker),
+        WatchState::Reserving => crate::fl!("watch-reserving", talker = talker),
+        WatchState::Failed(code) => crate::fl!(
+            "watch-failed",
+            talker = talker,
+            reason = msrp_failure(*code)
+        ),
+        WatchState::Blocked(why) => {
+            crate::fl!("watch-blocked", talker = talker, reason = why.clone())
+        }
+    })
+}
+
+/// What plaa's input takes now and the talkers it can take, as the
+/// Connect menu shows them.
+fn listen_entries(snapshot: &Snapshot) -> Vec<Entry<Control>> {
     let mut entries = Vec::new();
     // Its input is its entity's, which sends too.
     match &snapshot.talker {
@@ -409,6 +484,16 @@ pub fn connect_entries(snapshot: &Snapshot) -> Vec<Entry<Control>> {
 /// How a talker's stream is known as a live source.
 pub fn live_id((entity, index): End) -> String {
     format!("avb:{:016x}:{index}", entity.0)
+}
+
+/// How a talker's video stream is known as a live source.
+pub fn video_id((entity, index): End) -> String {
+    format!("avb-video:{:016x}:{index}", entity.0)
+}
+
+/// The talker of a live video source's id.
+pub fn video_talker_of(id: &str) -> Option<End> {
+    talker_of(&format!("avb:{}", id.strip_prefix("avb-video:")?))
 }
 
 /// The talker of a live source's id.
@@ -1008,6 +1093,72 @@ mod tests {
             ["(Looking for talkers…)"]
         );
         assert!(!listening_here(&looking));
+    }
+
+    /// The talkers of video come under their own heading, whether plaa
+    /// sends or not, each watched one checked with how it stands.
+    #[test]
+    fn connect_menu_offers_video_to_watch() {
+        let h264 = plaa_avb::video::cvf::h264_format();
+        let mjpeg = plaa_avb::video::cvf::mjpeg_format(1, 1920, 1080);
+        let camera = EntityId(0x8c1f_6436_c180_0000);
+        let mut snapshot = Snapshot {
+            entities: vec![
+                Found {
+                    id: camera,
+                    name: "esp-cam".into(),
+                    own: false,
+                    here: false,
+                    apart: false,
+                    outputs: vec![
+                        stream(0, "H.264", h264, &[h264]),
+                        stream(1, "JPEG", mjpeg, &[mjpeg]),
+                    ],
+                    inputs: Vec::new(),
+                },
+                // Under another grandmaster, its pictures' times mean
+                // nothing here.
+                Found {
+                    id: EntityId(5),
+                    name: "far-cam".into(),
+                    own: false,
+                    here: false,
+                    apart: true,
+                    outputs: vec![stream(0, "Camera", h264, &[h264])],
+                    inputs: Vec::new(),
+                },
+            ],
+            ..Snapshot::default()
+        };
+        assert_eq!(
+            shown(&connect_entries(&snapshot)),
+            [
+                "(Turn on Send what plays in Settings to listen to talkers here.)",
+                "-",
+                "[Video]",
+                "esp-cam: H.264 (H.264)",
+                "esp-cam: JPEG (MJPEG)",
+            ]
+        );
+        snapshot.watching = vec![
+            ((camera, 0), WatchState::Receiving),
+            ((camera, 1), WatchState::Reserving),
+        ];
+        let entries = connect_entries(&snapshot);
+        assert_eq!(
+            shown(&entries)[3..],
+            [
+                "* esp-cam: H.264 (H.264)",
+                "* esp-cam: JPEG (MJPEG)",
+                "(Waiting for esp-cam: JPEG to send…)",
+            ]
+        );
+        let Some(Entry::Item { message, .. }) = entries.get(3) else {
+            panic!("no item");
+        };
+        assert!(matches!(message, Control::AvbWatch((id, 0)) if *id == camera));
+        assert_eq!(video_talker_of(&video_id((camera, 1))), Some((camera, 1)));
+        assert_eq!(talker_of(&video_id((camera, 1))), None);
     }
 
     /// A listener's stream info, as GET_STREAM_INFO would carry it.

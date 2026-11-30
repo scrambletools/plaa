@@ -314,6 +314,12 @@ connect-off = 여기서 토커를 들으려면 설정에서 재생 중인 사운
 connect-blocked = plaa가 여기서 들을 수 없음: { $reason }
 connect-sending = plaa가 재생하는 포맷으로 보내는 중
 connect-changing = plaa가 재생하는 포맷으로 변경
+connect-video = 비디오
+connect-watch = { $talker } ({ $codec })
+watch-finding = { $talker }의 스트림을 찾는 중…
+watch-reserving = { $talker }의 전송을 기다리는 중…
+watch-failed = { $talker }의 스트림을 예약할 수 없음: { $reason }
+watch-blocked = plaa가 { $talker }을(를) 볼 수 없음: { $reason }
 # A talker that changes to $format for plaa, under connect-changing.
 connect-change = { $talker }, { $format } 사용
 connect-change-cuts-off = { $talker }, { $format } 사용, { $count ->

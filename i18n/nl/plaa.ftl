@@ -322,6 +322,12 @@ connect-off = Zet ‘Versturen wat er speelt’ aan in Instellingen om hier naar
 connect-blocked = plaa kan hier niet luisteren: { $reason }
 connect-sending = Versturen in een formaat dat plaa afspeelt
 connect-changing = Wisselen naar een formaat dat plaa afspeelt
+connect-video = Video
+connect-watch = { $talker } ({ $codec })
+watch-finding = Stream van { $talker } zoeken…
+watch-reserving = Wachten tot { $talker } verstuurt…
+watch-failed = De stream van { $talker } kan niet worden gereserveerd: { $reason }
+watch-blocked = plaa kan { $talker } niet bekijken: { $reason }
 # A talker that changes to $format for plaa, under connect-changing.
 connect-change = { $talker }, in { $format }
 connect-change-cuts-off = { $talker }, in { $format }, waarbij { $count ->

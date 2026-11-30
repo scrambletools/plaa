@@ -314,6 +314,12 @@ connect-off = ここでトーカーを聴くには、「設定」で「再生中
 connect-blocked = plaaはここで聴けません：{ $reason }
 connect-sending = plaaで再生できるフォーマットで送信中
 connect-changing = plaaで再生できるフォーマットに切り替え
+connect-video = ビデオ
+connect-watch = { $talker }（{ $codec }）
+watch-finding = { $talker }のストリームを探しています…
+watch-reserving = { $talker }の送信を待っています…
+watch-failed = { $talker }のストリームを予約できません：{ $reason }
+watch-blocked = plaaは{ $talker }を視聴できません：{ $reason }
 # A talker that changes to $format for plaa, under connect-changing.
 connect-change = { $talker }、{ $format }で
 connect-change-cuts-off = { $talker }、{ $format }で{ $count ->

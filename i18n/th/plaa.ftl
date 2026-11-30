@@ -314,6 +314,12 @@ connect-off = เปิด “ส่งสิ่งที่กำลังเ�
 connect-blocked = plaa ฟังที่นี่ไม่ได้: { $reason }
 connect-sending = ส่งในรูปแบบที่ plaa เล่น
 connect-changing = เปลี่ยนเป็นรูปแบบที่ plaa เล่น
+connect-video = วิดีโอ
+connect-watch = { $talker } ({ $codec })
+watch-finding = กำลังค้นหาสตรีมของ { $talker }…
+watch-reserving = กำลังรอให้ { $talker } ส่ง…
+watch-failed = จองสตรีมของ { $talker } ไม่ได้: { $reason }
+watch-blocked = plaa ดู { $talker } ไม่ได้: { $reason }
 # A talker that changes to $format for plaa, under connect-changing.
 connect-change = { $talker } ในรูปแบบ { $format }
 connect-change-cuts-off = { $talker } ในรูปแบบ { $format } โดยตัด { $count ->

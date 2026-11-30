@@ -322,6 +322,12 @@ connect-off = இங்கே Talkers-ஐக் கேட்க, அமைப்
 connect-blocked = plaa-வால் இங்கே கேட்க முடியாது: { $reason }
 connect-sending = plaa இயக்கும் format-இல் அனுப்புகின்றன
 connect-changing = plaa இயக்கும் format-க்கு மாறுகின்றன
+connect-video = வீடியோ
+connect-watch = { $talker } ({ $codec })
+watch-finding = { $talker }-இன் ஸ்ட்ரீமைத் தேடுகிறது…
+watch-reserving = { $talker } அனுப்பக் காத்திருக்கிறது…
+watch-failed = { $talker }-இன் ஸ்ட்ரீமை முன்பதிவு செய்ய முடியாது: { $reason }
+watch-blocked = plaa-வால் { $talker }-ஐப் பார்க்க முடியாது: { $reason }
 # A talker that changes to $format for plaa, under connect-changing.
 connect-change = { $talker }, { $format }-இல்
 connect-change-cuts-off = { $talker }, { $format }-இல், இதனால் { $count ->

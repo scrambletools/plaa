@@ -835,17 +835,27 @@ impl Plaa {
     /// Starts a player for `list`'s current item in window `id`.
     fn open_player(&mut self, id: window::Id, list: Playlist, opening: Opening) {
         self.media_window = Some(id);
-        // A stream plaa listens to plays from the network's side.
+        // A stream plaa listens to plays from the network's side, and the
+        // video of one it watches comes from there.
+        let watched = match list.source() {
+            plaa_media::Source::Live { id, .. } => crate::network::video_talker_of(id),
+            _ => None,
+        };
         let live = list
             .source()
             .is_live()
-            .then(|| self.avb.as_ref().map(plaa_avb::Network::listened))
-            .flatten()
+            .then_some(())
+            .filter(|()| watched.is_none())
+            .and_then(|()| self.avb.as_ref().map(plaa_avb::Network::listened))
             .map(|listened| {
                 plaa_media::LiveSound(std::sync::Arc::new(move |rate| listened.open(rate)))
             });
+        let live_video = watched
+            .zip(self.avb.as_ref())
+            .map(|(talker, network)| avb::live_pictures(network.watch_video(talker)));
         let options = Options {
             live,
+            live_video,
             hardware: self.settings.hardware_decoding,
             volume: self.settings.volume,
             muted: self.settings.muted,
@@ -2123,6 +2133,12 @@ impl Plaa {
                     player.menu = None;
                 }
                 return Task::none();
+            }
+            Control::AvbWatch(talker) => {
+                if let Some(player) = self.player_mut(id) {
+                    player.menu = None;
+                }
+                return self.watch_video(id, talker);
             }
             Control::Visualizer(visualizer) => {
                 self.settings.visualizer = visualizer;

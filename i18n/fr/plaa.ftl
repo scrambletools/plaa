@@ -321,6 +321,12 @@ connect-off = Activez « Envoyer ce qui est lu » dans les Réglages pour écout
 connect-blocked = plaa ne peut pas écouter ici : { $reason }
 connect-sending = Envoient dans un format que plaa lit
 connect-changing = Passent à un format que plaa lit
+connect-video = Vidéo
+connect-watch = { $talker } ({ $codec })
+watch-finding = Recherche du flux de { $talker }…
+watch-reserving = En attente de l’envoi de { $talker }…
+watch-failed = Le flux de { $talker } ne peut pas être réservé : { $reason }
+watch-blocked = plaa ne peut pas regarder { $talker } : { $reason }
 # A talker that changes to $format for plaa, under connect-changing.
 connect-change = { $talker }, en { $format }
 connect-change-cuts-off = { $talker }, en { $format }, en coupant { $count ->

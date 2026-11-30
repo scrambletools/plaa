@@ -327,6 +327,12 @@ connect-off = Щоб слухати тут передавачі, увімкні�
 connect-blocked = plaa не може слухати тут: { $reason }
 connect-sending = Надсилають у форматі, який відтворює plaa
 connect-changing = Перемкнуться на формат, який відтворює plaa
+connect-video = Відео
+connect-watch = { $talker } ({ $codec })
+watch-finding = Пошук потоку передавача { $talker }…
+watch-reserving = Очікування передавання від { $talker }…
+watch-failed = Не вдається зарезервувати потік передавача { $talker }: { $reason }
+watch-blocked = plaa не може показати передавач { $talker }: { $reason }
 # A talker that changes to $format for plaa, under connect-changing.
 connect-change = { $talker }, у форматі { $format }
 connect-change-cuts-off = { $talker }, у форматі { $format }, з відключенням { $count ->

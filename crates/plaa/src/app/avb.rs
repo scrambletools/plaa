@@ -1,6 +1,7 @@
 //! plaa on the AVB network: started on the interface Settings name, its
 //! controller's view of the talkers and listeners kept for the windows to
-//! show, and what the media window plays handed to plaa's own talker.
+//! show, what the media window plays handed to plaa's own talker, and
+//! the talkers' video watched in windows of their own.
 
 use std::sync::Arc;
 
@@ -189,12 +190,40 @@ impl Plaa {
         Some(((own.id, input.index), input.bound))
     }
 
-    /// Whether window `id` plays a stream plaa listens to.
+    /// Watches `talker`'s video in a window as a file plays: the one
+    /// watching it already comes forward; else it plays in the start
+    /// window it was asked from, or a new one.
+    pub(crate) fn watch_video(&mut self, from: window::Id, talker: End) -> Task<Message> {
+        if self.start_connect == Some(from) {
+            self.start_connect = None;
+        }
+        let source = Source::Live {
+            id: crate::network::video_id(talker),
+            name: crate::network::talker_name(&self.avb_snapshot, talker),
+        };
+        self.open_sources(vec![source], Some(from))
+    }
+
+    /// Whether window `id` plays a stream plaa listens to: sound through
+    /// plaa's input, not video it watches, which plays and pauses as a
+    /// file does.
     pub(crate) fn plays_live(&self, id: window::Id) -> bool {
         self.windows
             .get(&id)
             .and_then(|window| window.player())
             .is_some_and(|player| player.source().is_live())
+            && !self.watches_video(id)
+    }
+
+    /// Whether window `id` shows video plaa watches.
+    fn watches_video(&self, id: window::Id) -> bool {
+        self.windows
+            .get(&id)
+            .and_then(|window| window.player())
+            .is_some_and(|player| match player.source() {
+                Source::Live { id, .. } => crate::network::video_talker_of(id).is_some(),
+                _ => false,
+            })
     }
 
     /// The talker whose stream window `id` plays.
@@ -293,4 +322,22 @@ impl Plaa {
             }
         }
     }
+}
+
+/// The pictures of a talker's video plaa watches, for a player: watching
+/// stops as the player goes.
+pub(super) fn live_pictures(watching: plaa_avb::Watching) -> plaa_media::LiveVideo {
+    let mut next = watching.open();
+    plaa_media::LiveVideo::new(Box::new(move |timeout| {
+        let coded = next(timeout)?;
+        Some(plaa_media::LivePicture {
+            codec: match coded.codec {
+                plaa_avb::Codec::H264 => plaa_media::LiveCodec::H264,
+                plaa_avb::Codec::Mjpeg => plaa_media::LiveCodec::Mjpeg,
+            },
+            data: coded.data,
+            key: coded.key,
+            at: coded.at,
+        })
+    }))
 }

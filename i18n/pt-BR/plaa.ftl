@@ -321,6 +321,12 @@ connect-off = Ative “Enviar o que está tocando” nos Ajustes para ouvir talk
 connect-blocked = O plaa não pode ouvir aqui: { $reason }
 connect-sending = Enviando em um formato que o plaa reproduz
 connect-changing = Mudando para um formato que o plaa reproduz
+connect-video = Vídeo
+connect-watch = { $talker } ({ $codec })
+watch-finding = Procurando o fluxo de { $talker }…
+watch-reserving = Aguardando { $talker } enviar…
+watch-failed = Não é possível reservar o fluxo de { $talker }: { $reason }
+watch-blocked = O plaa não pode assistir a { $talker }: { $reason }
 # A talker that changes to $format for plaa, under connect-changing.
 connect-change = { $talker }, em { $format }
 connect-change-cuts-off = { $talker }, em { $format }, desconectando { $count ->
