@@ -26,10 +26,14 @@ pub struct Unit {
 /// Puts pictures back together from their frames' payloads. A picture
 /// that lost a frame is left out, and so is each after it until an IDR
 /// picture, which needs none before it, rather than decoding pictures
-/// that refer to one that went missing. An IDR picture that comes
-/// without its sequence and picture parameter sets gets the last ones
-/// seen, as a talker that sends them once, as it starts, leaves one
-/// tuning in later without them.
+/// that refer to one that went missing. Where frames went missing
+/// between pictures, as a talker that leaves out a picture it cannot
+/// send in time skips its frames' numbers, whole pictures did: the
+/// picture after them is kept if it is an IDR picture that begins at its
+/// first macroblock, as the one such a talker sends to start again. An
+/// IDR picture that comes without its sequence and picture parameter
+/// sets gets the last ones seen, as a talker that sends them once, as it
+/// starts, leaves one tuning in later without them.
 #[derive(Debug, Default)]
 pub struct Depacketizer {
     unit: Vec<u8>,
@@ -46,6 +50,9 @@ pub struct Depacketizer {
     damaged: bool,
     /// A picture was lost, and the next IDR starts again.
     waiting: bool,
+    /// Frames went missing just before the picture being read, which
+    /// is whole only if its first slice begins it.
+    resumed: bool,
     last: Option<u8>,
     /// Pictures left out.
     pub dropped: u64,
@@ -66,8 +73,15 @@ impl Depacketizer {
         if let Some(last) = self.last
             && sequence != last.wrapping_add(1)
         {
-            self.damaged = true;
-            self.fragment = None;
+            if self.unit.is_empty() && self.fragment.is_none() && starts_unit(payload) {
+                // Between pictures: those after the missing ones wait
+                // for an IDR picture, which this may be.
+                self.waiting = true;
+                self.resumed = true;
+            } else {
+                self.damaged = true;
+                self.fragment = None;
+            }
         }
         self.last = Some(sequence);
         self.take(payload);
@@ -128,7 +142,16 @@ impl Depacketizer {
         if nal.is_empty() {
             return;
         }
-        match nal[0] & 0x1f {
+        let kind = nal[0] & 0x1f;
+        // A slice begins its picture where its first_mb_in_slice, the
+        // first field of its header, is 0: a lone 1 bit.
+        if self.resumed && matches!(kind, 1 | 2 | IDR) {
+            self.resumed = false;
+            if nal.get(1).is_none_or(|first| first & 0x80 == 0) {
+                self.damaged = true;
+            }
+        }
+        match kind {
             IDR => self.idr = true,
             SPS => {
                 self.has_sps = true;
@@ -145,6 +168,7 @@ impl Depacketizer {
     }
 
     fn finish(&mut self) -> Option<Unit> {
+        self.resumed = false;
         let idr = std::mem::take(&mut self.idr);
         let (has_sps, has_pps) = (
             std::mem::take(&mut self.has_sps),
@@ -176,6 +200,16 @@ impl Depacketizer {
         }
         self.waiting = false;
         (!unit.data.is_empty()).then_some(unit)
+    }
+}
+
+/// A frame's payload starts a NAL unit: a whole one, an aggregate, or a
+/// fragmented one's first fragment.
+fn starts_unit(payload: &[u8]) -> bool {
+    match payload.first().map(|header| header & 0x1f) {
+        Some(1..=23 | STAP_A) => true,
+        Some(FU_A) => payload.get(1).is_some_and(|fu| fu & 0x80 != 0),
+        _ => false,
     }
 }
 
@@ -348,6 +382,66 @@ mod tests {
         );
         assert!(send(&mut depacketizer, &mut sequence, &packetize(&idr, 1400)).is_some());
         assert_eq!(depacketizer.dropped, 3);
+    }
+
+    /// Where whole pictures went missing, their frames' numbers skipped
+    /// by a talker that could not send them in time, the IDR picture it
+    /// sends next is kept, and other pictures wait for one.
+    #[test]
+    fn an_idr_picture_after_missing_pictures_is_kept() {
+        // Slices that begin their pictures, the IDR one in fragments.
+        let idr_slice: Vec<u8> = [0x65, 0x88]
+            .into_iter()
+            .chain((0..2000).map(|i| (i % 251) as u8 + 1))
+            .collect();
+        let idr = unit(&[&[0x67, 1], &[0x68, 2], &idr_slice]);
+        let p = unit(&[&[0x41, 0x9a, 4]]);
+        let mut depacketizer = Depacketizer::new();
+        let mut sequence = 0;
+        assert!(send(&mut depacketizer, &mut sequence, &packetize(&idr, 1400)).is_some());
+        // A picture left out, then the IDR picture that starts again.
+        sequence = sequence.wrapping_add(3);
+        let got = send(&mut depacketizer, &mut sequence, &packetize(&idr, 1400)).unwrap();
+        assert!(got.key);
+        assert_eq!(got.data, idr);
+        assert!(send(&mut depacketizer, &mut sequence, &packetize(&p, 1400)).is_some());
+        // Another left out: the pictures after it wait for an IDR.
+        sequence = sequence.wrapping_add(2);
+        assert_eq!(
+            send(&mut depacketizer, &mut sequence, &packetize(&p, 1400)),
+            None
+        );
+        assert!(send(&mut depacketizer, &mut sequence, &packetize(&idr, 1400)).is_some());
+        assert_eq!(depacketizer.dropped, 1);
+    }
+
+    /// A picture that lost a frame is left out, IDR picture or not: one
+    /// whose first slice went missing with the frames before it, and one
+    /// cut off in its middle.
+    #[test]
+    fn a_picture_missing_a_frame_is_left_out() {
+        let first: &[u8] = &[0x65, 0x88, 3];
+        // first_mb_in_slice 1, as 010.
+        let second: &[u8] = &[0x65, 0x40, 4];
+        let whole = unit(&[&[0x67, 1], &[0x68, 2], first, second]);
+        let payloads = packetize(&whole, 1400);
+        assert_eq!(payloads.len(), 4);
+        let mut depacketizer = Depacketizer::new();
+        let mut sequence = 0;
+        assert!(send(&mut depacketizer, &mut sequence, &payloads).is_some());
+        // Its parameter sets' and first slice's frames go missing: the
+        // second slice begins no picture.
+        sequence = sequence.wrapping_add(3);
+        assert_eq!(send(&mut depacketizer, &mut sequence, &payloads[3..]), None);
+        // Its third frame, the first slice's, goes missing.
+        for (index, payload) in payloads.iter().enumerate() {
+            if index != 2 {
+                assert_eq!(depacketizer.push(sequence, payload, index == 3), None);
+            }
+            sequence = sequence.wrapping_add(1);
+        }
+        assert!(send(&mut depacketizer, &mut sequence, &payloads).is_some());
+        assert_eq!(depacketizer.dropped, 2);
     }
 
     #[test]
