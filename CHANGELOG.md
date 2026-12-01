@@ -10,7 +10,8 @@
   reserves the stream through the participant avb-endpointd shares on
   the port, or MSRP and MVRP of its own where no daemon runs there,
   takes its frames itself, and shows each picture at its presentation
-  time on gPTP. On avb-mrp 0.1.7.
+  time on gPTP. The video code is avb-stream's `cvf` and `reservation`,
+  on avb-stream 0.5, atdecc 0.3, avb-endpointd 0.4 and avb-mrp 0.1.7.
 
 ### Fixed
 

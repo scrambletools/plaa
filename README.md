@@ -312,11 +312,13 @@ plaa plays everything else without one.
 
 Watching a talker's video needs no entity. plaa finds the stream's ID
 and address on the talker's stream output and takes its frames on a
-socket from avb-netraw. It reserves the stream through the participant
-avb-endpointd shares on the port, which declares plaa's listener and
-tells it the talker's declaration; where no daemon runs on the port,
-plaa runs MSRP and MVRP participants of its own, and hands over to the
-daemon's, with no Leave, as one starts. Pictures show at their
+socket from avb-netraw, with avb-stream's `cvf`, which puts the
+pictures back together. It reserves the stream, with avb-stream's
+`reservation`, through the participant avb-endpointd shares on the
+port, which declares plaa's listener and tells it the talker's
+declaration; where no daemon runs on the port, plaa runs MSRP and MVRP
+participants of its own, and hands over to the daemon's, with no
+Leave, as one starts. Pictures show at their
 presentation times through gptpd's time for the interface, and as they
 come where gptpd keeps none.
 

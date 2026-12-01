@@ -1,8 +1,8 @@
 //! The talkers' video streams plaa watches, on Linux: each stream's ID
 //! and address read from its talker's stream output, the stream reserved
-//! on the port (`reservation`), and its frames taken as they come
-//! (`video::receive`). One reservation serves them all, made as the first
-//! is watched and withdrawn as the last stops.
+//! on the port (`avb_stream::reservation`), and its frames taken as they
+//! come (`avb_stream::cvf::receive`). One reservation serves them all,
+//! made as the first is watched and withdrawn as the last stops.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
@@ -16,10 +16,10 @@ use atdecc::{EntityId, Instant};
 use avb_mrp::msrp::TalkerDeclaration;
 use avb_mrp::sharing::Notice;
 use avb_net::MacAddress;
+use avb_stream::cvf::receive::Receiving;
+use avb_stream::reservation::{Heard, Reservation};
 
-use crate::reservation::{Heard, Reservation};
 use crate::runtime::Input;
-use crate::video::receive::Receiving;
 use crate::video::{Coded, Counts, WatchState};
 
 /// A stream's end: an entity, and its stream output's index.

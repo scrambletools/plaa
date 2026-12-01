@@ -1,10 +1,9 @@
 //! Pictures FFmpeg codes, sent as compressed video frames and taken back
 //! whole, decode as they did before they were sent.
 
+use avb_stream::cvf::{self, Codec, Pdu, h264, jpeg};
 use ffmpeg::format::Pixel;
 use ffmpeg_next as ffmpeg;
-use plaa_avb::video::cvf::{self, Codec, Pdu};
-use plaa_avb::video::{h264, jpeg};
 
 const WIDTH: u32 = 320;
 const HEIGHT: u32 = 240;

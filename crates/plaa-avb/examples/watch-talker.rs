@@ -14,7 +14,7 @@ use std::time::{Duration, Instant};
 use avb_net::MacAddress;
 use avb_net::stream::FrameReceiver;
 use avb_stream::MediaClock;
-use plaa_avb::video::{cvf, unwrap_timestamp};
+use avb_stream::cvf::{self, unwrap_timestamp};
 use plaa_avb::{Config, Network};
 
 /// A picture's frames as they came off the port, in this computer's

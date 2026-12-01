@@ -19,8 +19,7 @@ use std::time::{Duration, Instant};
 use atdecc::entity::{ClockQuality, EndpointModel, Entity, StreamModel};
 use atdecc::{ADP_ACMP_MULTICAST, ClockIdentity, EntityId, EntityModelId, MacAddress, StreamId};
 use avb_net::Socket;
-use plaa_avb::video::cvf::{self, Codec, Pdu};
-use plaa_avb::video::jpeg;
+use avb_stream::cvf::{self, Codec, Pdu, jpeg};
 
 /// Room for a frame's RFC payload: an Ethernet payload of 1500 octets,
 /// less CVF's header.

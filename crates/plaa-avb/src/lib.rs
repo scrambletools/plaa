@@ -8,7 +8,8 @@
 //! controller binds it to from its recording device; on a Mac the Mac's
 //! own entity, which macOS runs (`host`). On Linux plaa also watches the
 //! talkers' video, IEEE 1722's compressed video, H.264 and MJPEG, which
-//! it reserves and takes itself (`video`, `watch`, `reservation`).
+//! it reserves and takes itself (`video`, `watch`), through avb-stream's
+//! `cvf` and `reservation`.
 //!
 //! One thread runs the controller on the interface: frames from a raw
 //! socket, and the controller's state machine from atdecc.
@@ -19,8 +20,6 @@ mod daemon;
 mod feed;
 #[cfg(target_os = "macos")]
 mod host;
-#[cfg(target_os = "linux")]
-mod reservation;
 mod runtime;
 mod sound;
 pub mod video;

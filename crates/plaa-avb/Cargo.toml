@@ -20,8 +20,9 @@ avb-stream.workspace = true
 # sound server by their node names.
 [target.'cfg(target_os = "linux")'.dependencies]
 avb-endpointd.workspace = true
-# The reservations of the video streams plaa watches, in MRP participants
-# of its own or the one avb-endpointd shares.
+# What MSRP says of the video streams plaa watches, which avb-stream's
+# reservation makes in MRP participants of its own or the one
+# avb-endpointd shares.
 avb-mrp.workspace = true
 cpal = { version = "0.18", features = ["pulseaudio"] }
 

@@ -13,8 +13,7 @@ use std::time::{Duration, Instant};
 
 use avb_net::MacAddress;
 use avb_net::stream::FrameReceiver;
-use plaa_avb::video::cvf::{self, Codec};
-use plaa_avb::video::{h264, jpeg};
+use avb_stream::cvf::{self, Codec, h264, jpeg};
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();

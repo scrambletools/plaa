@@ -21,6 +21,8 @@ use atdecc::pdu::{self, Pdu};
 use atdecc::stream_format::StreamFormat;
 use atdecc::{ADP_ACMP_MULTICAST, AcmpStatus, AecpMessageType, EntityId, Instant, MacAddress};
 use avb_net::Socket;
+#[cfg(target_os = "linux")]
+use avb_stream::reservation;
 
 #[cfg(target_os = "linux")]
 use crate::daemon::Daemon;
@@ -122,23 +124,24 @@ pub(crate) enum Input {
     },
     /// Stop watching the one of this number.
     Unwatch(u64),
-    /// An MSRP or MVRP frame, for plaa's own participants.
+    /// An MSRP or MVRP frame for plaa's own participants, or what the
+    /// program sharing the port's participant said, as avb-stream's
+    /// reservation reads them for the streams plaa watches.
     #[cfg(target_os = "linux")]
-    Msrp(Vec<u8>),
-    #[cfg(target_os = "linux")]
-    Mvrp(Vec<u8>),
-    /// What the program sharing the port's participant said, and that the
-    /// connection of this generation to it closed.
-    #[cfg(target_os = "linux")]
-    Shared(avb_mrp::sharing::Notice),
-    #[cfg(target_os = "linux")]
-    SharedClosed(u64),
+    Reservation(reservation::Input),
     Stop,
+}
+
+#[cfg(target_os = "linux")]
+impl From<reservation::Input> for Input {
+    fn from(input: reservation::Input) -> Self {
+        Input::Reservation(input)
+    }
 }
 
 /// Reads `socket`'s frames into `sender` on a thread of its own, until
 /// `stop`, each with its source, as `input` makes them.
-pub(crate) fn read_into(
+fn read_into(
     socket: Arc<Socket>,
     stop: Arc<AtomicBool>,
     sender: Sender<Input>,
@@ -443,14 +446,18 @@ impl Runtime {
                 self.unwatchable.remove(&id);
             }
             #[cfg(target_os = "linux")]
-            Input::Msrp(bytes) => self.watcher.handle_msrp(self.since(), &bytes),
-            #[cfg(target_os = "linux")]
-            Input::Mvrp(bytes) => self.watcher.handle_mvrp(self.since(), &bytes),
-            #[cfg(target_os = "linux")]
-            Input::Shared(notice) => self.watcher.handle_shared(self.since(), notice),
-            #[cfg(target_os = "linux")]
-            Input::SharedClosed(generation) => {
-                self.watcher.shared_closed(self.since(), generation);
+            Input::Reservation(input) => {
+                let since = self.since();
+                match input {
+                    reservation::Input::Msrp(bytes) => self.watcher.handle_msrp(since, &bytes),
+                    reservation::Input::Mvrp(bytes) => self.watcher.handle_mvrp(since, &bytes),
+                    reservation::Input::Shared(notice) => {
+                        self.watcher.handle_shared(since, notice);
+                    }
+                    reservation::Input::SharedClosed(generation) => {
+                        self.watcher.shared_closed(since, generation);
+                    }
+                }
             }
             Input::Stop => {}
         }
