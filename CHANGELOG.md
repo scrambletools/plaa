@@ -13,6 +13,10 @@
   time on gPTP. The video code is avb-stream's `cvf` and `reservation`,
   on avb-stream 0.5, atdecc 0.3, avb-endpointd 0.4 and avb-mrp 0.1.7.
 
+### Changed
+
+- Releases carry avb-endpointd 0.4.0's packages.
+
 ### Fixed
 
 - The PKGBUILD depends on hicolor-icon-theme, which owns the folders
