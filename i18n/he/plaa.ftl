@@ -281,6 +281,8 @@ settings-avb-talker = שליחת מה שמתנגן
 settings-avb-talker-note = plaa הופך למשדר Milan ושולח את הצליל של החלון האחרון שהתנגן אל המאזינים שמחוברים אליו.
 settings-avb-video-input = הצגת וידאו שנשלח לכאן
 settings-avb-video-input-note = המחשב הזה מקבל כניסת וידאו ברשת. כשבקר מחבר אליה מצלמה, plaa מציג את המצלמה בחלון, וסגירת החלון מנתקת אותה.
+settings-avb-wake = פתיחה כשזרם מחובר
+settings-avb-wake-note = כשבקר מחבר זרם למחשב הזה בזמן ש-plaa סגור, plaa נפתח כדי לנגן אותו: צליל כש"שליחת מה שמתנגן" מופעל, ווידאו כש"הצגת וידאו שנשלח לכאן" מופעל.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = לא ניתן להשתמש ב-{ $interface }: { $error }
 network-title = שמע ברשת

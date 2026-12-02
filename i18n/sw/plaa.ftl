@@ -273,6 +273,8 @@ settings-avb-talker = Tuma kinachocheza
 settings-avb-talker-note = plaa inakuwa talker ya Milan, ikituma sauti ya dirisha lililocheza mwisho kwa listener zilizounganishwa nayo.
 settings-avb-video-input = Onyesha video inayotumwa hapa
 settings-avb-video-input-note = Kompyuta hii inapata ingizo la video kwenye mtandao. Kidhibiti kinapounganisha kamera nalo, plaa huonyesha kamera hiyo kwenye dirisha, na kufunga dirisha huikata.
+settings-avb-wake = Fungua mtiririko unapounganishwa
+settings-avb-wake-note = Kidhibiti kinapounganisha mtiririko kwenye kompyuta hii wakati plaa imefungwa, plaa hufunguka ili kuucheza: sauti wakati “Tuma kinachocheza” imewashwa, video wakati “Onyesha video inayotumwa hapa” imewashwa.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Haiwezi kutumia { $interface }: { $error }
 network-title = Sauti ya Mtandao

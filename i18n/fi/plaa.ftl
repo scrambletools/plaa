@@ -279,6 +279,8 @@ settings-avb-talker = Lähetä toistettava ääni
 settings-avb-talker-note = plaasta tulee Milan-lähetin, joka lähettää viimeksi toistaneen ikkunan äänen siihen yhdistetyille vastaanottimille.
 settings-avb-video-input = Näytä tänne lähetetty video
 settings-avb-video-input-note = Tämä tietokone saa verkossa videotulon. Kun ohjain yhdistää siihen kameran, plaa näyttää kameran ikkunassa, ja ikkunan sulkeminen katkaisee yhteyden.
+settings-avb-wake = Avaa, kun virta yhdistetään
+settings-avb-wake-note = Kun ohjain yhdistää virran tähän tietokoneeseen plaan ollessa suljettuna, plaa avautuu toistamaan sen: äänen, kun ”Lähetä toistettava ääni” on käytössä, ja videon, kun ”Näytä tänne lähetetty video” on käytössä.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Liitännän { $interface } käyttäminen epäonnistui: { $error }
 network-title = Verkkoääni

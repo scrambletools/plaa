@@ -18,6 +18,14 @@
   already, the lone start window or a new one. Closing the window
   disconnects the input; a controller disconnecting it closes the
   window. The new strings are in every language.
+- On Linux, Settings' "Open when a stream is connected", off by
+  default, has avb-endpointd start plaa while it is closed as a
+  controller connects a stream to this computer: plaa is on the session
+  bus as run.plaa (`org.freedesktop.Application`), the packages install
+  its D-Bus service file, and started by it (`--gapplication-service`)
+  plaa opens no window of its own, shows the stream and quits once it
+  is closed, or after 30 s with nothing to show. It needs avb-endpointd
+  with the `wake` setting.
 
 ### Changed
 

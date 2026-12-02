@@ -270,6 +270,8 @@ settings-avb-talker = 傳送正在播放的內容
 settings-avb-talker-note = plaa 會成為 Milan 傳送端，將最後播放的視窗的聲音傳送給與其連接的接收端。
 settings-avb-video-input = 顯示傳送到這裡的影片
 settings-avb-video-input-note = 這台電腦會在網路上取得一個影片輸入。控制器將相機連接到它時，plaa 會在視窗中顯示該相機，關閉視窗即中斷連線。
+settings-avb-wake = 連接串流時開啟
+settings-avb-wake-note = plaa 關閉時，如果控制器將串流連接到這台電腦，plaa 會開啟並播放：「傳送正在播放的內容」開啟時播放聲音，「顯示傳送到這裡的影片」開啟時播放影片。
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = 無法使用 { $interface }：{ $error }
 network-title = 網路音訊

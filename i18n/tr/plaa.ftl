@@ -272,6 +272,8 @@ settings-avb-talker = Oynatılanı gönder
 settings-avb-talker-note = plaa bir Milan konuşmacısı olur ve en son oynatılan pencerenin sesini ona bağlı dinleyicilere gönderir.
 settings-avb-video-input = Buraya gönderilen videoyu göster
 settings-avb-video-input-note = Bu bilgisayar ağda bir video girişi edinir. Bir denetleyici ona bir kamera bağladığında plaa kamerayı bir pencerede gösterir; pencereyi kapatmak bağlantıyı keser.
+settings-avb-wake = Bir akış bağlandığında aç
+settings-avb-wake-note = plaa kapalıyken bir denetleyici bu bilgisayara bir akış bağladığında plaa onu oynatmak için açılır: “Oynatılanı gönder” açıkken ses, “Buraya gönderilen videoyu göster” açıkken video.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface } kullanılamadı: { $error }
 network-title = Ağ Sesi

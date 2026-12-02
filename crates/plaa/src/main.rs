@@ -1,6 +1,9 @@
 // Release builds on Windows open no console window.
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
+#[cfg(target_os = "linux")]
+mod activation;
+
 mod app;
 mod control;
 mod default_app;
@@ -98,6 +101,12 @@ pub enum External {
     /// The system asked plaa to quit, as at logout or shutdown.
     #[cfg(unix)]
     Terminate,
+    /// A launcher asked through the bus for plaa to show itself.
+    #[cfg(target_os = "linux")]
+    Activate,
+    /// The bus started plaa a while ago, to show a stream connected to
+    /// this computer: it quits if none came.
+    WokenIdle,
     /// An item of the macOS menu bar was chosen.
     #[cfg(target_os = "macos")]
     Menu(shortcuts::Action),
@@ -114,6 +123,14 @@ pub enum External {
 
 static EXTERNAL_EVENTS: Mutex<Option<UnboundedReceiver<External>>> = Mutex::new(None);
 static EXTERNAL_SENDER: OnceLock<UnboundedSender<External>> = OnceLock::new();
+/// plaa's name on the session bus, for as long as it runs.
+#[cfg(target_os = "linux")]
+static ACTIVATION: OnceLock<Option<activation::Service>> = OnceLock::new();
+
+/// How long plaa, started by the bus to show a stream connected to this
+/// computer, waits for one before it quits: its controller finds its
+/// entity and the binding in a few seconds.
+const WOKEN_WAIT: std::time::Duration = std::time::Duration::from_secs(30);
 
 /// Sends `event` to the app from any thread.
 pub fn post(event: External) {
@@ -210,6 +227,9 @@ fn main() -> iced::Result {
     scramble_ui::input::remember_interface_thread();
     let mut sources = Vec::new();
     let mut options_done = false;
+    // Started by the session bus, from plaa's D-Bus service file: no
+    // window of its own until it is asked for one or a stream comes.
+    let mut woken = false;
     for argument in std::env::args_os().skip(1) {
         let text = argument.to_string_lossy().into_owned();
         // As a launcher passes for a field it left empty.
@@ -236,6 +256,10 @@ fn main() -> iced::Result {
                         std::process::exit(1);
                     }
                     return Ok(());
+                }
+                "--gapplication-service" => {
+                    woken = true;
+                    continue;
                 }
                 "--" => {
                     options_done = true;
@@ -313,8 +337,26 @@ fn main() -> iced::Result {
     #[cfg(unix)]
     watch_signals();
 
+    // Under its name on the bus, which D-Bus starts it by, as
+    // avb-endpointd does when a stream is connected to this computer.
+    #[cfg(target_os = "linux")]
+    let _ = ACTIVATION.set(activation::start(|asked| {
+        post(match asked {
+            activation::Asked::Activate => External::Activate,
+            activation::Asked::Open(sources) => External::OpenSources(sources),
+            // plaa follows what is connected to it as it runs.
+            activation::Asked::Connected => External::Avb,
+        });
+    }));
+    if woken {
+        std::thread::spawn(|| {
+            std::thread::sleep(WOKEN_WAIT);
+            post(External::WokenIdle);
+        });
+    }
+
     iced::daemon(
-        move || app::Plaa::boot(sources.clone(), omarchy_dir.clone()),
+        move || app::Plaa::boot(sources.clone(), omarchy_dir.clone(), woken),
         app::Plaa::update,
         app::Plaa::view,
     )

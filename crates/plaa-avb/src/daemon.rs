@@ -72,51 +72,92 @@ pub fn enable(interface: &str) {
         .send(interface.to_owned());
 }
 
-/// How long plaa waits for the daemon to say it runs, before it gives
-/// up on giving its entity a video input until plaa starts again.
-const VIDEO_WAIT: Duration = Duration::from_secs(60);
+/// How long plaa waits for the daemon to say it runs, before it gives up
+/// on changing its settings until plaa starts again.
+const DAEMON_WAIT: Duration = Duration::from_secs(60);
 
-/// Gives the default entity avb-endpointd runs on `interface` a video
-/// input, where it has none, once the daemon says it runs and knows video
-/// inputs: one that tells its version, which came with them. An older
-/// daemon would take the stream for one of sound, so its file is left
-/// alone. Done on a thread of its own, as the daemon may be starting.
-pub fn add_video_input(interface: &str) {
+/// What avb-endpointd opens as a controller connects a stream to one of
+/// the inputs of this computer's entity.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Wake {
+    /// What the daemon's settings say already.
+    Keep,
+    /// The app of this name on the session bus (`dbus:` and its name).
+    Open(String),
+    /// Nothing.
+    Off,
+}
+
+/// Changes the default entity avb-endpointd runs on `interface`, as
+/// plaa's settings ask: a video input, where `video_input` and it has
+/// none, and what it opens as a stream is connected to an input. Done
+/// once the daemon says it runs, on a thread of its own, as it may be
+/// starting, in one edit of its settings. What the daemon does not know
+/// is left out: an older one would take a video input for one of sound.
+pub fn configure(interface: &str, video_input: bool, wake: Wake) {
+    if !video_input && wake == Wake::Keep {
+        return;
+    }
     let interface = interface.to_owned();
     let _ = std::thread::Builder::new()
-        .name("plaa-daemon-video".into())
+        .name("plaa-daemon-settings".into())
         .spawn(move || {
-            let since = Instant::now();
-            let status = loop {
-                if let Some(status) = status::read(&interface) {
-                    break status;
-                }
-                if since.elapsed() > VIDEO_WAIT {
-                    return;
-                }
-                std::thread::sleep(LOOK);
+            let Some(status) = running(&interface) else {
+                return;
             };
-            if !knows_video(&status) {
+            let video_input = video_input && knows(&status, "video");
+            let wake = match wake {
+                Wake::Keep => None,
+                _ if !knows(&status, "wake") => None,
+                Wake::Open(name) => Some(Some(name)),
+                Wake::Off => Some(None),
+            };
+            if !video_input && wake.is_none() {
                 eprintln!(
-                    "plaa: avb-endpointd on {interface} is too old for a video input; update it"
+                    "plaa: avb-endpointd on {interface} is too old for plaa's settings; update it"
                 );
                 return;
             }
-            let added = config::edit(&interface, |file| {
+            let edited = config::edit(&interface, |file| {
                 file.ensure_default(config::computer_name);
-                file.default_entity_mut()
-                    .is_some_and(|entity| entity.add_video_input())
+                let Some(entity) = file.default_entity_mut() else {
+                    return;
+                };
+                if video_input {
+                    entity.add_video_input();
+                }
+                if let Some(wake) = &wake {
+                    entity.set_wake(wake.as_deref());
+                }
             });
-            if let Err(error) = added {
-                eprintln!("plaa: could not give the entity on {interface} a video input: {error}");
+            if let Err(error) = edited {
+                eprintln!(
+                    "plaa: could not change avb-endpointd's settings on {interface}: {error}"
+                );
             }
         });
 }
 
-/// Whether the daemon knows video inputs: it tells its version, which
-/// came with them.
-fn knows_video(status: &DaemonStatus) -> bool {
-    !status.version.is_empty()
+/// What the daemon on `interface` says, once it says it runs, waiting up
+/// to [`DAEMON_WAIT`] for it.
+fn running(interface: &str) -> Option<DaemonStatus> {
+    let since = Instant::now();
+    loop {
+        if let Some(status) = status::read(interface) {
+            return Some(status);
+        }
+        if since.elapsed() > DAEMON_WAIT {
+            return None;
+        }
+        std::thread::sleep(LOOK);
+    }
+}
+
+/// Whether the daemon knows a setting, by the features it lists: video
+/// inputs came with the version it tells, before the list.
+fn knows(status: &DaemonStatus, feature: &str) -> bool {
+    status.features.iter().any(|known| known == feature)
+        || (feature == "video" && !status.version.is_empty())
 }
 
 /// A device's name as audio programs show it, by PipeWire's node name,

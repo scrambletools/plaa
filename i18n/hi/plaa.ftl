@@ -272,6 +272,8 @@ settings-avb-talker = जो चल रहा है, उसे भेजें
 settings-avb-talker-note = plaa एक Milan Talker बन जाता है, और आखिरी बार चलाई गई विंडो की ध्वनि उससे कनेक्ट Listeners को भेजता है।
 settings-avb-video-input = यहाँ भेजा गया वीडियो दिखाएँ
 settings-avb-video-input-note = इस कंप्यूटर को नेटवर्क पर एक वीडियो इनपुट मिलता है। जब कोई कंट्रोलर इससे कोई कैमरा कनेक्ट करता है, तो plaa उस कैमरे को एक विंडो में दिखाता है, और विंडो बंद करने पर कनेक्शन हट जाता है।
+settings-avb-wake = स्ट्रीम कनेक्ट होने पर खोलें
+settings-avb-wake-note = plaa बंद होने पर जब कोई कंट्रोलर इस कंप्यूटर से कोई स्ट्रीम कनेक्ट करता है, तो plaa उसे चलाने के लिए खुलता है: “जो चल रहा है, उसे भेजें” चालू होने पर ध्वनि, और “यहाँ भेजा गया वीडियो दिखाएँ” चालू होने पर वीडियो।
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface } इस्तेमाल नहीं किया जा सका: { $error }
 network-title = नेटवर्क ऑडियो

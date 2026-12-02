@@ -281,6 +281,8 @@ settings-avb-talker = Trimite ce se redă
 settings-avb-talker-note = plaa devine un emițător Milan și trimite sunetul ferestrei redate ultima dată către receptorii conectați la el.
 settings-avb-video-input = Afișează videoclipul trimis aici
 settings-avb-video-input-note = Acest computer primește o intrare video în rețea. Când un controler conectează o cameră la ea, plaa afișează camera într-o fereastră, iar închiderea ferestrei o deconectează.
+settings-avb-wake = Deschide când se conectează un flux
+settings-avb-wake-note = Când un controler conectează un flux la acest computer în timp ce plaa este închis, plaa se deschide ca să-l redea: sunetul când „Trimite ce se redă” este activat, video când „Afișează videoclipul trimis aici” este activat.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Nu s-a putut folosi { $interface }: { $error }
 network-title = Audio în rețea

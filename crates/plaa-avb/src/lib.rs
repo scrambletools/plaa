@@ -27,7 +27,7 @@ pub mod video;
 mod watch;
 
 #[cfg(target_os = "linux")]
-pub use daemon::{add_video_input, enable as enable_daemon};
+pub use daemon::{Wake, configure as configure_daemon, enable as enable_daemon};
 
 use std::io;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};

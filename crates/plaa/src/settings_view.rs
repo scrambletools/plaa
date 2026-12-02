@@ -66,6 +66,7 @@ pub enum SettingsMessage {
     AvbInterface(Option<String>),
     AvbTalker(bool),
     AvbVideoInput(bool),
+    AvbWake(bool),
     /// The entity's name as typed, and Enter.
     OutsideControl(bool),
     /// The allowed agents are asked about again.
@@ -742,6 +743,12 @@ impl Plaa {
                 crate::fl!("settings-avb-video-input-note"),
                 self.settings.avb_video_input,
                 SettingsMessage::AvbVideoInput,
+            ));
+            content = content.push(switch_row(
+                crate::fl!("settings-avb-wake"),
+                crate::fl!("settings-avb-wake-note"),
+                self.settings.avb_wake,
+                SettingsMessage::AvbWake,
             ));
         }
         // The entity's name is its own: macOS's on a Mac, the computer's on
@@ -1495,9 +1502,13 @@ impl Plaa {
             }
             SettingsMessage::AvbVideoInput(on) => {
                 self.settings.avb_video_input = on;
-                self.offer_video_input();
+                self.offer_daemon(false);
                 self.save_settings();
                 return self.follow_watching();
+            }
+            SettingsMessage::AvbWake(on) => {
+                self.settings.avb_wake = on;
+                self.offer_daemon(true);
             }
             SettingsMessage::OutsideControl(on) => {
                 self.settings.outside_control = on;

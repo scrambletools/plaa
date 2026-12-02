@@ -272,6 +272,8 @@ settings-avb-talker = ارسال آنچه پخش می‌شود
 settings-avb-talker-note = plaa یک فرستندهٔ Milan می‌شود و صدای پنجره‌ای را که آخرین بار پخش شده، به گیرنده‌های متصل به آن می‌فرستد.
 settings-avb-video-input = نمایش ویدیوی ارسال‌شده به اینجا
 settings-avb-video-input-note = این رایانه یک ورودی ویدیو در شبکه می‌گیرد. وقتی یک کنترلر دوربینی را به آن وصل کند، plaa دوربین را در یک پنجره نشان می‌دهد و بستن پنجره اتصال را قطع می‌کند.
+settings-avb-wake = باز شدن هنگام اتصال یک جریان
+settings-avb-wake-note = وقتی یک کنترلر جریانی را به این رایانه وصل کند و plaa بسته باشد، plaa برای پخش آن باز می‌شود: صدا وقتی «ارسال آنچه پخش می‌شود» روشن است و ویدیو وقتی «نمایش ویدیوی ارسال‌شده به اینجا» روشن است.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = استفاده از { $interface } ممکن نشد: { $error }
 network-title = صدای شبکه

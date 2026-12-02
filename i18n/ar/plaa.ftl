@@ -290,6 +290,8 @@ settings-avb-talker = إرسال ما يُشغَّل
 settings-avb-talker-note = يصبح plaa مُرسِل Milan، فيرسل صوت آخر نافذة جرى التشغيل فيها إلى المستقبِلات المتصلة به.
 settings-avb-video-input = عرض الفيديو المُرسَل إلى هنا
 settings-avb-video-input-note = يحصل هذا الكمبيوتر على مدخل فيديو على الشبكة. عندما توصل وحدة تحكم كاميرا به، يعرض plaa الكاميرا في نافذة، وإغلاق النافذة يقطع الاتصال.
+settings-avb-wake = الفتح عند توصيل تدفق
+settings-avb-wake-note = عندما توصل وحدة تحكم تدفقًا بهذا الكمبيوتر وplaa مغلق، يُفتح plaa لتشغيله: الصوت عندما يكون “إرسال ما يُشغَّل” مفعّلًا، والفيديو عندما يكون “عرض الفيديو المُرسَل إلى هنا” مفعّلًا.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = تعذّر استخدام { $interface }: { $error }
 network-title = الصوت عبر الشبكة

@@ -272,6 +272,8 @@ settings-avb-talker = Hantar apa yang dimainkan
 settings-avb-talker-note = plaa menjadi talker Milan, yang menghantar bunyi tetingkap yang terakhir dimainkan kepada listener yang disambungkan kepadanya.
 settings-avb-video-input = Tunjukkan video yang dihantar ke sini
 settings-avb-video-input-note = Komputer ini mendapat input video pada rangkaian. Apabila controller menyambungkan kamera kepadanya, plaa menunjukkan kamera itu dalam tetingkap, dan menutup tetingkap memutuskan sambungannya.
+settings-avb-wake = Buka apabila strim disambungkan
+settings-avb-wake-note = Apabila controller menyambungkan strim kepada komputer ini semasa plaa ditutup, plaa dibuka untuk memainkannya: bunyi apabila “Hantar apa yang dimainkan” dihidupkan, video apabila “Tunjukkan video yang dihantar ke sini” dihidupkan.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Tidak dapat menggunakan { $interface }: { $error }
 network-title = Audio Rangkaian

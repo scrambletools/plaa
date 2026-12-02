@@ -272,6 +272,8 @@ settings-avb-talker = جو چل رہا ہے وہ بھیجیں
 settings-avb-talker-note = plaa ایک Milan ٹاکر بن جاتا ہے، اور آخری بار چلنے والی ونڈو کی آواز اس سے جڑے لسنرز کو بھیجتا ہے۔
 settings-avb-video-input = یہاں بھیجی گئی ویڈیو دکھائیں
 settings-avb-video-input-note = اس کمپیوٹر کو نیٹ ورک پر ایک ویڈیو ان پٹ ملتا ہے۔ جب کوئی کنٹرولر اس سے کیمرا جوڑتا ہے تو plaa کیمرا ایک ونڈو میں دکھاتا ہے، اور ونڈو بند کرنے سے کنکشن ختم ہو جاتا ہے۔
+settings-avb-wake = اسٹریم جڑنے پر کھولیں
+settings-avb-wake-note = جب plaa بند ہو اور کوئی کنٹرولر اس کمپیوٹر سے کوئی اسٹریم جوڑے، تو plaa اسے چلانے کے لیے کھلتا ہے: “جو چل رہا ہے وہ بھیجیں” آن ہو تو آواز، اور “یہاں بھیجی گئی ویڈیو دکھائیں” آن ہو تو ویڈیو۔
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface } استعمال نہیں کیا جا سکا: { $error }
 network-title = نیٹ ورک آڈیو

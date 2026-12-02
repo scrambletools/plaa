@@ -278,6 +278,8 @@ settings-avb-talker = Enviar o que está a tocar
 settings-avb-talker-note = O plaa torna-se um talker Milan e envia o som da última janela reproduzida para os listeners ligados a ele.
 settings-avb-video-input = Mostrar o vídeo enviado para aqui
 settings-avb-video-input-note = Este computador passa a ter uma entrada de vídeo na rede. Quando um controlador lhe liga uma câmara, o plaa mostra a câmara numa janela, e fechar a janela desliga-a.
+settings-avb-wake = Abrir quando um stream for ligado
+settings-avb-wake-note = Quando um controlador liga um stream a este computador com o plaa fechado, o plaa abre-se para o reproduzir: o som se «Enviar o que está a tocar» estiver ativado, o vídeo se «Mostrar o vídeo enviado para aqui» estiver ativado.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Não foi possível utilizar { $interface }: { $error }
 network-title = Áudio em rede

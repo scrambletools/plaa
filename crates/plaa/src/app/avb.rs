@@ -38,7 +38,7 @@ impl Plaa {
         if let (Some(interface), true) = (&self.settings.avb_interface, self.settings.avb_talker) {
             plaa_avb::enable_daemon(interface);
         }
-        self.offer_video_input();
+        self.offer_daemon(false);
         let Some(interface) = self.settings.avb_interface.clone() else {
             return;
         };
@@ -60,18 +60,28 @@ impl Plaa {
         self.feed_avb();
     }
 
-    /// Gives this computer's entity a video input where Settings ask for
-    /// one, on Linux: avb-endpointd runs the entity, so it starts too, as
-    /// sending starts it. Turned off, the input stays, as other apps may
-    /// take video through it.
-    pub(crate) fn offer_video_input(&self) {
+    /// Asks avb-endpointd, which runs this computer's entity, for what
+    /// Settings turn on, on Linux: a video input, and opening plaa when a
+    /// controller connects a stream to the entity while plaa is closed,
+    /// by plaa's name on the bus. The daemon starts too, as sending starts
+    /// it. Turned off, the video input stays, as other apps may take video
+    /// through it; the daemon stops opening plaa only as that switch turns
+    /// off (`wake_changed`), as another app may have asked for its own.
+    pub(crate) fn offer_daemon(&self, wake_changed: bool) {
         #[cfg(target_os = "linux")]
-        if let (Some(interface), true) =
-            (&self.settings.avb_interface, self.settings.avb_video_input)
-        {
-            plaa_avb::enable_daemon(interface);
-            plaa_avb::add_video_input(interface);
+        if let Some(interface) = &self.settings.avb_interface {
+            let wake = match (self.settings.avb_wake, wake_changed) {
+                (true, _) => plaa_avb::Wake::Open(format!("dbus:{}", crate::activation::NAME)),
+                (false, true) => plaa_avb::Wake::Off,
+                (false, false) => plaa_avb::Wake::Keep,
+            };
+            if self.settings.avb_video_input || self.settings.avb_wake {
+                plaa_avb::enable_daemon(interface);
+            }
+            plaa_avb::configure_daemon(interface, self.settings.avb_video_input, wake);
         }
+        #[cfg(not(target_os = "linux"))]
+        let _ = wake_changed;
     }
 
     /// The network changed: the windows show it anew.

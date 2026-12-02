@@ -140,6 +140,7 @@ for file in \
     /usr/lib/plaa/avb-check \
     "/usr/share/applications/$id.desktop" \
     "/usr/share/metainfo/$id.metainfo.xml" \
+    "/usr/share/dbus-1/services/$id.service" \
     "/usr/share/icons/hicolor/512x512/apps/$id.png" \
     "/usr/share/icons/hicolor/scalable/apps/$id.svg" \
     /usr/share/licenses/plaa/LICENSE \
@@ -309,7 +310,8 @@ section Remove
 remove_package
 leftovers=()
 for path in /usr/bin/plaa /usr/lib/plaa "/usr/share/applications/$id.desktop" \
-    "/usr/share/metainfo/$id.metainfo.xml" /usr/share/licenses/plaa /usr/share/plaa; do
+    "/usr/share/metainfo/$id.metainfo.xml" "/usr/share/dbus-1/services/$id.service" \
+    /usr/share/licenses/plaa /usr/share/plaa; do
     [ -e "$path" ] && leftovers+=("$path")
 done
 [ ${#leftovers[@]} -eq 0 ] || fail "removing left ${leftovers[*]}"

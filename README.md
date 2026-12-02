@@ -161,6 +161,11 @@ Download it from [plaa.run](https://plaa.run#download) or the
   plaa shows what comes in a window, as it watches under Connect.
   Closing the window disconnects the input, and the window closes when
   a controller disconnects it.
+- **Opened by the network** (Linux, Settings' "Open when a stream is
+  connected", off by default): while plaa is closed, avb-endpointd
+  starts it through D-Bus as a controller connects a stream to this
+  computer, and plaa opens just that stream, sound or video, and quits
+  once it is closed.
 - **AVB Lite** where the switch has no AVB: when gptpd falls back to the
   AVB Lite profile, the computer's entity in avb-endpointd follows,
   reserving with CVU SRP and sending each listener a copy of its own,

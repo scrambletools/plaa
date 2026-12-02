@@ -284,6 +284,8 @@ settings-avb-talker = Wysyłaj odtwarzany dźwięk
 settings-avb-talker-note = plaa staje się nadajnikiem Milan i wysyła dźwięk okna odtwarzanego jako ostatnie do podłączonych do niego odbiorników.
 settings-avb-video-input = Pokazuj wideo wysyłane tutaj
 settings-avb-video-input-note = Ten komputer otrzymuje w sieci wejście wideo. Gdy kontroler podłączy do niego kamerę, plaa pokazuje ją w oknie, a zamknięcie okna ją rozłącza.
+settings-avb-wake = Otwieraj po podłączeniu strumienia
+settings-avb-wake-note = Gdy kontroler podłączy strumień do tego komputera, kiedy plaa jest zamknięte, plaa otwiera się, aby go odtworzyć: dźwięk, gdy włączone jest „Wysyłaj odtwarzany dźwięk”, wideo, gdy włączone jest „Pokazuj wideo wysyłane tutaj”.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Nie można użyć interfejsu { $interface }: { $error }
 network-title = Dźwięk sieciowy

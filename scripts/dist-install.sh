@@ -24,6 +24,13 @@ install -Dm755 "$binaries/plaa" "$destdir$prefix/bin/plaa"
 install -Dm755 "$root/packaging/linux/avb-check" "$destdir$prefix/lib/plaa/avb-check"
 install -Dm644 "$root/data/$id.desktop" "$share/applications/$id.desktop"
 install -Dm644 "$root/data/$id.metainfo.xml" "$share/metainfo/$id.metainfo.xml"
+# D-Bus starts plaa by its name from this file when avb-endpointd opens
+# it, as a controller connects a stream to this computer (the daemon's
+# `wake` setting): plaa then shows only that stream.
+install -d "$share/dbus-1/services"
+printf '[D-BUS Service]\nName=%s\nExec=%s/bin/plaa --gapplication-service\n' "$id" "$prefix" \
+    >"$share/dbus-1/services/$id.service"
+chmod 644 "$share/dbus-1/services/$id.service"
 (cd "$root/data/icons" && find hicolor -type f) | while read -r icon; do
     install -Dm644 "$root/data/icons/$icon" "$share/icons/$icon"
 done

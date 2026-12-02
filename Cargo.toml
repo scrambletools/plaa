@@ -50,11 +50,11 @@ winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "891f44c6a
 # Drag and drop on Wayland, on the data device iced's clipboard makes; see
 # vendor/PATCHES.md.
 smithay-clipboard = { path = "vendor/smithay-clipboard" }
-# avb-endpointd's video input and atdecc 0.3.1, pinned by commit until
-# they are released, with the avb crates beside atdecc at the same commit
-# so there is one of each.
+# avb-endpointd's video input and wake, and atdecc 0.3.1, pinned by
+# commit until they are released, with the avb crates beside atdecc at the
+# same commit so there is one of each.
 atdecc = { git = "https://github.com/scrambletools/avb", rev = "9442fb1462ae34085630cc225e3f0f9cd826ca38" }
 avb-mrp = { git = "https://github.com/scrambletools/avb", rev = "9442fb1462ae34085630cc225e3f0f9cd826ca38" }
 avb-net = { git = "https://github.com/scrambletools/avb", rev = "9442fb1462ae34085630cc225e3f0f9cd826ca38" }
 avb-stream = { git = "https://github.com/scrambletools/avb", rev = "9442fb1462ae34085630cc225e3f0f9cd826ca38" }
-avb-endpointd = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "92503bcf116168161e457540bfa11ddad0e5c498" }
+avb-endpointd = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "48f3d5f493f951224e2efebbcae61047a7f5fb11" }

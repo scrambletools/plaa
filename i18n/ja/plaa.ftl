@@ -271,6 +271,8 @@ settings-avb-talker = 再生中のサウンドを送信
 settings-avb-talker-note = plaaがMilanトーカーになり、最後に再生したウインドウのサウンドを、接続されているリスナーに送信します。
 settings-avb-video-input = ここに送られたビデオを表示
 settings-avb-video-input-note = このコンピュータがネットワーク上でビデオ入力を持ちます。コントローラがそこにカメラを接続すると、plaaはカメラをウインドウに表示し、ウインドウを閉じると接続が解除されます。
+settings-avb-wake = ストリームが接続されたら開く
+settings-avb-wake-note = plaaを閉じているときにコントローラがこのコンピュータにストリームを接続すると、plaaが開いて再生します：「再生中のサウンドを送信」がオンのときはサウンドを、「ここに送られたビデオを表示」がオンのときはビデオを再生します。
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface }を使用できませんでした：{ $error }
 network-title = ネットワークオーディオ

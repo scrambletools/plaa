@@ -284,6 +284,8 @@ settings-avb-talker = Odesílat přehrávaný zvuk
 settings-avb-talker-note = plaa se stane vysílačem Milan a odesílá zvuk okna, které přehrávalo naposledy, přijímačům, které jsou k němu připojené.
 settings-avb-video-input = Zobrazovat video odeslané sem
 settings-avb-video-input-note = Tento počítač získá v síti video vstup. Když k němu ovladač připojí kameru, plaa ji zobrazí v okně a zavřením okna se odpojí.
+settings-avb-wake = Otevřít při připojení streamu
+settings-avb-wake-note = Když ovladač připojí k tomuto počítači stream, zatímco je plaa zavřené, plaa se otevře a přehraje ho: zvuk, když je zapnuto „Odesílat přehrávaný zvuk“, video, když je zapnuto „Zobrazovat video odeslané sem“.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Rozhraní { $interface } se nepodařilo použít: { $error }
 network-title = Síťový zvuk

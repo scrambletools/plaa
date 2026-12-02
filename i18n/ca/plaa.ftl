@@ -278,6 +278,8 @@ settings-avb-talker = Envia el que es reprodueix
 settings-avb-talker-note = El plaa es converteix en un emissor Milan i envia el so de l'última finestra que ha reproduït als receptors que hi estan connectats.
 settings-avb-video-input = Mostra el vídeo enviat aquí
 settings-avb-video-input-note = Aquest ordinador obté una entrada de vídeo a la xarxa. Quan un controlador hi connecta una càmera, el plaa la mostra en una finestra, i en tancar la finestra es desconnecta.
+settings-avb-wake = Obre quan es connecta un flux
+settings-avb-wake-note = Quan un controlador connecta un flux a aquest ordinador amb el plaa tancat, el plaa s'obre per reproduir-lo: el so si «Envia el que es reprodueix» està activat, i el vídeo si «Mostra el vídeo enviat aquí» està activat.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = No s'ha pogut utilitzar { $interface }: { $error }
 network-title = Àudio en xarxa

@@ -272,6 +272,8 @@ settings-avb-talker = Lejátszott hang küldése
 settings-avb-talker-note = A plaa Milan-adóvá válik, és a legutóbb lejátszó ablak hangját a hozzá csatlakozó vevőknek küldi.
 settings-avb-video-input = Ide küldött videó megjelenítése
 settings-avb-video-input-note = Ez a számítógép videóbemenetet kap a hálózaton. Ha egy vezérlő kamerát csatlakoztat hozzá, a plaa ablakban megjeleníti a kamerát, az ablak bezárása pedig bontja a kapcsolatot.
+settings-avb-wake = Megnyitás adatfolyam csatlakoztatásakor
+settings-avb-wake-note = Ha egy vezérlő adatfolyamot csatlakoztat ehhez a számítógéphez, miközben a plaa be van zárva, a plaa megnyílik és lejátssza: a hangot, ha a(z) „Lejátszott hang küldése” be van kapcsolva, a videót, ha a(z) „Ide küldött videó megjelenítése” be van kapcsolva.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = A(z) { $interface } csatoló nem használható: { $error }
 network-title = Hálózati hang

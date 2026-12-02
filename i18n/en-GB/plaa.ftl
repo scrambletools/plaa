@@ -273,6 +273,8 @@ settings-avb-talker = Send what plays
 settings-avb-talker-note = plaa becomes a Milan talker, sending the sound of the window last played to the listeners connected to it.
 settings-avb-video-input = Show video sent here
 settings-avb-video-input-note = This computer gets a video input on the network. When a controller connects a camera to it, plaa shows the camera in a window, and closing the window disconnects it.
+settings-avb-wake = Open when a stream is connected
+settings-avb-wake-note = When a controller connects a stream to this computer while plaa is closed, plaa opens to play it: sound while “Send what plays” is on, video while “Show video sent here” is on.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Could not use { $interface }: { $error }
 network-title = Network Audio

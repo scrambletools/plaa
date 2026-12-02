@@ -278,6 +278,8 @@ settings-avb-talker = Skicka det som spelas
 settings-avb-talker-note = plaa blir en Milan-sändare och skickar ljudet från fönstret som spelade senast till mottagarna som är anslutna till den.
 settings-avb-video-input = Visa video som skickas hit
 settings-avb-video-input-note = Den här datorn får en videoingång i nätverket. När en kontroller ansluter en kamera till den visar plaa kameran i ett fönster, och när fönstret stängs kopplas den från.
+settings-avb-wake = Öppna när en ström ansluts
+settings-avb-wake-note = När en kontroller ansluter en ström till den här datorn medan plaa är stängt öppnas plaa för att spela den: ljud när ”Skicka det som spelas” är på, video när ”Visa video som skickas hit” är på.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Det gick inte att använda { $interface }: { $error }
 network-title = Nätverksljud

@@ -270,6 +270,8 @@ settings-avb-talker = 发送正在播放的内容
 settings-avb-talker-note = plaa 成为 Milan 发送端，将最后播放的窗口的声音发送给与其连接的接收端。
 settings-avb-video-input = 显示发送到这里的视频
 settings-avb-video-input-note = 这台电脑会在网络上获得一个视频输入。控制器将摄像头连接到它时，plaa 会在窗口中显示该摄像头，关闭窗口即断开连接。
+settings-avb-wake = 连接流时打开
+settings-avb-wake-note = plaa 关闭时，如果控制器将流连接到这台电脑，plaa 会打开并播放：“发送正在播放的内容”开启时播放声音，“显示发送到这里的视频”开启时播放视频。
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = 无法使用 { $interface }：{ $error }
 network-title = 网络音频

@@ -116,6 +116,9 @@ pub struct Settings {
     /// computer's video input to, on Linux, where avb-endpointd's entity
     /// has one.
     pub avb_video_input: bool,
+    /// Whether avb-endpointd opens plaa, where it is closed, when a
+    /// controller connects a stream to this computer, on Linux.
+    pub avb_wake: bool,
     /// Where frames saved as pictures go.
     #[serde(with = "home_path")]
     pub screenshots: PathBuf,
@@ -183,6 +186,7 @@ impl Default for Settings {
             avb_interface: None,
             avb_talker: false,
             avb_video_input: false,
+            avb_wake: false,
             screenshots: paths::default_screenshots(),
             outside_control: true,
             allowed_agents: Vec::new(),

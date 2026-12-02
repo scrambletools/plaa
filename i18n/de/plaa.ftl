@@ -279,6 +279,8 @@ settings-avb-talker = Wiedergabe senden
 settings-avb-talker-note = plaa wird zu einem Milan-Talker und sendet den Ton des zuletzt abgespielten Fensters an die damit verbundenen Listener.
 settings-avb-video-input = Hierher gesendetes Video zeigen
 settings-avb-video-input-note = Dieser Computer erhält einen Videoeingang im Netzwerk. Verbindet ein Controller eine Kamera damit, zeigt plaa sie in einem Fenster, und das Schließen des Fensters trennt die Verbindung.
+settings-avb-wake = Öffnen, wenn ein Stream verbunden wird
+settings-avb-wake-note = Verbindet ein Controller einen Stream mit diesem Computer, während plaa geschlossen ist, öffnet sich plaa und spielt ihn ab: Ton, wenn „Wiedergabe senden“ an ist, Video, wenn „Hierher gesendetes Video zeigen“ an ist.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface } konnte nicht verwendet werden: { $error }
 network-title = Netzwerk-Audio

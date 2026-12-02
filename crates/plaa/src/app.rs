@@ -343,7 +343,14 @@ fn window_icon() -> Option<window::Icon> {
 }
 
 impl Plaa {
-    pub fn boot(sources: Vec<Source>, omarchy_dir: Option<PathBuf>) -> (Self, Task<Message>) {
+    /// plaa as it starts, with what it was asked to play. `woken` by the
+    /// bus to show a stream connected to this computer, it opens no
+    /// window of its own.
+    pub fn boot(
+        sources: Vec<Source>,
+        omarchy_dir: Option<PathBuf>,
+        woken: bool,
+    ) -> (Self, Task<Message>) {
         let settings_path = settings::default_path();
         let (settings, settings_error) =
             match settings_path.as_deref().map(Settings::load_or_create) {
@@ -429,7 +436,11 @@ impl Plaa {
         plaa.reload_omarchy();
         #[cfg(target_os = "macos")]
         crate::menu_macos::install();
-        let task = plaa.open_sources(sources, None);
+        let task = if woken && sources.is_empty() {
+            Task::none()
+        } else {
+            plaa.open_sources(sources, None)
+        };
         let system = iced::system::theme().map(Message::SystemTheme);
         #[cfg(target_os = "linux")]
         let system = Task::batch([
@@ -1361,6 +1372,17 @@ impl Plaa {
             }
             #[cfg(unix)]
             Message::External(External::Terminate) => self.quit(),
+            #[cfg(target_os = "linux")]
+            Message::External(External::Activate) => match self.windows.keys().last() {
+                Some(id) => window::gain_focus(*id),
+                None => self.open_window(None),
+            },
+            Message::External(External::WokenIdle) => {
+                if self.windows.is_empty() && self.hidden.is_none() {
+                    return exit();
+                }
+                Task::none()
+            }
             Message::External(External::Thumbnail(id, file, thumbnail)) => {
                 if let Some(player) = self.player_mut(id) {
                     if thumbnail.strip {
