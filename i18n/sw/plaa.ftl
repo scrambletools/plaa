@@ -271,6 +271,8 @@ settings-avb-interface-note-mac = Mlango wa waya ambao plaa hutumia kupata talke
 settings-avb-talker-note-mac = plaa hutuma sauti ya dirisha lililocheza mwisho kupitia huluki ya AVB ya Mac hii yenyewe, kwa listener zilizounganishwa nayo.
 settings-avb-talker = Tuma kinachocheza
 settings-avb-talker-note = plaa inakuwa talker ya Milan, ikituma sauti ya dirisha lililocheza mwisho kwa listener zilizounganishwa nayo.
+settings-avb-video-input = Onyesha video inayotumwa hapa
+settings-avb-video-input-note = Kompyuta hii inapata ingizo la video kwenye mtandao. Kidhibiti kinapounganisha kamera nalo, plaa huonyesha kamera hiyo kwenye dirisha, na kufunga dirisha huikata.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Haiwezi kutumia { $interface }: { $error }
 network-title = Sauti ya Mtandao

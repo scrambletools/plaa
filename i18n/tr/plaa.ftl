@@ -270,6 +270,8 @@ settings-avb-interface-note-mac = plaa'nın AVB ve Milan konuşmacılarını ve 
 settings-avb-talker-note-mac = plaa, en son oynatılan pencerenin sesini bu Mac'in kendi AVB varlığı üzerinden ona bağlı dinleyicilere gönderir.
 settings-avb-talker = Oynatılanı gönder
 settings-avb-talker-note = plaa bir Milan konuşmacısı olur ve en son oynatılan pencerenin sesini ona bağlı dinleyicilere gönderir.
+settings-avb-video-input = Buraya gönderilen videoyu göster
+settings-avb-video-input-note = Bu bilgisayar ağda bir video girişi edinir. Bir denetleyici ona bir kamera bağladığında plaa kamerayı bir pencerede gösterir; pencereyi kapatmak bağlantıyı keser.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface } kullanılamadı: { $error }
 network-title = Ağ Sesi

@@ -135,6 +135,7 @@ fn main() {
         Config {
             interface: interface.clone(),
             talker: false,
+            video_input: false,
         },
         || {},
     )

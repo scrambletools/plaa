@@ -282,6 +282,8 @@ settings-avb-interface-note-mac = Дротовий порт, на якому pla
 settings-avb-talker-note-mac = plaa надсилає звук вікна, яке відтворювало останнім, через власну сутність AVB цього Mac до підключених до неї приймачів.
 settings-avb-talker = Надсилати те, що відтворюється
 settings-avb-talker-note = plaa стає передавачем Milan і надсилає звук вікна, яке відтворювало останнім, підключеним до нього приймачам.
+settings-avb-video-input = Показувати відео, надіслане сюди
+settings-avb-video-input-note = Цей комп’ютер отримує відеовхід у мережі. Коли контролер підключає до нього камеру, plaa показує її у вікні, а закриття вікна її відключає.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Не вдалося використати { $interface }: { $error }
 network-title = Мережеве аудіо

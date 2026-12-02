@@ -288,6 +288,8 @@ settings-avb-interface-note-mac = المنفذ السلكي الذي يبحث ف
 settings-avb-talker-note-mac = يرسل plaa صوت آخر نافذة جرى التشغيل فيها عبر كيان AVB الخاص بجهاز Mac هذا، إلى المستقبِلات المتصلة به.
 settings-avb-talker = إرسال ما يُشغَّل
 settings-avb-talker-note = يصبح plaa مُرسِل Milan، فيرسل صوت آخر نافذة جرى التشغيل فيها إلى المستقبِلات المتصلة به.
+settings-avb-video-input = عرض الفيديو المُرسَل إلى هنا
+settings-avb-video-input-note = يحصل هذا الكمبيوتر على مدخل فيديو على الشبكة. عندما توصل وحدة تحكم كاميرا به، يعرض plaa الكاميرا في نافذة، وإغلاق النافذة يقطع الاتصال.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = تعذّر استخدام { $interface }: { $error }
 network-title = الصوت عبر الشبكة

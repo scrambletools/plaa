@@ -271,6 +271,8 @@ settings-avb-interface-note-mac = The wired port plaa finds AVB and Milan talker
 settings-avb-talker-note-mac = plaa sends the sound of the window last played through this Mac's own AVB entity, to the listeners connected to it.
 settings-avb-talker = Send what plays
 settings-avb-talker-note = plaa becomes a Milan talker, sending the sound of the window last played to the listeners connected to it.
+settings-avb-video-input = Show video sent here
+settings-avb-video-input-note = This computer gets a video input on the network. When a controller connects a camera to it, plaa shows the camera in a window, and closing the window disconnects it.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Could not use { $interface }: { $error }
 network-title = Network Audio

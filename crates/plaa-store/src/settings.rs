@@ -112,6 +112,10 @@ pub struct Settings {
     /// Whether plaa sends what it plays: on Linux from this computer's
     /// entity, which avb-endpointd runs, on a Mac from the Mac's own.
     pub avb_talker: bool,
+    /// Whether plaa shows the video a controller connects this
+    /// computer's video input to, on Linux, where avb-endpointd's entity
+    /// has one.
+    pub avb_video_input: bool,
     /// Where frames saved as pictures go.
     #[serde(with = "home_path")]
     pub screenshots: PathBuf,
@@ -178,6 +182,7 @@ impl Default for Settings {
             input_gains: BTreeMap::new(),
             avb_interface: None,
             avb_talker: false,
+            avb_video_input: false,
             screenshots: paths::default_screenshots(),
             outside_control: true,
             allowed_agents: Vec::new(),

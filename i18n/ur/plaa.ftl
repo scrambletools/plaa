@@ -270,6 +270,8 @@ settings-avb-interface-note-mac = وہ وائرڈ پورٹ جس پر plaa، AVB 
 settings-avb-talker-note-mac = plaa آخری بار چلنے والی ونڈو کی آواز اس Mac کی اپنی AVB اینٹٹی کے ذریعے اس سے جڑے لسنرز کو بھیجتا ہے۔
 settings-avb-talker = جو چل رہا ہے وہ بھیجیں
 settings-avb-talker-note = plaa ایک Milan ٹاکر بن جاتا ہے، اور آخری بار چلنے والی ونڈو کی آواز اس سے جڑے لسنرز کو بھیجتا ہے۔
+settings-avb-video-input = یہاں بھیجی گئی ویڈیو دکھائیں
+settings-avb-video-input-note = اس کمپیوٹر کو نیٹ ورک پر ایک ویڈیو ان پٹ ملتا ہے۔ جب کوئی کنٹرولر اس سے کیمرا جوڑتا ہے تو plaa کیمرا ایک ونڈو میں دکھاتا ہے، اور ونڈو بند کرنے سے کنکشن ختم ہو جاتا ہے۔
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface } استعمال نہیں کیا جا سکا: { $error }
 network-title = نیٹ ورک آڈیو

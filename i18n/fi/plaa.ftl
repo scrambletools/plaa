@@ -277,6 +277,8 @@ settings-avb-interface-note-mac = Langallinen portti, josta plaa etsii AVB- ja M
 settings-avb-talker-note-mac = plaa lähettää viimeksi toistaneen ikkunan äänen tämän Macin oman AVB-entiteetin kautta siihen yhdistetyille vastaanottimille.
 settings-avb-talker = Lähetä toistettava ääni
 settings-avb-talker-note = plaasta tulee Milan-lähetin, joka lähettää viimeksi toistaneen ikkunan äänen siihen yhdistetyille vastaanottimille.
+settings-avb-video-input = Näytä tänne lähetetty video
+settings-avb-video-input-note = Tämä tietokone saa verkossa videotulon. Kun ohjain yhdistää siihen kameran, plaa näyttää kameran ikkunassa, ja ikkunan sulkeminen katkaisee yhteyden.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Liitännän { $interface } käyttäminen epäonnistui: { $error }
 network-title = Verkkoääni

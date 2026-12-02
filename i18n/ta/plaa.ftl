@@ -277,6 +277,8 @@ settings-avb-interface-note-mac = plaa, AVB மற்றும் Milan Talkers-
 settings-avb-talker-note-mac = கடைசியாக இயக்கிய சாளரத்தின் ஒலியை plaa இந்த Mac-இன் சொந்த AVB entity வழியாக, அதனுடன் இணைக்கப்பட்ட Listeners-க்கு அனுப்பும்.
 settings-avb-talker = இயங்குவதை அனுப்பு
 settings-avb-talker-note = plaa ஒரு Milan Talker ஆகி, கடைசியாக இயக்கிய சாளரத்தின் ஒலியை அதனுடன் இணைக்கப்பட்ட Listeners-க்கு அனுப்பும்.
+settings-avb-video-input = இங்கே அனுப்பப்படும் வீடியோவைக் காட்டு
+settings-avb-video-input-note = இந்தக் கணினிக்கு நெட்வொர்க்கில் ஒரு வீடியோ உள்ளீடு கிடைக்கிறது. ஒரு controller அதனுடன் ஒரு கேமராவை இணைக்கும்போது, plaa அந்தக் கேமராவை ஒரு சாளரத்தில் காட்டும்; சாளரத்தை மூடினால் இணைப்பு துண்டிக்கப்படும்.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface }-ஐப் பயன்படுத்த முடியவில்லை: { $error }
 network-title = நெட்வொர்க் ஆடியோ

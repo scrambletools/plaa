@@ -227,6 +227,10 @@ pub(crate) fn start(
         unbinds: HashSet::new(),
         #[cfg(target_os = "linux")]
         daemon: None,
+        #[cfg(target_os = "linux")]
+        video_entity: config
+            .video_input
+            .then(|| avb_endpointd::entity_id(mac, avb_endpointd::config::DEFAULT_INSTANCE)),
         #[cfg(target_os = "macos")]
         interface: config.interface.clone(),
         #[cfg(target_os = "macos")]
@@ -297,6 +301,11 @@ struct Runtime {
     /// avb-endpointd, running plaa's entity, as plaa's talker.
     #[cfg(target_os = "linux")]
     daemon: Option<Daemon>,
+    /// The entity avb-endpointd runs for this computer, at its usual
+    /// instance, counted as plaa's own while not sending, where the video
+    /// sent to it is shown.
+    #[cfg(target_os = "linux")]
+    video_entity: Option<EntityId>,
     #[cfg(target_os = "macos")]
     interface: String,
     /// The controller's, to start it again once the framework opens.
@@ -881,7 +890,11 @@ impl Runtime {
     /// plaa's own entity, where it has one.
     fn own_entity(&self) -> Option<EntityId> {
         #[cfg(target_os = "linux")]
-        let own = self.daemon.as_ref().map(Daemon::entity_id);
+        let own = self
+            .daemon
+            .as_ref()
+            .map(Daemon::entity_id)
+            .or(self.video_entity);
         #[cfg(target_os = "macos")]
         let own = self.host.as_ref().and_then(Host::entity_id);
         #[cfg(not(any(target_os = "linux", target_os = "macos")))]

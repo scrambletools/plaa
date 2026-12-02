@@ -12,10 +12,19 @@
   takes its frames itself, and shows each picture at its presentation
   time on gPTP. The video code is avb-stream's `cvf` and `reservation`,
   on avb-stream 0.5, atdecc 0.3, avb-endpointd 0.4 and avb-mrp 0.1.7.
+- On Linux, Settings' "Show video sent here", off by default, gives the
+  computer's entity in avb-endpointd a video input, and plaa shows the
+  camera a controller connects to it: in the window showing that talker
+  already, the lone start window or a new one. Closing the window
+  disconnects the input; a controller disconnecting it closes the
+  window. The new strings are in every language.
 
 ### Changed
 
 - Releases carry avb-endpointd 0.4.0's packages.
+- avb-endpointd 0.4.1, for its video input, and atdecc 0.3.1 come from
+  their repositories, pinned by commit with the avb crates beside
+  atdecc, until they are released.
 
 ### Fixed
 

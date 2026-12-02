@@ -269,6 +269,8 @@ settings-avb-interface-note-mac = plaa가 AVB 및 Milan 토커와 리스너를 �
 settings-avb-talker-note-mac = plaa는 마지막으로 재생한 창의 사운드를 이 Mac 자체의 AVB 엔티티를 거쳐 연결된 리스너로 보냅니다.
 settings-avb-talker = 재생 중인 사운드 보내기
 settings-avb-talker-note = plaa가 Milan 토커가 되어, 마지막으로 재생한 창의 사운드를 연결된 리스너로 보냅니다.
+settings-avb-video-input = 여기로 보낸 비디오 표시
+settings-avb-video-input-note = 이 컴퓨터가 네트워크에서 비디오 입력을 갖게 됩니다. 컨트롤러가 여기에 카메라를 연결하면 plaa가 카메라를 창에 표시하고, 창을 닫으면 연결이 해제됩니다.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface }을(를) 사용할 수 없습니다: { $error }
 network-title = 네트워크 오디오

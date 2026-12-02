@@ -276,6 +276,8 @@ settings-avb-interface-note-mac = El puerto cableado en el que plaa encuentra ta
 settings-avb-talker-note-mac = plaa envía el sonido de la última ventana reproducida a través de la entidad AVB propia de este Mac a los listeners conectados a ella.
 settings-avb-talker = Enviar lo que se reproduce
 settings-avb-talker-note = plaa se convierte en un talker Milan y envía el sonido de la última ventana reproducida a los listeners conectados a él.
+settings-avb-video-input = Mostrar el vídeo enviado aquí
+settings-avb-video-input-note = Este ordenador obtiene una entrada de vídeo en la red. Cuando un controlador le conecta una cámara, plaa la muestra en una ventana, y al cerrar la ventana se desconecta.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = No se ha podido usar { $interface }: { $error }
 network-title = Audio en red

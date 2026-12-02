@@ -268,6 +268,8 @@ settings-avb-interface-note-mac = plaa 會在此有線連接埠上尋找 AVB 和
 settings-avb-talker-note-mac = plaa 會透過這部 Mac 本身的 AVB 實體，將最後播放的視窗的聲音傳送給與其連接的接收端。
 settings-avb-talker = 傳送正在播放的內容
 settings-avb-talker-note = plaa 會成為 Milan 傳送端，將最後播放的視窗的聲音傳送給與其連接的接收端。
+settings-avb-video-input = 顯示傳送到這裡的影片
+settings-avb-video-input-note = 這台電腦會在網路上取得一個影片輸入。控制器將相機連接到它時，plaa 會在視窗中顯示該相機，關閉視窗即中斷連線。
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = 無法使用 { $interface }：{ $error }
 network-title = 網路音訊

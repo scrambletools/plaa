@@ -282,6 +282,8 @@ settings-avb-interface-note-mac = Kabelový port, na kterém plaa hledá vysíla
 settings-avb-talker-note-mac = plaa odesílá zvuk okna, které přehrávalo naposledy, přes vlastní entitu AVB tohoto Macu přijímačům, které jsou k ní připojené.
 settings-avb-talker = Odesílat přehrávaný zvuk
 settings-avb-talker-note = plaa se stane vysílačem Milan a odesílá zvuk okna, které přehrávalo naposledy, přijímačům, které jsou k němu připojené.
+settings-avb-video-input = Zobrazovat video odeslané sem
+settings-avb-video-input-note = Tento počítač získá v síti video vstup. Když k němu ovladač připojí kameru, plaa ji zobrazí v okně a zavřením okna se odpojí.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Rozhraní { $interface } se nepodařilo použít: { $error }
 network-title = Síťový zvuk

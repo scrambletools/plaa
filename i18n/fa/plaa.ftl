@@ -270,6 +270,8 @@ settings-avb-interface-note-mac = درگاه سیمی‌ای که plaa فرست�
 settings-avb-talker-note-mac = plaa صدای پنجره‌ای را که آخرین بار پخش شده، از راه موجودیت AVB خود این Mac به گیرنده‌های متصل به آن می‌فرستد.
 settings-avb-talker = ارسال آنچه پخش می‌شود
 settings-avb-talker-note = plaa یک فرستندهٔ Milan می‌شود و صدای پنجره‌ای را که آخرین بار پخش شده، به گیرنده‌های متصل به آن می‌فرستد.
+settings-avb-video-input = نمایش ویدیوی ارسال‌شده به اینجا
+settings-avb-video-input-note = این رایانه یک ورودی ویدیو در شبکه می‌گیرد. وقتی یک کنترلر دوربینی را به آن وصل کند، plaa دوربین را در یک پنجره نشان می‌دهد و بستن پنجره اتصال را قطع می‌کند.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = استفاده از { $interface } ممکن نشد: { $error }
 network-title = صدای شبکه

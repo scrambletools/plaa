@@ -282,6 +282,8 @@ settings-avb-interface-note-mac = Проводной порт, на которо
 settings-avb-talker-note-mac = plaa отправляет звук окна, в котором последним шло воспроизведение, через собственную сущность AVB этого Mac подключённым к ней приёмникам.
 settings-avb-talker = Отправлять воспроизводимый звук
 settings-avb-talker-note = plaa становится передатчиком Milan и отправляет звук окна, в котором последним шло воспроизведение, подключённым к нему приёмникам.
+settings-avb-video-input = Показывать видео, отправленное сюда
+settings-avb-video-input-note = Этот компьютер получает видеовход в сети. Когда контроллер подключает к нему камеру, plaa показывает её в окне, а закрытие окна отключает её.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Не удалось использовать { $interface }: { $error }
 network-title = Сетевое аудио

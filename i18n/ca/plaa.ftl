@@ -276,6 +276,8 @@ settings-avb-interface-note-mac = El port amb cable on el plaa troba emissors i 
 settings-avb-talker-note-mac = El plaa envia el so de l'última finestra que ha reproduït a través de l'entitat AVB pròpia d'aquest Mac, als receptors que hi estan connectats.
 settings-avb-talker = Envia el que es reprodueix
 settings-avb-talker-note = El plaa es converteix en un emissor Milan i envia el so de l'última finestra que ha reproduït als receptors que hi estan connectats.
+settings-avb-video-input = Mostra el vídeo enviat aquí
+settings-avb-video-input-note = Aquest ordinador obté una entrada de vídeo a la xarxa. Quan un controlador hi connecta una càmera, el plaa la mostra en una finestra, i en tancar la finestra es desconnecta.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = No s'ha pogut utilitzar { $interface }: { $error }
 network-title = Àudio en xarxa

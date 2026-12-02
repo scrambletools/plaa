@@ -72,6 +72,53 @@ pub fn enable(interface: &str) {
         .send(interface.to_owned());
 }
 
+/// How long plaa waits for the daemon to say it runs, before it gives
+/// up on giving its entity a video input until plaa starts again.
+const VIDEO_WAIT: Duration = Duration::from_secs(60);
+
+/// Gives the default entity avb-endpointd runs on `interface` a video
+/// input, where it has none, once the daemon says it runs and knows video
+/// inputs: one that tells its version, which came with them. An older
+/// daemon would take the stream for one of sound, so its file is left
+/// alone. Done on a thread of its own, as the daemon may be starting.
+pub fn add_video_input(interface: &str) {
+    let interface = interface.to_owned();
+    let _ = std::thread::Builder::new()
+        .name("plaa-daemon-video".into())
+        .spawn(move || {
+            let since = Instant::now();
+            let status = loop {
+                if let Some(status) = status::read(&interface) {
+                    break status;
+                }
+                if since.elapsed() > VIDEO_WAIT {
+                    return;
+                }
+                std::thread::sleep(LOOK);
+            };
+            if !knows_video(&status) {
+                eprintln!(
+                    "plaa: avb-endpointd on {interface} is too old for a video input; update it"
+                );
+                return;
+            }
+            let added = config::edit(&interface, |file| {
+                file.ensure_default(config::computer_name);
+                file.default_entity_mut()
+                    .is_some_and(|entity| entity.add_video_input())
+            });
+            if let Err(error) = added {
+                eprintln!("plaa: could not give the entity on {interface} a video input: {error}");
+            }
+        });
+}
+
+/// Whether the daemon knows video inputs: it tells its version, which
+/// came with them.
+fn knows_video(status: &DaemonStatus) -> bool {
+    !status.version.is_empty()
+}
+
 /// A device's name as audio programs show it, by PipeWire's node name,
 /// which the daemon makes of the entity's ID: its playback device's for
 /// an output, its recording device's for an input.

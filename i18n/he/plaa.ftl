@@ -279,6 +279,8 @@ settings-avb-interface-note-mac = היציאה הקווית שבה plaa מוצא
 settings-avb-talker-note-mac = plaa שולח את הצליל של החלון האחרון שהתנגן דרך ישות ה-AVB של ה-Mac הזה, אל המאזינים שמחוברים אליה.
 settings-avb-talker = שליחת מה שמתנגן
 settings-avb-talker-note = plaa הופך למשדר Milan ושולח את הצליל של החלון האחרון שהתנגן אל המאזינים שמחוברים אליו.
+settings-avb-video-input = הצגת וידאו שנשלח לכאן
+settings-avb-video-input-note = המחשב הזה מקבל כניסת וידאו ברשת. כשבקר מחבר אליה מצלמה, plaa מציג את המצלמה בחלון, וסגירת החלון מנתקת אותה.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = לא ניתן להשתמש ב-{ $interface }: { $error }
 network-title = שמע ברשת

@@ -65,6 +65,7 @@ pub enum SettingsMessage {
     /// The interface plaa goes on the AVB network on, or none.
     AvbInterface(Option<String>),
     AvbTalker(bool),
+    AvbVideoInput(bool),
     /// The entity's name as typed, and Enter.
     OutsideControl(bool),
     /// The allowed agents are asked about again.
@@ -734,6 +735,15 @@ impl Plaa {
             self.settings.avb_talker,
             SettingsMessage::AvbTalker,
         ));
+        // Video comes from the network on Linux alone.
+        if cfg!(target_os = "linux") {
+            content = content.push(switch_row(
+                crate::fl!("settings-avb-video-input"),
+                crate::fl!("settings-avb-video-input-note"),
+                self.settings.avb_video_input,
+                SettingsMessage::AvbVideoInput,
+            ));
+        }
         // The entity's name is its own: macOS's on a Mac, the computer's on
         // Linux, which controllers can change.
         content
@@ -1482,6 +1492,12 @@ impl Plaa {
             SettingsMessage::AvbTalker(on) => {
                 self.settings.avb_talker = on;
                 self.apply_avb();
+            }
+            SettingsMessage::AvbVideoInput(on) => {
+                self.settings.avb_video_input = on;
+                self.offer_video_input();
+                self.save_settings();
+                return self.follow_watching();
             }
             SettingsMessage::OutsideControl(on) => {
                 self.settings.outside_control = on;

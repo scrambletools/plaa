@@ -136,6 +136,9 @@ pub struct Plaa {
     /// Windows playing a stream that were paused, which stops listening,
     /// while plaa's input still takes it.
     listen_paused: HashSet<window::Id>,
+    /// The talker this computer's video input was last seen connected
+    /// to, whose video a window shows.
+    video_followed: Option<(plaa_avb::EntityId, u16)>,
     /// The wired interfaces, as when Settings last opened.
     pub(crate) avb_interfaces: Vec<plaa_avb::Interface>,
     /// What is kept awake while something plays, and the hold on it when
@@ -405,6 +408,7 @@ impl Plaa {
             start_connect: None,
             connect_window: None,
             listen_paused: HashSet::new(),
+            video_followed: None,
             avb_interfaces: Vec::new(),
             awake: None,
             media_window: None,
@@ -1352,7 +1356,8 @@ impl Plaa {
             }
             Message::External(External::Avb) => {
                 self.avb_changed();
-                self.follow_listening()
+                let listening = self.follow_listening();
+                Task::batch([listening, self.follow_watching()])
             }
             #[cfg(unix)]
             Message::External(External::Terminate) => self.quit(),

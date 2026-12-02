@@ -21,7 +21,7 @@ plaa-store = { path = "crates/plaa-store", version = "0.6.1" }
 # both (see the README). avb-endpointd without its daemon is the files
 # plaa shares with the daemon that runs its entity on Linux.
 atdecc = "0.3.0"
-avb-endpointd = "0.4.0"
+avb-endpointd = "0.4.1"
 avb-mrp = "0.1.7"
 avb-net = "0.1.6"
 avb-stream = "0.5.0"
@@ -50,3 +50,11 @@ winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "891f44c6a
 # Drag and drop on Wayland, on the data device iced's clipboard makes; see
 # vendor/PATCHES.md.
 smithay-clipboard = { path = "vendor/smithay-clipboard" }
+# avb-endpointd's video input and atdecc 0.3.1, pinned by commit until
+# they are released, with the avb crates beside atdecc at the same commit
+# so there is one of each.
+atdecc = { git = "https://github.com/scrambletools/avb", rev = "9442fb1462ae34085630cc225e3f0f9cd826ca38" }
+avb-mrp = { git = "https://github.com/scrambletools/avb", rev = "9442fb1462ae34085630cc225e3f0f9cd826ca38" }
+avb-net = { git = "https://github.com/scrambletools/avb", rev = "9442fb1462ae34085630cc225e3f0f9cd826ca38" }
+avb-stream = { git = "https://github.com/scrambletools/avb", rev = "9442fb1462ae34085630cc225e3f0f9cd826ca38" }
+avb-endpointd = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "92503bcf116168161e457540bfa11ddad0e5c498" }

@@ -27,7 +27,7 @@ pub mod video;
 mod watch;
 
 #[cfg(target_os = "linux")]
-pub use daemon::enable as enable_daemon;
+pub use daemon::{add_video_input, enable as enable_daemon};
 
 use std::io;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -49,6 +49,10 @@ pub struct Config {
     pub interface: String,
     /// Send what plaa plays, from this computer's entity.
     pub talker: bool,
+    /// On Linux, count this computer's entity in avb-endpointd as plaa's
+    /// own while not sending, so the video a controller connects its video
+    /// input to can be shown.
+    pub video_input: bool,
 }
 
 /// A stream output or input of an entity on the network.

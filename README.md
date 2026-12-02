@@ -155,6 +155,12 @@ Download it from [plaa.run](https://plaa.run#download) or the
   headers made again) and shows it when its presentation time on gPTP
   comes. A picture that lost a frame is left out, and with H.264 so are
   those after it, until the next IDR picture.
+- **Video sent to this computer** (Linux, Settings' "Show video sent
+  here", off by default): the computer's entity in avb-endpointd gets a
+  video input, which any Milan controller can connect a camera to, and
+  plaa shows what comes in a window, as it watches under Connect.
+  Closing the window disconnects the input, and the window closes when
+  a controller disconnects it.
 - **AVB Lite** where the switch has no AVB: when gptpd falls back to the
   AVB Lite profile, the computer's entity in avb-endpointd follows,
   reserving with CVU SRP and sending each listener a copy of its own,

@@ -270,6 +270,8 @@ settings-avb-interface-note-mac = Az a vezetékes port, amelyen a plaa AVB- és 
 settings-avb-talker-note-mac = A plaa a legutóbb lejátszó ablak hangját ennek a Macnek a saját AVB-entitásán keresztül küldi a hozzá csatlakozó vevőknek.
 settings-avb-talker = Lejátszott hang küldése
 settings-avb-talker-note = A plaa Milan-adóvá válik, és a legutóbb lejátszó ablak hangját a hozzá csatlakozó vevőknek küldi.
+settings-avb-video-input = Ide küldött videó megjelenítése
+settings-avb-video-input-note = Ez a számítógép videóbemenetet kap a hálózaton. Ha egy vezérlő kamerát csatlakoztat hozzá, a plaa ablakban megjeleníti a kamerát, az ablak bezárása pedig bontja a kapcsolatot.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = A(z) { $interface } csatoló nem használható: { $error }
 network-title = Hálózati hang

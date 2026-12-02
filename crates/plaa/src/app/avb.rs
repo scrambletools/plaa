@@ -38,12 +38,14 @@ impl Plaa {
         if let (Some(interface), true) = (&self.settings.avb_interface, self.settings.avb_talker) {
             plaa_avb::enable_daemon(interface);
         }
+        self.offer_video_input();
         let Some(interface) = self.settings.avb_interface.clone() else {
             return;
         };
         let config = plaa_avb::Config {
             interface: interface.clone(),
             talker: self.settings.avb_talker,
+            video_input: self.settings.avb_video_input,
         };
         match Network::start(config, || crate::post(External::Avb)) {
             Ok(network) => self.avb = Some(network),
@@ -56,6 +58,20 @@ impl Plaa {
             }
         }
         self.feed_avb();
+    }
+
+    /// Gives this computer's entity a video input where Settings ask for
+    /// one, on Linux: avb-endpointd runs the entity, so it starts too, as
+    /// sending starts it. Turned off, the input stays, as other apps may
+    /// take video through it.
+    pub(crate) fn offer_video_input(&self) {
+        #[cfg(target_os = "linux")]
+        if let (Some(interface), true) =
+            (&self.settings.avb_interface, self.settings.avb_video_input)
+        {
+            plaa_avb::enable_daemon(interface);
+            plaa_avb::add_video_input(interface);
+        }
     }
 
     /// The network changed: the windows show it anew.
@@ -177,16 +193,41 @@ impl Plaa {
         {
             self.avb_disconnect(ours);
         }
+        // Closing the video a controller connected this computer to
+        // disconnects it, as closing a stream plaa listens to does.
+        if let (Some(talker), Some((ours, Some(bound)))) =
+            (self.watched_talker(id), self.own_video_input())
+            && talker == bound
+        {
+            self.avb_disconnect(ours);
+        }
     }
 
-    /// plaa's own stream input, and the talker it takes, where bound.
+    /// plaa's own stream input of sound, and the talker it takes, where
+    /// bound: while sending, as plaa plays what it takes only then.
     pub(crate) fn own_input(&self) -> Option<(End, Option<End>)> {
+        if !self.settings.avb_talker {
+            return None;
+        }
         let own = self
             .avb_snapshot
             .entities
             .iter()
             .find(|entity| entity.own)?;
-        let input = own.inputs.first()?;
+        let input = own.inputs.iter().find(|input| !takes_video(input))?;
+        Some(((own.id, input.index), input.bound))
+    }
+
+    /// This computer's stream input of video, as avb-endpointd's entity
+    /// may have, and the talker a controller connected it to, where it
+    /// has been read.
+    fn own_video_input(&self) -> Option<(End, Option<End>)> {
+        let own = self
+            .avb_snapshot
+            .entities
+            .iter()
+            .find(|entity| entity.own)?;
+        let input = own.inputs.iter().find(|input| takes_video(input))?;
         Some(((own.id, input.index), input.bound))
     }
 
@@ -217,13 +258,64 @@ impl Plaa {
 
     /// Whether window `id` shows video plaa watches.
     fn watches_video(&self, id: window::Id) -> bool {
+        self.watched_talker(id).is_some()
+    }
+
+    /// The talker whose video window `id` shows.
+    fn watched_talker(&self, id: window::Id) -> Option<End> {
+        let player = self.windows.get(&id)?.player()?;
+        match player.source() {
+            Source::Live { id, .. } => crate::network::video_talker_of(id),
+            _ => None,
+        }
+    }
+
+    /// The window showing `talker`'s video.
+    fn window_watching(&self, talker: End) -> Option<window::Id> {
         self.windows
-            .get(&id)
-            .and_then(|window| window.player())
-            .is_some_and(|player| match player.source() {
-                Source::Live { id, .. } => crate::network::video_talker_of(id).is_some(),
-                _ => false,
-            })
+            .keys()
+            .copied()
+            .find(|id| self.watched_talker(*id) == Some(talker))
+    }
+
+    /// Shows the video a controller connected this computer's video input
+    /// to, where Settings ask for it, as the Connect menu's Video heading
+    /// does: in the window showing that talker already, in place of the
+    /// talker it took before, or in the lone start window or a new one.
+    /// Disconnected, the window showing it closes, so plaa stops taking
+    /// the stream as well. An input not yet read, or gone for a while as
+    /// the daemon restarts, changes nothing.
+    pub(crate) fn follow_watching(&mut self) -> Task<Message> {
+        if !self.settings.avb_video_input {
+            self.video_followed = None;
+            return Task::none();
+        }
+        let Some((_, bound)) = self.own_video_input() else {
+            return Task::none();
+        };
+        if bound == self.video_followed {
+            return Task::none();
+        }
+        let before = std::mem::replace(&mut self.video_followed, bound);
+        let showing = before.and_then(|talker| self.window_watching(talker));
+        let Some(talker) = bound else {
+            return showing.map_or_else(Task::none, window::close);
+        };
+        if self.window_watching(talker).is_some() {
+            return Task::none();
+        }
+        let source = Source::Live {
+            id: crate::network::video_id(talker),
+            name: crate::network::talker_name(&self.avb_snapshot, talker),
+        };
+        if let Some(id) = showing
+            && let Some(list) = Playlist::new(vec![source.clone()], 0)
+        {
+            self.play_in(id, list, true);
+            return Task::none();
+        }
+        let into = self.lone_start();
+        self.open_sources(vec![source], into)
     }
 
     /// The talker whose stream window `id` plays.
@@ -340,4 +432,44 @@ pub(super) fn live_pictures(watching: plaa_avb::Watching) -> plaa_media::LiveVid
             at: coded.at,
         })
     }))
+}
+
+/// Whether a stream input takes video: its current format, or one it
+/// lists, is IEEE 1722's compressed video.
+fn takes_video(input: &plaa_avb::Stream) -> bool {
+    std::iter::once(input.format)
+        .chain(input.formats.iter().copied())
+        .any(|format| plaa_avb::video_format(format).is_some())
+}
+
+#[cfg(test)]
+mod tests {
+    use plaa_avb::{Stream, StreamFormat};
+
+    use super::takes_video;
+
+    const STEREO: StreamFormat = StreamFormat(0x0205_0220_0080_6000);
+    const H264: StreamFormat = StreamFormat(0x0302_0100_0000_0000);
+    const MJPEG_1080: StreamFormat = StreamFormat(0x0302_0080_0001_f087);
+
+    fn input(format: StreamFormat, formats: &[StreamFormat]) -> Stream {
+        Stream {
+            index: 0,
+            name: String::new(),
+            format,
+            formats: formats.to_vec(),
+            bound: None,
+            info: None,
+            counters: None,
+        }
+    }
+
+    /// Listen and the pools take sound; the daemon's Video input takes
+    /// video by its current format or any it lists.
+    #[test]
+    fn video_inputs_are_told_by_format() {
+        assert!(!takes_video(&input(STEREO, &[STEREO])));
+        assert!(takes_video(&input(H264, &[H264, MJPEG_1080])));
+        assert!(takes_video(&input(STEREO, &[STEREO, MJPEG_1080])));
+    }
 }

@@ -269,6 +269,8 @@ settings-avb-interface-note-mac = Cổng có dây mà plaa dùng để tìm Talk
 settings-avb-talker-note-mac = plaa gửi âm thanh của cửa sổ phát gần nhất qua thực thể AVB riêng của máy Mac này, tới các Listener đã kết nối với nó.
 settings-avb-talker = Gửi nội dung đang phát
 settings-avb-talker-note = plaa trở thành một Talker Milan, gửi âm thanh của cửa sổ phát gần nhất tới các Listener đã kết nối với nó.
+settings-avb-video-input = Hiển thị video gửi đến đây
+settings-avb-video-input-note = Máy tính này có một đầu vào video trên mạng. Khi một bộ điều khiển kết nối camera vào đó, plaa hiển thị camera trong một cửa sổ, và đóng cửa sổ sẽ ngắt kết nối.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Không thể dùng { $interface }: { $error }
 network-title = Âm thanh qua mạng

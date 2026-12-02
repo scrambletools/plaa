@@ -61,6 +61,7 @@ fn open(interface: &str, talker: bool) -> Network {
     let config = Config {
         interface: interface.to_owned(),
         talker,
+        video_input: false,
     };
     Network::start(config, || {}).unwrap_or_else(|error| {
         eprintln!("could not start on {interface}: {error}");

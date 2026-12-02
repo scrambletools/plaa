@@ -270,6 +270,8 @@ settings-avb-interface-note-mac = वह वायर्ड पोर्ट, ज
 settings-avb-talker-note-mac = plaa आखिरी बार चलाई गई विंडो की ध्वनि, इस Mac की अपनी AVB entity के ज़रिए, उससे कनेक्ट Listeners को भेजता है।
 settings-avb-talker = जो चल रहा है, उसे भेजें
 settings-avb-talker-note = plaa एक Milan Talker बन जाता है, और आखिरी बार चलाई गई विंडो की ध्वनि उससे कनेक्ट Listeners को भेजता है।
+settings-avb-video-input = यहाँ भेजा गया वीडियो दिखाएँ
+settings-avb-video-input-note = इस कंप्यूटर को नेटवर्क पर एक वीडियो इनपुट मिलता है। जब कोई कंट्रोलर इससे कोई कैमरा कनेक्ट करता है, तो plaa उस कैमरे को एक विंडो में दिखाता है, और विंडो बंद करने पर कनेक्शन हट जाता है।
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface } इस्तेमाल नहीं किया जा सका: { $error }
 network-title = नेटवर्क ऑडियो

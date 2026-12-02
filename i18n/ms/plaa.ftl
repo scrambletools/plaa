@@ -270,6 +270,8 @@ settings-avb-interface-note-mac = Port berwayar tempat plaa menemui talker dan l
 settings-avb-talker-note-mac = plaa menghantar bunyi tetingkap yang terakhir dimainkan melalui entiti AVB milik Mac ini sendiri, kepada listener yang disambungkan kepadanya.
 settings-avb-talker = Hantar apa yang dimainkan
 settings-avb-talker-note = plaa menjadi talker Milan, yang menghantar bunyi tetingkap yang terakhir dimainkan kepada listener yang disambungkan kepadanya.
+settings-avb-video-input = Tunjukkan video yang dihantar ke sini
+settings-avb-video-input-note = Komputer ini mendapat input video pada rangkaian. Apabila controller menyambungkan kamera kepadanya, plaa menunjukkan kamera itu dalam tetingkap, dan menutup tetingkap memutuskan sambungannya.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Tidak dapat menggunakan { $interface }: { $error }
 network-title = Audio Rangkaian

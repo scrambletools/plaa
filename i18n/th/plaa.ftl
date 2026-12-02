@@ -269,6 +269,8 @@ settings-avb-interface-note-mac = พอร์ตแบบมีสายที�
 settings-avb-talker-note-mac = plaa ส่งเสียงของหน้าต่างที่เล่นล่าสุดผ่านเอนทิตี AVB ของ Mac เครื่องนี้เอง ไปยัง Listener ที่เชื่อมต่ออยู่กับเอนทิตีนั้น
 settings-avb-talker = ส่งสิ่งที่กำลังเล่น
 settings-avb-talker-note = plaa จะเป็น Talker ของ Milan และส่งเสียงของหน้าต่างที่เล่นล่าสุดไปยัง Listener ที่เชื่อมต่ออยู่
+settings-avb-video-input = แสดงวิดีโอที่ส่งมาที่นี่
+settings-avb-video-input-note = คอมพิวเตอร์เครื่องนี้จะมีอินพุตวิดีโอบนเครือข่าย เมื่อตัวควบคุมเชื่อมต่อกล้องเข้ากับอินพุตนี้ plaa จะแสดงกล้องในหน้าต่าง และการปิดหน้าต่างจะตัดการเชื่อมต่อ
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = ใช้ { $interface } ไม่ได้: { $error }
 network-title = เสียงผ่านเครือข่าย

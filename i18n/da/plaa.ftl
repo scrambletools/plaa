@@ -276,6 +276,8 @@ settings-avb-interface-note-mac = Den kablede port, hvor plaa finder AVB- og Mil
 settings-avb-talker-note-mac = plaa sender lyden fra det vindue, der sidst afspillede, gennem denne Macs egen AVB-entitet til de modtagere, der er forbundet til den.
 settings-avb-talker = Send det, der afspilles
 settings-avb-talker-note = plaa bliver en Milan-sender og sender lyden fra det vindue, der sidst afspillede, til de modtagere, der er forbundet til den.
+settings-avb-video-input = Vis video sendt hertil
+settings-avb-video-input-note = Denne computer får en videoindgang på netværket. Når en controller forbinder et kamera til den, viser plaa kameraet i et vindue, og når vinduet lukkes, afbrydes forbindelsen.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface } kunne ikke bruges: { $error }
 network-title = Netværkslyd
