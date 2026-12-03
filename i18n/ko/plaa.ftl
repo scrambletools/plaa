@@ -273,6 +273,9 @@ settings-avb-video-input = 여기로 보낸 비디오 표시
 settings-avb-video-input-note = 이 컴퓨터가 네트워크에서 비디오 입력을 갖게 됩니다. 컨트롤러가 여기에 카메라를 연결하면 plaa가 카메라를 창에 표시하고, 창을 닫으면 연결이 해제됩니다.
 settings-avb-wake = 스트림이 연결되면 열기
 settings-avb-wake-note = plaa가 닫혀 있을 때 컨트롤러가 이 컴퓨터에 스트림을 연결하면 plaa가 열려 재생합니다: “재생 중인 사운드 보내기”이(가) 켜져 있으면 사운드를, “여기로 보낸 비디오 표시”이(가) 켜져 있으면 비디오를 재생합니다.
+settings-avb-video-output = 카메라 보내기
+settings-avb-video-output-note = 이 컴퓨터는 네트워크에 비디오 출력을 갖게 됩니다. 컨트롤러가 이를 리스너에 연결하는 동안 plaa는 아래에서 고른 카메라를 이 출력으로 보냅니다.
+settings-avb-camera = 보낼 카메라
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface }을(를) 사용할 수 없습니다: { $error }
 network-title = 네트워크 오디오
@@ -295,6 +298,7 @@ network-clock-grandmaster = 이 컴퓨터가 네트워크의 그랜드마스터�
 network-clock-capable = 이 컴퓨터는 1순위가 되면 네트워크 시간을 유지할 수 있습니다(priority1 { $priority1 }, { $config }에서 설정).
 network-clock-never = 이 컴퓨터는 네트워크 시간을 유지하는 일이 없습니다(priority1 255, { $config }에서 설정).
 network-no-listeners = 네트워크에 plaa의 사운드를 재생할 수 있는 리스너가 없습니다.
+network-no-video-listeners = 네트워크에 plaa의 카메라를 보여 줄 수 있는 비디오 리스너가 없습니다.
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = { $listener }에서 재생

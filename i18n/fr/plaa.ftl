@@ -280,6 +280,9 @@ settings-avb-video-input = Afficher la vidéo envoyée ici
 settings-avb-video-input-note = Cet ordinateur obtient une entrée vidéo sur le réseau. Quand un contrôleur y connecte une caméra, plaa l’affiche dans une fenêtre, et fermer la fenêtre la déconnecte.
 settings-avb-wake = Ouvrir quand un flux est connecté
 settings-avb-wake-note = Quand un contrôleur connecte un flux à cet ordinateur alors que plaa est fermé, plaa s’ouvre pour le lire : le son si « Envoyer ce qui est lu » est activé, la vidéo si « Afficher la vidéo envoyée ici » est activé.
+settings-avb-video-output = Envoyer une caméra
+settings-avb-video-output-note = Cet ordinateur obtient une sortie vidéo sur le réseau. Tant qu’un contrôleur la connecte à un listener, plaa y envoie la caméra choisie ci-dessous.
+settings-avb-camera = Caméra envoyée
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Impossible d’utiliser { $interface } : { $error }
 network-title = Audio en réseau
@@ -302,6 +305,7 @@ network-clock-grandmaster = Cet ordinateur fournit l’heure du réseau, en tant
 network-clock-capable = Cet ordinateur peut fournir l’heure du réseau, s’il se classe premier (priority1 { $priority1 }, défini dans { $config }).
 network-clock-never = Cet ordinateur ne fournit jamais l’heure du réseau (priority1 255, défini dans { $config }).
 network-no-listeners = Aucun listener du réseau ne peut lire le son de plaa.
+network-no-video-listeners = Aucun listener vidéo du réseau ne peut afficher la caméra de plaa.
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity } : { $stream }
 network-play-on = Lire sur { $listener }

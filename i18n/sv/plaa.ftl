@@ -280,6 +280,9 @@ settings-avb-video-input = Visa video som skickas hit
 settings-avb-video-input-note = Den här datorn får en videoingång i nätverket. När en kontroller ansluter en kamera till den visar plaa kameran i ett fönster, och när fönstret stängs kopplas den från.
 settings-avb-wake = Öppna när en ström ansluts
 settings-avb-wake-note = När en kontroller ansluter en ström till den här datorn medan plaa är stängt öppnas plaa för att spela den: ljud när ”Skicka det som spelas” är på, video när ”Visa video som skickas hit” är på.
+settings-avb-video-output = Skicka en kamera
+settings-avb-video-output-note = Den här datorn får en videoutgång i nätverket. Medan en styrenhet ansluter den till en mottagare skickar plaa kameran som valts nedan genom den.
+settings-avb-camera = Kamera som skickas
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Det gick inte att använda { $interface }: { $error }
 network-title = Nätverksljud
@@ -302,6 +305,7 @@ network-clock-grandmaster = Den här datorn håller nätverkets tid, som dess gr
 network-clock-capable = Den här datorn kan hålla nätverkets tid, om den rankas först (priority1 { $priority1 }, angivet i { $config }).
 network-clock-never = Den här datorn håller aldrig nätverkets tid (priority1 255, angivet i { $config }).
 network-no-listeners = Ingen mottagare på nätverket kan spela upp ljudet från plaa.
+network-no-video-listeners = Ingen videomottagare i nätverket kan visa plaas kamera.
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Spela upp på { $listener }

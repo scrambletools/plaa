@@ -250,3 +250,51 @@ fn gstreamers_frames_decode() {
     assert_eq!(frames.len(), units.len());
     assert_eq!(depacketizer.dropped, 0);
 }
+
+#[test]
+fn only_jpegs_with_the_suggested_tables_go_out_as_they_are() {
+    use plaa_avb::video::send::mjpeg_format_of;
+    let suggested = encoder("mjpeg", Pixel::YUVJ420P, &[("huffman", "default")]);
+    let optimal = encoder("mjpeg", Pixel::YUVJ420P, &[("huffman", "optimal")]);
+    let (Some(mut suggested), Some(mut optimal)) = (suggested, optimal) else {
+        eprintln!("no JPEG encoder here");
+        return;
+    };
+    let jpeg = &coded(&mut suggested, 1, Pixel::YUVJ420P)[0];
+    assert_eq!(
+        mjpeg_format_of(jpeg),
+        Some(cvf::mjpeg_format(1, WIDTH, HEIGHT))
+    );
+    // Tables of its own, which a listener would not have.
+    let jpeg = &coded(&mut optimal, 1, Pixel::YUVJ420P)[0];
+    assert_eq!(mjpeg_format_of(jpeg), None);
+}
+
+/// A camera's own JPEGs, where PLAA_CAMERA_JPEGS names their folder, as
+/// FFmpeg copies them untouched: `ffmpeg -f v4l2 -input_format mjpeg
+/// -video_size 1920x1080 -i /dev/video0 -frames:v 10 -c copy jpeg-%02d.jpg`.
+/// Each is one RFC 2435 carries as it is, of one type and size.
+#[test]
+fn a_cameras_jpegs_go_out_as_they_are() {
+    use plaa_avb::video::send::mjpeg_format_of;
+    let Some(folder) = std::env::var_os("PLAA_CAMERA_JPEGS") else {
+        return;
+    };
+    let mut paths: Vec<_> = std::fs::read_dir(folder)
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .filter(|path| path.extension().is_some_and(|extension| extension == "jpg"))
+        .collect();
+    paths.sort();
+    assert!(!paths.is_empty(), "no JPEGs");
+    let formats: Vec<_> = paths
+        .iter()
+        .map(|path| mjpeg_format_of(&std::fs::read(path).unwrap()))
+        .collect();
+    eprintln!("{} JPEGs: {:x?}", paths.len(), formats[0]);
+    assert!(
+        formats
+            .iter()
+            .all(|format| format.is_some() && *format == formats[0])
+    );
+}

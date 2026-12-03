@@ -283,6 +283,9 @@ settings-avb-video-input = Afișează videoclipul trimis aici
 settings-avb-video-input-note = Acest computer primește o intrare video în rețea. Când un controler conectează o cameră la ea, plaa afișează camera într-o fereastră, iar închiderea ferestrei o deconectează.
 settings-avb-wake = Deschide când se conectează un flux
 settings-avb-wake-note = Când un controler conectează un flux la acest computer în timp ce plaa este închis, plaa se deschide ca să-l redea: sunetul când „Trimite ce se redă” este activat, video când „Afișează videoclipul trimis aici” este activat.
+settings-avb-video-output = Trimite o cameră
+settings-avb-video-output-note = Acest computer primește o ieșire video în rețea. Cât timp un controler o conectează la un receptor, plaa trimite prin ea camera aleasă mai jos.
+settings-avb-camera = Camera trimisă
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Nu s-a putut folosi { $interface }: { $error }
 network-title = Audio în rețea
@@ -305,6 +308,7 @@ network-clock-grandmaster = Acest computer menține timpul rețelei, ca ceas pri
 network-clock-capable = Acest computer poate menține timpul rețelei, dacă se clasează primul (priority1 { $priority1 }, setat în { $config }).
 network-clock-never = Acest computer nu menține niciodată timpul rețelei (priority1 255, setat în { $config }).
 network-no-listeners = Niciun receptor din rețea nu poate reda sunetul plaa.
+network-no-video-listeners = Niciun receptor video din rețea nu poate afișa camera plaa.
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Redă pe { $listener }

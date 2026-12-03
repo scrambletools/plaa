@@ -275,6 +275,9 @@ settings-avb-video-input = Show video sent here
 settings-avb-video-input-note = This computer gets a video input on the network. When a controller connects a camera to it, plaa shows the camera in a window, and closing the window disconnects it.
 settings-avb-wake = Open when a stream is connected
 settings-avb-wake-note = When a controller connects a stream to this computer while plaa is closed, plaa opens to play it: sound while “Send what plays” is on, video while “Show video sent here” is on.
+settings-avb-video-output = Send a camera
+settings-avb-video-output-note = This computer gets a video output on the network. While a controller connects it to a listener, plaa sends the camera chosen below over it.
+settings-avb-camera = Camera to send
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Could not use { $interface }: { $error }
 network-title = Network Audio
@@ -297,6 +300,7 @@ network-clock-grandmaster = This computer keeps the network's time, as its grand
 network-clock-capable = This computer can keep the network's time, should it rank first (priority1 { $priority1 }, set in { $config }).
 network-clock-never = This computer never keeps the network's time (priority1 255, set in { $config }).
 network-no-listeners = No listener on the network can play plaa's sound.
+network-no-video-listeners = No video listener on the network can show plaa's camera.
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Play on { $listener }

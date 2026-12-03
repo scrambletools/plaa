@@ -286,6 +286,9 @@ settings-avb-video-input = Zobrazovat video odeslané sem
 settings-avb-video-input-note = Tento počítač získá v síti video vstup. Když k němu ovladač připojí kameru, plaa ji zobrazí v okně a zavřením okna se odpojí.
 settings-avb-wake = Otevřít při připojení streamu
 settings-avb-wake-note = Když ovladač připojí k tomuto počítači stream, zatímco je plaa zavřené, plaa se otevře a přehraje ho: zvuk, když je zapnuto „Odesílat přehrávaný zvuk“, video, když je zapnuto „Zobrazovat video odeslané sem“.
+settings-avb-video-output = Odesílat kameru
+settings-avb-video-output-note = Tento počítač získá v síti video výstup. Dokud ho ovladač připojuje k přijímači, plaa přes něj odesílá kameru vybranou níže.
+settings-avb-camera = Odesílaná kamera
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Rozhraní { $interface } se nepodařilo použít: { $error }
 network-title = Síťový zvuk
@@ -308,6 +311,7 @@ network-clock-grandmaster = Tento počítač udržuje čas sítě jako její hla
 network-clock-capable = Tento počítač může udržovat čas sítě, pokud bude v pořadí první (priority1 { $priority1 }, nastaveno v { $config }).
 network-clock-never = Tento počítač nikdy neudržuje čas sítě (priority1 255, nastaveno v { $config }).
 network-no-listeners = Žádný přijímač v síti nemůže přehrát zvuk z plaa.
+network-no-video-listeners = Žádný video přijímač v síti nedokáže zobrazit kameru z plaa.
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Přehrát na přijímači { $listener }

@@ -27,7 +27,7 @@ pub mod video;
 mod watch;
 
 #[cfg(target_os = "linux")]
-pub use daemon::{Wake, configure as configure_daemon, enable as enable_daemon};
+pub use daemon::{VideoOutput, Wake, configure as configure_daemon, enable as enable_daemon};
 
 use std::io;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -53,6 +53,10 @@ pub struct Config {
     /// own while not sending, so the video a controller connects its video
     /// input to can be shown.
     pub video_input: bool,
+    /// On Linux, follow avb-endpointd's video output on this computer's
+    /// entity, which plaa sends a camera on, and count the entity as
+    /// plaa's own while not sending.
+    pub video_output: bool,
 }
 
 /// A stream output or input of an entity on the network.
@@ -151,11 +155,15 @@ pub struct Snapshot {
     pub listen_blocked: Option<ListenBlocked>,
     /// The talkers' video streams plaa watches, and how each stands.
     pub watching: Vec<((EntityId, u16), WatchState)>,
+    /// This computer's video output, as avb-endpointd advertises it,
+    /// where plaa follows it: what plaa sends a camera on.
+    pub video_output: Option<video::send::Talker>,
 }
 
 /// plaa on one interface. Dropping it says goodbye to the network: the
 /// entity departs and its stream is withdrawn.
 pub struct Network {
+    interface: String,
     inputs: Sender<Input>,
     snapshot: Arc<Mutex<Snapshot>>,
     sound: Arc<Sound>,
@@ -174,6 +182,7 @@ impl Network {
         let snapshot = Arc::new(Mutex::new(Snapshot::default()));
         let sound = Arc::new(Sound::new());
         let stop = Arc::new(AtomicBool::new(false));
+        let interface = config.interface.clone();
         let (inputs, thread) = runtime::start(
             config,
             snapshot.clone(),
@@ -182,6 +191,7 @@ impl Network {
             Box::new(changed),
         )?;
         Ok(Self {
+            interface,
             inputs,
             snapshot,
             sound,
@@ -195,6 +205,20 @@ impl Network {
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .clone()
+    }
+
+    /// Sends the pictures handed to what it returns on this computer's
+    /// video output, as the snapshot says it, while a listener is ready
+    /// for it. Fails where raw Ethernet is out of reach.
+    pub fn send_video(&self) -> io::Result<video::send::Sending> {
+        let snapshot = self.snapshot.clone();
+        video::send::Sending::start(&self.interface, move || {
+            snapshot
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .video_output
+                .clone()
+        })
     }
 
     /// Binds a listener's input to a talker's output, in `format` or the

@@ -273,6 +273,9 @@ settings-avb-video-input = Hiển thị video gửi đến đây
 settings-avb-video-input-note = Máy tính này có một đầu vào video trên mạng. Khi một bộ điều khiển kết nối camera vào đó, plaa hiển thị camera trong một cửa sổ, và đóng cửa sổ sẽ ngắt kết nối.
 settings-avb-wake = Mở khi có luồng được kết nối
 settings-avb-wake-note = Khi một bộ điều khiển kết nối một luồng vào máy tính này lúc plaa đang đóng, plaa sẽ mở để phát: âm thanh khi “Gửi nội dung đang phát” được bật, video khi “Hiển thị video gửi đến đây” được bật.
+settings-avb-video-output = Gửi một camera
+settings-avb-video-output-note = Máy tính này có một đầu ra video trên mạng. Trong khi bộ điều khiển nối nó với một Listener, plaa gửi camera được chọn bên dưới qua đó.
+settings-avb-camera = Camera được gửi
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Không thể dùng { $interface }: { $error }
 network-title = Âm thanh qua mạng
@@ -295,6 +298,7 @@ network-clock-grandmaster = Máy tính này giữ thời gian của mạng, vớ
 network-clock-capable = Máy tính này có thể giữ thời gian của mạng, nếu xếp hạng đầu (priority1 { $priority1 }, đặt trong { $config }).
 network-clock-never = Máy tính này không bao giờ giữ thời gian của mạng (priority1 255, đặt trong { $config }).
 network-no-listeners = Không có Listener nào trên mạng có thể phát âm thanh của plaa.
+network-no-video-listeners = Không có Listener video nào trên mạng có thể hiển thị camera của plaa.
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Phát trên { $listener }

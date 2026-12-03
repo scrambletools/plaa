@@ -2,9 +2,11 @@
 //! what plaa plays, by name, each with one button: play there, where it
 //! takes plaa's stream as it is; stop, where it plays it; or, where it is
 //! in another format, a menu of the formats both share, to connect in.
-//! Under them, how the one chosen takes its stream. The talkers plaa
-//! listens to are the Connect menu's, and under them the talkers of
-//! video plaa can watch.
+//! Under them, how the one chosen takes its stream. On Linux, where plaa
+//! sends a camera, the video listeners that can show it follow, under a
+//! Video heading, each as the sound's. The talkers plaa listens to are
+//! the Connect menu's, and under them the talkers of video plaa can
+//! watch.
 
 use std::sync::Arc;
 
@@ -169,6 +171,31 @@ pub fn sheet<'a>(
                 }
                 None => {}
             }
+        }
+    }
+    // The camera plaa sends goes out on the entity's video output.
+    let video = own.and_then(|own| {
+        let output = own
+            .outputs
+            .iter()
+            .find(|output| plaa_avb::video_format(output.format).is_some())?;
+        Some(((own.id, output.index), output))
+    });
+    if let Some((plaa, output)) = video {
+        content = content.push(scramble_ui::aligned(
+            scramble_ui::styled(crate::fl!("connect-video"), Type::LabelLarge)
+                .style(style::on_surface_variant),
+        ));
+        let found = listeners(&snapshot, output);
+        if found.is_empty() {
+            content = content.push(note(crate::fl!("network-no-video-listeners")));
+        }
+        for listener in &found {
+            let picked = chosen == Some(listener.end);
+            content = content.push(row_for(listener, plaa, output.format, menu, picked));
+        }
+        if let Some(listener) = found.iter().find(|listener| chosen == Some(listener.end)) {
+            content = content.push(details(&snapshot, listener));
         }
     }
     if let Some(failure) = &snapshot.failure {

@@ -67,6 +67,11 @@ pub enum SettingsMessage {
     AvbTalker(bool),
     AvbVideoInput(bool),
     AvbWake(bool),
+    AvbVideoOutput(bool),
+    /// The camera to send, by its id.
+    AvbCamera(String),
+    /// The formats the camera to send was found to code.
+    CameraFormats(Vec<plaa_avb::StreamFormat>),
     /// The entity's name as typed, and Enter.
     OutsideControl(bool),
     /// The allowed agents are asked about again.
@@ -750,10 +755,51 @@ impl Plaa {
                 self.settings.avb_wake,
                 SettingsMessage::AvbWake,
             ));
+            content = content.push(switch_row(
+                crate::fl!("settings-avb-video-output"),
+                crate::fl!("settings-avb-video-output-note"),
+                self.settings.avb_video_output,
+                SettingsMessage::AvbVideoOutput,
+            ));
+            if self.settings.avb_video_output && !self.cameras.is_empty() {
+                content = content.push(self.sent_camera_row());
+            }
         }
         // The entity's name is its own: macOS's on a Mac, the computer's on
         // Linux, which controllers can change.
         content
+    }
+
+    /// The camera plaa sends: the one chosen, or the first there is.
+    fn sent_camera_row(&self) -> Element<'_, SettingsMessage> {
+        let names: Vec<String> = self
+            .cameras
+            .iter()
+            .map(|camera| camera.name.clone())
+            .collect();
+        let chosen = self
+            .settings
+            .avb_camera
+            .as_ref()
+            .and_then(|id| self.cameras.iter().find(|camera| &camera.id == id))
+            .or(self.cameras.first())
+            .map(|camera| camera.name.clone());
+        let cameras = self.cameras.clone();
+        let pick = dropdown::pick(names, chosen, move |name| {
+            let id = cameras
+                .iter()
+                .find(|camera| camera.name == name)
+                .map(|camera| camera.id.clone())
+                .unwrap_or_default();
+            SettingsMessage::AvbCamera(id)
+        })
+        .width(Fill);
+        column![
+            scramble_ui::styled(crate::fl!("settings-avb-camera"), Type::BodyLarge),
+            pick,
+        ]
+        .spacing(8)
+        .into()
     }
 
     /// The quality streams play in: as tall as the screen, the best, or
@@ -1502,13 +1548,28 @@ impl Plaa {
             }
             SettingsMessage::AvbVideoInput(on) => {
                 self.settings.avb_video_input = on;
-                self.offer_daemon(false);
+                self.offer_daemon(false, plaa_avb::VideoOutput::Keep);
                 self.save_settings();
                 return self.follow_watching();
             }
             SettingsMessage::AvbWake(on) => {
                 self.settings.avb_wake = on;
-                self.offer_daemon(true);
+                self.offer_daemon(true, plaa_avb::VideoOutput::Keep);
+            }
+            SettingsMessage::AvbVideoOutput(on) => {
+                self.settings.avb_video_output = on;
+                self.save_settings();
+                self.apply_avb();
+                return self.offer_camera();
+            }
+            SettingsMessage::AvbCamera(id) => {
+                self.settings.avb_camera = Some(id);
+                self.save_settings();
+                return self.offer_camera();
+            }
+            SettingsMessage::CameraFormats(formats) => {
+                self.camera_formats_found(formats);
+                return Task::none();
             }
             SettingsMessage::OutsideControl(on) => {
                 self.settings.outside_control = on;

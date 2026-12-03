@@ -275,6 +275,9 @@ settings-avb-video-input = Onyesha video inayotumwa hapa
 settings-avb-video-input-note = Kompyuta hii inapata ingizo la video kwenye mtandao. Kidhibiti kinapounganisha kamera nalo, plaa huonyesha kamera hiyo kwenye dirisha, na kufunga dirisha huikata.
 settings-avb-wake = Fungua mtiririko unapounganishwa
 settings-avb-wake-note = Kidhibiti kinapounganisha mtiririko kwenye kompyuta hii wakati plaa imefungwa, plaa hufunguka ili kuucheza: sauti wakati “Tuma kinachocheza” imewashwa, video wakati “Onyesha video inayotumwa hapa” imewashwa.
+settings-avb-video-output = Tuma kamera
+settings-avb-video-output-note = Kompyuta hii inapata tokeo la video kwenye mtandao. Wakati kidhibiti kinaliunganisha na Listener, plaa hutuma kupitia hilo kamera iliyochaguliwa hapa chini.
+settings-avb-camera = Kamera inayotumwa
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Haiwezi kutumia { $interface }: { $error }
 network-title = Sauti ya Mtandao
@@ -297,6 +300,7 @@ network-clock-grandmaster = Kompyuta hii hutunza saa ya mtandao, kama grandmaste
 network-clock-capable = Kompyuta hii inaweza kutunza saa ya mtandao, ikiwa itashika nafasi ya kwanza (priority1 { $priority1 }, imewekwa katika { $config }).
 network-clock-never = Kompyuta hii haitunzi kamwe saa ya mtandao (priority1 255, imewekwa katika { $config }).
 network-no-listeners = Hakuna listener kwenye mtandao inayoweza kucheza sauti ya plaa.
+network-no-video-listeners = Hakuna Listener ya video kwenye mtandao inayoweza kuonyesha kamera ya plaa.
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Cheza kwenye { $listener }

@@ -280,6 +280,9 @@ settings-avb-video-input = Εμφάνιση βίντεο που στέλνετα
 settings-avb-video-input-note = Αυτός ο υπολογιστής αποκτά μια είσοδο βίντεο στο δίκτυο. Όταν ένας ελεγκτής συνδέσει μια κάμερα σε αυτήν, το plaa δείχνει την κάμερα σε ένα παράθυρο, και το κλείσιμο του παραθύρου την αποσυνδέει.
 settings-avb-wake = Άνοιγμα όταν συνδέεται μια ροή
 settings-avb-wake-note = Όταν ένας ελεγκτής συνδέσει μια ροή σε αυτόν τον υπολογιστή ενώ το plaa είναι κλειστό, το plaa ανοίγει για να την αναπαράγει: τον ήχο όταν είναι ενεργό το «Αποστολή του ήχου αναπαραγωγής», το βίντεο όταν είναι ενεργό το «Εμφάνιση βίντεο που στέλνεται εδώ».
+settings-avb-video-output = Αποστολή κάμερας
+settings-avb-video-output-note = Αυτός ο υπολογιστής αποκτά μια έξοδο βίντεο στο δίκτυο. Όσο ένας ελεγκτής τη συνδέει με έναν δέκτη, το plaa στέλνει μέσω αυτής την κάμερα που επιλέγεται παρακάτω.
+settings-avb-camera = Κάμερα προς αποστολή
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Δεν ήταν δυνατή η χρήση της διεπαφής { $interface }: { $error }
 network-title = Ήχος δικτύου
@@ -302,6 +305,7 @@ network-clock-grandmaster = Αυτός ο υπολογιστής διατηρε�
 network-clock-capable = Αυτός ο υπολογιστής μπορεί να διατηρεί τον χρόνο του δικτύου, αν βρεθεί πρώτος στην κατάταξη (priority1 { $priority1 }, ορίζεται στο { $config }).
 network-clock-never = Αυτός ο υπολογιστής δεν διατηρεί ποτέ τον χρόνο του δικτύου (priority1 255, ορίζεται στο { $config }).
 network-no-listeners = Κανένας δέκτης στο δίκτυο δεν μπορεί να αναπαράγει τον ήχο του plaa.
+network-no-video-listeners = Κανένας δέκτης βίντεο στο δίκτυο δεν μπορεί να δείξει την κάμερα του plaa.
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Αναπαραγωγή στο { $listener }

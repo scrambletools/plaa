@@ -286,6 +286,9 @@ settings-avb-video-input = Показувати відео, надіслане �
 settings-avb-video-input-note = Цей комп’ютер отримує відеовхід у мережі. Коли контролер підключає до нього камеру, plaa показує її у вікні, а закриття вікна її відключає.
 settings-avb-wake = Відкривати під час підключення потоку
 settings-avb-wake-note = Коли контролер підключає потік до цього комп’ютера, поки plaa закрито, plaa відкривається й відтворює його: звук, коли ввімкнено «Надсилати те, що відтворюється», відео, коли ввімкнено «Показувати відео, надіслане сюди».
+settings-avb-video-output = Надсилати камеру
+settings-avb-video-output-note = Цей комп’ютер отримує відеовихід у мережі. Поки контролер під’єднує його до приймача, plaa надсилає через нього камеру, вибрану нижче.
+settings-avb-camera = Камера, що надсилається
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Не вдалося використати { $interface }: { $error }
 network-title = Мережеве аудіо
@@ -308,6 +311,7 @@ network-clock-grandmaster = Цей комп’ютер підтримує час
 network-clock-capable = Цей комп’ютер може підтримувати час мережі, якщо посяде перше місце (priority1 { $priority1 }, задано в { $config }).
 network-clock-never = Цей комп’ютер ніколи не підтримує час мережі (priority1 255, задано в { $config }).
 network-no-listeners = У мережі немає приймача, який може відтворити звук plaa.
+network-no-video-listeners = Жоден відеоприймач у мережі не може показати камеру plaa.
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Відтворити на пристрої { $listener }

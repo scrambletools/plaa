@@ -161,6 +161,13 @@ Download it from [plaa.run](https://plaa.run#download) or the
   plaa shows what comes in a window, as it watches under Connect.
   Closing the window disconnects the input, and the window closes when
   a controller disconnects it.
+- **Send a camera** (Linux, Settings' "Send a camera", off by default):
+  the computer's entity in avb-endpointd gets a video output offering
+  the formats the camera codes: H.264, and MJPEG where its JPEGs are
+  ones RFC 2435 carries as they are. While a controller connects the
+  output to a listener, plaa sends the camera's pictures untouched,
+  each timed the stream's transit time after it was taken and paced to
+  the daemon's reservation.
 - **Opened by the network** (Linux, Settings' "Open when a stream is
   connected", off by default): while plaa is closed, avb-endpointd
   starts it through D-Bus as a controller connects a stream to this

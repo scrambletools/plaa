@@ -280,6 +280,9 @@ settings-avb-video-input = Mostra el vídeo enviat aquí
 settings-avb-video-input-note = Aquest ordinador obté una entrada de vídeo a la xarxa. Quan un controlador hi connecta una càmera, el plaa la mostra en una finestra, i en tancar la finestra es desconnecta.
 settings-avb-wake = Obre quan es connecta un flux
 settings-avb-wake-note = Quan un controlador connecta un flux a aquest ordinador amb el plaa tancat, el plaa s'obre per reproduir-lo: el so si «Envia el que es reprodueix» està activat, i el vídeo si «Mostra el vídeo enviat aquí» està activat.
+settings-avb-video-output = Envia una càmera
+settings-avb-video-output-note = Aquest ordinador obté una sortida de vídeo a la xarxa. Mentre un controlador la connecta a un receptor, plaa hi envia la càmera triada a sota.
+settings-avb-camera = Càmera que s'envia
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = No s'ha pogut utilitzar { $interface }: { $error }
 network-title = Àudio en xarxa
@@ -302,6 +305,7 @@ network-clock-grandmaster = Aquest ordinador manté l'hora de la xarxa, com el s
 network-clock-capable = Aquest ordinador pot mantenir l'hora de la xarxa, si queda en primer lloc (priority1 { $priority1 }, definit a { $config }).
 network-clock-never = Aquest ordinador no manté mai l'hora de la xarxa (priority1 255, definit a { $config }).
 network-no-listeners = Cap receptor de la xarxa no pot reproduir el so del plaa.
+network-no-video-listeners = Cap receptor de vídeo de la xarxa no pot mostrar la càmera de plaa.
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Reprodueix a { $listener }

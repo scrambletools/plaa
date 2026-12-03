@@ -136,6 +136,7 @@ fn main() {
             interface: interface.clone(),
             talker: false,
             video_input: false,
+            video_output: false,
         },
         || {},
     )

@@ -57,4 +57,4 @@ atdecc = { git = "https://github.com/scrambletools/avb", rev = "9442fb1462ae3408
 avb-mrp = { git = "https://github.com/scrambletools/avb", rev = "9442fb1462ae34085630cc225e3f0f9cd826ca38" }
 avb-net = { git = "https://github.com/scrambletools/avb", rev = "9442fb1462ae34085630cc225e3f0f9cd826ca38" }
 avb-stream = { git = "https://github.com/scrambletools/avb", rev = "9442fb1462ae34085630cc225e3f0f9cd826ca38" }
-avb-endpointd = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "48f3d5f493f951224e2efebbcae61047a7f5fb11" }
+avb-endpointd = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "4845b857b7ba1f75732f90ced29504c1e968fca4" }

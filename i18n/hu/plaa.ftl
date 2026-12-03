@@ -274,6 +274,9 @@ settings-avb-video-input = Ide küldött videó megjelenítése
 settings-avb-video-input-note = Ez a számítógép videóbemenetet kap a hálózaton. Ha egy vezérlő kamerát csatlakoztat hozzá, a plaa ablakban megjeleníti a kamerát, az ablak bezárása pedig bontja a kapcsolatot.
 settings-avb-wake = Megnyitás adatfolyam csatlakoztatásakor
 settings-avb-wake-note = Ha egy vezérlő adatfolyamot csatlakoztat ehhez a számítógéphez, miközben a plaa be van zárva, a plaa megnyílik és lejátssza: a hangot, ha a(z) „Lejátszott hang küldése” be van kapcsolva, a videót, ha a(z) „Ide küldött videó megjelenítése” be van kapcsolva.
+settings-avb-video-output = Kamera küldése
+settings-avb-video-output-note = Ez a számítógép videokimenetet kap a hálózaton. Amíg egy vezérlő egy vevőhöz kapcsolja, a plaa ezen keresztül küldi az alább kiválasztott kamerát.
+settings-avb-camera = Küldött kamera
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = A(z) { $interface } csatoló nem használható: { $error }
 network-title = Hálózati hang
@@ -296,6 +299,7 @@ network-clock-grandmaster = Ez a számítógép tartja a hálózat idejét, anna
 network-clock-capable = Ez a számítógép tarthatja a hálózat idejét, ha az első helyre kerül (priority1 { $priority1 }, beállítva itt: { $config }).
 network-clock-never = Ez a számítógép soha nem tartja a hálózat idejét (priority1 255, beállítva itt: { $config }).
 network-no-listeners = A hálózaton egyetlen vevő sem tudja lejátszani a plaa hangját.
+network-no-video-listeners = A hálózaton egyetlen videovevő sem tudja megjeleníteni a plaa kameráját.
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Lejátszás itt: { $listener }

@@ -274,6 +274,9 @@ settings-avb-video-input = Tunjukkan video yang dihantar ke sini
 settings-avb-video-input-note = Komputer ini mendapat input video pada rangkaian. Apabila controller menyambungkan kamera kepadanya, plaa menunjukkan kamera itu dalam tetingkap, dan menutup tetingkap memutuskan sambungannya.
 settings-avb-wake = Buka apabila strim disambungkan
 settings-avb-wake-note = Apabila controller menyambungkan strim kepada komputer ini semasa plaa ditutup, plaa dibuka untuk memainkannya: bunyi apabila “Hantar apa yang dimainkan” dihidupkan, video apabila “Tunjukkan video yang dihantar ke sini” dihidupkan.
+settings-avb-video-output = Hantar kamera
+settings-avb-video-output-note = Komputer ini mendapat output video pada rangkaian. Selagi pengawal menyambungkannya kepada listener, plaa menghantar kamera yang dipilih di bawah melaluinya.
+settings-avb-camera = Kamera yang dihantar
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Tidak dapat menggunakan { $interface }: { $error }
 network-title = Audio Rangkaian
@@ -296,6 +299,7 @@ network-clock-grandmaster = Komputer ini menjaga masa rangkaian, sebagai grandma
 network-clock-capable = Komputer ini boleh menjaga masa rangkaian, jika ia berada di kedudukan pertama (priority1 { $priority1 }, ditetapkan dalam { $config }).
 network-clock-never = Komputer ini tidak pernah menjaga masa rangkaian (priority1 255, ditetapkan dalam { $config }).
 network-no-listeners = Tiada listener pada rangkaian yang dapat memainkan bunyi plaa.
+network-no-video-listeners = Tiada listener video pada rangkaian yang boleh memaparkan kamera plaa.
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Main pada { $listener }

@@ -26,6 +26,16 @@
   plaa opens no window of its own, shows the stream and quits once it
   is closed, or after 30 s with nothing to show. It needs avb-endpointd
   with the `wake` setting.
+- On Linux, Settings' "Send a camera", off by default, with a camera
+  to choose, gives the computer's entity in avb-endpointd a video
+  output offering what the camera codes, H.264 first, then MJPEG at
+  each size where its JPEGs carry JPEG's suggested Huffman tables. While
+  a controller connects the output to a listener, plaa opens the camera
+  in the chosen format and sends its pictures as they come, untouched,
+  in IEEE 1722 compressed video frames on the stream the daemon
+  advertises, presented the stream's transit time after each was taken
+  and paced to the reservation the daemon's status gives. It needs
+  avb-endpointd with the `video-output` feature.
 
 ### Changed
 

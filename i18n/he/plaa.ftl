@@ -283,6 +283,9 @@ settings-avb-video-input = הצגת וידאו שנשלח לכאן
 settings-avb-video-input-note = המחשב הזה מקבל כניסת וידאו ברשת. כשבקר מחבר אליה מצלמה, plaa מציג את המצלמה בחלון, וסגירת החלון מנתקת אותה.
 settings-avb-wake = פתיחה כשזרם מחובר
 settings-avb-wake-note = כשבקר מחבר זרם למחשב הזה בזמן ש-plaa סגור, plaa נפתח כדי לנגן אותו: צליל כש"שליחת מה שמתנגן" מופעל, ווידאו כש"הצגת וידאו שנשלח לכאן" מופעל.
+settings-avb-video-output = שליחת מצלמה
+settings-avb-video-output-note = המחשב הזה מקבל יציאת וידאו ברשת. כל עוד בקר מחבר אותה למאזין, plaa שולח דרכה את המצלמה שנבחרה למטה.
+settings-avb-camera = המצלמה הנשלחת
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = לא ניתן להשתמש ב-{ $interface }: { $error }
 network-title = שמע ברשת
@@ -305,6 +308,7 @@ network-clock-grandmaster = המחשב הזה שומר על זמן הרשת, ב�
 network-clock-capable = המחשב הזה יכול לשמור על זמן הרשת, אם ידורג ראשון (priority1 { $priority1 }, מוגדר בקובץ { $config }).
 network-clock-never = המחשב הזה אף פעם לא שומר על זמן הרשת (priority1 255, מוגדר בקובץ { $config }).
 network-no-listeners = אין ברשת מאזין שיכול לנגן את הצליל של plaa.
+network-no-video-listeners = אף מאזין וידאו ברשת לא יכול להציג את המצלמה של plaa.
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = ניגון ב-{ $listener }

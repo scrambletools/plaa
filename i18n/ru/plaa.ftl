@@ -286,6 +286,9 @@ settings-avb-video-input = Показывать видео, отправленн
 settings-avb-video-input-note = Этот компьютер получает видеовход в сети. Когда контроллер подключает к нему камеру, plaa показывает её в окне, а закрытие окна отключает её.
 settings-avb-wake = Открывать при подключении потока
 settings-avb-wake-note = Когда контроллер подключает поток к этому компьютеру, пока plaa закрыт, plaa открывается и воспроизводит его: звук, когда включено «Отправлять воспроизводимый звук», видео, когда включено «Показывать видео, отправленное сюда».
+settings-avb-video-output = Отправлять камеру
+settings-avb-video-output-note = Этот компьютер получает видеовыход в сети. Пока контроллер подключает его к приёмнику, plaa отправляет через него камеру, выбранную ниже.
+settings-avb-camera = Отправляемая камера
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Не удалось использовать { $interface }: { $error }
 network-title = Сетевое аудио
@@ -308,6 +311,7 @@ network-clock-grandmaster = Этот компьютер поддерживает
 network-clock-capable = Этот компьютер может поддерживать время сети, если окажется первым по рангу (priority1 { $priority1 }, задано в { $config }).
 network-clock-never = Этот компьютер никогда не поддерживает время сети (priority1 255, задано в { $config }).
 network-no-listeners = В сети нет приёмников, которые могут воспроизвести звук plaa.
+network-no-video-listeners = Ни один видеоприёмник в сети не может показать камеру plaa.
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Воспроизвести на приёмнике { $listener }

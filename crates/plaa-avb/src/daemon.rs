@@ -15,14 +15,15 @@ use std::time::{Duration, Instant};
 use atdecc::controller::Controller;
 use atdecc::{EntityId, MacAddress};
 use avb_endpointd::config::{self, Direction};
-use avb_endpointd::status::{self, Blocked, DaemonStatus, EndpointStatus, Setup};
+use avb_endpointd::status::{self, Blocked, DaemonStatus, EndpointStatus, Setup, TalkerStatus};
 use avb_endpointd::unit::{self, UnitState};
 use avb_stream::audio::{SharedBuffer, Sink, Source};
 use cpal::traits::{DeviceTrait, HostTrait};
 
 use crate::feed::{Feed, bound_input};
 use crate::sound::{CHANNELS, Sound};
-use crate::{Clock, ListenBlocked, Ptp, TalkerState};
+use crate::video::send::Talker;
+use crate::{Clock, ListenBlocked, Ptp, StreamFormat, TalkerState};
 
 /// How often it reads the daemon's status, and looks for its devices
 /// while they are not open.
@@ -88,14 +89,28 @@ pub enum Wake {
     Off,
 }
 
+/// The video output plaa asks avb-endpointd to give this computer's
+/// entity, for plaa to send a camera on.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum VideoOutput {
+    /// What the daemon's settings say already.
+    Keep,
+    /// One offering these formats, the first current: those the camera
+    /// sends as it codes them.
+    Offer(Vec<StreamFormat>),
+    /// None.
+    Off,
+}
+
 /// Changes the default entity avb-endpointd runs on `interface`, as
 /// plaa's settings ask: a video input, where `video_input` and it has
-/// none, and what it opens as a stream is connected to an input. Done
-/// once the daemon says it runs, on a thread of its own, as it may be
-/// starting, in one edit of its settings. What the daemon does not know
-/// is left out: an older one would take a video input for one of sound.
-pub fn configure(interface: &str, video_input: bool, wake: Wake) {
-    if !video_input && wake == Wake::Keep {
+/// none, what it opens as a stream is connected to an input, and its video
+/// output. Done once the daemon says it runs, on a thread of its own, as
+/// it may be starting, in one edit of its settings. What the daemon does
+/// not know is left out: an older one would take a video input or output
+/// for one of sound.
+pub fn configure(interface: &str, video_input: bool, wake: Wake, video_output: VideoOutput) {
+    if !video_input && wake == Wake::Keep && video_output == VideoOutput::Keep {
         return;
     }
     let interface = interface.to_owned();
@@ -112,7 +127,13 @@ pub fn configure(interface: &str, video_input: bool, wake: Wake) {
                 Wake::Open(name) => Some(Some(name)),
                 Wake::Off => Some(None),
             };
-            if !video_input && wake.is_none() {
+            let video_output = match video_output {
+                VideoOutput::Keep => None,
+                _ if !knows(&status, "video-output") => None,
+                VideoOutput::Offer(formats) => Some(Some(formats)),
+                VideoOutput::Off => Some(None),
+            };
+            if !video_input && wake.is_none() && video_output.is_none() {
                 eprintln!(
                     "plaa: avb-endpointd on {interface} is too old for plaa's settings; update it"
                 );
@@ -128,6 +149,9 @@ pub fn configure(interface: &str, video_input: bool, wake: Wake) {
                 }
                 if let Some(wake) = &wake {
                     entity.set_wake(wake.as_deref());
+                }
+                if let Some(formats) = &video_output {
+                    entity.set_video_output(formats.as_deref());
                 }
             });
             if let Err(error) = edited {
@@ -158,6 +182,76 @@ fn running(interface: &str) -> Option<DaemonStatus> {
 fn knows(status: &DaemonStatus, feature: &str) -> bool {
     status.features.iter().any(|known| known == feature)
         || (feature == "video" && !status.version.is_empty())
+}
+
+/// The default entity's video output on `interface`, as the daemon
+/// says it, read again each second: what plaa sends a camera on.
+pub(crate) struct VideoOutputWatch {
+    interface: String,
+    /// The interface's address, its frames' source.
+    mac: MacAddress,
+    talker: Option<Talker>,
+    looked: Option<Instant>,
+}
+
+impl VideoOutputWatch {
+    pub(crate) fn new(interface: &str, mac: MacAddress) -> Self {
+        Self {
+            interface: interface.to_owned(),
+            mac,
+            talker: None,
+            looked: None,
+        }
+    }
+
+    pub(crate) fn turn(&mut self) {
+        if self.looked.is_some_and(|looked| looked.elapsed() < LOOK) {
+            return;
+        }
+        self.looked = Some(Instant::now());
+        self.talker =
+            status::read(&self.interface).and_then(|status| video_talker(&status, self.mac));
+    }
+
+    pub(crate) fn talker(&self) -> Option<Talker> {
+        self.talker.clone()
+    }
+}
+
+/// The default entity's video output in `status`, while the daemon
+/// advertises its stream: none before MAAP gives it an address.
+fn video_talker(status: &DaemonStatus, mac: MacAddress) -> Option<Talker> {
+    let entity = status
+        .endpoints
+        .iter()
+        .find(|entity| entity.default && !entity.held)?;
+    let talker = entity
+        .streams
+        .iter()
+        .filter(|stream| stream.direction == Direction::Out && stream.video)
+        .find_map(|stream| stream.talker.as_ref())?;
+    talker_of(talker, mac)
+}
+
+/// A video output's stream as the daemon says it, read.
+fn talker_of(talker: &TalkerStatus, mac: MacAddress) -> Option<Talker> {
+    let hex = |text: &str| u64::from_str_radix(text.trim_start_matches("0x"), 16).ok();
+    Some(Talker {
+        stream_id: hex(&talker.stream_id)?,
+        destination: talker.destination.parse().ok()?,
+        source: mac,
+        vlan: talker.vlan,
+        pcp: talker.pcp,
+        interval: match talker.class.as_str() {
+            "A" => Duration::from_micros(125),
+            _ => Duration::from_micros(250),
+        },
+        max_frame_size: talker.max_frame_size,
+        interval_frames: talker.interval_frames.max(1),
+        transit: Duration::from_nanos(u64::from(talker.transit_ns)),
+        format: StreamFormat(hex(&talker.format)?),
+        listeners: usize::from(talker.ready),
+    })
 }
 
 /// A device's name as audio programs show it, by PipeWire's node name,

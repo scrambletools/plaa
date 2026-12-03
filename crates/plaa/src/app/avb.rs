@@ -23,6 +23,7 @@ impl Plaa {
     pub(crate) fn apply_avb(&mut self) {
         // The old one says goodbye before the new one says hello.
         self.stop_feeding();
+        self.video_sending = None;
         self.avb = None;
         self.avb_error = None;
         self.avb_snapshot = Arc::new(Snapshot::default());
@@ -38,7 +39,7 @@ impl Plaa {
         if let (Some(interface), true) = (&self.settings.avb_interface, self.settings.avb_talker) {
             plaa_avb::enable_daemon(interface);
         }
-        self.offer_daemon(false);
+        self.offer_daemon(false, plaa_avb::VideoOutput::Keep);
         let Some(interface) = self.settings.avb_interface.clone() else {
             return;
         };
@@ -46,6 +47,7 @@ impl Plaa {
             interface: interface.clone(),
             talker: self.settings.avb_talker,
             video_input: self.settings.avb_video_input,
+            video_output: self.settings.avb_video_output,
         };
         match Network::start(config, || crate::post(External::Avb)) {
             Ok(network) => self.avb = Some(network),
@@ -61,13 +63,15 @@ impl Plaa {
     }
 
     /// Asks avb-endpointd, which runs this computer's entity, for what
-    /// Settings turn on, on Linux: a video input, and opening plaa when a
+    /// Settings turn on, on Linux: a video input, opening plaa when a
     /// controller connects a stream to the entity while plaa is closed,
-    /// by plaa's name on the bus. The daemon starts too, as sending starts
-    /// it. Turned off, the video input stays, as other apps may take video
-    /// through it; the daemon stops opening plaa only as that switch turns
-    /// off (`wake_changed`), as another app may have asked for its own.
-    pub(crate) fn offer_daemon(&self, wake_changed: bool) {
+    /// by plaa's name on the bus, and the video output plaa sends a camera
+    /// on, as `video_output` says. The daemon starts too, as sending
+    /// starts it. Turned off, the video input stays, as other apps may
+    /// take video through it; the daemon stops opening plaa only as that
+    /// switch turns off (`wake_changed`), as another app may have asked
+    /// for its own.
+    pub(crate) fn offer_daemon(&self, wake_changed: bool, video_output: plaa_avb::VideoOutput) {
         #[cfg(target_os = "linux")]
         if let Some(interface) = &self.settings.avb_interface {
             let wake = match (self.settings.avb_wake, wake_changed) {
@@ -75,13 +79,21 @@ impl Plaa {
                 (false, true) => plaa_avb::Wake::Off,
                 (false, false) => plaa_avb::Wake::Keep,
             };
-            if self.settings.avb_video_input || self.settings.avb_wake {
+            if self.settings.avb_video_input
+                || self.settings.avb_wake
+                || self.settings.avb_video_output
+            {
                 plaa_avb::enable_daemon(interface);
             }
-            plaa_avb::configure_daemon(interface, self.settings.avb_video_input, wake);
+            plaa_avb::configure_daemon(
+                interface,
+                self.settings.avb_video_input,
+                wake,
+                video_output,
+            );
         }
         #[cfg(not(target_os = "linux"))]
-        let _ = wake_changed;
+        let _ = (wake_changed, video_output);
     }
 
     /// The network changed: the windows show it anew.

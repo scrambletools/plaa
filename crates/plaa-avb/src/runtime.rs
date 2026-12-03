@@ -25,7 +25,7 @@ use avb_net::Socket;
 use avb_stream::reservation;
 
 #[cfg(target_os = "linux")]
-use crate::daemon::Daemon;
+use crate::daemon::{Daemon, VideoOutputWatch};
 #[cfg(target_os = "macos")]
 use crate::host::Host;
 use crate::sound::Sound;
@@ -228,9 +228,12 @@ pub(crate) fn start(
         #[cfg(target_os = "linux")]
         daemon: None,
         #[cfg(target_os = "linux")]
-        video_entity: config
-            .video_input
+        video_entity: (config.video_input || config.video_output)
             .then(|| avb_endpointd::entity_id(mac, avb_endpointd::config::DEFAULT_INSTANCE)),
+        #[cfg(target_os = "linux")]
+        video_output: config
+            .video_output
+            .then(|| VideoOutputWatch::new(&config.interface, mac)),
         #[cfg(target_os = "macos")]
         interface: config.interface.clone(),
         #[cfg(target_os = "macos")]
@@ -306,6 +309,9 @@ struct Runtime {
     /// sent to it is shown.
     #[cfg(target_os = "linux")]
     video_entity: Option<EntityId>,
+    /// That entity's video output, which plaa sends a camera on.
+    #[cfg(target_os = "linux")]
+    video_output: Option<VideoOutputWatch>,
     #[cfg(target_os = "macos")]
     interface: String,
     /// The controller's, to start it again once the framework opens.
@@ -644,9 +650,14 @@ impl Runtime {
         self.refresh(now, since);
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         let talker_before = (self.talker_state(), self.ptp(), self.listen_blocked());
+        let output_before = self.video_output();
         #[cfg(target_os = "linux")]
         if let Some(daemon) = &mut self.daemon {
             daemon.turn(&self.controller);
+        }
+        #[cfg(target_os = "linux")]
+        if let Some(output) = &mut self.video_output {
+            output.turn();
         }
         #[cfg(target_os = "macos")]
         if let Some(host) = &mut self.host {
@@ -669,6 +680,7 @@ impl Runtime {
         {
             changed |= (self.talker_state(), self.ptp(), self.listen_blocked()) != talker_before;
         }
+        changed |= self.video_output() != output_before;
         if changed {
             self.publish();
         }
@@ -902,6 +914,21 @@ impl Runtime {
         own
     }
 
+    /// This computer's video output, as avb-endpointd says it, where
+    /// plaa follows it.
+    fn video_output(&self) -> Option<crate::video::send::Talker> {
+        #[cfg(target_os = "linux")]
+        {
+            self.video_output
+                .as_ref()
+                .and_then(VideoOutputWatch::talker)
+        }
+        #[cfg(not(target_os = "linux"))]
+        {
+            None
+        }
+    }
+
     /// Lays out what the controller read for the app, and tells it.
     fn publish(&mut self) {
         let own = self.own_entity();
@@ -938,6 +965,7 @@ impl Runtime {
             ptp: self.ptp(),
             listen_blocked: self.listen_blocked(),
             watching: self.watching(),
+            video_output: self.video_output(),
         };
         let mut shared = self.snapshot.lock().unwrap_or_else(PoisonError::into_inner);
         if *shared != snapshot {

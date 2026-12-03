@@ -35,6 +35,7 @@ mod edits;
 mod export;
 mod recording;
 pub(crate) mod tools;
+mod video_send;
 
 /// plaa's id, reversed domain style: its desktop entry on Linux, and how
 /// it names itself to the system's services everywhere.
@@ -114,7 +115,7 @@ pub struct Plaa {
     /// as when last looked at.
     offers: Vec<crate::recorder::Offered>,
     /// The cameras, as when last looked at.
-    cameras: Vec<plaa_media::capture::Camera>,
+    pub(crate) cameras: Vec<plaa_media::capture::Camera>,
     /// plaa on the AVB network, while Settings name an interface.
     avb: Option<plaa_avb::Network>,
     /// Why it could not start there.
@@ -139,6 +140,9 @@ pub struct Plaa {
     /// The talker this computer's video input was last seen connected
     /// to, whose video a window shows.
     video_followed: Option<(plaa_avb::EntityId, u16)>,
+    /// The camera plaa sends on this computer's video output, while a
+    /// listener takes it.
+    video_sending: Option<video_send::VideoSending>,
     /// The wired interfaces, as when Settings last opened.
     pub(crate) avb_interfaces: Vec<plaa_avb::Interface>,
     /// What is kept awake while something plays, and the hold on it when
@@ -416,6 +420,7 @@ impl Plaa {
             connect_window: None,
             listen_paused: HashSet::new(),
             video_followed: None,
+            video_sending: None,
             avb_interfaces: Vec::new(),
             awake: None,
             media_window: None,
@@ -1367,6 +1372,7 @@ impl Plaa {
             }
             Message::External(External::Avb) => {
                 self.avb_changed();
+                self.follow_sending();
                 let listening = self.follow_listening();
                 Task::batch([listening, self.follow_watching()])
             }
@@ -1828,6 +1834,10 @@ impl Plaa {
             }
             Action::Settings => {
                 self.avb_interfaces = plaa_avb::interfaces();
+                // The cameras plaa can send, on Linux alone so far.
+                if cfg!(target_os = "linux") {
+                    self.cameras = plaa_media::capture::cameras();
+                }
                 self.yt_dlp_found = plaa_media::web::program().is_some();
                 if let Some(window) = self.windows.get_mut(&id) {
                     window.settings_open = true;

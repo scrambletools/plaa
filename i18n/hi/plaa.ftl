@@ -274,6 +274,9 @@ settings-avb-video-input = यहाँ भेजा गया वीडिय�
 settings-avb-video-input-note = इस कंप्यूटर को नेटवर्क पर एक वीडियो इनपुट मिलता है। जब कोई कंट्रोलर इससे कोई कैमरा कनेक्ट करता है, तो plaa उस कैमरे को एक विंडो में दिखाता है, और विंडो बंद करने पर कनेक्शन हट जाता है।
 settings-avb-wake = स्ट्रीम कनेक्ट होने पर खोलें
 settings-avb-wake-note = plaa बंद होने पर जब कोई कंट्रोलर इस कंप्यूटर से कोई स्ट्रीम कनेक्ट करता है, तो plaa उसे चलाने के लिए खुलता है: “जो चल रहा है, उसे भेजें” चालू होने पर ध्वनि, और “यहाँ भेजा गया वीडियो दिखाएँ” चालू होने पर वीडियो।
+settings-avb-video-output = कैमरा भेजें
+settings-avb-video-output-note = इस कंप्यूटर को नेटवर्क पर एक वीडियो आउटपुट मिलता है। जब तक कोई कंट्रोलर इसे किसी Listener से जोड़े रखता है, plaa इसके ज़रिए नीचे चुना गया कैमरा भेजता है।
+settings-avb-camera = भेजा जाने वाला कैमरा
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface } इस्तेमाल नहीं किया जा सका: { $error }
 network-title = नेटवर्क ऑडियो
@@ -296,6 +299,7 @@ network-clock-grandmaster = यह कंप्यूटर नेटवर्�
 network-clock-capable = यह कंप्यूटर नेटवर्क का समय रख सकता है, अगर यह पहले स्थान पर आए (priority1 { $priority1 }, { $config } में सेट)।
 network-clock-never = यह कंप्यूटर कभी भी नेटवर्क का समय नहीं रखता (priority1 255, { $config } में सेट)।
 network-no-listeners = नेटवर्क पर कोई भी Listener plaa की ध्वनि नहीं चला सकता।
+network-no-video-listeners = नेटवर्क पर कोई वीडियो Listener plaa का कैमरा नहीं दिखा सकता।
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = { $listener } पर चलाएँ

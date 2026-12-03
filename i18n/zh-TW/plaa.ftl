@@ -272,6 +272,9 @@ settings-avb-video-input = 顯示傳送到這裡的影片
 settings-avb-video-input-note = 這台電腦會在網路上取得一個影片輸入。控制器將相機連接到它時，plaa 會在視窗中顯示該相機，關閉視窗即中斷連線。
 settings-avb-wake = 連接串流時開啟
 settings-avb-wake-note = plaa 關閉時，如果控制器將串流連接到這台電腦，plaa 會開啟並播放：「傳送正在播放的內容」開啟時播放聲音，「顯示傳送到這裡的影片」開啟時播放影片。
+settings-avb-video-output = 傳送攝影機
+settings-avb-video-output-note = 這台電腦會在網路上取得一個視訊輸出。只要控制器將它連接到接收端，plaa 就會透過它傳送下方選擇的攝影機。
+settings-avb-camera = 要傳送的攝影機
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = 無法使用 { $interface }：{ $error }
 network-title = 網路音訊
@@ -294,6 +297,7 @@ network-clock-grandmaster = 這台電腦作為網路的主時鐘，維持網路�
 network-clock-capable = 這台電腦在排名第一時可以維持網路時間（priority1 { $priority1 }，於 { $config } 中設定）。
 network-clock-never = 這台電腦從不維持網路時間（priority1 255，於 { $config } 中設定）。
 network-no-listeners = 網路上沒有能播放 plaa 聲音的接收端。
+network-no-video-listeners = 網路上沒有能顯示 plaa 攝影機的視訊接收端。
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }：{ $stream }
 network-play-on = 在 { $listener } 上播放

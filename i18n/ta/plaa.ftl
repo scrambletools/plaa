@@ -281,6 +281,9 @@ settings-avb-video-input = இங்கே அனுப்பப்படும�
 settings-avb-video-input-note = இந்தக் கணினிக்கு நெட்வொர்க்கில் ஒரு வீடியோ உள்ளீடு கிடைக்கிறது. ஒரு controller அதனுடன் ஒரு கேமராவை இணைக்கும்போது, plaa அந்தக் கேமராவை ஒரு சாளரத்தில் காட்டும்; சாளரத்தை மூடினால் இணைப்பு துண்டிக்கப்படும்.
 settings-avb-wake = ஸ்ட்ரீம் இணைக்கப்படும்போது திற
 settings-avb-wake-note = plaa மூடியிருக்கும்போது ஒரு controller இந்தக் கணினியுடன் ஒரு ஸ்ட்ரீமை இணைத்தால், அதை இயக்க plaa திறக்கும்: “இயங்குவதை அனுப்பு” இயக்கத்தில் இருந்தால் ஒலி, “இங்கே அனுப்பப்படும் வீடியோவைக் காட்டு” இயக்கத்தில் இருந்தால் வீடியோ.
+settings-avb-video-output = கேமராவை அனுப்பு
+settings-avb-video-output-note = இந்தக் கணினிக்கு நெட்வொர்க்கில் ஒரு வீடியோ வெளியீடு கிடைக்கிறது. ஒரு கட்டுப்படுத்தி அதை ஒரு Listener உடன் இணைத்திருக்கும் வரை, கீழே தேர்ந்தெடுத்த கேமராவை plaa அதன் வழியாக அனுப்பும்.
+settings-avb-camera = அனுப்பப்படும் கேமரா
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface }-ஐப் பயன்படுத்த முடியவில்லை: { $error }
 network-title = நெட்வொர்க் ஆடியோ
@@ -303,6 +306,7 @@ network-clock-grandmaster = இந்தக் கணினி, நெட்வ�
 network-clock-capable = இந்தக் கணினி முதலிடம் பெற்றால், நெட்வொர்க்கின் நேரத்தைப் பராமரிக்க முடியும் (priority1 { $priority1 }, { $config } கோப்பில் அமைக்கப்பட்டது).
 network-clock-never = இந்தக் கணினி ஒருபோதும் நெட்வொர்க்கின் நேரத்தைப் பராமரிக்காது (priority1 255, { $config } கோப்பில் அமைக்கப்பட்டது).
 network-no-listeners = நெட்வொர்க்கில் உள்ள எந்த Listener-ஆலும் plaa-வின் ஒலியை இயக்க முடியாது.
+network-no-video-listeners = நெட்வொர்க்கில் உள்ள எந்த வீடியோ Listener-ஆலும் plaa-வின் கேமராவைக் காட்ட முடியாது.
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = { $listener }-இல் இயக்கு

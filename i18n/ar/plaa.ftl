@@ -292,6 +292,9 @@ settings-avb-video-input = عرض الفيديو المُرسَل إلى هنا
 settings-avb-video-input-note = يحصل هذا الكمبيوتر على مدخل فيديو على الشبكة. عندما توصل وحدة تحكم كاميرا به، يعرض plaa الكاميرا في نافذة، وإغلاق النافذة يقطع الاتصال.
 settings-avb-wake = الفتح عند توصيل تدفق
 settings-avb-wake-note = عندما توصل وحدة تحكم تدفقًا بهذا الكمبيوتر وplaa مغلق، يُفتح plaa لتشغيله: الصوت عندما يكون “إرسال ما يُشغَّل” مفعّلًا، والفيديو عندما يكون “عرض الفيديو المُرسَل إلى هنا” مفعّلًا.
+settings-avb-video-output = إرسال كاميرا
+settings-avb-video-output-note = يحصل هذا الحاسوب على مخرج فيديو على الشبكة. ما دامت وحدة تحكم توصله بمستقبِل، يرسل plaa عبره الكاميرا المختارة أدناه.
+settings-avb-camera = الكاميرا المرسَلة
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = تعذّر استخدام { $interface }: { $error }
 network-title = الصوت عبر الشبكة
@@ -314,6 +317,7 @@ network-clock-grandmaster = يحافظ هذا الكمبيوتر على وقت �
 network-clock-capable = يمكن لهذا الكمبيوتر أن يحافظ على وقت الشبكة، إن جاء في المرتبة الأولى (priority1 { $priority1 }، المحدد في { $config }).
 network-clock-never = لا يحافظ هذا الكمبيوتر على وقت الشبكة أبدًا (priority1 255، المحدد في { $config }).
 network-no-listeners = لا يوجد على الشبكة مستقبِل يمكنه تشغيل صوت plaa.
+network-no-video-listeners = لا يوجد مستقبِل فيديو على الشبكة يمكنه عرض كاميرا plaa.
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = تشغيل على { $listener }

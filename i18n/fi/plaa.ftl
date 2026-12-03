@@ -281,6 +281,9 @@ settings-avb-video-input = Näytä tänne lähetetty video
 settings-avb-video-input-note = Tämä tietokone saa verkossa videotulon. Kun ohjain yhdistää siihen kameran, plaa näyttää kameran ikkunassa, ja ikkunan sulkeminen katkaisee yhteyden.
 settings-avb-wake = Avaa, kun virta yhdistetään
 settings-avb-wake-note = Kun ohjain yhdistää virran tähän tietokoneeseen plaan ollessa suljettuna, plaa avautuu toistamaan sen: äänen, kun ”Lähetä toistettava ääni” on käytössä, ja videon, kun ”Näytä tänne lähetetty video” on käytössä.
+settings-avb-video-output = Lähetä kamera
+settings-avb-video-output-note = Tämä tietokone saa verkkoon videolähdön. Kun ohjain yhdistää sen vastaanottimeen, plaa lähettää sen kautta alla valitun kameran.
+settings-avb-camera = Lähetettävä kamera
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Liitännän { $interface } käyttäminen epäonnistui: { $error }
 network-title = Verkkoääni
@@ -303,6 +306,7 @@ network-clock-grandmaster = Tämä tietokone ylläpitää verkon aikaa sen pää
 network-clock-capable = Tämä tietokone voi ylläpitää verkon aikaa, jos se on järjestyksessä ensimmäinen (priority1 { $priority1 }, asetettu tiedostossa { $config }).
 network-clock-never = Tämä tietokone ei koskaan ylläpidä verkon aikaa (priority1 255, asetettu tiedostossa { $config }).
 network-no-listeners = Mikään verkon vastaanotin ei pysty toistamaan plaan ääntä.
+network-no-video-listeners = Mikään verkon videovastaanotin ei voi näyttää plaan kameraa.
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Toista laitteella { $listener }

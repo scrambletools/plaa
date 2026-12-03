@@ -119,6 +119,14 @@ pub struct Settings {
     /// Whether avb-endpointd opens plaa, where it is closed, when a
     /// controller connects a stream to this computer, on Linux.
     pub avb_wake: bool,
+    /// Whether plaa sends a camera from this computer's entity, on
+    /// Linux: avb-endpointd gives the entity a video output, and plaa
+    /// sends the camera on it, as the camera codes it, while a controller
+    /// connects it to a listener.
+    pub avb_video_output: bool,
+    /// The camera plaa sends, by the id FFmpeg opens it by; the first
+    /// there is when none, or when it is gone.
+    pub avb_camera: Option<String>,
     /// Where frames saved as pictures go.
     #[serde(with = "home_path")]
     pub screenshots: PathBuf,
@@ -187,6 +195,8 @@ impl Default for Settings {
             avb_talker: false,
             avb_video_input: false,
             avb_wake: false,
+            avb_video_output: false,
+            avb_camera: None,
             screenshots: paths::default_screenshots(),
             outside_control: true,
             allowed_agents: Vec::new(),

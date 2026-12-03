@@ -273,6 +273,9 @@ settings-avb-video-input = ここに送られたビデオを表示
 settings-avb-video-input-note = このコンピュータがネットワーク上でビデオ入力を持ちます。コントローラがそこにカメラを接続すると、plaaはカメラをウインドウに表示し、ウインドウを閉じると接続が解除されます。
 settings-avb-wake = ストリームが接続されたら開く
 settings-avb-wake-note = plaaを閉じているときにコントローラがこのコンピュータにストリームを接続すると、plaaが開いて再生します：「再生中のサウンドを送信」がオンのときはサウンドを、「ここに送られたビデオを表示」がオンのときはビデオを再生します。
+settings-avb-video-output = カメラを送信
+settings-avb-video-output-note = このコンピュータはネットワーク上にビデオ出力を持ちます。コントローラーがそれをリスナーに接続している間、plaa は下で選んだカメラをそこから送信します。
+settings-avb-camera = 送信するカメラ
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface }を使用できませんでした：{ $error }
 network-title = ネットワークオーディオ
@@ -295,6 +298,7 @@ network-clock-grandmaster = このコンピュータが、ネットワークの�
 network-clock-capable = このコンピュータは、最上位になればネットワーク時刻を管理できます（priority1 { $priority1 }、{ $config }で設定）。
 network-clock-never = このコンピュータがネットワーク時刻を管理することはありません（priority1 255、{ $config }で設定）。
 network-no-listeners = ネットワーク上に、plaaのサウンドを再生できるリスナーがありません。
+network-no-video-listeners = plaa のカメラを表示できるビデオリスナーがネットワーク上にありません。
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }：{ $stream }
 network-play-on = { $listener }で再生

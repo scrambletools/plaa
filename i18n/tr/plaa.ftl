@@ -274,6 +274,9 @@ settings-avb-video-input = Buraya gönderilen videoyu göster
 settings-avb-video-input-note = Bu bilgisayar ağda bir video girişi edinir. Bir denetleyici ona bir kamera bağladığında plaa kamerayı bir pencerede gösterir; pencereyi kapatmak bağlantıyı keser.
 settings-avb-wake = Bir akış bağlandığında aç
 settings-avb-wake-note = plaa kapalıyken bir denetleyici bu bilgisayara bir akış bağladığında plaa onu oynatmak için açılır: “Oynatılanı gönder” açıkken ses, “Buraya gönderilen videoyu göster” açıkken video.
+settings-avb-video-output = Bir kamera gönder
+settings-avb-video-output-note = Bu bilgisayar ağda bir video çıkışı alır. Bir denetleyici onu bir dinleyiciye bağladığı sürece plaa aşağıda seçilen kamerayı bu çıkıştan gönderir.
+settings-avb-camera = Gönderilen kamera
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface } kullanılamadı: { $error }
 network-title = Ağ Sesi
@@ -296,6 +299,7 @@ network-clock-grandmaster = Bu bilgisayar, ağın grandmaster saati olarak ağı
 network-clock-capable = Bu bilgisayar, ilk sıraya yerleşirse ağın saatini tutabilir (priority1 { $priority1 }, { $config } dosyasında ayarlı).
 network-clock-never = Bu bilgisayar ağın saatini asla tutmaz (priority1 255, { $config } dosyasında ayarlı).
 network-no-listeners = Ağda plaa'nın sesini oynatabilecek bir dinleyici yok.
+network-no-video-listeners = Ağdaki hiçbir video dinleyicisi plaa'nın kamerasını gösteremiyor.
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = { $listener } üzerinde oynat
