@@ -23,7 +23,7 @@ use cpal::traits::{DeviceTrait, HostTrait};
 use crate::feed::{Feed, bound_input};
 use crate::sound::{CHANNELS, Sound};
 use crate::video::send::Talker;
-use crate::{Clock, ListenBlocked, Ptp, StreamFormat, TalkerState};
+use crate::{Clock, ListenBlocked, Ptp, StreamFormat, TalkerState, VideoOutput};
 
 /// How often it reads the daemon's status, and looks for its devices
 /// while they are not open.
@@ -86,19 +86,6 @@ pub enum Wake {
     /// The app of this name on the session bus (`dbus:` and its name).
     Open(String),
     /// Nothing.
-    Off,
-}
-
-/// The video output plaa asks avb-endpointd to give this computer's
-/// entity, for plaa to send a camera on.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum VideoOutput {
-    /// What the daemon's settings say already.
-    Keep,
-    /// One offering these formats, the first current: those the camera
-    /// sends as it codes them.
-    Offer(Vec<StreamFormat>),
-    /// None.
     Off,
 }
 

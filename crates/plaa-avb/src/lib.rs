@@ -27,7 +27,7 @@ pub mod video;
 mod watch;
 
 #[cfg(target_os = "linux")]
-pub use daemon::{VideoOutput, Wake, configure as configure_daemon, enable as enable_daemon};
+pub use daemon::{Wake, configure as configure_daemon, enable as enable_daemon};
 
 use std::io;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -57,6 +57,19 @@ pub struct Config {
     /// entity, which plaa sends a camera on, and count the entity as
     /// plaa's own while not sending.
     pub video_output: bool,
+}
+
+/// The video output plaa asks avb-endpointd to give this computer's
+/// entity, on Linux, for plaa to send a camera on.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum VideoOutput {
+    /// What the daemon's settings say already.
+    Keep,
+    /// One offering these formats, the first current: those the camera
+    /// sends as it codes them.
+    Offer(Vec<StreamFormat>),
+    /// None.
+    Off,
 }
 
 /// A stream output or input of an entity on the network.
