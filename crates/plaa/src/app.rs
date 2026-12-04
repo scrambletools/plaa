@@ -109,7 +109,7 @@ pub struct Plaa {
     /// What the Export dialog chose last, which it starts with next.
     export_choice: Option<export::Choice>,
     /// The sound input devices, as they were when last looked at.
-    input_devices: Vec<plaa_media::record::InputDevice>,
+    pub(crate) input_devices: Vec<plaa_media::record::InputDevice>,
     /// A screen recording whose window closed so as not to be in it.
     hidden: Option<recording::Hidden>,
     /// The screens and windows plaa offers to record, where it lists them,
@@ -154,6 +154,12 @@ pub struct Plaa {
     call_listing: bool,
     /// The name plaa-avb takes calls by, as last started.
     call_name_applied: Option<String>,
+    /// This side of the call is muted, or its camera off.
+    call_muted: bool,
+    call_camera_off: bool,
+    /// The pictures the camera sends, for the call's window to show this
+    /// side's own, while it sends.
+    call_preview: Option<std::sync::mpsc::Receiver<plaa_media::LivePicture>>,
     /// Whether avb-endpointd was asked to take calls for plaa, so it is
     /// told once they turn off, on Linux.
     #[cfg(target_os = "linux")]
@@ -260,8 +266,9 @@ enum Content {
     Start,
     Player(Box<PlayerWindow>),
     Recorder(Box<crate::recorder::Recorder>),
-    /// A call with another plaa computer, as plaa-avb says it stands.
-    Call,
+    /// A call with another plaa computer, as plaa-avb says it stands, and
+    /// the pictures it shows.
+    Call(Box<call::CallMedia>),
 }
 
 #[derive(Debug, Clone)]
@@ -445,6 +452,9 @@ impl Plaa {
             start_call: None,
             call_listing: false,
             call_name_applied: None,
+            call_muted: false,
+            call_camera_off: false,
+            call_preview: None,
             #[cfg(target_os = "linux")]
             calls_offered: std::cell::Cell::new(false),
             avb_interfaces: Vec::new(),
@@ -472,6 +482,7 @@ impl Plaa {
         } else {
             plaa.open_sources(sources, None)
         };
+        let task = Task::batch([task, plaa.offer_call_camera()]);
         let system = iced::system::theme().map(Message::SystemTheme);
         #[cfg(target_os = "linux")]
         let system = Task::batch([
@@ -898,7 +909,7 @@ impl Plaa {
             });
         let live_video = watched
             .zip(self.avb.as_ref())
-            .map(|(talker, network)| avb::live_pictures(network.watch_video(talker)));
+            .map(|(talker, network)| avb::live_pictures(network.watch_video(talker), || {}));
         let options = Options {
             live,
             live_video,
@@ -955,7 +966,7 @@ impl Plaa {
     fn player_mut(&mut self, id: window::Id) -> Option<&mut PlayerWindow> {
         match &mut self.windows.get_mut(&id)?.content {
             Content::Player(player) => Some(player),
-            Content::Start | Content::Recorder(_) | Content::Call => None,
+            Content::Start | Content::Recorder(_) | Content::Call(_) => None,
         }
     }
 
@@ -1142,7 +1153,7 @@ impl Plaa {
                     Some(Content::Recorder(recorder)) if recorder.hiding => {
                         self.hide_recording(id, recorder);
                     }
-                    Some(Content::Call) => self.call_window_closed(),
+                    Some(Content::Call(_)) => self.call_window_closed(),
                     _ => {}
                 }
                 if self.windows.is_empty() && self.hidden.is_none() {
@@ -1409,6 +1420,8 @@ impl Plaa {
                 Task::none()
             }
             Message::External(External::CallEndedShown(id)) => self.call_ended_shown(id),
+            // The call's pictures need nothing but drawing, which ticks do.
+            Message::External(External::CallPlayer(_)) => Task::none(),
             Message::Call(action) => self.call_action(action),
             #[cfg(unix)]
             Message::External(External::Terminate) => self.quit(),
@@ -1869,10 +1882,6 @@ impl Plaa {
             }
             Action::Settings => {
                 self.avb_interfaces = plaa_avb::interfaces();
-                // The cameras plaa can send, on Linux alone so far.
-                if cfg!(target_os = "linux") {
-                    self.cameras = plaa_media::capture::cameras();
-                }
                 self.yt_dlp_found = plaa_media::web::program().is_some();
                 if let Some(window) = self.windows.get_mut(&id) {
                     window.settings_open = true;
@@ -1880,6 +1889,7 @@ impl Plaa {
                 return Task::batch([
                     crate::settings_view::refresh_default_app_status(),
                     crate::settings_view::refresh_audio_devices(),
+                    crate::settings_view::refresh_capture_devices(),
                 ]);
             }
             Action::PictureInPicture => return self.toggle_pip(id),
@@ -2413,7 +2423,7 @@ impl Plaa {
                 crate::fl!("record-screen-title")
             }
             Some(Content::Recorder(_)) => crate::fl!("record-title"),
-            Some(Content::Call) => self
+            Some(Content::Call(_)) => self
                 .avb_snapshot
                 .call
                 .as_ref()
@@ -2441,6 +2451,7 @@ impl Plaa {
                         || player.status.seeking
                         || player.overlay_shown != !player.fills_window()
                         || player.info.is_none())
+                || matches!(&window.content, Content::Call(media) if media.shows_pictures())
         });
         let ticks = if ticking {
             Subscription::run(ticks).map(|_| Message::Tick)
@@ -2527,8 +2538,14 @@ impl Plaa {
             Content::Recorder(recorder) => self.recorder_view(id, recorder, close_button),
             Content::Player(player) => player_window::view(player, &player_context)
                 .map(move |control| Message::Control(id, control)),
-            Content::Call => crate::call_view::view(self.avb_snapshot.call.as_ref(), close_button)
-                .map(Message::Call),
+            Content::Call(media) => crate::call_view::view(
+                self.avb_snapshot.call.as_ref(),
+                media,
+                (self.call_muted, self.call_camera_off),
+                window.size,
+                close_button,
+            )
+            .map(Message::Call),
         };
         // Layers over the window are always in the tree, empty when not
         // shown, so opening one keeps the state underneath.
@@ -2622,7 +2639,7 @@ impl Plaa {
                 crate::recorder::side_sheet(recorder, player_context.avb.clone())?
                     .map(move |control| Message::Recorder(id, control)),
             ),
-            Content::Start | Content::Call => None,
+            Content::Start | Content::Call(_) => None,
         });
         let body: Element<'_, Message> = match side {
             Some(panel) => iced::widget::row![body, panel].into(),
@@ -2700,7 +2717,7 @@ impl Window {
     pub(crate) fn player(&self) -> Option<&PlayerWindow> {
         match &self.content {
             Content::Player(player) => Some(player),
-            Content::Start | Content::Recorder(_) | Content::Call => None,
+            Content::Start | Content::Recorder(_) | Content::Call(_) => None,
         }
     }
 }

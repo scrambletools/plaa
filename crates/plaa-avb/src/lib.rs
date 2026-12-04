@@ -29,7 +29,10 @@ pub mod video;
 mod watch;
 
 #[cfg(target_os = "linux")]
-pub use daemon::{Wake, configure as configure_daemon, enable as enable_daemon};
+pub use daemon::{
+    Wake, configure as configure_daemon, enable as enable_daemon,
+    has_video_output as daemon_has_video_output,
+};
 
 use std::io;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -40,7 +43,7 @@ use std::thread::JoinHandle;
 pub use atdecc::aem::{StreamInfo, StreamInfoFlags, StreamInputCounters};
 pub use atdecc::stream_format::StreamFormat;
 pub use atdecc::{EntityId, MacAddress};
-pub use call::{Call, Callable, Ended, Phase, Rung};
+pub use call::{Call, Callable, Ended, Media, Phase, Rung};
 pub use sound::Sound;
 pub use video::{Codec, Coded, Counts, VideoFormat, WatchState, Watching, video_format};
 
@@ -305,6 +308,15 @@ impl Network {
     /// Lets the ended call go.
     pub fn dismiss_call(&self) {
         let _ = self.inputs.send(Input::DismissCall);
+    }
+
+    /// Mutes this computer's side of the call, or lets it be heard again:
+    /// on Linux avb-endpointd's Call output sends silence meanwhile.
+    pub fn mute_call(&self, muted: bool) {
+        #[cfg(target_os = "linux")]
+        daemon::mute_call(&self.interface, muted);
+        #[cfg(not(target_os = "linux"))]
+        let _ = muted;
     }
 
     /// Keeps what the windows show of the network up to date by asking

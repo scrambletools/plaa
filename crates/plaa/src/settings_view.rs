@@ -23,7 +23,8 @@ pub enum SettingsTab {
     Playback,
     Storage,
     Network,
-    Language,
+    /// The microphone and camera plaa uses, and its languages.
+    General,
     Agents,
     Assistant,
 }
@@ -74,7 +75,18 @@ pub enum SettingsMessage {
     /// The name in calls is typed.
     AvbCallNameDone,
     /// The camera to send, by its id.
-    AvbCamera(String),
+    /// The sound input recordings come from, by id; the system's default
+    /// when none.
+    Microphone(Option<String>),
+    /// The camera recordings, Send a camera and calls take pictures from,
+    /// by id.
+    Camera(String),
+    /// The sound inputs and cameras there are, as listed off the window's
+    /// thread.
+    CaptureDevices(
+        Vec<plaa_media::record::InputDevice>,
+        Vec<plaa_media::capture::Camera>,
+    ),
     /// The formats the camera to send was found to code.
     CameraFormats(Vec<plaa_avb::StreamFormat>),
     /// The entity's name as typed, and Enter.
@@ -254,6 +266,27 @@ pub(crate) fn refresh_audio_devices() -> Task<Message> {
         .and_then(|devices| Task::done(Message::Settings(SettingsMessage::AudioDevices(devices))))
 }
 
+/// Lists the sound inputs and cameras off the window's thread, as some
+/// systems take a while to answer, for the General tab to offer.
+pub(crate) fn refresh_capture_devices() -> Task<Message> {
+    let (sender, receiver) = iced::futures::channel::oneshot::channel();
+    let started = std::thread::Builder::new()
+        .name("plaa-capture-devices".into())
+        .spawn(move || {
+            let inputs = plaa_media::record::input_devices();
+            let cameras = plaa_media::capture::cameras();
+            let _ = sender.send((inputs, cameras));
+        });
+    if started.is_err() {
+        return Task::none();
+    }
+    Task::future(async move { receiver.await.ok() }).and_then(|(inputs, cameras)| {
+        Task::done(Message::Settings(SettingsMessage::CaptureDevices(
+            inputs, cameras,
+        )))
+    })
+}
+
 /// A dot for how many file types plaa opens: red for none, amber for
 /// some, green for all. The same in every theme, as traffic lights are.
 fn status_dot<'a>(status: default_app::Status) -> Element<'a, SettingsMessage> {
@@ -322,7 +355,7 @@ impl Plaa {
             ));
         }
         tabs.extend([
-            tab(crate::fl!("settings-tab-language"), SettingsTab::Language),
+            tab(crate::fl!("settings-tab-general"), SettingsTab::General),
             tab(crate::fl!("settings-tab-agents"), SettingsTab::Agents),
             tab(crate::fl!("settings-tab-assistant"), SettingsTab::Assistant),
         ]);
@@ -347,7 +380,7 @@ impl Plaa {
             SettingsTab::Playback => self.playback_settings(),
             SettingsTab::Storage => self.storage_settings(),
             SettingsTab::Network => self.network_settings(),
-            SettingsTab::Language => self.language_settings(),
+            SettingsTab::General => self.general_settings(),
             SettingsTab::Agents => self.agent_settings(),
             SettingsTab::Assistant => self.assistant_settings(),
         };
@@ -766,9 +799,6 @@ impl Plaa {
                 self.settings.avb_video_output,
                 SettingsMessage::AvbVideoOutput,
             ));
-            if self.settings.avb_video_output && !self.cameras.is_empty() {
-                content = content.push(self.sent_camera_row());
-            }
             content = content.push(switch_row(
                 crate::fl!("settings-avb-calls"),
                 crate::fl!("settings-avb-calls-note"),
@@ -808,8 +838,40 @@ impl Plaa {
         .into()
     }
 
-    /// The camera plaa sends: the one chosen, or the first there is.
-    fn sent_camera_row(&self) -> Element<'_, SettingsMessage> {
+    /// The sound input recordings come from: the system's default, or
+    /// one chosen.
+    fn microphone_row(&self) -> Element<'_, SettingsMessage> {
+        let system = crate::fl!("settings-audio-device-system");
+        let mut options = vec![system.clone()];
+        options.extend(self.input_devices.iter().map(|device| device.name.clone()));
+        let selected = self
+            .settings
+            .microphone
+            .as_ref()
+            .and_then(|id| self.input_devices.iter().find(|device| &device.id == id))
+            .map_or(system, |device| device.name.clone());
+        let devices = self.input_devices.clone();
+        let pick = dropdown::pick(options, Some(selected), move |name| {
+            SettingsMessage::Microphone(
+                devices
+                    .iter()
+                    .find(|device| device.name == name)
+                    .map(|device| device.id.clone()),
+            )
+        })
+        .width(Fill);
+        column![
+            component::section(crate::fl!("record-microphone")),
+            note(crate::fl!("settings-microphone-note")),
+            pick,
+        ]
+        .spacing(12)
+        .into()
+    }
+
+    /// The camera recordings, Send a camera and calls take pictures from:
+    /// the one chosen, or the first there is.
+    fn camera_row(&self) -> Element<'_, SettingsMessage> {
         let names: Vec<String> = self
             .cameras
             .iter()
@@ -817,7 +879,7 @@ impl Plaa {
             .collect();
         let chosen = self
             .settings
-            .avb_camera
+            .camera
             .as_ref()
             .and_then(|id| self.cameras.iter().find(|camera| &camera.id == id))
             .or(self.cameras.first())
@@ -829,14 +891,15 @@ impl Plaa {
                 .find(|camera| camera.name == name)
                 .map(|camera| camera.id.clone())
                 .unwrap_or_default();
-            SettingsMessage::AvbCamera(id)
+            SettingsMessage::Camera(id)
         })
         .width(Fill);
         column![
-            scramble_ui::styled(crate::fl!("settings-avb-camera"), Type::BodyLarge),
+            component::section(crate::fl!("record-camera")),
+            note(crate::fl!("settings-camera-note")),
             pick,
         ]
-        .spacing(8)
+        .spacing(12)
         .into()
     }
 
@@ -900,6 +963,15 @@ impl Plaa {
         ]
         .spacing(8)
         .into()
+    }
+
+    /// The microphone and camera plaa uses, then its languages.
+    fn general_settings(&self) -> iced::widget::Column<'_, SettingsMessage> {
+        let mut general = column![self.microphone_row()].spacing(28);
+        if !self.cameras.is_empty() {
+            general = general.push(self.camera_row());
+        }
+        general.push(self.language_settings())
     }
 
     /// The interface's language, and the languages of tracks to pick.
@@ -1605,7 +1677,8 @@ impl Plaa {
                 self.settings.avb_calls = on;
                 self.save_settings();
                 self.apply_avb();
-                return Task::none();
+                // A call sends the camera on the video output.
+                return self.offer_camera();
             }
             SettingsMessage::AvbCallName(name) => self.settings.avb_call_name = name,
             SettingsMessage::AvbCallNameDone => {
@@ -1613,10 +1686,17 @@ impl Plaa {
                 self.apply_call_name();
                 return Task::none();
             }
-            SettingsMessage::AvbCamera(id) => {
-                self.settings.avb_camera = Some(id);
+            SettingsMessage::Microphone(id) => self.settings.microphone = id,
+            SettingsMessage::Camera(id) => {
+                self.settings.camera = Some(id);
                 self.save_settings();
+                // Sending a camera, or calls, offer what the new one codes.
                 return self.offer_camera();
+            }
+            SettingsMessage::CaptureDevices(inputs, cameras) => {
+                self.input_devices = inputs;
+                self.cameras = cameras;
+                return Task::none();
             }
             SettingsMessage::CameraFormats(formats) => {
                 self.camera_formats_found(formats);

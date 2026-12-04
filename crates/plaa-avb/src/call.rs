@@ -20,6 +20,7 @@ use std::hash::{BuildHasher, Hasher};
 use std::time::Duration;
 
 use atdecc::aecp::{AecpHeader, VendorUniquePdu};
+use atdecc::stream_format::StreamFormat;
 use atdecc::{AecpMessageType, EntityId, MacAddress};
 
 /// How often a listed computer is asked again whether it takes calls.
@@ -101,6 +102,16 @@ pub enum Ended {
     Lost,
 }
 
+/// The streams one side of a call sends on, for the other side to bind
+/// its own inputs to: its computer's entity, and that entity's video and
+/// Call sound outputs, each with the format it sends in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Media {
+    pub entity: EntityId,
+    pub video: Option<(u16, StreamFormat)>,
+    pub audio: Option<(u16, StreamFormat)>,
+}
+
 /// A call, as the app shows it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Call {
@@ -111,6 +122,9 @@ pub struct Call {
     /// This side rang.
     pub outgoing: bool,
     pub phase: Phase,
+    /// The other side's streams, once it said them: the caller's in its
+    /// answer to Ringing, the callee's as it accepts.
+    pub peer: Option<Media>,
 }
 
 /// A call message, after its `u` bit and message number.
@@ -149,11 +163,11 @@ pub(crate) mod wire {
     use atdecc::aecp::{AecpHeader, VendorUniquePdu};
     use atdecc::call::{
         CALL_PROTOCOL_ID, COMMON_LEN, CallFlags, CallMessage, CallMessageType, CallStatus,
-        ProbeAnswer, Ring,
+        CallStream, CallStreams, ProbeAnswer, Ring,
     };
     use atdecc::{AecpMessageType, EntityId};
 
-    use super::{Kind, NAME_MOST};
+    use super::{Kind, Media, NAME_MOST};
 
     pub const PROTOCOL_ID: [u8; 6] = CALL_PROTOCOL_ID;
 
@@ -176,6 +190,38 @@ pub(crate) mod wire {
         pub flags: u8,
         /// A Ring command's caller, or a Probe response's computer.
         pub name: Option<String>,
+        /// An Accept command's streams, or those of a response to Ringing.
+        pub media: Option<Media>,
+    }
+
+    fn streams_of(media: Media) -> CallStreams {
+        let stream = |end: Option<(u16, atdecc::stream_format::StreamFormat)>| {
+            end.map(|(output, format)| CallStream { output, format })
+        };
+        CallStreams {
+            entity: media.entity,
+            video: stream(media.video),
+            audio: stream(media.audio),
+        }
+    }
+
+    fn media_of(streams: CallStreams) -> Media {
+        let end = |stream: Option<CallStream>| stream.map(|stream| (stream.output, stream.format));
+        Media {
+            entity: streams.entity,
+            video: end(streams.video),
+            audio: end(streams.audio),
+        }
+    }
+
+    /// `media`'s fields, where there are some.
+    fn media_fields(media: Option<Media>) -> Vec<u8> {
+        let Some(media) = media else {
+            return Vec::new();
+        };
+        let mut out = [0; CallStreams::LEN];
+        let length = streams_of(media).encode(&mut out).unwrap_or(0);
+        out[..length].to_vec()
     }
 
     /// `name`, cut to [`NAME_MOST`] bytes where a character ends.
@@ -194,38 +240,51 @@ pub(crate) mod wire {
             data: fields,
             ..CallMessage::new(CallMessageType(kind as u16), call)
         };
-        let mut out = [0; COMMON_LEN + ProbeAnswer::MAX_LEN];
+        let mut out = [0; COMMON_LEN + ProbeAnswer::MAX_LEN + CallStreams::LEN];
         let length = message.encode_payload(&mut out).unwrap_or(0);
         out[..length].to_vec()
     }
 
-    /// A command's payload: its name for a Ring.
-    pub fn command(kind: Kind, call: u64, name: Option<&str>) -> Vec<u8> {
-        let mut fields = [0; Ring::MAX_LEN];
-        let length = match kind {
-            Kind::Ring => Ring {
-                name: cut(name.unwrap_or_default()),
+    /// A command's payload: its name for a Ring, its streams for an
+    /// Accept.
+    pub fn command(kind: Kind, call: u64, name: Option<&str>, media: Option<Media>) -> Vec<u8> {
+        match kind {
+            Kind::Ring => {
+                let mut fields = [0; Ring::MAX_LEN];
+                let length = Ring {
+                    name: cut(name.unwrap_or_default()),
+                }
+                .encode(&mut fields)
+                .unwrap_or(0);
+                payload(kind, call, &fields[..length])
             }
-            .encode(&mut fields)
-            .unwrap_or(0),
-            _ => 0,
-        };
-        payload(kind, call, &fields[..length])
+            Kind::Accept => payload(kind, call, &media_fields(media)),
+            _ => payload(kind, call, &[]),
+        }
     }
 
-    /// A response's payload: flags and the name for a Probe's.
-    pub fn response(kind: Kind, call: u64, probe: Option<(u8, &str)>) -> Vec<u8> {
-        let mut fields = [0; ProbeAnswer::MAX_LEN];
-        let length = match (kind, probe) {
-            (Kind::Probe, Some((flags, name))) => ProbeAnswer {
-                flags: CallFlags(flags),
-                name: cut(name),
+    /// A response's payload: flags and the name for a Probe's, the
+    /// caller's streams for one to Ringing.
+    pub fn response(
+        kind: Kind,
+        call: u64,
+        probe: Option<(u8, &str)>,
+        media: Option<Media>,
+    ) -> Vec<u8> {
+        match (kind, probe) {
+            (Kind::Probe, Some((flags, name))) => {
+                let mut fields = [0; ProbeAnswer::MAX_LEN];
+                let length = ProbeAnswer {
+                    flags: CallFlags(flags),
+                    name: cut(name),
+                }
+                .encode(&mut fields)
+                .unwrap_or(0);
+                payload(kind, call, &fields[..length])
             }
-            .encode(&mut fields)
-            .unwrap_or(0),
-            _ => 0,
-        };
-        payload(kind, call, &fields[..length])
+            (Kind::Ringing, _) => payload(kind, call, &media_fields(media)),
+            _ => payload(kind, call, &[]),
+        }
     }
 
     /// Reads a payload, a command's or a response's: none where it is
@@ -256,11 +315,21 @@ pub(crate) mod wire {
             }
             _ => (0, None),
         };
+        // A peer of version 1 sends no streams: a call with nothing in it.
+        let media = match (kind, response) {
+            (Kind::Accept, false) | (Kind::Ringing, true)
+                if message.data.len() >= CallStreams::LEN =>
+            {
+                CallStreams::decode(message.data).ok().map(media_of)
+            }
+            _ => None,
+        };
         Some(Payload {
             kind,
             call: message.call_id,
             flags,
             name,
+            media,
         })
     }
 }
@@ -312,6 +381,8 @@ pub(crate) struct Calls {
     listing: bool,
     probed: HashMap<EntityId, Probed>,
     current: Option<Current>,
+    /// This side's streams, which a call tells the other side.
+    own: Option<Media>,
     sent: HashMap<u16, Sent>,
     out: Vec<Out>,
     seed: std::collections::hash_map::RandomState,
@@ -326,10 +397,16 @@ impl Calls {
             listing: false,
             probed: HashMap::new(),
             current: None,
+            own: None,
             sent: HashMap::new(),
             out: Vec::new(),
             seed: std::collections::hash_map::RandomState::new(),
         }
+    }
+
+    /// This side's streams, as this computer's entity has them now.
+    pub(crate) fn set_own(&mut self, own: Option<Media>) {
+        self.own = own;
     }
 
     /// Whether calls are on.
@@ -429,7 +506,8 @@ impl Calls {
         call: u64,
         name: Option<&str>,
     ) {
-        let payload = wire::command(kind, call, name);
+        let media = (kind == Kind::Accept).then_some(self.own).flatten();
+        let payload = wire::command(kind, call, name, media);
         let sequence = self.next_sequence();
         let frame = self.frame(
             AecpMessageType::VENDOR_UNIQUE_COMMAND,
@@ -476,6 +554,7 @@ impl Calls {
                 name,
                 outgoing: true,
                 phase: Phase::Calling,
+                peer: None,
             },
             peer: None,
             since: now,
@@ -516,6 +595,7 @@ impl Calls {
                 name: name.to_owned(),
                 outgoing: false,
                 phase: Phase::Incoming,
+                peer: None,
             },
             peer: Some((caller, mac)),
             since: now,
@@ -650,8 +730,15 @@ impl Calls {
             Some(_) if !self.on() => wire::NOT_IMPLEMENTED,
             Some(_) => wire::SUCCESS,
         };
+        // The caller's answer to Ringing tells the callee its streams.
+        let media = read
+            .as_ref()
+            .filter(|read| read.kind == Kind::Ringing)
+            .and_then(|read| self.live(read.call))
+            .filter(|current| current.call.outgoing)
+            .and(self.own);
         let answer = match &read {
-            Some(read) => wire::response(read.kind, read.call, None),
+            Some(read) => wire::response(read.kind, read.call, None, media),
             None => payload.to_vec(),
         };
         let frame = self.frame(
@@ -692,6 +779,7 @@ impl Calls {
             (Kind::Accept, Phase::Calling | Phase::Ringing) if outgoing => {
                 if let Some(current) = &mut self.current {
                     current.peer = Some(from);
+                    current.call.peer = read.media;
                 }
                 self.enter(now, Phase::InCall);
             }
@@ -736,6 +824,14 @@ impl Calls {
             && let Some(current) = &mut self.current
         {
             current.heard = now;
+        }
+        // The caller's answer to Ringing says its streams.
+        if sent.kind == Kind::Ringing
+            && status == wire::SUCCESS
+            && let Some(media) = read.as_ref().and_then(|read| read.media)
+            && let Some(current) = &mut self.current
+        {
+            current.call.peer = Some(media);
         }
         match (sent.kind, status) {
             (Kind::Ring, wire::SUCCESS) => {}

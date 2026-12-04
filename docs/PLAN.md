@@ -104,7 +104,7 @@ beyond trimming and splitting.
 10. **Release** (done): packages for each system, with installer tests
     (`docs/RELEASING.md`), translations (38 languages), signing, and the
     website, plaa.run.
-11. **Video calls** (stage 1 built, not yet merged): finding and ringing
+11. **Video calls** (stages 1 and 2 built): finding and ringing
     the other plaa computers on the AVB network; then sound and picture
     both ways between Linux computers; then the Mac
     ([Video calls](#video-calls)).
@@ -592,11 +592,11 @@ controller's ID is whatever its frames say.
 | plaa-avb's calls (`call.rs`) | The state machine on plaa's controller: Probe, ringing, answering, Alive, retries and timeouts, and the snapshot the windows show | plaa | 1 | Built |
 | The call's window, the Call menu and Settings | The list, ringing, Accept and Decline, Cancel, Hang up and how a call ended; the switch and the name; plaa's `avb-call` action on the bus | plaa | 1 | Built |
 | The ring (plaa-media `ring.rs`) | Two soft notes, twice, then a rest, made by plaa | plaa | 1 | Built |
-| Streams in Ring and Accept | Each side's entity, its stream outputs and their formats, for the other to bind | endpointd (wire form), plaa | 2 | To build |
-| The Call audio streams | An output and an input on the computer's entity, apart from "Playback" and "Listen", whose output may feed speakers, each a PipeWire node | endpointd | 2 | To build |
-| plaa's call sound | The default microphone into the Call output, the Call input to the default output, and Mute | plaa | 2 | To build |
-| plaa's call picture | The camera on the entity's video output as Send a camera does, or coded by plaa with low delay, no B pictures and a key picture each second, on the encoder export picks; the other's on the video input; Camera off | plaa | 2 | To build |
-| The call's view | The other side filling the window, one's own camera small, mirrored and movable, the buttons | plaa | 2 | To build |
+| Streams in Ring and Accept | Each side's entity, its video and Call outputs and their formats (`CallStreams`, protocol version 2), in the caller's answer to Ringing and in Accept, for the other to bind | endpointd (wire form), plaa | 2 | Built |
+| The Call audio streams | An output and an input named "Call" on the computer's entity, apart from "Playback" and "Listen", whose output may feed speakers: the daemon runs them on the default microphone and speakers, opening each only while it streams, and a `muted` setting has the output send silence | endpointd | 2 | Built |
+| plaa's call sound | Binding the Call input to the other side's Call output, and Mute through the daemon's setting; the daemon carries the sound | plaa | 2 | Built |
+| plaa's call picture | The camera on the entity's video output as Send a camera does, or coded by plaa with low delay where its pictures cannot go out as they are: x264 or VideoToolbox, no B pictures, a key picture each second; the other's on the video input; Camera off | plaa | 2 | Built |
+| The call's view | The other side filling the window, one's own camera small, mirrored and dragged to a corner, Mute, Camera and Hang up | plaa | 2 | Built |
 | plaa's own entity on a Mac | Video out and in, as macOS's own entity carries sound only: ADP, AECP, ACMP, MAAP and the MSRP talker and listener, over BPF, with atdecc's entity and avb-mrp; it answers Probe and Ring itself | plaa | 3 | To build, after the trials |
 | A login item on a Mac | Starts plaa hidden at login while calls are on, so a ring finds it | plaa | 3 | To build |
 | gPTP time on a Mac | The presentation times of the Mac's pictures, from macOS's own gPTP if a program can read it | plaa | 3 | Trial |
@@ -607,10 +607,14 @@ controller's ID is whatever its frames say.
 
 1. **Finding and ringing**, between the desktop and the Pi 5: the list,
    Ring, Accept, Decline, Cancel, Busy and Hang up, and waking plaa
-   closed, with no sound or picture. Built and tested by unit tests and
-   by two daemons and two plaas in a network namespace; on the bench
-   next.
-2. **Sound and picture** both ways between Linux computers.
+   closed, with no sound or picture. Merged, and tested by unit tests,
+   by two daemons and two plaas in a network namespace, and between
+   the desktop and the Pi 5 on the bench.
+2. **Sound and picture** both ways between Linux computers. Built, and
+   tested in a network namespace with plaa's test camera, coded by plaa
+   itself; the bench with real cameras next. plaa's controller takes
+   only ATDECC's own frames, as the streams' reach its socket too
+   wherever the daemon listens.
 3. **The Mac**, after two trials on the Mac mini: whether plaa's stream
    reservations can run beside macOS's own on the same port, and
    whether plaa can read macOS's gPTP time to stamp its pictures. If it

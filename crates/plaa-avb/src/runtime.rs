@@ -24,7 +24,7 @@ use avb_net::Socket;
 #[cfg(target_os = "linux")]
 use avb_stream::reservation;
 
-use crate::call::{Calls, Rung};
+use crate::call::{Calls, Media, Phase, Rung};
 #[cfg(target_os = "linux")]
 use crate::daemon::{Daemon, VideoOutputWatch};
 #[cfg(target_os = "macos")]
@@ -69,6 +69,14 @@ fn failure(outcome: Outcome) -> String {
 
 /// The longest the thread waits without looking at its timers.
 const MOST_WAIT: Duration = Duration::from_millis(250);
+
+/// The name avb-endpointd gives the Call sound streams of an entity that
+/// takes calls.
+const CALL_STREAM: &str = "Call";
+
+/// How often the calls' timers and this computer's streams are looked at,
+/// at most, when no call message came.
+const CALL_TURN: Duration = Duration::from_millis(50);
 
 /// How often the inputs the windows detail are asked how they stand.
 const CHOSEN_EVERY: Duration = Duration::from_secs(1);
@@ -168,6 +176,21 @@ fn read_into(
             while !stop.load(Ordering::Relaxed) {
                 match socket.receive(&mut buffer, Some(Duration::from_millis(200))) {
                     Ok(Some(received)) => {
+                        // Only ATDECC's own frames: the streams' come here
+                        // too wherever the interface takes them for another
+                        // program, as the daemon's listeners, thousands a
+                        // second, which the controller has no use for.
+                        let control = buffer.first().is_some_and(|subtype| {
+                            matches!(
+                                *subtype,
+                                atdecc::avtp::subtype::ADP
+                                    | atdecc::avtp::subtype::AECP
+                                    | atdecc::avtp::subtype::ACMP
+                            )
+                        });
+                        if !control {
+                            continue;
+                        }
                         let bytes = buffer[..received.length].to_vec();
                         if sender.send(input(received.source, bytes)).is_err() {
                             return;
@@ -241,7 +264,7 @@ pub(crate) fn start(
         #[cfg(target_os = "linux")]
         daemon: None,
         #[cfg(target_os = "linux")]
-        video_entity: (config.video_input || config.video_output)
+        video_entity: (config.video_input || config.video_output || config.call_name.is_some())
             .then(|| avb_endpointd::entity_id(mac, avb_endpointd::config::DEFAULT_INSTANCE)),
         #[cfg(target_os = "linux")]
         video_output: config
@@ -264,6 +287,9 @@ pub(crate) fn start(
         watch: Watch::default(),
         calls: Calls::new(controller_id, config.call_name.clone()),
         calls_shown: (Vec::new(), None),
+        call_bound: None,
+        calls_at: None,
+        calls_heard: false,
         inputs,
         snapshot,
         changed,
@@ -353,6 +379,13 @@ struct Runtime {
     /// of them.
     calls: Calls,
     calls_shown: (Vec<crate::Callable>, Option<crate::Call>),
+    /// The call this computer's inputs were bound for, and those inputs,
+    /// to unbind as it ends.
+    call_bound: Option<(u64, Vec<End>)>,
+    /// When the calls were last looked at, and whether a call message
+    /// came since.
+    calls_at: Option<Duration>,
+    calls_heard: bool,
     inputs: Receiver<Input>,
     snapshot: Arc<Mutex<Snapshot>>,
     changed: Box<dyn Fn() + Send>,
@@ -479,20 +512,34 @@ impl Runtime {
                 #[cfg(not(target_os = "linux"))]
                 self.unwatchable.remove(&id);
             }
-            Input::CallList(listing) => self.calls.list(listing),
+            Input::CallList(listing) => {
+                self.calls_heard = true;
+                self.calls.list(listing);
+            }
             Input::Ring(entity) => {
+                self.calls_heard = true;
                 if let Some(mac) = self.controller.entity(entity).map(|found| found.mac) {
                     self.calls.ring(self.since(), entity, mac);
                 }
             }
             Input::Rung(rung) => {
+                self.calls_heard = true;
                 let since = self.since();
                 self.calls
                     .rung(since, rung.caller, rung.mac, rung.call, &rung.name);
             }
-            Input::Answer(accept) => self.calls.answer(self.since(), accept),
-            Input::LeaveCall => self.calls.leave(self.since()),
-            Input::DismissCall => self.calls.dismiss(),
+            Input::Answer(accept) => {
+                self.calls_heard = true;
+                self.calls.answer(self.since(), accept);
+            }
+            Input::LeaveCall => {
+                self.calls_heard = true;
+                self.calls.leave(self.since());
+            }
+            Input::DismissCall => {
+                self.calls_heard = true;
+                self.calls.dismiss();
+            }
             #[cfg(target_os = "linux")]
             Input::Reservation(input) => {
                 let since = self.since();
@@ -518,6 +565,7 @@ impl Runtime {
             return;
         }
         if self.calls.heard(self.since(), source, bytes) {
+            self.calls_heard = true;
             return;
         }
         if let Some(entity) = notifier(bytes, self.controller.entity_id()) {
@@ -711,9 +759,15 @@ impl Runtime {
         while let Some(event) = self.controller.poll_event() {
             changed |= self.controller_event(now, event);
         }
-        if self.calls.on() {
+        let calls_due = self.calls_heard || self.calls_at.is_none_or(|at| since >= at + CALL_TURN);
+        if self.calls.on() && calls_due {
+            self.calls_at = Some(since);
+            self.calls_heard = false;
             let candidates = self.call_candidates();
+            let own = self.own_media();
+            self.calls.set_own(own);
             self.calls.turn(since, &candidates);
+            self.follow_call(now);
             changed |= (self.calls.callable(), self.calls.call()) != self.calls_shown;
         }
         self.flush();
@@ -760,6 +814,102 @@ impl Runtime {
             Event::EnumerationStarted(_) => false,
             _ => true,
         }
+    }
+
+    /// This computer's entity, whose streams carry its calls.
+    fn call_entity(&self) -> Option<EntityId> {
+        #[cfg(target_os = "linux")]
+        {
+            self.video_entity
+        }
+        #[cfg(not(target_os = "linux"))]
+        {
+            None
+        }
+    }
+
+    /// One of this computer's entity's streams, by the controller's model
+    /// of it: an input or an output, the first `pick` takes.
+    fn own_stream(
+        &self,
+        input: bool,
+        pick: impl Fn(&str, StreamFormat, &[StreamFormat]) -> bool,
+    ) -> Option<(u16, StreamFormat)> {
+        let own = self.call_entity()?;
+        let model = self.controller.model(own)?;
+        let descriptor_type = if input {
+            DescriptorType::STREAM_INPUT
+        } else {
+            DescriptorType::STREAM_OUTPUT
+        };
+        model
+            .streams(input)
+            .filter(|stream| !stream.is_media_clock())
+            .find(|stream| {
+                let name = model
+                    .name_of(descriptor_type, stream.index)
+                    .unwrap_or_default();
+                let formats: Vec<StreamFormat> = stream.formats().collect();
+                pick(name, stream.current_format, &formats)
+            })
+            .map(|stream| (stream.index, stream.current_format))
+    }
+
+    /// This computer's streams for a call: its video output, where it has
+    /// one, and its Call sound output, as avb-endpointd names it.
+    fn own_media(&self) -> Option<Media> {
+        let entity = self.call_entity()?;
+        let video = self.own_stream(false, |_, format, _| {
+            crate::video::video_format(format).is_some()
+        });
+        let audio = self.own_stream(false, |name, _, _| name == CALL_STREAM);
+        Some(Media {
+            entity,
+            video,
+            audio,
+        })
+    }
+
+    /// Binds this computer's video and Call inputs to the other side's
+    /// outputs once a call is answered, each in the format the other side
+    /// sends, and unbinds them as the call ends.
+    fn follow_call(&mut self, now: Instant) {
+        let call = self.calls.call();
+        let live = call
+            .as_ref()
+            .filter(|call| call.phase == Phase::InCall)
+            .and_then(|call| Some((call.id, call.peer?)));
+        if let Some((bound_for, _)) = &self.call_bound
+            && live.is_none_or(|(id, _)| id != *bound_for)
+            && let Some((_, inputs)) = self.call_bound.take()
+        {
+            for input in inputs {
+                self.unbinds.insert(self.controller.disconnect(now, input));
+            }
+        }
+        let Some((id, peer)) = live else {
+            return;
+        };
+        if self.call_bound.is_some() {
+            return;
+        }
+        let Some(own) = self.call_entity() else {
+            return;
+        };
+        let video_input = self.own_stream(true, |_, format, formats| {
+            std::iter::once(format)
+                .chain(formats.iter().copied())
+                .any(|format| crate::video::video_format(format).is_some())
+        });
+        let audio_input = self.own_stream(true, |name, _, _| name == CALL_STREAM);
+        let mut inputs = Vec::new();
+        for (talker, input) in [(peer.video, video_input), (peer.audio, audio_input)] {
+            if let (Some((output, format)), Some((input, _))) = (talker, input) {
+                self.connect(now, (peer.entity, output), (own, input), Some(format));
+                inputs.push((own, input));
+            }
+        }
+        self.call_bound = Some((id, inputs));
     }
 
     /// The entities that may take calls: Scramble Tools' on other

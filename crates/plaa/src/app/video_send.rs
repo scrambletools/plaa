@@ -4,7 +4,9 @@
 //! changes: H.264, and MJPEG where its JPEGs can go out as they are.
 //! While a controller connects the output to a listener, plaa opens the
 //! camera in the format the output sends and hands each picture,
-//! untouched, to plaa-avb to send.
+//! untouched, to plaa-avb to send. A call sends the camera the same way,
+//! while the other side takes it and the camera is on, and shows each
+//! picture in the call's window too.
 
 use std::sync::mpsc;
 use std::time::Duration;
@@ -13,8 +15,8 @@ use iced::Task;
 use plaa_avb::video::send::{Picture, Sending, mjpeg_format_of};
 use plaa_avb::video::{Codec, cvf};
 use plaa_avb::{StreamFormat, VideoOutput};
-use plaa_media::capture::Camera;
-use plaa_media::coded::{self, CodedCamera, Coding, Mode};
+use plaa_media::coded::{self, CodedCamera, Coding, EncodedCamera, Mode};
+use plaa_media::{LiveCodec, LivePicture};
 
 use super::assistant::on_thread;
 use super::{Message, Plaa};
@@ -30,10 +32,29 @@ const MOST_RATE: u32 = 30;
 const LOOKED_AT: usize = 5;
 const JPEG_WAIT: Duration = Duration::from_secs(2);
 
+/// The size, rate and bits a second of the H.264 plaa codes itself, for a
+/// camera that codes none that can go out as it is.
+const CODED_HERE: ((u32, u32), u32, usize) = ((1280, 720), 30, 4_000_000);
+
+/// Where the pictures sent come from: the camera's own coding, or plaa's.
+enum Camera {
+    Coded(CodedCamera),
+    Encoded(EncodedCamera),
+}
+
+impl Camera {
+    fn ended_because(&self) -> Option<String> {
+        match self {
+            Camera::Coded(camera) => camera.ended_because(),
+            Camera::Encoded(camera) => camera.ended_because(),
+        }
+    }
+}
+
 /// A camera being sent. The camera closes before the sending stops.
 pub(crate) struct VideoSending {
     format: StreamFormat,
-    camera: CodedCamera,
+    camera: Camera,
     sending: Sending,
 }
 
@@ -53,13 +74,13 @@ impl Drop for VideoSending {
 }
 
 impl Plaa {
-    /// The camera plaa sends: the one Settings name, or the first there
+    /// The camera plaa sends: the one General names, or the first there
     /// is.
-    fn sent_camera(&self) -> Option<Camera> {
+    fn sent_camera(&self) -> Option<plaa_media::capture::Camera> {
         let cameras = plaa_media::capture::cameras();
         let named = self
             .settings
-            .avb_camera
+            .camera
             .as_ref()
             .and_then(|id| cameras.iter().find(|camera| &camera.id == id));
         named.or(cameras.first()).cloned()
@@ -70,7 +91,7 @@ impl Plaa {
     /// the camera changes; turned off, the output goes.
     pub(crate) fn offer_camera(&mut self) -> Task<Message> {
         self.video_sending = None;
-        if !self.settings.avb_video_output {
+        if !self.settings.avb_video_output && !self.settings.avb_calls {
             self.offer_daemon(false, VideoOutput::Off);
             return Task::none();
         }
@@ -82,9 +103,24 @@ impl Plaa {
         })
     }
 
+    /// With calls on, offers the camera on this computer's video output
+    /// where avb-endpointd's settings have none yet, as at the first start
+    /// with calls on, so a call can send it.
+    pub(crate) fn offer_call_camera(&mut self) -> Task<Message> {
+        #[cfg(target_os = "linux")]
+        if self.settings.avb_calls
+            && !self.settings.avb_video_output
+            && let Some(interface) = &self.settings.avb_interface
+            && !plaa_avb::daemon_has_video_output(interface)
+        {
+            return self.offer_camera();
+        }
+        Task::none()
+    }
+
     /// The formats the camera was found to send: the output offers them.
     pub(crate) fn camera_formats_found(&mut self, formats: Vec<StreamFormat>) {
-        if !self.settings.avb_video_output {
+        if !self.settings.avb_video_output && !self.settings.avb_calls {
             return;
         }
         if formats.is_empty() {
@@ -98,9 +134,13 @@ impl Plaa {
     /// video output to a listener, in the format it chose, and stops as
     /// the last listener goes.
     pub(crate) fn follow_sending(&mut self) {
-        let wanted = self
-            .settings
-            .avb_video_output
+        // In a call, the camera's own switch; else Settings'.
+        let camera_on = if self.in_call() {
+            !self.call_camera_off
+        } else {
+            self.settings.avb_video_output
+        };
+        let wanted = camera_on
             .then_some(self.avb_snapshot.video_output.as_ref())
             .flatten()
             .filter(|talker| talker.listeners > 0)
@@ -120,10 +160,13 @@ impl Plaa {
         let (Some(network), Some(camera)) = (&self.avb, self.sent_camera()) else {
             return;
         };
-        let Some(mode) = mode_for(format, &coded::modes(&camera)) else {
+        // The camera's own coding where it has the format, else plaa's
+        // H.264.
+        let mode = mode_for(format, &coded::modes(&camera));
+        if mode.is_none() && format != cvf::h264_format() {
             eprintln!("plaa: {} does not code {format:?}", camera.name);
             return;
-        };
+        }
         let sending = match network.send_video() {
             Ok(sending) => sending,
             Err(error) => {
@@ -132,24 +175,60 @@ impl Plaa {
             }
         };
         let sink = sending.sink();
-        let opened = CodedCamera::open(&camera, mode, move |data, at| {
+        let previews = self.call_previews();
+        let codec = match mode.map(|mode| mode.coding) {
+            Some(Coding::Mjpeg) => LiveCodec::Mjpeg,
+            Some(Coding::H264) | None => LiveCodec::H264,
+        };
+        let picture = move |data: Vec<u8>, at| {
+            // This side's own picture, where a call's window shows it; one
+            // that falls behind misses some.
+            let key = codec == LiveCodec::Mjpeg || h264_key(&data);
+            let _ = previews.try_send(LivePicture {
+                codec,
+                data: data.clone(),
+                key,
+                at: None,
+            });
             sink.send(Picture::new(data, at));
-        });
-        match opened {
-            Ok(opened) => {
+        };
+        let opened = match mode {
+            Some(mode) => CodedCamera::open(&camera, mode, picture).map(|opened| {
                 eprintln!(
                     "plaa: sending {} as {:?} at {}x{}, {} a second",
                     camera.name, mode.coding, mode.width, mode.height, mode.rate
                 );
+                Camera::Coded(opened)
+            }),
+            None => {
+                let (size, rate, bits) = CODED_HERE;
+                EncodedCamera::open(&camera, size, rate, bits, picture).map(|opened| {
+                    eprintln!(
+                        "plaa: sending {} coded here as H.264 at {}x{}, {rate} a second",
+                        camera.name, size.0, size.1
+                    );
+                    Camera::Encoded(opened)
+                })
+            }
+        };
+        match opened {
+            Ok(camera) => {
                 self.video_sending = Some(VideoSending {
                     format,
-                    camera: opened,
+                    camera,
                     sending,
                 });
             }
             Err(error) => eprintln!("plaa: could not open {} to send it: {error}", camera.name),
         }
     }
+}
+
+/// Whether an H.264 access unit in Annex B holds an IDR picture, or the
+/// parameter sets that come before one.
+fn h264_key(data: &[u8]) -> bool {
+    data.windows(4)
+        .any(|window| window[..3] == [0, 0, 1] && matches!(window[3] & 0x1f, 5 | 7))
 }
 
 /// Whether RFC 2435 can name a size of this many pixels.
@@ -160,7 +239,7 @@ fn fits(pixels: u32) -> bool {
 /// The formats `camera` sends as it codes them: H.264 first, where it
 /// codes it, then MJPEG at each size RFC 2435 carries, largest first,
 /// where its JPEGs can go out as they are.
-fn camera_formats(camera: &Camera) -> Vec<StreamFormat> {
+fn camera_formats(camera: &plaa_media::capture::Camera) -> Vec<StreamFormat> {
     let modes = coded::modes(camera);
     let mut formats = Vec::new();
     if modes.iter().any(|mode| mode.coding == Coding::H264) {
@@ -180,12 +259,16 @@ fn camera_formats(camera: &Camera) -> Vec<StreamFormat> {
                 .map(|mode| cvf::mjpeg_format(kind, mode.width, mode.height)),
         );
     }
+    // Nothing goes out as the camera codes it: plaa codes H.264 itself.
+    if formats.is_empty() {
+        formats.push(cvf::h264_format());
+    }
     formats
 }
 
 /// RFC 2435's type of the JPEGs `camera` codes in `mode`, 0 for 4:2:2 or
 /// 1 for 4:2:0, where each of the first few can go out as it is.
-fn jpeg_kind(camera: &Camera, mode: Mode) -> Option<u8> {
+fn jpeg_kind(camera: &plaa_media::capture::Camera, mode: Mode) -> Option<u8> {
     let (sender, taken) = mpsc::sync_channel(LOOKED_AT);
     let mode = Mode {
         rate: mode.rate.min(MOST_RATE),
@@ -250,6 +333,13 @@ fn mode_for(format: StreamFormat, modes: &[Mode]) -> Option<Mode> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn idr_pictures_and_parameter_sets_are_keys() {
+        assert!(h264_key(&[0, 0, 0, 1, 0x67, 1, 2, 0, 0, 1, 0x68, 3]));
+        assert!(h264_key(&[0, 0, 1, 0x65, 9, 9]));
+        assert!(!h264_key(&[0, 0, 0, 1, 0x41, 9, 9, 9]));
+    }
 
     fn mode(coding: Coding, width: u32, height: u32, rate: u32) -> Mode {
         Mode {

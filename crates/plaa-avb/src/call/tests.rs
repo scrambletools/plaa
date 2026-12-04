@@ -1,4 +1,5 @@
 use super::*;
+use atdecc::stream_format::StreamFormat;
 
 const MACS: [MacAddress; 3] = [
     MacAddress([0x02, 0, 0, 0, 0, 0x01]),
@@ -33,7 +34,7 @@ impl Daemon {
         let (status, payload) = match (read.kind, &self.name) {
             (Kind::Probe, Some(name)) => (
                 wire::SUCCESS,
-                wire::response(Kind::Probe, 0, Some((wire::TAKES_CALLS, name))),
+                wire::response(Kind::Probe, 0, Some((wire::TAKES_CALLS, name)), None),
             ),
             (Kind::Ring, Some(_)) => {
                 if self.ring_status == wire::SUCCESS {
@@ -41,11 +42,14 @@ impl Daemon {
                     self.woken
                         .push((pdu.header.controller_entity_id, source, read.call, name));
                 }
-                (self.ring_status, wire::response(read.kind, read.call, None))
+                (
+                    self.ring_status,
+                    wire::response(read.kind, read.call, None, None),
+                )
             }
             _ => (
                 wire::NOT_IMPLEMENTED,
-                wire::response(read.kind, read.call, None),
+                wire::response(read.kind, read.call, None, None),
             ),
         };
         let response = VendorUniquePdu {
@@ -195,7 +199,7 @@ impl Net {
 
 #[test]
 fn a_ring_payload_reads_back() {
-    let payload = wire::command(Kind::Ring, 0x1234, Some("desk: top"));
+    let payload = wire::command(Kind::Ring, 0x1234, Some("desk: top"), None);
     let read = wire::read(&payload, false).unwrap();
     assert_eq!(read.kind, Kind::Ring);
     assert_eq!(read.call, 0x1234);
@@ -208,6 +212,7 @@ fn a_probe_answer_reads_back_with_its_flags() {
         Kind::Probe,
         0,
         Some((wire::TAKES_CALLS | wire::APP_OPEN, "pi")),
+        None,
     );
     let read = wire::read(&payload, true).unwrap();
     assert_eq!(read.flags, wire::TAKES_CALLS | wire::APP_OPEN);
@@ -216,17 +221,17 @@ fn a_probe_answer_reads_back_with_its_flags() {
 
 #[test]
 fn version_0_and_unknown_messages_are_not_read() {
-    let mut payload = wire::command(Kind::Alive, 7, None);
+    let mut payload = wire::command(Kind::Alive, 7, None, None);
     payload[3] = 0;
     assert_eq!(wire::read(&payload, false), None);
-    let mut payload = wire::command(Kind::Alive, 7, None);
+    let mut payload = wire::command(Kind::Alive, 7, None, None);
     payload[1] = 99;
     assert_eq!(wire::read(&payload, false), None);
 }
 
 #[test]
 fn a_later_version_and_the_u_bit_are_read() {
-    let mut payload = wire::command(Kind::Alive, 7, None);
+    let mut payload = wire::command(Kind::Alive, 7, None, None);
     payload[0] |= 0x80;
     payload[3] = 2;
     payload.extend_from_slice(&[1, 2, 3]);
@@ -237,7 +242,7 @@ fn a_later_version_and_the_u_bit_are_read() {
 #[test]
 fn a_long_name_is_cut_where_a_character_ends() {
     let long = "é".repeat(40);
-    let payload = wire::command(Kind::Ring, 1, Some(&long));
+    let payload = wire::command(Kind::Ring, 1, Some(&long), None);
     let name = wire::read(&payload, false).unwrap().name.unwrap();
     assert_eq!(name.len(), 64);
     assert!(long.starts_with(&name));
@@ -446,4 +451,52 @@ fn a_name_shown_is_clean_and_short() {
     assert_eq!(name_shown("  desk\ttop \n"), "desktop");
     assert_eq!(name_shown(&"ü".repeat(40)).len(), 64);
     assert!(!name_shown("").is_empty());
+}
+
+fn media(index: u8) -> Media {
+    Media {
+        entity: with_instance(MACS[usize::from(index)], 0x70),
+        video: Some((5, StreamFormat(0x0302_0100_0000_0000))),
+        audio: Some((2, StreamFormat(0x0205_0220_0080_6000))),
+    }
+}
+
+#[test]
+fn each_side_learns_the_others_streams() {
+    let mut net = Net::new(&[Some("desk"), Some("pi")]);
+    net.calls_mut(0).set_own(Some(media(0)));
+    net.calls_mut(1).set_own(Some(media(1)));
+    net.ring(0, 1);
+    // The caller's answer to Ringing told the callee its streams.
+    assert_eq!(net.calls(1).call().unwrap().peer, Some(media(0)));
+    assert_eq!(net.calls(0).call().unwrap().peer, None);
+    let now = net.now;
+    net.calls_mut(1).answer(now, true);
+    net.deliver();
+    assert_eq!(net.calls(0).call().unwrap().peer, Some(media(1)));
+    assert_eq!(net.phase(0), Some(Phase::InCall));
+}
+
+#[test]
+fn a_side_with_no_camera_sends_no_video() {
+    let mut net = Net::new(&[Some("desk"), Some("pi")]);
+    let sound_only = Media {
+        video: None,
+        ..media(1)
+    };
+    net.calls_mut(1).set_own(Some(sound_only));
+    net.ring(0, 1);
+    let now = net.now;
+    net.calls_mut(1).answer(now, true);
+    net.deliver();
+    assert_eq!(net.calls(0).call().unwrap().peer, Some(sound_only));
+}
+
+#[test]
+fn streams_read_back() {
+    let payload = wire::command(Kind::Accept, 9, None, Some(media(1)));
+    let read = wire::read(&payload, false).unwrap();
+    assert_eq!(read.media, Some(media(1)));
+    let payload = wire::response(Kind::Ringing, 9, None, Some(media(0)));
+    assert_eq!(wire::read(&payload, true).unwrap().media, Some(media(0)));
 }

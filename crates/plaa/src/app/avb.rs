@@ -53,7 +53,8 @@ impl Plaa {
             interface: interface.clone(),
             talker: self.settings.avb_talker,
             video_input: self.settings.avb_video_input,
-            video_output: self.settings.avb_video_output,
+            // A call sends the camera on the video output too.
+            video_output: self.settings.avb_video_output || self.settings.avb_calls,
             call_name,
         };
         match Network::start(config, || crate::post(External::Avb)) {
@@ -106,9 +107,10 @@ impl Plaa {
             {
                 plaa_avb::enable_daemon(interface);
             }
+            // A call shows the other side's camera through the video input.
             plaa_avb::configure_daemon(
                 interface,
-                self.settings.avb_video_input,
+                self.settings.avb_video_input || self.settings.avb_calls,
                 wake,
                 video_output,
                 call,
@@ -347,6 +349,10 @@ impl Plaa {
         let Some((_, bound)) = self.own_video_input() else {
             return Task::none();
         };
+        // A call shows the other side's camera in its own window.
+        if bound.is_some() && bound == self.call_peer_video() {
+            return Task::none();
+        }
         if bound == self.video_followed {
             return Task::none();
         }
@@ -470,12 +476,16 @@ impl Plaa {
     }
 }
 
-/// The pictures of a talker's video plaa watches, for a player: watching
-/// stops as the player goes.
-pub(super) fn live_pictures(watching: plaa_avb::Watching) -> plaa_media::LiveVideo {
+/// The pictures of a talker's video plaa watches, for a player, calling
+/// `seen` as each comes: watching stops as the player goes.
+pub(super) fn live_pictures(
+    watching: plaa_avb::Watching,
+    seen: impl Fn() + Send + 'static,
+) -> plaa_media::LiveVideo {
     let mut next = watching.open();
     plaa_media::LiveVideo::new(Box::new(move |timeout| {
         let coded = next(timeout)?;
+        seen();
         Some(plaa_media::LivePicture {
             codec: match coded.codec {
                 plaa_avb::Codec::H264 => plaa_media::LiveCodec::H264,

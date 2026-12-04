@@ -115,7 +115,7 @@ pub struct Activity {
 }
 
 impl Activity {
-    fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self {
             moved: Mutex::new(Instant::now()),
             shown: AtomicBool::new(true),

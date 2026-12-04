@@ -171,6 +171,42 @@ pub fn configure(
         });
 }
 
+/// Whether avb-endpointd's settings on `interface` give this computer's
+/// entity a video output already.
+pub fn has_video_output(interface: &str) -> bool {
+    config::path(interface)
+        .and_then(|path| config::load(&path).ok())
+        .and_then(|file| {
+            file.default_entity().map(|entity| {
+                entity
+                    .streams
+                    .iter()
+                    .any(|stream| stream.direction == Direction::Out && stream.video)
+            })
+        })
+        .unwrap_or(false)
+}
+
+/// Mutes this computer's Call sound output in avb-endpointd on
+/// `interface`, or lets it be heard again: muted, it sends silence and
+/// stays bound. On a thread of its own, as the settings file waits for
+/// its lock.
+pub fn mute_call(interface: &str, muted: bool) {
+    let interface = interface.to_owned();
+    let _ = std::thread::Builder::new()
+        .name("plaa-call-mute".into())
+        .spawn(move || {
+            let edited = config::edit(&interface, |file| {
+                if let Some(entity) = file.default_entity_mut() {
+                    entity.set_call_muted(muted);
+                }
+            });
+            if let Err(error) = edited {
+                eprintln!("plaa: could not mute the call on {interface}: {error}");
+            }
+        });
+}
+
 /// What the daemon on `interface` says, once it says it runs, waiting up
 /// to [`DAEMON_WAIT`] for it.
 fn running(interface: &str) -> Option<DaemonStatus> {

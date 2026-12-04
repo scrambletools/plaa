@@ -113,6 +113,8 @@ pub enum External {
     Call(String),
     /// The ended call of this number has shown long enough.
     CallEndedShown(u64),
+    /// What a player in the call's window says.
+    CallPlayer(plaa_media::Event),
     /// An item of the macOS menu bar was chosen.
     #[cfg(target_os = "macos")]
     Menu(shortcuts::Action),

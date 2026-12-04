@@ -172,7 +172,10 @@ Download it from [plaa.run](https://plaa.run#download) or the
   Call menu lists the other plaa computers on the AVB network that take
   calls, by the names they chose, and rings one; the call shows in a
   window of its own, ringing with Accept and Decline on the other side,
-  where plaa opens if it was closed. Calls carry no sound or video yet.
+  where plaa opens if it was closed. Answered, each side sees the
+  other's camera filling the window, its own small and mirrored in a
+  corner, and hears the other through its default speakers, with Mute,
+  Camera and Hang up. Use headphones: there is no echo cancelling.
 - **Opened by the network** (Linux, Settings' "Open when a stream is
   connected", off by default): while plaa is closed, avb-endpointd
   starts it through D-Bus as a controller connects a stream to this

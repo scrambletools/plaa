@@ -187,7 +187,7 @@ impl Plaa {
             && match &window.content {
                 Content::Start => true,
                 Content::Recorder(shown) => !shown.is_recording() && !shown.saving,
-                Content::Player(_) | Content::Call => false,
+                Content::Player(_) | Content::Call(_) => false,
             }
         {
             window.content = Content::Recorder(recorder);

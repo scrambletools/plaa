@@ -26,16 +26,16 @@
   plaa opens no window of its own, shows the stream and quits once it
   is closed, or after 30 s with nothing to show. It needs avb-endpointd
   with the `wake` setting.
-- On Linux, Settings' "Send a camera", off by default, with a camera
-  to choose, gives the computer's entity in avb-endpointd a video
-  output offering what the camera codes, H.264 first, then MJPEG at
-  each size where its JPEGs carry JPEG's suggested Huffman tables. While
-  a controller connects the output to a listener, plaa opens the camera
-  in the chosen format and sends its pictures as they come, untouched,
-  in IEEE 1722 compressed video frames on the stream the daemon
-  advertises, presented the stream's transit time after each was taken
-  and paced to the reservation the daemon's status gives. It needs
-  avb-endpointd with the `video-output` feature.
+- On Linux, Settings' "Send a camera", off by default, gives the
+  computer's entity in avb-endpointd a video output offering what the
+  camera codes, H.264 first, then MJPEG at each size where its JPEGs
+  carry JPEG's suggested Huffman tables. While a controller connects the
+  output to a listener, plaa opens the camera in the chosen format and
+  sends its pictures as they come, untouched, in IEEE 1722 compressed
+  video frames on the stream the daemon advertises, presented the
+  stream's transit time after each was taken and paced to the
+  reservation the daemon's status gives. It needs avb-endpointd with the
+  `video-output` feature.
 - On Linux, Settings' "Video calls", off by default, with a name to be
   called by, the computer's own where none is typed: a Call menu in the
   toolbar and the start window lists the other plaa computers on the
@@ -45,12 +45,26 @@
   how it ended. plaa computers ask and ring each other with AECP
   vendor unique messages under Scramble Tools' protocol ID;
   avb-endpointd answers for the computer and wakes plaa over D-Bus as a
-  call rings (`ActivateAction("avb-call")`), plaa open or not. Calls
-  carry no sound or video yet. It needs avb-endpointd with the `call`
-  feature.
+  call rings (`ActivateAction("avb-call")`), plaa open or not. It needs
+  avb-endpointd with the `call` feature.
+- Calls carry each side's camera and sound. Each side tells the other
+  its entity's video and Call sound outputs, with their formats, as it
+  answers Ringing or accepts, and binds its own inputs to them;
+  avb-endpointd carries the sound on the default microphone and
+  speakers, and Mute has it send silence. plaa sends the camera as it
+  codes its pictures, or, for a camera whose pictures cannot go out as
+  they are, as H.264 it codes itself with little delay (x264, or
+  VideoToolbox on a Mac). The other side's camera fills the call's
+  window, or its name while that camera is off, and this side's own
+  shows small and mirrored in a corner it can be dragged to, with Mute,
+  Camera and Hang up.
 
 ### Changed
 
+- Settings' Language tab is now General, and chooses the microphone,
+  which recordings take their sound from, and the camera, which
+  recordings, Send a camera and calls take their pictures from, above
+  the languages. Network no longer has a camera of its own to send.
 - Releases carry avb-endpointd 0.4.0's packages.
 - avb-endpointd 0.4.1, for its video input and calls, and atdecc 0.3.1,
   for its calls, come from their repositories, pinned by commit with the

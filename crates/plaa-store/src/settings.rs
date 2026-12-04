@@ -99,8 +99,9 @@ pub struct Settings {
     /// The most pictures a second screen and camera recordings keep; 0
     /// keeps every picture.
     pub screen_rate: u32,
-    /// The camera recordings come from, by the id FFmpeg opens it by; the
-    /// first there is when none, or when it is gone.
+    /// The camera recordings, Send a camera and calls take pictures
+    /// from, by the id FFmpeg opens it by; the first there is when none,
+    /// or when it is gone.
     pub camera: Option<String>,
     /// Whether camera recordings take the sound of the recording input.
     pub camera_sound: bool,
@@ -124,9 +125,6 @@ pub struct Settings {
     /// sends the camera on it, as the camera codes it, while a controller
     /// connects it to a listener.
     pub avb_video_output: bool,
-    /// The camera plaa sends, by the id FFmpeg opens it by; the first
-    /// there is when none, or when it is gone.
-    pub avb_camera: Option<String>,
     /// Whether plaa takes and makes calls with the other plaa computers
     /// on the AVB network, on Linux: avb-endpointd says this computer
     /// takes them, and opens plaa as one rings.
@@ -203,7 +201,6 @@ impl Default for Settings {
             avb_video_input: false,
             avb_wake: false,
             avb_video_output: false,
-            avb_camera: None,
             avb_calls: false,
             avb_call_name: String::new(),
             screenshots: paths::default_screenshots(),
