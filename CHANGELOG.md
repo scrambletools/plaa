@@ -65,6 +65,12 @@
   which recordings take their sound from, and the camera, which
   recordings, Send a camera and calls take their pictures from, above
   the languages. Network no longer has a camera of its own to send.
+- What opens from the start window, a file, a stream or a recorder,
+  opens in a window of its own at its own size, which takes the start
+  window's place, as in triib and prev, rather than the start window
+  turning into it and resizing. Under window managers that float
+  windows, such as labwc on Raspberry Pi OS, the resized window showed
+  its old picture stretched.
 - Releases carry avb-endpointd 0.4.0's packages.
 - avb-endpointd 0.4.1, for its video input and calls, and atdecc 0.3.1,
   for its calls, come from their repositories, pinned by commit with the

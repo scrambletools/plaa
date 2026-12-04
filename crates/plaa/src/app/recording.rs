@@ -154,8 +154,8 @@ fn record_screen(
 }
 
 impl Plaa {
-    /// Opens a recording window: in place of window `id`'s start view, else
-    /// a new one.
+    /// Opens a recording window: a new one, which takes the place of
+    /// window `id` where that shows the start view.
     pub(super) fn open_recorder(&mut self, id: window::Id) -> Task<Message> {
         let recorder = Recorder::open(self.settings.microphone.as_deref());
         self.show_recorder(id, recorder, RECORDER_SIZE).1
@@ -168,9 +168,11 @@ impl Plaa {
         self.settings.input_gains.get(input).copied().unwrap_or(0.0)
     }
 
-    /// Shows `recorder` in window `id` if it shows the start view or a
-    /// recorder that is not recording, else in a new window: the window,
-    /// and the task opening or resizing it.
+    /// Shows `recorder` in window `id` if it shows a recorder that is not
+    /// recording, else in a new window, which takes the place of `id`
+    /// where that shows the start view, as triib and prev open what they
+    /// show at its own size rather than resize a window to it: the
+    /// window, and the task opening or resizing it.
     fn show_recorder(
         &mut self,
         id: window::Id,
@@ -185,17 +187,23 @@ impl Plaa {
         self.input_devices = plaa_media::record::input_devices();
         if let Some(window) = self.windows.get_mut(&id)
             && match &window.content {
-                Content::Start => true,
                 Content::Recorder(shown) => !shown.is_recording() && !shown.saving,
-                Content::Player(_) | Content::Call(_) => false,
+                Content::Start | Content::Player(_) | Content::Call(_) => false,
             }
         {
             window.content = Content::Recorder(recorder);
             return (id, window::resize(id, size));
         }
+        let start = self
+            .windows
+            .get(&id)
+            .is_some_and(|window| matches!(window.content, Content::Start));
         let (opened, task) = self.new_window(size);
         if let Some(window) = self.windows.get_mut(&opened) {
             window.content = Content::Recorder(recorder);
+        }
+        if start {
+            return (opened, Task::batch([task, window::close(id)]));
         }
         (opened, task)
     }

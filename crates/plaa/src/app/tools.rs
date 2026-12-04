@@ -754,8 +754,12 @@ static TOOLS: LazyLock<Vec<Tool>> = LazyLock::new(|| {
                 let before: Vec<window::Id> = app.windows.keys().copied().collect();
                 let into = app.lone_start();
                 let task = app.open_sources(vec![source.clone()], into);
-                let opened = into
-                    .or_else(|| app.windows.keys().copied().find(|id| !before.contains(id)))
+                // A new window, which takes the start window's place.
+                let opened = app
+                    .windows
+                    .keys()
+                    .copied()
+                    .find(|id| !before.contains(id))
                     .or_else(|| app.window_playing(&super::canonical(source)));
                 answer.send(match opened {
                     Some(id) => Ok(Output::Json(json!({ "window": number(id) }))),

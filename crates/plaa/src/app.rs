@@ -61,6 +61,9 @@ const RESTART_WITHIN: Duration = Duration::from_secs(3);
 /// The most a window opens to for a picture, and in picture in picture.
 const WINDOW_ROOM: Size = Size::new(1280.0, 800.0);
 const PIP_ROOM: Size = Size::new(400.0, 400.0);
+/// The sizes a start window and a player window open at.
+const START_WINDOW: Size = Size::new(640.0, 440.0);
+const PLAYER_WINDOW: Size = Size::new(960.0, 600.0);
 /// How far picture in picture keeps from the screen's corner.
 const PIP_MARGIN: f32 = 24.0;
 
@@ -554,10 +557,8 @@ impl Plaa {
         self.positions_saved = Instant::now();
     }
 
-    /// Opens a window per source, going to the window already playing one
-    /// where there is one; `into` is a start window the first one may use.
     /// The start window plaa opened to, when it is the only window, which
-    /// takes what opens next.
+    /// gives way to what opens next.
     fn lone_start(&self) -> Option<window::Id> {
         match self.windows.iter().collect::<Vec<_>>().as_slice() {
             [(id, window)] if matches!(window.content, Content::Start) => Some(**id),
@@ -565,6 +566,9 @@ impl Plaa {
         }
     }
 
+    /// Opens a window per source, going to the window already playing one
+    /// where there is one; `into` is a start window the first one's window
+    /// takes the place of.
     fn open_sources(&mut self, sources: Vec<Source>, into: Option<window::Id>) -> Task<Message> {
         self.remember_addresses(&sources);
         if sources.is_empty() {
@@ -589,10 +593,7 @@ impl Plaa {
                 .is_some_and(|window| matches!(window.content, Content::Start))
         });
         match into {
-            Some(id) => {
-                self.play_in(id, list, false);
-                Task::none()
-            }
+            Some(id) => self.play_from(id, list),
             None => self.open_window(Some(list)),
         }
     }
@@ -629,10 +630,10 @@ impl Plaa {
             })
             .collect();
         self.remember_addresses(&sources);
-        if let Some(list) = self.playlist_for(sources) {
-            self.play_in(id, list, false);
+        match self.playlist_for(sources) {
+            Some(list) => self.play_from(id, list),
+            None => window::gain_focus(id),
         }
-        window::gain_focus(id)
     }
 
     /// Puts the addresses among `sources` first among the recent ones.
@@ -781,14 +782,32 @@ impl Plaa {
 
     fn open_window(&mut self, list: Option<Playlist>) -> Task<Message> {
         let size = match list {
-            None => Size::new(640.0, 440.0),
-            Some(_) => Size::new(960.0, 600.0),
+            None => START_WINDOW,
+            Some(_) => PLAYER_WINDOW,
         };
         let (id, task) = self.new_window(size);
         if let Some(list) = list {
             self.play_in(id, list, false);
         }
         task
+    }
+
+    /// Plays `list` in window `id`, or, where `id` shows the start view,
+    /// in a window of its own that takes the start window's place, as
+    /// triib and prev open what they show at its own size rather than
+    /// resize a window to it.
+    fn play_from(&mut self, id: window::Id, list: Playlist) -> Task<Message> {
+        let start = self
+            .windows
+            .get(&id)
+            .is_some_and(|window| matches!(window.content, Content::Start));
+        if !start {
+            self.play_in(id, list, false);
+            return window::gain_focus(id);
+        }
+        let (opened, task) = self.new_window(PLAYER_WINDOW);
+        self.play_in(opened, list, false);
+        Task::batch([task, window::close(id), window::gain_focus(opened)])
     }
 
     /// Opens a window `size` big, showing the start view to begin with.
@@ -1458,10 +1477,10 @@ impl Plaa {
                 };
                 let dropped = std::mem::take(&mut window.dropped);
                 let sources = dropped.into_iter().map(canonical).collect();
-                if let Some(list) = self.playlist_for(sources) {
-                    self.play_in(id, list, false);
+                match self.playlist_for(sources) {
+                    Some(list) => self.play_from(id, list),
+                    None => Task::none(),
                 }
-                Task::none()
             }
             Message::Tick => {
                 self.tick();
