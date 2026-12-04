@@ -288,6 +288,10 @@ settings-avb-video-output = Invia una videocamera
 settings-avb-video-output-note = Questo computer ottiene un’uscita video sulla rete. Finché un controller la collega a un listener, plaa vi invia la videocamera scelta in Generali.
 settings-avb-calls = Videochiamate
 settings-avb-calls-note = Chiama gli altri computer di questa rete che hanno le chiamate attive in plaa e rispondi alle loro chiamate. plaa si apre quando squilla una chiamata. Le chiamate portano la videocamera e l’audio di ogni lato. Senza cuffie, l’altro lato potrebbe sentire sé stesso.
+# $stream is the stream's name, as "Call"; $error as for
+# call-microphone-error.
+settings-avb-audio-error-output = { $stream } invia silenzio: { $error }
+settings-avb-audio-error-input = { $stream } non viene riprodotto da nessuna parte: { $error }
 settings-avb-call-name = Nome nelle chiamate
 settings-avb-call-name-note = Il nome con cui gli altri computer vedono questo. Se vuoto, è il nome di questo computer, { $name }.
 # plaa's name as a Milan entity, by default.
@@ -326,6 +330,11 @@ call-decline = Rifiuta
 call-hang-up = Riaggancia
 call-camera = Videocamera
 call-camera-off = Videocamera spenta
+# $error is the sound device's own words, as avb-endpointd gives them,
+# often in English.
+call-microphone-error = Il tuo microfono non arriva alla chiamata: { $error }
+call-speakers-error = La chiamata non arriva ai tuoi altoparlanti: { $error }
+avb-pipewire-alsa = Installa pipewire-alsa perché i flussi AVB possano usare il microfono e gli altoparlanti del server audio.
 call-ended = Chiamata terminata
 call-declined = Rifiutata
 call-busy = Occupato, riprova più tardi

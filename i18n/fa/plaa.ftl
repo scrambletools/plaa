@@ -282,6 +282,10 @@ settings-avb-video-output = ارسال یک دوربین
 settings-avb-video-output-note = این رایانه یک خروجی ویدیو در شبکه می‌گیرد. تا وقتی یک کنترلر آن را به یک گیرنده وصل کرده است، plaa دوربینِ انتخاب‌شده در «عمومی» را از طریق آن می‌فرستد.
 settings-avb-calls = تماس‌های تصویری
 settings-avb-calls-note = با رایانه‌های دیگر این شبکه که تماس در plaa برایشان روشن است تماس بگیرید و تماس‌هایشان را بپذیرید. وقتی تماسی زنگ می‌خورد plaa باز می‌شود. تماس‌ها دوربین و صدای هر دو طرف را می‌برند. بدون هدفون، ممکن است طرف مقابل صدای خودش را بشنود.
+# $stream is the stream's name, as "Call"; $error as for
+# call-microphone-error.
+settings-avb-audio-error-output = { $stream } سکوت می‌فرستد: { $error }
+settings-avb-audio-error-input = { $stream } هیچ جا پخش نمی‌شود: { $error }
 settings-avb-call-name = نام در تماس‌ها
 settings-avb-call-name-note = نامی که رایانه‌های دیگر این یکی را با آن می‌بینند. اگر خالی بماند، نام همین رایانه است، { $name }.
 # plaa's name as a Milan entity, by default.
@@ -320,6 +324,11 @@ call-decline = رد کردن
 call-hang-up = قطع تماس
 call-camera = دوربین
 call-camera-off = دوربین خاموش است
+# $error is the sound device's own words, as avb-endpointd gives them,
+# often in English.
+call-microphone-error = صدای میکروفون شما به تماس نمی‌رسد: { $error }
+call-speakers-error = صدای تماس به بلندگوهای شما نمی‌رسد: { $error }
+avb-pipewire-alsa = pipewire-alsa را نصب کنید تا جریان‌های AVB بتوانند از میکروفون و بلندگوهای سرور صدا استفاده کنند.
 call-ended = تماس پایان یافت
 call-declined = رد شد
 call-busy = مشغول است، بعداً دوباره امتحان کنید

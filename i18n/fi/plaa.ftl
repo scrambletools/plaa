@@ -289,6 +289,10 @@ settings-avb-video-output = Lähetä kamera
 settings-avb-video-output-note = Tämä tietokone saa verkkoon videolähdön. Kun ohjain yhdistää sen vastaanottimeen, plaa lähettää sen kautta Yleiset-kohdassa valitun kameran.
 settings-avb-calls = Videopuhelut
 settings-avb-calls-note = Soita tämän verkon muille tietokoneille, joissa puhelut ovat päällä plaassa, ja vastaa niiden puheluihin. plaa avautuu, kun puhelu hälyttää. Puhelut välittävät kummankin puolen kameran ja äänen. Ilman kuulokkeita toinen puoli voi kuulla itsensä.
+# $stream is the stream's name, as "Call"; $error as for
+# call-microphone-error.
+settings-avb-audio-error-output = { $stream } lähettää hiljaisuutta: { $error }
+settings-avb-audio-error-input = { $stream } ei soi missään: { $error }
 settings-avb-call-name = Nimi puheluissa
 settings-avb-call-name-note = Nimi, jolla muut tietokoneet näkevät tämän. Tyhjänä se on tämän tietokoneen nimi, { $name }.
 # plaa's name as a Milan entity, by default.
@@ -327,6 +331,11 @@ call-decline = Hylkää
 call-hang-up = Lopeta puhelu
 call-camera = Kamera
 call-camera-off = Kamera pois päältä
+# $error is the sound device's own words, as avb-endpointd gives them,
+# often in English.
+call-microphone-error = Mikrofonisi ääni ei kulje puheluun: { $error }
+call-speakers-error = Puhelun ääni ei kulje kaiuttimiisi: { $error }
+avb-pipewire-alsa = Asenna pipewire-alsa, jotta AVB-virrat voivat käyttää äänipalvelimen mikrofonia ja kaiuttimia.
 call-ended = Puhelu päättyi
 call-declined = Hylätty
 call-busy = Varattu, yritä myöhemmin uudelleen

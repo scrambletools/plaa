@@ -282,6 +282,10 @@ settings-avb-video-output = ক্যামেরা পাঠান
 settings-avb-video-output-note = এই কম্পিউটার নেটওয়ার্কে একটি ভিডিও আউটপুট পায়। কোনো কন্ট্রোলার এটিকে কোনো Listener-এর সাথে যুক্ত রাখলে, plaa এর মাধ্যমে সাধারণ-এ বেছে নেওয়া ক্যামেরাটি পাঠায়।
 settings-avb-calls = ভিডিও কল
 settings-avb-calls-note = এই নেটওয়ার্কের যেসব কম্পিউটারে plaa-তে কল চালু আছে, তাদের কল করুন এবং তাদের কল নিন। কল এলে plaa খুলে যায়। কলে দুই পাশের ক্যামেরা ও শব্দ যায়। হেডফোন ছাড়া অন্য পাশ নিজের শব্দ শুনতে পারে।
+# $stream is the stream's name, as "Call"; $error as for
+# call-microphone-error.
+settings-avb-audio-error-output = { $stream } নীরবতা পাঠাচ্ছে: { $error }
+settings-avb-audio-error-input = { $stream } কোথাও বাজছে না: { $error }
 settings-avb-call-name = কলে নাম
 settings-avb-call-name-note = অন্য কম্পিউটারগুলো এটিকে এই নামে দেখে। খালি রাখলে এটি এই কম্পিউটারের নাম, { $name }।
 # plaa's name as a Milan entity, by default.
@@ -320,6 +324,11 @@ call-decline = প্রত্যাখ্যান করুন
 call-hang-up = কল কাটুন
 call-camera = ক্যামেরা
 call-camera-off = ক্যামেরা বন্ধ
+# $error is the sound device's own words, as avb-endpointd gives them,
+# often in English.
+call-microphone-error = আপনার মাইক্রোফোনের শব্দ কলে পৌঁছাচ্ছে না: { $error }
+call-speakers-error = কলের শব্দ আপনার স্পিকারে পৌঁছাচ্ছে না: { $error }
+avb-pipewire-alsa = pipewire-alsa ইনস্টল করুন, যাতে AVB স্ট্রিমগুলো সাউন্ড সার্ভারের মাইক্রোফোন ও স্পিকার ব্যবহার করতে পারে।
 call-ended = কল শেষ হয়েছে
 call-declined = প্রত্যাখ্যাত
 call-busy = ব্যস্ত, পরে আবার চেষ্টা করুন

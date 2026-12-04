@@ -289,6 +289,10 @@ settings-avb-video-output = கேமராவை அனுப்பு
 settings-avb-video-output-note = இந்தக் கணினிக்கு நெட்வொர்க்கில் ஒரு வீடியோ வெளியீடு கிடைக்கிறது. ஒரு கட்டுப்படுத்தி அதை ஒரு Listener உடன் இணைத்திருக்கும் வரை, பொது பகுதியில் தேர்ந்தெடுத்த கேமராவை plaa அதன் வழியாக அனுப்பும்.
 settings-avb-calls = வீடியோ அழைப்புகள்
 settings-avb-calls-note = இந்த வலையமைப்பில் plaa-வில் அழைப்புகள் இயக்கப்பட்ட மற்ற கணினிகளை அழைக்கவும், அவற்றின் அழைப்புகளை ஏற்கவும். அழைப்பு ஒலிக்கும்போது plaa திறக்கும். அழைப்புகள் இரு பக்கத்தின் கேமராவையும் ஒலியையும் கொண்டு செல்கின்றன. ஹெட்ஃபோன் இல்லாமல், மறுபக்கம் தன் குரலையே கேட்கக்கூடும்.
+# $stream is the stream's name, as "Call"; $error as for
+# call-microphone-error.
+settings-avb-audio-error-output = { $stream } மௌனத்தை அனுப்புகிறது: { $error }
+settings-avb-audio-error-input = { $stream } எங்கும் இயங்கவில்லை: { $error }
 settings-avb-call-name = அழைப்புகளில் பெயர்
 settings-avb-call-name-note = மற்ற கணினிகள் இதைக் காணும் பெயர். காலியாக விட்டால், இது இந்தக் கணினியின் பெயர், { $name }.
 # plaa's name as a Milan entity, by default.
@@ -327,6 +331,11 @@ call-decline = நிராகரிக்கவும்
 call-hang-up = துண்டிக்கவும்
 call-camera = கேமரா
 call-camera-off = கேமரா அணைக்கப்பட்டுள்ளது
+# $error is the sound device's own words, as avb-endpointd gives them,
+# often in English.
+call-microphone-error = உங்கள் மைக்ரோஃபோன் ஒலி அழைப்பை அடையவில்லை: { $error }
+call-speakers-error = அழைப்பின் ஒலி உங்கள் ஸ்பீக்கர்களை அடையவில்லை: { $error }
+avb-pipewire-alsa = AVB ஸ்ட்ரீம்கள் ஒலி சேவையகத்தின் மைக்ரோஃபோனையும் ஸ்பீக்கர்களையும் பயன்படுத்த pipewire-alsa-வை நிறுவவும்.
 call-ended = அழைப்பு முடிந்தது
 call-declined = நிராகரிக்கப்பட்டது
 call-busy = பிஸி, பிறகு மீண்டும் முயலவும்

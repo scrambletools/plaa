@@ -280,6 +280,10 @@ settings-avb-video-output = 发送摄像头
 settings-avb-video-output-note = 这台电脑会在网络上获得一个视频输出。只要控制器把它连接到接收端，plaa 就会通过它发送“通用”中选择的摄像头。
 settings-avb-calls = 视频通话
 settings-avb-calls-note = 呼叫此网络中在 plaa 里开启了通话的其他电脑，并接听它们的来电。有来电时 plaa 会打开。通话会传送双方的摄像头画面和声音。不戴耳机时，对方可能会听到自己的声音。
+# $stream is the stream's name, as "Call"; $error as for
+# call-microphone-error.
+settings-avb-audio-error-output = { $stream } 正在发送静音：{ $error }
+settings-avb-audio-error-input = { $stream } 没有在任何地方播放：{ $error }
 settings-avb-call-name = 通话中的名称
 settings-avb-call-name-note = 其他电脑看到的这台电脑的名称。留空则使用这台电脑的名称 { $name }。
 # plaa's name as a Milan entity, by default.
@@ -318,6 +322,11 @@ call-decline = 拒绝
 call-hang-up = 挂断
 call-camera = 摄像头
 call-camera-off = 摄像头已关闭
+# $error is the sound device's own words, as avb-endpointd gives them,
+# often in English.
+call-microphone-error = 麦克风的声音没有传到通话中：{ $error }
+call-speakers-error = 通话的声音没有传到扬声器：{ $error }
+avb-pipewire-alsa = 安装 pipewire-alsa，让 AVB 流可以使用声音服务器的麦克风和扬声器。
 call-ended = 通话已结束
 call-declined = 已拒绝
 call-busy = 对方忙，请稍后再试

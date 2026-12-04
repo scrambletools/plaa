@@ -773,6 +773,31 @@ impl Plaa {
                 scramble_ui::styled(error, Type::BodyMedium).style(style::error_text),
             ));
         }
+        // This computer's streams that avb-endpointd keeps from their
+        // sound devices, and pipewire-alsa where that is why.
+        let snapshot = &self.avb_snapshot;
+        for kept in &snapshot.audio_errors {
+            let (stream, error) = (kept.stream.clone(), kept.error.clone());
+            let said = if kept.output {
+                crate::fl!(
+                    "settings-avb-audio-error-output",
+                    stream = stream,
+                    error = error
+                )
+            } else {
+                crate::fl!(
+                    "settings-avb-audio-error-input",
+                    stream = stream,
+                    error = error
+                )
+            };
+            content = content.push(scramble_ui::aligned(
+                scramble_ui::styled(said, Type::BodyMedium).style(style::error_text),
+            ));
+        }
+        if !snapshot.audio_errors.is_empty() && snapshot.pipewire_alsa_missing {
+            content = content.push(note(crate::fl!("avb-pipewire-alsa")));
+        }
         content = content.push(switch_row(
             crate::fl!("settings-avb-talker"),
             talker_note,

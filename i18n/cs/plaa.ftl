@@ -294,6 +294,10 @@ settings-avb-video-output = Odesílat kameru
 settings-avb-video-output-note = Tento počítač získá v síti video výstup. Dokud ho ovladač připojuje k přijímači, plaa přes něj odesílá kameru vybranou v části Obecné.
 settings-avb-calls = Videohovory
 settings-avb-calls-note = Volejte ostatním počítačům v této síti, které mají v plaa zapnuté hovory, a přijímejte jejich hovory. plaa se otevře, když hovor vyzvání. Hovory přenášejí kameru a zvuk obou stran. Bez sluchátek může druhá strana slyšet sama sebe.
+# $stream is the stream's name, as "Call"; $error as for
+# call-microphone-error.
+settings-avb-audio-error-output = { $stream } posílá ticho: { $error }
+settings-avb-audio-error-input = { $stream } nehraje nikde: { $error }
 settings-avb-call-name = Jméno v hovorech
 settings-avb-call-name-note = Pod tímto jménem vidí tento počítač ostatní. Prázdné znamená jméno tohoto počítače, { $name }.
 # plaa's name as a Milan entity, by default.
@@ -332,6 +336,11 @@ call-decline = Odmítnout
 call-hang-up = Zavěsit
 call-camera = Kamera
 call-camera-off = Kamera vypnutá
+# $error is the sound device's own words, as avb-endpointd gives them,
+# often in English.
+call-microphone-error = Váš mikrofon se do hovoru nedostane: { $error }
+call-speakers-error = Hovor se do vašich reproduktorů nedostane: { $error }
+avb-pipewire-alsa = Nainstalujte pipewire-alsa, aby proudy AVB mohly používat mikrofon a reproduktory zvukového serveru.
 call-ended = Hovor skončil
 call-declined = Odmítnuto
 call-busy = Obsazeno, zkuste to později

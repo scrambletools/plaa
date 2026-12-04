@@ -281,6 +281,10 @@ settings-avb-video-output = Gửi một camera
 settings-avb-video-output-note = Máy tính này có một đầu ra video trên mạng. Trong khi bộ điều khiển nối nó với một Listener, plaa gửi camera được chọn trong mục Chung qua đó.
 settings-avb-calls = Gọi video
 settings-avb-calls-note = Gọi các máy tính khác trong mạng này đã bật cuộc gọi trong plaa, và nhận cuộc gọi của chúng. plaa mở ra khi có cuộc gọi đổ chuông. Cuộc gọi truyền camera và âm thanh của mỗi bên. Không dùng tai nghe, bên kia có thể nghe thấy chính mình.
+# $stream is the stream's name, as "Call"; $error as for
+# call-microphone-error.
+settings-avb-audio-error-output = { $stream } đang gửi khoảng lặng: { $error }
+settings-avb-audio-error-input = { $stream } không phát ở đâu cả: { $error }
 settings-avb-call-name = Tên trong cuộc gọi
 settings-avb-call-name-note = Tên mà các máy tính khác thấy máy này. Để trống thì là tên của máy tính này, { $name }.
 # plaa's name as a Milan entity, by default.
@@ -319,6 +323,11 @@ call-decline = Từ chối
 call-hang-up = Gác máy
 call-camera = Camera
 call-camera-off = Camera đang tắt
+# $error is the sound device's own words, as avb-endpointd gives them,
+# often in English.
+call-microphone-error = Âm thanh micro của bạn không đến được cuộc gọi: { $error }
+call-speakers-error = Âm thanh cuộc gọi không đến được loa của bạn: { $error }
+avb-pipewire-alsa = Hãy cài pipewire-alsa để các luồng AVB có thể dùng micro và loa của máy chủ âm thanh.
 call-ended = Cuộc gọi đã kết thúc
 call-declined = Đã từ chối
 call-busy = Máy bận, hãy thử lại sau

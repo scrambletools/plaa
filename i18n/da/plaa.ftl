@@ -288,6 +288,10 @@ settings-avb-video-output = Send et kamera
 settings-avb-video-output-note = Denne computer får en videoudgang på netværket. Mens en controller forbinder den til en modtager, sender plaa kameraet valgt under Generelt gennem den.
 settings-avb-calls = Videoopkald
 settings-avb-calls-note = Ring til de andre computere på dette netværk, der har opkald slået til i plaa, og tag imod deres opkald. plaa åbner, når et opkald ringer. Opkald bærer begge siders kamera og lyd. Uden hovedtelefoner kan den anden side høre sig selv.
+# $stream is the stream's name, as "Call"; $error as for
+# call-microphone-error.
+settings-avb-audio-error-output = { $stream } sender stilhed: { $error }
+settings-avb-audio-error-input = { $stream } afspilles ingen steder: { $error }
 settings-avb-call-name = Navn i opkald
 settings-avb-call-name-note = Det navn andre computere ser denne under. Tomt er det computerens navn, { $name }.
 # plaa's name as a Milan entity, by default.
@@ -326,6 +330,11 @@ call-decline = Afvis
 call-hang-up = Læg på
 call-camera = Kamera
 call-camera-off = Kamera slukket
+# $error is the sound device's own words, as avb-endpointd gives them,
+# often in English.
+call-microphone-error = Din mikrofon når ikke frem til opkaldet: { $error }
+call-speakers-error = Opkaldet når ikke frem til dine højttalere: { $error }
+avb-pipewire-alsa = Installer pipewire-alsa, så AVB-streams kan bruge lydserverens mikrofon og højttalere.
 call-ended = Opkald afsluttet
 call-declined = Afvist
 call-busy = Optaget, prøv igen senere

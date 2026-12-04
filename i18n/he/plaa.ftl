@@ -291,6 +291,10 @@ settings-avb-video-output = שליחת מצלמה
 settings-avb-video-output-note = המחשב הזה מקבל יציאת וידאו ברשת. כל עוד בקר מחבר אותה למאזין, plaa שולח דרכה את המצלמה שנבחרה ב״כללי״.
 settings-avb-calls = שיחות וידאו
 settings-avb-calls-note = אפשר להתקשר למחשבים האחרים ברשת הזו שהשיחות מופעלות בהם ב־plaa, ולקבל את השיחות שלהם. plaa נפתח כששיחה מצלצלת. שיחות נושאות את המצלמה והקול של כל צד. בלי אוזניות, הצד השני עלול לשמוע את עצמו.
+# $stream is the stream's name, as "Call"; $error as for
+# call-microphone-error.
+settings-avb-audio-error-output = { $stream } שולח שקט: { $error }
+settings-avb-audio-error-input = { $stream } לא מתנגן בשום מקום: { $error }
 settings-avb-call-name = שם בשיחות
 settings-avb-call-name-note = השם שבו מחשבים אחרים רואים את המחשב הזה. אם נשאר ריק, זה שם המחשב, { $name }.
 # plaa's name as a Milan entity, by default.
@@ -329,6 +333,11 @@ call-decline = דחייה
 call-hang-up = ניתוק
 call-camera = מצלמה
 call-camera-off = המצלמה כבויה
+# $error is the sound device's own words, as avb-endpointd gives them,
+# often in English.
+call-microphone-error = הקול מהמיקרופון לא מגיע לשיחה: { $error }
+call-speakers-error = קול השיחה לא מגיע לרמקולים: { $error }
+avb-pipewire-alsa = כדאי להתקין את pipewire-alsa כדי שזרמי AVB יוכלו להשתמש במיקרופון וברמקולים של שרת הקול.
 call-ended = השיחה הסתיימה
 call-declined = נדחתה
 call-busy = תפוס, כדאי לנסות שוב מאוחר יותר

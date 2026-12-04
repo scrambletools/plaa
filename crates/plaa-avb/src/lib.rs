@@ -178,6 +178,23 @@ pub struct Clock {
     pub config: String,
 }
 
+/// A stream of this computer's entity that avb-endpointd keeps from its
+/// sound device, as when the device was unplugged or has no microphone:
+/// an output sends silence meanwhile, and an input plays nowhere, until
+/// the stream starts again.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AudioError {
+    /// The stream's name, as "Call".
+    pub stream: String,
+    /// It sends what this computer records, rather than playing what
+    /// comes.
+    pub output: bool,
+    /// One of the computer's call streams.
+    pub call: bool,
+    /// The device's own words.
+    pub error: String,
+}
+
 /// What the network looks like now.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Snapshot {
@@ -197,6 +214,13 @@ pub struct Snapshot {
     pub callable: Vec<Callable>,
     /// The call under way, or the last until it is let go.
     pub call: Option<Call>,
+    /// The streams of this computer's entity kept from their sound
+    /// devices, on Linux.
+    pub audio_errors: Vec<AudioError>,
+    /// With streams kept from their devices: PipeWire runs, but ALSA's
+    /// default devices, which avb-endpointd opens, don't reach it, as
+    /// pipewire-alsa isn't installed.
+    pub pipewire_alsa_missing: bool,
 }
 
 /// plaa on one interface. Dropping it says goodbye to the network: the

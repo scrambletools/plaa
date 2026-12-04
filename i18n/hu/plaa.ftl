@@ -282,6 +282,10 @@ settings-avb-video-output = Kamera küldése
 settings-avb-video-output-note = Ez a számítógép videokimenetet kap a hálózaton. Amíg egy vezérlő egy vevőhöz kapcsolja, a plaa ezen keresztül küldi az Általános részben kiválasztott kamerát.
 settings-avb-calls = Videohívások
 settings-avb-calls-note = Hívd a hálózat többi számítógépét, amelyeken a plaa-ban be vannak kapcsolva a hívások, és fogadd a hívásaikat. A plaa megnyílik, amikor hívás érkezik. A hívások mindkét oldal kameráját és hangját viszik. Fejhallgató nélkül a másik oldal hallhatja saját magát.
+# $stream is the stream's name, as "Call"; $error as for
+# call-microphone-error.
+settings-avb-audio-error-output = { $stream } csendet küld: { $error }
+settings-avb-audio-error-input = { $stream } sehol sem szól: { $error }
 settings-avb-call-name = Név a hívásokban
 settings-avb-call-name-note = Ezen a néven látják ezt a gépet a többiek. Üresen a számítógép neve, { $name }.
 # plaa's name as a Milan entity, by default.
@@ -320,6 +324,11 @@ call-decline = Elutasítás
 call-hang-up = Bontás
 call-camera = Kamera
 call-camera-off = Kamera kikapcsolva
+# $error is the sound device's own words, as avb-endpointd gives them,
+# often in English.
+call-microphone-error = A mikrofonod hangja nem jut el a hívásba: { $error }
+call-speakers-error = A hívás hangja nem jut el a hangszóróidhoz: { $error }
+avb-pipewire-alsa = Telepítsd a pipewire-alsa csomagot, hogy az AVB-adatfolyamok használhassák a hangkiszolgáló mikrofonját és hangszóróit.
 call-ended = A hívás véget ért
 call-declined = Elutasítva
 call-busy = Foglalt, próbáld később

@@ -23,7 +23,9 @@ use cpal::traits::{DeviceTrait, HostTrait};
 use crate::feed::{Feed, bound_input};
 use crate::sound::{CHANNELS, Sound};
 use crate::video::send::Talker;
-use crate::{CallOffer, Clock, ListenBlocked, Ptp, StreamFormat, TalkerState, VideoOutput};
+use crate::{
+    AudioError, CallOffer, Clock, ListenBlocked, Ptp, StreamFormat, TalkerState, VideoOutput,
+};
 
 /// How often it reads the daemon's status, and looks for its devices
 /// while they are not open.
@@ -205,6 +207,79 @@ pub fn mute_call(interface: &str, muted: bool) {
                 eprintln!("plaa: could not mute the call on {interface}: {error}");
             }
         });
+}
+
+/// The streams of this computer's entity avb-endpointd keeps from their
+/// sound devices, as its status on the interface says, read at most once
+/// a [`LOOK`].
+pub(crate) struct AudioErrors {
+    interface: String,
+    read_at: Option<Instant>,
+    errors: Vec<AudioError>,
+    pipewire_alsa_missing: bool,
+}
+
+impl AudioErrors {
+    pub(crate) fn new(interface: &str) -> Self {
+        AudioErrors {
+            interface: interface.to_owned(),
+            read_at: None,
+            errors: Vec::new(),
+            pipewire_alsa_missing: false,
+        }
+    }
+
+    /// Reads the status again once it is due; whether the errors changed.
+    pub(crate) fn turn(&mut self) -> bool {
+        if self.read_at.is_some_and(|at| at.elapsed() < LOOK) {
+            return false;
+        }
+        self.read_at = Some(Instant::now());
+        let errors = status::read(&self.interface)
+            .map(|status| audio_errors(&status))
+            .unwrap_or_default();
+        let missing = !errors.is_empty() && pipewire_alsa_missing();
+        let changed = errors != self.errors || missing != self.pipewire_alsa_missing;
+        self.errors = errors;
+        self.pipewire_alsa_missing = missing;
+        changed
+    }
+
+    pub(crate) fn errors(&self) -> &[AudioError] {
+        &self.errors
+    }
+
+    pub(crate) fn pipewire_alsa_missing(&self) -> bool {
+        self.pipewire_alsa_missing
+    }
+}
+
+/// Whether PipeWire runs in this session while ALSA's default devices,
+/// which avb-endpointd opens, don't reach it: pipewire-alsa puts the file
+/// that makes them PipeWire's among ALSA's settings.
+fn pipewire_alsa_missing() -> bool {
+    let running = std::env::var_os("XDG_RUNTIME_DIR")
+        .is_some_and(|folder| PathBuf::from(folder).join("pipewire-0").exists());
+    running && !std::path::Path::new("/etc/alsa/conf.d/99-pipewire-default.conf").exists()
+}
+
+/// The streams of this computer's entity, the daemon's default one, that
+/// `status` says are kept from their sound devices.
+fn audio_errors(status: &DaemonStatus) -> Vec<AudioError> {
+    status
+        .endpoints
+        .iter()
+        .filter(|entity| entity.default)
+        .flat_map(|entity| &entity.streams)
+        .filter_map(|stream| {
+            Some(AudioError {
+                stream: stream.name.clone(),
+                output: stream.direction == Direction::Out,
+                call: stream.call,
+                error: stream.audio_error.clone()?,
+            })
+        })
+        .collect()
 }
 
 /// What the daemon on `interface` says, once it says it runs, waiting up
@@ -566,5 +641,63 @@ impl Daemon {
         self.feed = None;
         self.listen = None;
         self.listen_failed = None;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use avb_endpointd::status::StreamStatus;
+
+    use super::*;
+
+    fn stream(name: &str, direction: Direction, call: bool, error: Option<&str>) -> StreamStatus {
+        let mut stream = StreamStatus::default();
+        stream.name = name.into();
+        stream.direction = direction;
+        stream.call = call;
+        stream.audio_error = error.map(Into::into);
+        stream
+    }
+
+    #[test]
+    fn only_this_computers_streams_kept_from_their_devices_are_told() {
+        let mut own = EndpointStatus::default();
+        own.default = true;
+        own.streams = vec![
+            stream("Playback", Direction::Out, false, None),
+            stream(
+                "Call",
+                Direction::Out,
+                true,
+                Some("no audio device named No such microphone"),
+            ),
+            stream(
+                "Call",
+                Direction::In,
+                true,
+                Some("The requested audio device is not available."),
+            ),
+        ];
+        let mut other = EndpointStatus::default();
+        other.streams = vec![stream("Out", Direction::Out, false, Some("not ours"))];
+        let mut status = DaemonStatus::default();
+        status.endpoints = vec![other, own];
+        assert_eq!(
+            audio_errors(&status),
+            vec![
+                AudioError {
+                    stream: "Call".into(),
+                    output: true,
+                    call: true,
+                    error: "no audio device named No such microphone".into(),
+                },
+                AudioError {
+                    stream: "Call".into(),
+                    output: false,
+                    call: true,
+                    error: "The requested audio device is not available.".into(),
+                },
+            ]
+        );
     }
 }

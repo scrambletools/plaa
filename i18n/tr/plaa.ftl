@@ -282,6 +282,10 @@ settings-avb-video-output = Bir kamera gönder
 settings-avb-video-output-note = Bu bilgisayar ağda bir video çıkışı alır. Bir denetleyici onu bir dinleyiciye bağladığı sürece plaa Genel bölümünde seçilen kamerayı bu çıkıştan gönderir.
 settings-avb-calls = Görüntülü aramalar
 settings-avb-calls-note = Bu ağda plaa’da aramaları açık olan diğer bilgisayarları arayın ve onların aramalarını kabul edin. Bir arama geldiğinde plaa açılır. Aramalar iki tarafın kamerasını ve sesini taşır. Kulaklık olmadan karşı taraf kendi sesini duyabilir.
+# $stream is the stream's name, as "Call"; $error as for
+# call-microphone-error.
+settings-avb-audio-error-output = { $stream } sessizlik gönderiyor: { $error }
+settings-avb-audio-error-input = { $stream } hiçbir yerde çalınmıyor: { $error }
 settings-avb-call-name = Aramalardaki ad
 settings-avb-call-name-note = Diğer bilgisayarların bunu gördüğü ad. Boş bırakılırsa bu bilgisayarın adıdır, { $name }.
 # plaa's name as a Milan entity, by default.
@@ -320,6 +324,11 @@ call-decline = Reddet
 call-hang-up = Kapat
 call-camera = Kamera
 call-camera-off = Kamera kapalı
+# $error is the sound device's own words, as avb-endpointd gives them,
+# often in English.
+call-microphone-error = Mikrofonunuzun sesi aramaya ulaşmıyor: { $error }
+call-speakers-error = Aramanın sesi hoparlörlerinize ulaşmıyor: { $error }
+avb-pipewire-alsa = AVB akışlarının ses sunucusunun mikrofonunu ve hoparlörlerini kullanabilmesi için pipewire-alsa’yı yükleyin.
 call-ended = Arama bitti
 call-declined = Reddedildi
 call-busy = Meşgul, daha sonra yeniden deneyin

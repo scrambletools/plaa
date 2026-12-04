@@ -291,6 +291,10 @@ settings-avb-video-output = Trimite o cameră
 settings-avb-video-output-note = Acest computer primește o ieșire video în rețea. Cât timp un controler o conectează la un receptor, plaa trimite prin ea camera aleasă în General.
 settings-avb-calls = Apeluri video
 settings-avb-calls-note = Apelează celelalte calculatoare din această rețea care au apelurile pornite în plaa și răspunde la apelurile lor. plaa se deschide când sună un apel. Apelurile transmit camera și sunetul fiecărei părți. Fără căști, cealaltă parte se poate auzi pe sine.
+# $stream is the stream's name, as "Call"; $error as for
+# call-microphone-error.
+settings-avb-audio-error-output = { $stream } trimite liniște: { $error }
+settings-avb-audio-error-input = { $stream } nu se redă nicăieri: { $error }
 settings-avb-call-name = Nume în apeluri
 settings-avb-call-name-note = Numele sub care celelalte calculatoare îl văd pe acesta. Gol, este numele acestui calculator, { $name }.
 # plaa's name as a Milan entity, by default.
@@ -329,6 +333,11 @@ call-decline = Respinge
 call-hang-up = Închide
 call-camera = Cameră
 call-camera-off = Cameră oprită
+# $error is the sound device's own words, as avb-endpointd gives them,
+# often in English.
+call-microphone-error = Microfonul tău nu ajunge în apel: { $error }
+call-speakers-error = Apelul nu ajunge la difuzoarele tale: { $error }
+avb-pipewire-alsa = Instalează pipewire-alsa ca fluxurile AVB să poată folosi microfonul și difuzoarele serverului de sunet.
 call-ended = Apel încheiat
 call-declined = Respins
 call-busy = Ocupat, încearcă mai târziu

@@ -26,14 +26,14 @@ use avb_stream::reservation;
 
 use crate::call::{Calls, Media, Phase, Rung};
 #[cfg(target_os = "linux")]
-use crate::daemon::{Daemon, VideoOutputWatch};
+use crate::daemon::{AudioErrors, Daemon, VideoOutputWatch};
 #[cfg(target_os = "macos")]
 use crate::host::Host;
 use crate::sound::Sound;
 use crate::video::{Coded, Counts, WatchState};
 #[cfg(target_os = "linux")]
 use crate::watch::Watcher;
-use crate::{Config, Found, Ptp, Snapshot, Stream, TalkerState};
+use crate::{AudioError, Config, Found, Ptp, Snapshot, Stream, TalkerState};
 
 /// The middle of plaa's controller's ID, after the interface address's
 /// first half; triib's controller has 0xfd there.
@@ -264,6 +264,8 @@ pub(crate) fn start(
         #[cfg(target_os = "linux")]
         daemon: None,
         #[cfg(target_os = "linux")]
+        audio_errors: AudioErrors::new(&config.interface),
+        #[cfg(target_os = "linux")]
         video_entity: (config.video_input || config.video_output || config.call_name.is_some())
             .then(|| avb_endpointd::entity_id(mac, avb_endpointd::config::DEFAULT_INSTANCE)),
         #[cfg(target_os = "linux")]
@@ -345,6 +347,9 @@ struct Runtime {
     /// avb-endpointd, running plaa's entity, as plaa's talker.
     #[cfg(target_os = "linux")]
     daemon: Option<Daemon>,
+    /// This computer's streams the daemon keeps from their sound devices.
+    #[cfg(target_os = "linux")]
+    audio_errors: AudioErrors,
     /// The entity avb-endpointd runs for this computer, at its usual
     /// instance, counted as plaa's own while not sending, where the video
     /// sent to it is shown.
@@ -755,6 +760,11 @@ impl Runtime {
         #[cfg(target_os = "linux")]
         {
             changed |= self.watcher.turn(now, since, &mut self.controller);
+            // The daemon runs this computer's streams while plaa sends or
+            // takes calls.
+            if self.daemon.is_some() || self.calls.on() {
+                changed |= self.audio_errors.turn();
+            }
         }
         while let Some(event) = self.controller.poll_event() {
             changed |= self.controller_event(now, event);
@@ -778,6 +788,31 @@ impl Runtime {
         changed |= self.video_output() != output_before;
         if changed {
             self.publish();
+        }
+    }
+
+    /// This computer's streams kept from their sound devices.
+    fn audio_errors(&self) -> Vec<AudioError> {
+        #[cfg(target_os = "linux")]
+        {
+            self.audio_errors.errors().to_vec()
+        }
+        #[cfg(not(target_os = "linux"))]
+        {
+            Vec::new()
+        }
+    }
+
+    /// Whether pipewire-alsa is what keeps this computer's streams from
+    /// their sound devices.
+    fn pipewire_alsa_missing(&self) -> bool {
+        #[cfg(target_os = "linux")]
+        {
+            self.audio_errors.pipewire_alsa_missing()
+        }
+        #[cfg(not(target_os = "linux"))]
+        {
+            false
         }
     }
 
@@ -1174,6 +1209,8 @@ impl Runtime {
             video_output: self.video_output(),
             callable: self.calls.callable(),
             call: self.calls.call(),
+            audio_errors: self.audio_errors(),
+            pipewire_alsa_missing: self.pipewire_alsa_missing(),
         };
         self.calls_shown = (snapshot.callable.clone(), snapshot.call.clone());
         let mut shared = self.snapshot.lock().unwrap_or_else(PoisonError::into_inner);

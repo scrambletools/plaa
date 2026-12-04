@@ -2,7 +2,9 @@
 //! done about it, as plaa-avb says it stands. Once answered, the other
 //! side's camera fills it, or its name while that camera is off, this
 //! side's own shows small and mirrored in a corner it can be dragged to,
-//! and Mute, Camera and Hang up float at the bottom.
+//! and Mute, Camera and Hang up float at the bottom. What keeps the
+//! call's sound from this computer's microphone or speakers shows at the
+//! top.
 
 use iced::widget::{container, mouse_area, stack};
 use iced::{Center, Element, Fill, Size, Theme, border, mouse};
@@ -20,12 +22,14 @@ const OWN_SHARE: f32 = 0.25;
 const OWN_WIDTH: (f32, f32) = (120.0, 320.0);
 
 /// The window's body for `call`, its pictures in `media`, this side
-/// muted or its camera off as `(muted, camera_off)`, in a window `size`
-/// big, with a close button where the window manager draws none.
+/// muted or its camera off as `(muted, camera_off)`, saying `notices` of
+/// its sound, in a window `size` big, with a close button where the
+/// window manager draws none.
 pub fn view<'a>(
     call: Option<&Call>,
     media: &'a CallMedia,
     (muted, camera_off): (bool, bool),
+    notices: Vec<String>,
     size: Size,
     close_button: bool,
 ) -> Element<'a, CallAction> {
@@ -34,6 +38,10 @@ pub fn view<'a>(
         in_call_view(call, media, (muted, camera_off), size)
     } else {
         status_view(call, false)
+    };
+    let body = match notices_view(notices) {
+        Some(notices) => stack![body, notices].into(),
+        None => body,
     };
     if close_button {
         stack![
@@ -159,6 +167,34 @@ fn in_call_view<'a>(
         .on_move(CallAction::DragMove)
         .on_release(CallAction::DragEnd)
         .into()
+}
+
+/// What keeps the call's sound from this computer's devices, at the top
+/// of the window, over whatever shows: none where nothing does.
+fn notices_view<'a>(notices: Vec<String>) -> Option<Element<'a, CallAction>> {
+    if notices.is_empty() {
+        return None;
+    }
+    let lines = notices
+        .into_iter()
+        .fold(column![].spacing(4), |lines, notice| {
+            lines.push(scramble_ui::styled(notice, Type::BodyMedium).style(style::error_text))
+        });
+    let band = container(lines)
+        .padding([8, 16])
+        .max_width(640)
+        .style(|theme: &Theme| container::Style {
+            background: Some(Scheme::of(theme).surface_container.into()),
+            border: border::rounded(16),
+            ..container::Style::default()
+        });
+    Some(
+        container(band)
+            .width(Fill)
+            .align_x(Center)
+            .padding(16)
+            .into(),
+    )
 }
 
 /// One of the call's pictures, mirrored for this side's own.

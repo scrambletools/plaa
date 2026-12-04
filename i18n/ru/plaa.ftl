@@ -294,6 +294,10 @@ settings-avb-video-output = Отправлять камеру
 settings-avb-video-output-note = Этот компьютер получает видеовыход в сети. Пока контроллер подключает его к приёмнику, plaa отправляет через него камеру, выбранную в разделе «Общие».
 settings-avb-calls = Видеозвонки
 settings-avb-calls-note = Звоните другим компьютерам в этой сети, на которых в plaa включены звонки, и принимайте их звонки. plaa открывается, когда поступает звонок. Звонки передают камеру и звук обеих сторон. Без наушников другая сторона может слышать саму себя.
+# $stream is the stream's name, as "Call"; $error as for
+# call-microphone-error.
+settings-avb-audio-error-output = { $stream } отправляет тишину: { $error }
+settings-avb-audio-error-input = { $stream } нигде не воспроизводится: { $error }
 settings-avb-call-name = Имя в звонках
 settings-avb-call-name-note = Под этим именем этот компьютер видят другие. Если оставить пустым, это имя компьютера, { $name }.
 # plaa's name as a Milan entity, by default.
@@ -332,6 +336,11 @@ call-decline = Отклонить
 call-hang-up = Завершить
 call-camera = Камера
 call-camera-off = Камера выключена
+# $error is the sound device's own words, as avb-endpointd gives them,
+# often in English.
+call-microphone-error = Звук микрофона не доходит до звонка: { $error }
+call-speakers-error = Звук звонка не доходит до ваших динамиков: { $error }
+avb-pipewire-alsa = Установите pipewire-alsa, чтобы потоки AVB могли использовать микрофон и динамики звукового сервера.
 call-ended = Звонок завершён
 call-declined = Отклонено
 call-busy = Занято, попробуйте позже

@@ -235,6 +235,11 @@ impl Plaa {
         }
     }
 
+    /// What the call's window says of this computer's call sound.
+    pub(crate) fn call_sound_notices(&self) -> Vec<String> {
+        sound_notices(&self.avb_snapshot)
+    }
+
     /// Whether a call is answered and under way.
     pub(crate) fn in_call(&self) -> bool {
         self.avb_snapshot
@@ -459,9 +464,55 @@ impl Plaa {
     }
 }
 
+/// What the call's window says of this computer's call sound that can't
+/// reach its devices, as `snapshot` has it: the microphone, whose silence
+/// the other side hears, and the speakers, which play nothing of the
+/// call; and to install pipewire-alsa, where that is why.
+fn sound_notices(snapshot: &plaa_avb::Snapshot) -> Vec<String> {
+    let mut notices: Vec<String> = snapshot
+        .audio_errors
+        .iter()
+        .filter(|kept| kept.call)
+        .map(|kept| {
+            let error = kept.error.clone();
+            if kept.output {
+                crate::fl!("call-microphone-error", error = error)
+            } else {
+                crate::fl!("call-speakers-error", error = error)
+            }
+        })
+        .collect();
+    if !notices.is_empty() && snapshot.pipewire_alsa_missing {
+        notices.push(crate::fl!("avb-pipewire-alsa"));
+    }
+    notices
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn call_sound_kept_from_its_devices_is_told_with_pipewire_alsa() {
+        let kept = |output: bool, call: bool| plaa_avb::AudioError {
+            stream: if call { "Call" } else { "Listen" }.into(),
+            output,
+            call,
+            error: "gone".into(),
+        };
+        let mut snapshot = plaa_avb::Snapshot {
+            audio_errors: vec![kept(true, true), kept(false, true), kept(false, false)],
+            ..plaa_avb::Snapshot::default()
+        };
+        let notices = sound_notices(&snapshot);
+        assert_eq!(notices.len(), 2, "the call's streams alone: {notices:?}");
+        assert!(notices.iter().all(|notice| notice.contains("gone")));
+        snapshot.pipewire_alsa_missing = true;
+        let notices = sound_notices(&snapshot);
+        assert_eq!(notices.len(), 3);
+        assert!(notices[2].contains("pipewire-alsa"));
+        assert!(sound_notices(&plaa_avb::Snapshot::default()).is_empty());
+    }
 
     #[test]
     fn pictures_that_stop_show_the_camera_off() {

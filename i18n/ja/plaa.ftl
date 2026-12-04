@@ -281,6 +281,10 @@ settings-avb-video-output = カメラを送信
 settings-avb-video-output-note = このコンピュータはネットワーク上にビデオ出力を持ちます。コントローラーがそれをリスナーに接続している間、plaa は「一般」で選んだカメラをそこから送信します。
 settings-avb-calls = ビデオ通話
 settings-avb-calls-note = このネットワーク上で plaa の通話をオンにしているほかのコンピュータに発信し、その着信を受けられます。着信があると plaa が開きます。通話では双方のカメラと音声が届きます。ヘッドホンを使わないと、相手に自分の声が返って聞こえることがあります。
+# $stream is the stream's name, as "Call"; $error as for
+# call-microphone-error.
+settings-avb-audio-error-output = { $stream } は無音を送っています：{ $error }
+settings-avb-audio-error-input = { $stream } はどこでも再生されていません：{ $error }
 settings-avb-call-name = 通話での名前
 settings-avb-call-name-note = ほかのコンピュータに表示されるこのコンピュータの名前です。空欄のときはこのコンピュータの名前、{ $name } になります。
 # plaa's name as a Milan entity, by default.
@@ -319,6 +323,11 @@ call-decline = 拒否
 call-hang-up = 通話を終了
 call-camera = カメラ
 call-camera-off = カメラはオフです
+# $error is the sound device's own words, as avb-endpointd gives them,
+# often in English.
+call-microphone-error = マイクの音声が通話に届いていません：{ $error }
+call-speakers-error = 通話の音声がスピーカーに届いていません：{ $error }
+avb-pipewire-alsa = pipewire-alsa をインストールすると、AVB ストリームでサウンドサーバーのマイクとスピーカーを使えます。
 call-ended = 通話が終了しました
 call-declined = 拒否されました
 call-busy = 話し中です。後でもう一度お試しください

@@ -289,6 +289,10 @@ settings-avb-video-output = Een camera verzenden
 settings-avb-video-output-note = Deze computer krijgt een video-uitgang op het netwerk. Zolang een controller die met een ontvanger verbindt, verzendt plaa daarover de onder Algemeen gekozen camera.
 settings-avb-calls = Videogesprekken
 settings-avb-calls-note = Bel de andere computers in dit netwerk waarop gesprekken in plaa aanstaan, en neem hun gesprekken aan. plaa opent zodra er een gesprek binnenkomt. Gesprekken dragen de camera en het geluid van beide kanten. Zonder koptelefoon hoort de andere kant zichzelf misschien.
+# $stream is the stream's name, as "Call"; $error as for
+# call-microphone-error.
+settings-avb-audio-error-output = { $stream } stuurt stilte: { $error }
+settings-avb-audio-error-input = { $stream } speelt nergens af: { $error }
 settings-avb-call-name = Naam in gesprekken
 settings-avb-call-name-note = Hoe andere computers deze zien. Leeg is het de naam van deze computer, { $name }.
 # plaa's name as a Milan entity, by default.
@@ -327,6 +331,11 @@ call-decline = Weigeren
 call-hang-up = Ophangen
 call-camera = Camera
 call-camera-off = Camera uit
+# $error is the sound device's own words, as avb-endpointd gives them,
+# often in English.
+call-microphone-error = Je microfoon komt niet in het gesprek: { $error }
+call-speakers-error = Het gesprek komt niet uit je luidsprekers: { $error }
+avb-pipewire-alsa = Installeer pipewire-alsa, zodat AVB-streams de microfoon en luidsprekers van de geluidsserver kunnen gebruiken.
 call-ended = Gesprek beëindigd
 call-declined = Geweigerd
 call-busy = In gesprek, probeer het later nog eens

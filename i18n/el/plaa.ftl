@@ -288,6 +288,10 @@ settings-avb-video-output = Αποστολή κάμερας
 settings-avb-video-output-note = Αυτός ο υπολογιστής αποκτά μια έξοδο βίντεο στο δίκτυο. Όσο ένας ελεγκτής τη συνδέει με έναν δέκτη, το plaa στέλνει μέσω αυτής την κάμερα που επιλέγεται στα Γενικά.
 settings-avb-calls = Βιντεοκλήσεις
 settings-avb-calls-note = Καλέστε τους άλλους υπολογιστές αυτού του δικτύου που έχουν ενεργές τις κλήσεις στο plaa και δεχτείτε τις κλήσεις τους. Το plaa ανοίγει όταν χτυπά μια κλήση. Οι κλήσεις μεταφέρουν την κάμερα και τον ήχο κάθε πλευράς. Χωρίς ακουστικά, η άλλη πλευρά μπορεί να ακούει τον εαυτό της.
+# $stream is the stream's name, as "Call"; $error as for
+# call-microphone-error.
+settings-avb-audio-error-output = Το { $stream } στέλνει σιωπή: { $error }
+settings-avb-audio-error-input = Το { $stream } δεν αναπαράγεται πουθενά: { $error }
 settings-avb-call-name = Όνομα στις κλήσεις
 settings-avb-call-name-note = Το όνομα με το οποίο βλέπουν αυτόν τον υπολογιστή οι άλλοι. Κενό, είναι το όνομα αυτού του υπολογιστή, { $name }.
 # plaa's name as a Milan entity, by default.
@@ -326,6 +330,11 @@ call-decline = Απόρριψη
 call-hang-up = Τερματισμός
 call-camera = Κάμερα
 call-camera-off = Η κάμερα είναι απενεργοποιημένη
+# $error is the sound device's own words, as avb-endpointd gives them,
+# often in English.
+call-microphone-error = Το μικρόφωνό σας δεν φτάνει στην κλήση: { $error }
+call-speakers-error = Η κλήση δεν φτάνει στα ηχεία σας: { $error }
+avb-pipewire-alsa = Εγκαταστήστε το pipewire-alsa, ώστε οι ροές AVB να μπορούν να χρησιμοποιούν το μικρόφωνο και τα ηχεία του διακομιστή ήχου.
 call-ended = Η κλήση τερματίστηκε
 call-declined = Απορρίφθηκε
 call-busy = Κατειλημμένο, δοκιμάστε αργότερα

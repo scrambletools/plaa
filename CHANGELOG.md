@@ -58,6 +58,13 @@
   window, or its name while that camera is off, and this side's own
   shows small and mirrored in a corner it can be dragged to, with Mute,
   Camera and Hang up.
+- On Linux, a call's window says when the call can't reach this
+  computer's microphone or speakers, as when one is unplugged or has no
+  microphone, in the device's own words, and Settings says so of any of
+  the computer's streams, as avb-endpointd's status tells it
+  (`audio_error`, avb-endpointd 3682209). Where PipeWire runs without
+  pipewire-alsa, which avb-endpointd's default devices need, both say to
+  install it. The new strings are in every language.
 
 ### Changed
 

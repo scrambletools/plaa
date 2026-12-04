@@ -2561,6 +2561,7 @@ impl Plaa {
                 self.avb_snapshot.call.as_ref(),
                 media,
                 (self.call_muted, self.call_camera_off),
+                self.call_sound_notices(),
                 window.size,
                 close_button,
             )

@@ -282,6 +282,10 @@ settings-avb-video-output = Kirim kamera
 settings-avb-video-output-note = Komputer ini mendapat keluaran video di jaringan. Selama pengontrol menghubungkannya ke listener, plaa mengirim kamera yang dipilih di Umum melaluinya.
 settings-avb-calls = Panggilan video
 settings-avb-calls-note = Panggil komputer lain di jaringan ini yang mengaktifkan panggilan di plaa, dan terima panggilan mereka. plaa terbuka saat ada panggilan berdering. Panggilan membawa kamera dan suara dari kedua sisi. Tanpa headphone, sisi lain mungkin mendengar suaranya sendiri.
+# $stream is the stream's name, as "Call"; $error as for
+# call-microphone-error.
+settings-avb-audio-error-output = { $stream } mengirim keheningan: { $error }
+settings-avb-audio-error-input = { $stream } tidak diputar di mana pun: { $error }
 settings-avb-call-name = Nama dalam panggilan
 settings-avb-call-name-note = Nama yang dilihat komputer lain untuk komputer ini. Jika kosong, ini nama komputer ini, { $name }.
 # plaa's name as a Milan entity, by default.
@@ -320,6 +324,11 @@ call-decline = Tolak
 call-hang-up = Tutup
 call-camera = Kamera
 call-camera-off = Kamera mati
+# $error is the sound device's own words, as avb-endpointd gives them,
+# often in English.
+call-microphone-error = Suara mikrofon Anda tidak sampai ke panggilan: { $error }
+call-speakers-error = Suara panggilan tidak sampai ke speaker Anda: { $error }
+avb-pipewire-alsa = Pasang pipewire-alsa agar stream AVB dapat memakai mikrofon dan speaker server suara.
 call-ended = Panggilan berakhir
 call-declined = Ditolak
 call-busy = Sibuk, coba lagi nanti

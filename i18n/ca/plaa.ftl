@@ -288,6 +288,10 @@ settings-avb-video-output = Envia una càmera
 settings-avb-video-output-note = Aquest ordinador obté una sortida de vídeo a la xarxa. Mentre un controlador la connecta a un receptor, plaa hi envia la càmera triada a General.
 settings-avb-calls = Videotrucades
 settings-avb-calls-note = Truca als altres ordinadors d’aquesta xarxa que tenen les trucades activades a plaa, i respon les seves trucades. plaa s’obre quan sona una trucada. Les trucades porten la càmera i el so de cada banda. Sense auriculars, l’altra banda es pot sentir a si mateixa.
+# $stream is the stream's name, as "Call"; $error as for
+# call-microphone-error.
+settings-avb-audio-error-output = { $stream } envia silenci: { $error }
+settings-avb-audio-error-input = { $stream } no sona enlloc: { $error }
 settings-avb-call-name = Nom a les trucades
 settings-avb-call-name-note = Com veuen aquest ordinador els altres. Si el deixes buit, és el nom d’aquest ordinador, { $name }.
 # plaa's name as a Milan entity, by default.
@@ -326,6 +330,11 @@ call-decline = Rebutja
 call-hang-up = Penja
 call-camera = Càmera
 call-camera-off = Càmera apagada
+# $error is the sound device's own words, as avb-endpointd gives them,
+# often in English.
+call-microphone-error = El teu micròfon no arriba a la trucada: { $error }
+call-speakers-error = La trucada no arriba als teus altaveus: { $error }
+avb-pipewire-alsa = Instal·la pipewire-alsa perquè els fluxos AVB puguin fer servir el micròfon i els altaveus del servidor de so.
 call-ended = Trucada acabada
 call-declined = Rebutjada
 call-busy = Ocupat, torna-ho a provar més tard
