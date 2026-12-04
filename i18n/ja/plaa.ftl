@@ -78,6 +78,7 @@ action-visualizer = ビジュアライザ
 action-network = ネットワークオーディオ
 action-cast = キャスト
 action-connect = 接続
+action-call = 通話
 action-assistant = アシスタント
 
 ## What a sound file shows under its cover
@@ -276,6 +277,10 @@ settings-avb-wake-note = plaaを閉じているときにコントローラがこ
 settings-avb-video-output = カメラを送信
 settings-avb-video-output-note = このコンピュータはネットワーク上にビデオ出力を持ちます。コントローラーがそれをリスナーに接続している間、plaa は下で選んだカメラをそこから送信します。
 settings-avb-camera = 送信するカメラ
+settings-avb-calls = ビデオ通話
+settings-avb-calls-note = このネットワーク上で plaa の通話をオンにしているほかのコンピュータに発信し、その着信を受けられます。着信があると plaa が開きます。音声と映像は今後のバージョンで対応します。
+settings-avb-call-name = 通話での名前
+settings-avb-call-name-note = ほかのコンピュータに表示されるこのコンピュータの名前です。空欄のときはこのコンピュータの名前、{ $name } になります。
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface }を使用できませんでした：{ $error }
 network-title = ネットワークオーディオ
@@ -299,6 +304,26 @@ network-clock-capable = このコンピュータは、最上位になればネ�
 network-clock-never = このコンピュータがネットワーク時刻を管理することはありません（priority1 255、{ $config }で設定）。
 network-no-listeners = ネットワーク上に、plaaのサウンドを再生できるリスナーがありません。
 network-no-video-listeners = plaa のカメラを表示できるビデオリスナーがネットワーク上にありません。
+# Calls with the other plaa computers on the AVB network: the
+# Call menu's note, and a call's window, under the other side's
+# name.
+call-none = ここには通話を受けるコンピュータがありません
+call-calling = 発信中…
+call-ringing = 呼び出し中…
+call-incoming = 着信中
+call-in-call = 通話中
+call-accept = 応答
+call-decline = 拒否
+call-hang-up = 通話を終了
+call-ended = 通話が終了しました
+call-declined = 拒否されました
+call-busy = 話し中です。後でもう一度お試しください
+call-no-answer = 応答がありません
+call-unreachable = 接続できませんでした
+call-unavailable = 通話を受け付けていません
+call-missed = 不在着信
+call-hung-up = 通話が終了されました
+call-lost = 接続が切れました
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }：{ $stream }
 network-play-on = { $listener }で再生

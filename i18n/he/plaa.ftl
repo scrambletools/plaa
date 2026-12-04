@@ -86,6 +86,7 @@ action-visualizer = ויזואליזציה
 action-network = שמע ברשת
 action-cast = העברה
 action-connect = התחברות
+action-call = התקשרות
 action-assistant = עוזר
 
 ## What a sound file shows under its cover
@@ -286,6 +287,10 @@ settings-avb-wake-note = כשבקר מחבר זרם למחשב הזה בזמן �
 settings-avb-video-output = שליחת מצלמה
 settings-avb-video-output-note = המחשב הזה מקבל יציאת וידאו ברשת. כל עוד בקר מחבר אותה למאזין, plaa שולח דרכה את המצלמה שנבחרה למטה.
 settings-avb-camera = המצלמה הנשלחת
+settings-avb-calls = שיחות וידאו
+settings-avb-calls-note = אפשר להתקשר למחשבים האחרים ברשת הזו שהשיחות מופעלות בהם ב־plaa, ולקבל את השיחות שלהם. plaa נפתח כששיחה מצלצלת. קול ווידאו יגיעו בגרסה מאוחרת יותר.
+settings-avb-call-name = שם בשיחות
+settings-avb-call-name-note = השם שבו מחשבים אחרים רואים את המחשב הזה. אם נשאר ריק, זה שם המחשב, { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = לא ניתן להשתמש ב-{ $interface }: { $error }
 network-title = שמע ברשת
@@ -309,6 +314,26 @@ network-clock-capable = המחשב הזה יכול לשמור על זמן הרש
 network-clock-never = המחשב הזה אף פעם לא שומר על זמן הרשת (priority1 255, מוגדר בקובץ { $config }).
 network-no-listeners = אין ברשת מאזין שיכול לנגן את הצליל של plaa.
 network-no-video-listeners = אף מאזין וידאו ברשת לא יכול להציג את המצלמה של plaa.
+# Calls with the other plaa computers on the AVB network: the
+# Call menu's note, and a call's window, under the other side's
+# name.
+call-none = אין כאן מחשבים שמקבלים שיחות
+call-calling = מתקשר…
+call-ringing = מצלצל…
+call-incoming = מתקשר אליך
+call-in-call = בשיחה
+call-accept = קבלה
+call-decline = דחייה
+call-hang-up = ניתוק
+call-ended = השיחה הסתיימה
+call-declined = נדחתה
+call-busy = תפוס, כדאי לנסות שוב מאוחר יותר
+call-no-answer = אין מענה
+call-unreachable = לא ניתן היה להשיג
+call-unavailable = לא מקבל שיחות
+call-missed = שיחה שלא נענתה
+call-hung-up = ניתק
+call-lost = החיבור אבד
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = ניגון ב-{ $listener }

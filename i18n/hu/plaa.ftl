@@ -78,6 +78,7 @@ action-visualizer = Vizualizáció
 action-network = Hálózati hang
 action-cast = Átküldés
 action-connect = Csatlakozás
+action-call = Hívás
 action-assistant = Asszisztens
 
 ## What a sound file shows under its cover
@@ -277,6 +278,10 @@ settings-avb-wake-note = Ha egy vezérlő adatfolyamot csatlakoztat ehhez a szá
 settings-avb-video-output = Kamera küldése
 settings-avb-video-output-note = Ez a számítógép videokimenetet kap a hálózaton. Amíg egy vezérlő egy vevőhöz kapcsolja, a plaa ezen keresztül küldi az alább kiválasztott kamerát.
 settings-avb-camera = Küldött kamera
+settings-avb-calls = Videohívások
+settings-avb-calls-note = Hívd a hálózat többi számítógépét, amelyeken a plaa-ban be vannak kapcsolva a hívások, és fogadd a hívásaikat. A plaa megnyílik, amikor hívás érkezik. A hang és a kép egy későbbi verzióban jön.
+settings-avb-call-name = Név a hívásokban
+settings-avb-call-name-note = Ezen a néven látják ezt a gépet a többiek. Üresen a számítógép neve, { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = A(z) { $interface } csatoló nem használható: { $error }
 network-title = Hálózati hang
@@ -300,6 +305,26 @@ network-clock-capable = Ez a számítógép tarthatja a hálózat idejét, ha az
 network-clock-never = Ez a számítógép soha nem tartja a hálózat idejét (priority1 255, beállítva itt: { $config }).
 network-no-listeners = A hálózaton egyetlen vevő sem tudja lejátszani a plaa hangját.
 network-no-video-listeners = A hálózaton egyetlen videovevő sem tudja megjeleníteni a plaa kameráját.
+# Calls with the other plaa computers on the AVB network: the
+# Call menu's note, and a call's window, under the other side's
+# name.
+call-none = Itt egy számítógép sem fogad hívásokat
+call-calling = Hívás folyamatban…
+call-ringing = Kicseng…
+call-incoming = Hív téged
+call-in-call = Hívásban
+call-accept = Fogadás
+call-decline = Elutasítás
+call-hang-up = Bontás
+call-ended = A hívás véget ért
+call-declined = Elutasítva
+call-busy = Foglalt, próbáld később
+call-no-answer = Nincs válasz
+call-unreachable = Nem érhető el
+call-unavailable = Nem fogad hívásokat
+call-missed = Nem fogadott hívás
+call-hung-up = Bontotta a hívást
+call-lost = Megszakadt a kapcsolat
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Lejátszás itt: { $listener }

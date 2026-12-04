@@ -85,6 +85,7 @@ action-visualizer = Visualisointi
 action-network = Verkkoääni
 action-cast = Suoratoista
 action-connect = Yhdistä
+action-call = Soita
 action-assistant = Avustaja
 
 ## What a sound file shows under its cover
@@ -284,6 +285,10 @@ settings-avb-wake-note = Kun ohjain yhdistää virran tähän tietokoneeseen pla
 settings-avb-video-output = Lähetä kamera
 settings-avb-video-output-note = Tämä tietokone saa verkkoon videolähdön. Kun ohjain yhdistää sen vastaanottimeen, plaa lähettää sen kautta alla valitun kameran.
 settings-avb-camera = Lähetettävä kamera
+settings-avb-calls = Videopuhelut
+settings-avb-calls-note = Soita tämän verkon muille tietokoneille, joissa puhelut ovat päällä plaassa, ja vastaa niiden puheluihin. plaa avautuu, kun puhelu hälyttää. Ääni ja kuva tulevat myöhemmässä versiossa.
+settings-avb-call-name = Nimi puheluissa
+settings-avb-call-name-note = Nimi, jolla muut tietokoneet näkevät tämän. Tyhjänä se on tämän tietokoneen nimi, { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Liitännän { $interface } käyttäminen epäonnistui: { $error }
 network-title = Verkkoääni
@@ -307,6 +312,26 @@ network-clock-capable = Tämä tietokone voi ylläpitää verkon aikaa, jos se o
 network-clock-never = Tämä tietokone ei koskaan ylläpidä verkon aikaa (priority1 255, asetettu tiedostossa { $config }).
 network-no-listeners = Mikään verkon vastaanotin ei pysty toistamaan plaan ääntä.
 network-no-video-listeners = Mikään verkon videovastaanotin ei voi näyttää plaan kameraa.
+# Calls with the other plaa computers on the AVB network: the
+# Call menu's note, and a call's window, under the other side's
+# name.
+call-none = Mikään tietokone täällä ei ota puheluita vastaan
+call-calling = Soitetaan…
+call-ringing = Hälyttää…
+call-incoming = Soittaa sinulle
+call-in-call = Puhelussa
+call-accept = Vastaa
+call-decline = Hylkää
+call-hang-up = Lopeta puhelu
+call-ended = Puhelu päättyi
+call-declined = Hylätty
+call-busy = Varattu, yritä myöhemmin uudelleen
+call-no-answer = Ei vastausta
+call-unreachable = Ei tavoitettu
+call-unavailable = Ei ota puheluita vastaan
+call-missed = Vastaamaton puhelu
+call-hung-up = Lopetti puhelun
+call-lost = Yhteys katkesi
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Toista laitteella { $listener }

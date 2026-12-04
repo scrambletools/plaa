@@ -24,6 +24,7 @@ use avb_net::Socket;
 #[cfg(target_os = "linux")]
 use avb_stream::reservation;
 
+use crate::call::{Calls, Rung};
 #[cfg(target_os = "linux")]
 use crate::daemon::{Daemon, VideoOutputWatch};
 #[cfg(target_os = "macos")]
@@ -124,6 +125,18 @@ pub(crate) enum Input {
     },
     /// Stop watching the one of this number.
     Unwatch(u64),
+    /// Whether a list of the computers that take calls shows.
+    CallList(bool),
+    /// Ring this computer's entity.
+    Ring(EntityId),
+    /// avb-endpointd woke plaa for a ring.
+    Rung(Rung),
+    /// Answer the call ringing here.
+    Answer(bool),
+    /// End the call from this side.
+    LeaveCall,
+    /// Let an ended call go.
+    DismissCall,
     /// An MSRP or MVRP frame for plaa's own participants, or what the
     /// program sharing the port's participant said, as avb-stream's
     /// reservation reads them for the streams plaa watches.
@@ -249,6 +262,8 @@ pub(crate) fn start(
         talker: TalkerState::Off,
         failure: None,
         watch: Watch::default(),
+        calls: Calls::new(controller_id, config.call_name.clone()),
+        calls_shown: (Vec::new(), None),
         inputs,
         snapshot,
         changed,
@@ -334,6 +349,10 @@ struct Runtime {
     talker: TalkerState,
     failure: Option<String>,
     watch: Watch,
+    /// Calls with other plaa computers, and what the app was last shown
+    /// of them.
+    calls: Calls,
+    calls_shown: (Vec<crate::Callable>, Option<crate::Call>),
     inputs: Receiver<Input>,
     snapshot: Arc<Mutex<Snapshot>>,
     changed: Box<dyn Fn() + Send>,
@@ -460,6 +479,20 @@ impl Runtime {
                 #[cfg(not(target_os = "linux"))]
                 self.unwatchable.remove(&id);
             }
+            Input::CallList(listing) => self.calls.list(listing),
+            Input::Ring(entity) => {
+                if let Some(mac) = self.controller.entity(entity).map(|found| found.mac) {
+                    self.calls.ring(self.since(), entity, mac);
+                }
+            }
+            Input::Rung(rung) => {
+                let since = self.since();
+                self.calls
+                    .rung(since, rung.caller, rung.mac, rung.call, &rung.name);
+            }
+            Input::Answer(accept) => self.calls.answer(self.since(), accept),
+            Input::LeaveCall => self.calls.leave(self.since()),
+            Input::DismissCall => self.calls.dismiss(),
             #[cfg(target_os = "linux")]
             Input::Reservation(input) => {
                 let since = self.since();
@@ -482,6 +515,9 @@ impl Runtime {
     /// another program's frames come back to plaa's socket.
     fn heard(&mut self, now: Instant, source: MacAddress, bytes: &[u8]) {
         if bytes.first() == Some(&atdecc::avtp::subtype::MAAP) {
+            return;
+        }
+        if self.calls.heard(self.since(), source, bytes) {
             return;
         }
         if let Some(entity) = notifier(bytes, self.controller.entity_id()) {
@@ -675,6 +711,11 @@ impl Runtime {
         while let Some(event) = self.controller.poll_event() {
             changed |= self.controller_event(now, event);
         }
+        if self.calls.on() {
+            let candidates = self.call_candidates();
+            self.calls.turn(since, &candidates);
+            changed |= (self.calls.callable(), self.calls.call()) != self.calls_shown;
+        }
         self.flush();
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         {
@@ -721,9 +762,24 @@ impl Runtime {
         }
     }
 
-    /// Sends what the controller queued: on a Mac, commands to the Mac's
-    /// own entity through the framework.
+    /// The entities that may take calls: Scramble Tools' on other
+    /// computers, and where each is.
+    fn call_candidates(&self) -> Vec<(EntityId, MacAddress)> {
+        self.controller
+            .entities()
+            .filter(|entity| {
+                entity.mac != self.mac && crate::call::may_take_calls(entity.adp.entity_model_id)
+            })
+            .map(|entity| (entity.entity_id(), entity.mac))
+            .collect()
+    }
+
+    /// Sends what the controller and the calls queued: on a Mac, commands
+    /// to the Mac's own entity through the framework.
     fn flush(&mut self) {
+        for (to, bytes) in self.calls.drain() {
+            let _ = self.avtp.send(to, &bytes);
+        }
         let mut out = [0u8; 1500];
         while let Ok(Some(transmit)) = self.controller.poll_transmit(&mut out) {
             let bytes = &out[..transmit.length];
@@ -966,7 +1022,10 @@ impl Runtime {
             listen_blocked: self.listen_blocked(),
             watching: self.watching(),
             video_output: self.video_output(),
+            callable: self.calls.callable(),
+            call: self.calls.call(),
         };
+        self.calls_shown = (snapshot.callable.clone(), snapshot.call.clone());
         let mut shared = self.snapshot.lock().unwrap_or_else(PoisonError::into_inner);
         if *shared != snapshot {
             *shared = snapshot;

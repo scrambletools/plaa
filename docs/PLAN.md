@@ -42,6 +42,7 @@ look follows Material Design 3, as in prev.
 | Interface languages | Fluent files in `i18n/`, English first, and the 38 languages prev has |
 | Assistant and MCP | As prev: one tool registry for MCP clients (`plaa --mcp`) and an assistant panel with the user's own model |
 | AVB and Milan | plaa's Milan entity in avb-endpointd on Linux, the daemon that runs every entity on the computer, and the Mac's own entity on macOS, with the `atdecc`, `avb-net` and `avb-stream` crates of scrambletools/avb and `avb-endpointd` of scrambletools/Linux-AVB-Endpoint from crates.io: a talker of what plays, and a listener to play or record a stream. gptpd, shared with triib, on Linux; audio (AAF, AM824), and on Linux IEEE 1722 CVF video to watch, H.264 and MJPEG, which plaa reserves and receives itself |
+| Video calls | One to one between plaa computers on an AVB network: AECP vendor unique messages to find and ring a computer, avb-endpointd answering for plaa and waking it, the camera's own coding over CVF and the microphone over AAF ([Video calls](#video-calls)) |
 | Distribution | A .deb for each Debian and Ubuntu release and an .rpm for Fedora's, each built against its FFmpeg, a PKGBUILD, an MSI and zip for Windows and an installer package for macOS ([Releasing](RELEASING.md)); no AppImage, Flatpak or plain archive for Linux, as none can grant the raw socket capability AVB needs |
 
 ## Scope
@@ -55,6 +56,7 @@ Playback as QuickTime Player and IINA have it, and beyond them:
 - casting to Chromecast and DLNA/UPnP renderers;
 - recording from a microphone, a camera, the screen and AVB streams;
 - being an AVB/Milan talker and listener;
+- two-person video calls between plaa computers on an AVB network;
 - the assistant panel and MCP server prev has.
 
 Not in scope: a media library, DVD and Blu-ray menus, and editing
@@ -102,6 +104,10 @@ beyond trimming and splitting.
 10. **Release** (done): packages for each system, with installer tests
     (`docs/RELEASING.md`), translations (38 languages), signing, and the
     website, plaa.run.
+11. **Video calls** (stage 1 built, not yet merged): finding and ringing
+    the other plaa computers on the AVB network; then sound and picture
+    both ways between Linux computers; then the Mac
+    ([Video calls](#video-calls)).
 
 ## Architecture
 
@@ -483,6 +489,141 @@ ESP32 Milan listener through a MOTU AVB switch, and in AVB Lite against
 an ESP32 endpoint and triib's. That entity moved into avb-endpointd, so
 that any app can play into it without plaa running and one daemon keeps
 the port's reservations.
+
+## Video calls
+
+Two people call each other from plaa to plaa over the AVB network. One
+picks the other's computer from a list, the other's plaa rings, opening
+first if it was closed, and once the call is answered each side sends
+the other its camera and its microphone as AVB streams. It comes in
+three stages, each merged behind Settings' "Video calls", off by
+default. Stage 1, finding and ringing with no sound or picture yet, is
+built.
+
+### Decided (December 2026)
+
+| Question | Decision |
+|---|---|
+| Network | AVB first; the internet, through WebRTC, later |
+| Who | Two people, one to one, and only plaa computers: no other AVB devices, such as cameras |
+| Starting a call | A Call button in the toolbar, and in the start window, opens the list of the plaa computers found; choosing one rings it |
+| Ringing | A ring and the caller's name, with Accept and Decline; nothing is sent until the call is accepted |
+| plaa closed | plaa opens and rings: on Linux avb-endpointd wakes it through D-Bus; on a Mac plaa starts hidden at login while calls are on |
+| Picture | The camera's own H.264 or MJPEG, untouched; plaa codes H.264 itself only for a camera that cannot |
+| Window | The other side fills it; one's own camera shows small and mirrored in a corner it can be dragged to |
+| Buttons in a call | Hang up, Mute and Camera off |
+| Name shown | The computer's name, which Settings can change |
+| Systems | Linux and macOS in the first version |
+| Left out for now | Screen sharing, recording calls, text chat and echo cancellation |
+| First test pair | The desktop and a Raspberry Pi 5 (Raspberry Pi OS on Debian 13, its own port on the bench's bridge, a Logitech C270) |
+
+### How a call goes
+
+With calls on, plaa asks avb-endpointd to say that this computer takes
+calls, by the name Settings give it, and to wake plaa by its name on the
+session bus when one rings. While a Call menu is open, plaa asks each of
+avb-endpointd's entities on other computers whether it takes calls
+(Probe) and lists those that do, by name. Choosing one rings that
+computer's entity (Ring). Its daemon answers at once and wakes plaa
+there through D-Bus, plaa open or not, with who rings; that plaa rings
+and tells the caller where it is (Ringing). From then on the two plaas
+speak to each other directly: Accept, Decline, Busy, Cancel and Hang
+up, and Alive every 2 seconds from each side while the call rings and
+lasts.
+
+A call rings for 30 seconds before the caller gives up. A callee whose
+plaa does not answer within 20 seconds of the ring counts as
+unreachable, and a side not heard from for 10 seconds as lost. The call
+has a window of its own, which shows how the call ended for 4 seconds
+before it closes. plaa started by the bus for a ring quits once that
+window closes.
+
+In stage 2, once the call is accepted, each side binds its own entity's
+inputs to the other's outputs, so neither controller changes the other
+computer's entity, and starts its camera and microphone. Hanging up
+unbinds them.
+
+### The call protocol
+
+Each message is an AECP vendor unique command, answered by a response,
+under the protocol ID `8C:1F:64:36:C0:CA`, from Scramble Tools' MA-S,
+as the registry lists it. After the protocol ID
+come a 16 bit word, its top bit `u` (always 0 here) and the message in
+the rest, a 16 bit version, from 1, and the call's 64 bit ID, chosen at
+random by the caller; then the message's own fields. A later version
+only adds fields at the end, which an earlier one leaves alone, and each
+side answers in its own version.
+
+| Message | Sent | Its fields |
+|---|---|---|
+| 1 Probe | by a controller to a computer's entity | the response's: whether it takes calls, whether plaa is open there, and its name |
+| 2 Ring | by the caller to the callee's entity | the caller's name; in stage 2, its streams |
+| 3 Ringing | by the callee's plaa to the caller's | |
+| 4 Accept | by the callee | in stage 2, its streams |
+| 5 Decline | by the callee | |
+| 6 Busy | by a callee in another call | |
+| 7 Cancel | by the caller giving up; or by either, for a call it no longer has | |
+| 8 Hang up | by either | |
+| 9 Alive | by each, every 2 seconds | |
+
+Names are UTF-8, at most 64 bytes and without control characters. A
+response's status is SUCCESS, NOT_IMPLEMENTED (calls are off, or the
+receiver takes no such message), BAD_ARGUMENTS, or NO_RESOURCES, a ring
+too soon after another, which the caller shows as busy. A command not
+answered within 0.5 seconds goes again, three times in all.
+avb-endpointd answers Probe and Ring for the computer; plaa's controller
+(the interface address with 0xfffc in the middle) answers the rest.
+
+The daemon wakes plaa with `ActivateAction("avb-call")` and one string,
+`<interface>:<caller's controller>:<call ID>:<caller's address>:<name>`,
+the IDs and the address in hexadecimal and the name last, as it may
+hold a colon. It wakes plaa once for a call, rings from one caller at
+most every 2 seconds and from anyone at most once a second, as a
+controller's ID is whatever its frames say.
+
+### Components
+
+| Component | What it is for | Built by | Stage | State |
+|---|---|---|---|---|
+| The protocol ID's entry in the registry (`eui.toml`, `C0:CA`) | Holds the ID for calls | endpointd | 1 | Registered |
+| `atdecc::call` | The messages' wire form, shared by the daemon and plaa | endpointd | 1 | Built |
+| atdecc's entity answering Probe and Ring | Answers within AECP's time and tells the daemon a call rings (`CallEvent`) | endpointd | 1 | Built |
+| avb-endpointd's `call` setting and `avb-call` wake | Says the computer takes calls, by which name, and wakes the app named, with the limits above; the status lists `call` | endpointd | 1 | Built |
+| plaa-avb's calls (`call.rs`) | The state machine on plaa's controller: Probe, ringing, answering, Alive, retries and timeouts, and the snapshot the windows show | plaa | 1 | Built |
+| The call's window, the Call menu and Settings | The list, ringing, Accept and Decline, Cancel, Hang up and how a call ended; the switch and the name; plaa's `avb-call` action on the bus | plaa | 1 | Built |
+| The ring (plaa-media `ring.rs`) | Two soft notes, twice, then a rest, made by plaa | plaa | 1 | Built |
+| Streams in Ring and Accept | Each side's entity, its stream outputs and their formats, for the other to bind | endpointd (wire form), plaa | 2 | To build |
+| The Call audio streams | An output and an input on the computer's entity, apart from "Playback" and "Listen", whose output may feed speakers, each a PipeWire node | endpointd | 2 | To build |
+| plaa's call sound | The default microphone into the Call output, the Call input to the default output, and Mute | plaa | 2 | To build |
+| plaa's call picture | The camera on the entity's video output as Send a camera does, or coded by plaa with low delay, no B pictures and a key picture each second, on the encoder export picks; the other's on the video input; Camera off | plaa | 2 | To build |
+| The call's view | The other side filling the window, one's own camera small, mirrored and movable, the buttons | plaa | 2 | To build |
+| plaa's own entity on a Mac | Video out and in, as macOS's own entity carries sound only: ADP, AECP, ACMP, MAAP and the MSRP talker and listener, over BPF, with atdecc's entity and avb-mrp; it answers Probe and Ring itself | plaa | 3 | To build, after the trials |
+| A login item on a Mac | Starts plaa hidden at login while calls are on, so a ring finds it | plaa | 3 | To build |
+| gPTP time on a Mac | The presentation times of the Mac's pictures, from macOS's own gPTP if a program can read it | plaa | 3 | Trial |
+| Call sound on a Mac | Through macOS's own entity, on a second stream, if it can carry it | plaa | 3 | Trial |
+| VideoToolbox coding | A Mac's camera gives raw pictures, so a Mac always codes H.264 | plaa | 3 | To build |
+
+### Stages
+
+1. **Finding and ringing**, between the desktop and the Pi 5: the list,
+   Ring, Accept, Decline, Cancel, Busy and Hang up, and waking plaa
+   closed, with no sound or picture. Built and tested by unit tests and
+   by two daemons and two plaas in a network namespace; on the bench
+   next.
+2. **Sound and picture** both ways between Linux computers.
+3. **The Mac**, after two trials on the Mac mini: whether plaa's stream
+   reservations can run beside macOS's own on the same port, and
+   whether plaa can read macOS's gPTP time to stamp its pictures. If it
+   cannot, the Mac's pictures show as they arrive.
+
+### Limits
+
+- AVB streams are not encrypted: anyone on the network with a
+  controller can bind to a call's streams and see and hear it.
+- Calls reach only computers on the same AVB network.
+- Without echo cancellation, one side hears itself unless the other
+  uses headphones.
+- No Windows: plaa runs no AVB endpoint there.
 
 ## Dependency and license policy
 

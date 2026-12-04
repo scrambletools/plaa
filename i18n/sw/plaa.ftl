@@ -79,6 +79,7 @@ action-visualizer = Taswira ya Sauti
 action-network = Sauti ya Mtandao
 action-cast = Tuma
 action-connect = Unganisha
+action-call = Piga simu
 action-assistant = Msaidizi
 
 ## What a sound file shows under its cover
@@ -278,6 +279,10 @@ settings-avb-wake-note = Kidhibiti kinapounganisha mtiririko kwenye kompyuta hii
 settings-avb-video-output = Tuma kamera
 settings-avb-video-output-note = Kompyuta hii inapata tokeo la video kwenye mtandao. Wakati kidhibiti kinaliunganisha na Listener, plaa hutuma kupitia hilo kamera iliyochaguliwa hapa chini.
 settings-avb-camera = Kamera inayotumwa
+settings-avb-calls = Simu za video
+settings-avb-calls-note = Piga simu kwa kompyuta nyingine kwenye mtandao huu ambazo zimewasha simu katika plaa, na upokee simu zao. plaa hufunguka simu inapoita. Sauti na video zitakuja katika toleo la baadaye.
+settings-avb-call-name = Jina kwenye simu
+settings-avb-call-name-note = Jina ambalo kompyuta nyingine huiona hii nalo. Likiachwa tupu, ni jina la kompyuta hii, { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Haiwezi kutumia { $interface }: { $error }
 network-title = Sauti ya Mtandao
@@ -301,6 +306,26 @@ network-clock-capable = Kompyuta hii inaweza kutunza saa ya mtandao, ikiwa itash
 network-clock-never = Kompyuta hii haitunzi kamwe saa ya mtandao (priority1 255, imewekwa katika { $config }).
 network-no-listeners = Hakuna listener kwenye mtandao inayoweza kucheza sauti ya plaa.
 network-no-video-listeners = Hakuna Listener ya video kwenye mtandao inayoweza kuonyesha kamera ya plaa.
+# Calls with the other plaa computers on the AVB network: the
+# Call menu's note, and a call's window, under the other side's
+# name.
+call-none = Hakuna kompyuta hapa inayopokea simu
+call-calling = Inapiga…
+call-ringing = Inaita…
+call-incoming = Anakupigia
+call-in-call = Kwenye simu
+call-accept = Pokea
+call-decline = Kataa
+call-hang-up = Kata simu
+call-ended = Simu imekwisha
+call-declined = Imekataliwa
+call-busy = Ana shughuli, jaribu tena baadaye
+call-no-answer = Hakuna jibu
+call-unreachable = Haikuweza kufikiwa
+call-unavailable = Haipokei simu
+call-missed = Simu ambayo haikupokelewa
+call-hung-up = Amekata simu
+call-lost = Muunganisho umepotea
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Cheza kwenye { $listener }

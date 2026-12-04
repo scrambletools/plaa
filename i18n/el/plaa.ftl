@@ -84,6 +84,7 @@ action-visualizer = Οπτικοποίηση
 action-network = Ήχος δικτύου
 action-cast = Μετάδοση
 action-connect = Σύνδεση
+action-call = Κλήση
 action-assistant = Βοηθός
 
 ## What a sound file shows under its cover
@@ -283,6 +284,10 @@ settings-avb-wake-note = Όταν ένας ελεγκτής συνδέσει μ�
 settings-avb-video-output = Αποστολή κάμερας
 settings-avb-video-output-note = Αυτός ο υπολογιστής αποκτά μια έξοδο βίντεο στο δίκτυο. Όσο ένας ελεγκτής τη συνδέει με έναν δέκτη, το plaa στέλνει μέσω αυτής την κάμερα που επιλέγεται παρακάτω.
 settings-avb-camera = Κάμερα προς αποστολή
+settings-avb-calls = Βιντεοκλήσεις
+settings-avb-calls-note = Καλέστε τους άλλους υπολογιστές αυτού του δικτύου που έχουν ενεργές τις κλήσεις στο plaa και δεχτείτε τις κλήσεις τους. Το plaa ανοίγει όταν χτυπά μια κλήση. Ο ήχος και η εικόνα έρχονται σε μεταγενέστερη έκδοση.
+settings-avb-call-name = Όνομα στις κλήσεις
+settings-avb-call-name-note = Το όνομα με το οποίο βλέπουν αυτόν τον υπολογιστή οι άλλοι. Κενό, είναι το όνομα αυτού του υπολογιστή, { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Δεν ήταν δυνατή η χρήση της διεπαφής { $interface }: { $error }
 network-title = Ήχος δικτύου
@@ -306,6 +311,26 @@ network-clock-capable = Αυτός ο υπολογιστής μπορεί να �
 network-clock-never = Αυτός ο υπολογιστής δεν διατηρεί ποτέ τον χρόνο του δικτύου (priority1 255, ορίζεται στο { $config }).
 network-no-listeners = Κανένας δέκτης στο δίκτυο δεν μπορεί να αναπαράγει τον ήχο του plaa.
 network-no-video-listeners = Κανένας δέκτης βίντεο στο δίκτυο δεν μπορεί να δείξει την κάμερα του plaa.
+# Calls with the other plaa computers on the AVB network: the
+# Call menu's note, and a call's window, under the other side's
+# name.
+call-none = Κανένας υπολογιστής εδώ δεν δέχεται κλήσεις
+call-calling = Γίνεται κλήση…
+call-ringing = Χτυπάει…
+call-incoming = Σας καλεί
+call-in-call = Σε κλήση
+call-accept = Αποδοχή
+call-decline = Απόρριψη
+call-hang-up = Τερματισμός
+call-ended = Η κλήση τερματίστηκε
+call-declined = Απορρίφθηκε
+call-busy = Κατειλημμένο, δοκιμάστε αργότερα
+call-no-answer = Καμία απάντηση
+call-unreachable = Δεν ήταν δυνατή η επικοινωνία
+call-unavailable = Δεν δέχεται κλήσεις
+call-missed = Αναπάντητη κλήση
+call-hung-up = Έκλεισε
+call-lost = Η σύνδεση χάθηκε
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Αναπαραγωγή στο { $listener }

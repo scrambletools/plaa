@@ -84,6 +84,7 @@ action-visualizer = Visualiseur
 action-network = Audio en réseau
 action-cast = Caster
 action-connect = Se connecter
+action-call = Appeler
 action-assistant = Assistant
 
 ## What a sound file shows under its cover
@@ -283,6 +284,10 @@ settings-avb-wake-note = Quand un contrôleur connecte un flux à cet ordinateur
 settings-avb-video-output = Envoyer une caméra
 settings-avb-video-output-note = Cet ordinateur obtient une sortie vidéo sur le réseau. Tant qu’un contrôleur la connecte à un listener, plaa y envoie la caméra choisie ci-dessous.
 settings-avb-camera = Caméra envoyée
+settings-avb-calls = Appels vidéo
+settings-avb-calls-note = Appelez les autres ordinateurs de ce réseau dont les appels sont activés dans plaa, et prenez leurs appels. plaa s’ouvre quand un appel sonne. Le son et la vidéo viendront dans une version ultérieure.
+settings-avb-call-name = Nom dans les appels
+settings-avb-call-name-note = Le nom sous lequel les autres ordinateurs voient celui-ci. Vide, c’est le nom de cet ordinateur, { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Impossible d’utiliser { $interface } : { $error }
 network-title = Audio en réseau
@@ -306,6 +311,26 @@ network-clock-capable = Cet ordinateur peut fournir l’heure du réseau, s’il
 network-clock-never = Cet ordinateur ne fournit jamais l’heure du réseau (priority1 255, défini dans { $config }).
 network-no-listeners = Aucun listener du réseau ne peut lire le son de plaa.
 network-no-video-listeners = Aucun listener vidéo du réseau ne peut afficher la caméra de plaa.
+# Calls with the other plaa computers on the AVB network: the
+# Call menu's note, and a call's window, under the other side's
+# name.
+call-none = Aucun ordinateur ici ne prend les appels
+call-calling = Appel en cours…
+call-ringing = Sonnerie…
+call-incoming = Vous appelle
+call-in-call = En appel
+call-accept = Accepter
+call-decline = Refuser
+call-hang-up = Raccrocher
+call-ended = Appel terminé
+call-declined = Refusé
+call-busy = Occupé, réessayez plus tard
+call-no-answer = Pas de réponse
+call-unreachable = Injoignable
+call-unavailable = Ne prend pas les appels
+call-missed = Appel manqué
+call-hung-up = A raccroché
+call-lost = La connexion a été perdue
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity } : { $stream }
 network-play-on = Lire sur { $listener }

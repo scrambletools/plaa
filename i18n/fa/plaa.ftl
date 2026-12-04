@@ -78,6 +78,7 @@ action-visualizer = نمایش بصری
 action-network = صدای شبکه
 action-cast = ارسال محتوا
 action-connect = اتصال
+action-call = تماس
 action-assistant = دستیار
 
 ## What a sound file shows under its cover
@@ -277,6 +278,10 @@ settings-avb-wake-note = وقتی یک کنترلر جریانی را به ای�
 settings-avb-video-output = ارسال یک دوربین
 settings-avb-video-output-note = این رایانه یک خروجی ویدیو در شبکه می‌گیرد. تا وقتی یک کنترلر آن را به یک گیرنده وصل کرده است، plaa دوربینِ انتخاب‌شده در زیر را از طریق آن می‌فرستد.
 settings-avb-camera = دوربین ارسالی
+settings-avb-calls = تماس‌های تصویری
+settings-avb-calls-note = با رایانه‌های دیگر این شبکه که تماس در plaa برایشان روشن است تماس بگیرید و تماس‌هایشان را بپذیرید. وقتی تماسی زنگ می‌خورد plaa باز می‌شود. صدا و تصویر در نسخه‌ای بعدی می‌آیند.
+settings-avb-call-name = نام در تماس‌ها
+settings-avb-call-name-note = نامی که رایانه‌های دیگر این یکی را با آن می‌بینند. اگر خالی بماند، نام همین رایانه است، { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = استفاده از { $interface } ممکن نشد: { $error }
 network-title = صدای شبکه
@@ -300,6 +305,26 @@ network-clock-capable = این رایانه می‌تواند زمان شبکه 
 network-clock-never = این رایانه هرگز زمان شبکه را نگه نمی‌دارد (priority1 255، تنظیم‌شده در { $config }).
 network-no-listeners = هیچ گیرنده‌ای روی شبکه نمی‌تواند صدای plaa را پخش کند.
 network-no-video-listeners = هیچ گیرنده‌ی ویدیویی در شبکه نمی‌تواند دوربین plaa را نشان دهد.
+# Calls with the other plaa computers on the AVB network: the
+# Call menu's note, and a call's window, under the other side's
+# name.
+call-none = هیچ رایانه‌ای در اینجا تماس نمی‌پذیرد
+call-calling = در حال تماس…
+call-ringing = در حال زنگ خوردن…
+call-incoming = با شما تماس می‌گیرد
+call-in-call = در تماس
+call-accept = پذیرفتن
+call-decline = رد کردن
+call-hang-up = قطع تماس
+call-ended = تماس پایان یافت
+call-declined = رد شد
+call-busy = مشغول است، بعداً دوباره امتحان کنید
+call-no-answer = پاسخی نیامد
+call-unreachable = دسترسی ممکن نشد
+call-unavailable = تماس نمی‌پذیرد
+call-missed = تماس از دست رفته
+call-hung-up = تماس را قطع کرد
+call-lost = ارتباط قطع شد
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = پخش روی { $listener }

@@ -77,6 +77,7 @@ action-visualizer = 視覺化效果
 action-network = 網路音訊
 action-cast = 投放
 action-connect = 連線
+action-call = 通話
 action-assistant = 助理
 
 ## What a sound file shows under its cover
@@ -275,6 +276,10 @@ settings-avb-wake-note = plaa 關閉時，如果控制器將串流連接到這�
 settings-avb-video-output = 傳送攝影機
 settings-avb-video-output-note = 這台電腦會在網路上取得一個視訊輸出。只要控制器將它連接到接收端，plaa 就會透過它傳送下方選擇的攝影機。
 settings-avb-camera = 要傳送的攝影機
+settings-avb-calls = 視訊通話
+settings-avb-calls-note = 撥打給此網路中在 plaa 開啟通話的其他電腦，並接聽它們的來電。有來電時 plaa 會開啟。聲音和畫面將在之後的版本提供。
+settings-avb-call-name = 通話中的名稱
+settings-avb-call-name-note = 其他電腦看到的這台電腦名稱。留空則使用這台電腦的名稱 { $name }。
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = 無法使用 { $interface }：{ $error }
 network-title = 網路音訊
@@ -298,6 +303,26 @@ network-clock-capable = 這台電腦在排名第一時可以維持網路時間�
 network-clock-never = 這台電腦從不維持網路時間（priority1 255，於 { $config } 中設定）。
 network-no-listeners = 網路上沒有能播放 plaa 聲音的接收端。
 network-no-video-listeners = 網路上沒有能顯示 plaa 攝影機的視訊接收端。
+# Calls with the other plaa computers on the AVB network: the
+# Call menu's note, and a call's window, under the other side's
+# name.
+call-none = 這裡沒有可接聽通話的電腦
+call-calling = 正在撥號…
+call-ringing = 正在響鈴…
+call-incoming = 來電
+call-in-call = 通話中
+call-accept = 接聽
+call-decline = 拒絕
+call-hang-up = 掛斷
+call-ended = 通話已結束
+call-declined = 已拒絕
+call-busy = 對方忙線中，請稍後再試
+call-no-answer = 無人接聽
+call-unreachable = 無法聯繫
+call-unavailable = 不接聽通話
+call-missed = 未接來電
+call-hung-up = 對方已掛斷
+call-lost = 連線已中斷
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }：{ $stream }
 network-play-on = 在 { $listener } 上播放

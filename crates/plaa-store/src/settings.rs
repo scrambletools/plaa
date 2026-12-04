@@ -127,6 +127,13 @@ pub struct Settings {
     /// The camera plaa sends, by the id FFmpeg opens it by; the first
     /// there is when none, or when it is gone.
     pub avb_camera: Option<String>,
+    /// Whether plaa takes and makes calls with the other plaa computers
+    /// on the AVB network, on Linux: avb-endpointd says this computer
+    /// takes them, and opens plaa as one rings.
+    pub avb_calls: bool,
+    /// The name other computers see this one by in calls; the computer's
+    /// own when empty.
+    pub avb_call_name: String,
     /// Where frames saved as pictures go.
     #[serde(with = "home_path")]
     pub screenshots: PathBuf,
@@ -197,6 +204,8 @@ impl Default for Settings {
             avb_wake: false,
             avb_video_output: false,
             avb_camera: None,
+            avb_calls: false,
+            avb_call_name: String::new(),
             screenshots: paths::default_screenshots(),
             outside_control: true,
             allowed_agents: Vec::new(),

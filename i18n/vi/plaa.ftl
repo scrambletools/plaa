@@ -78,6 +78,7 @@ action-visualizer = Hiệu ứng hình ảnh
 action-network = Âm thanh qua mạng
 action-cast = Truyền
 action-connect = Kết nối
+action-call = Gọi
 action-assistant = Trợ lý
 
 ## What a sound file shows under its cover
@@ -276,6 +277,10 @@ settings-avb-wake-note = Khi một bộ điều khiển kết nối một luồn
 settings-avb-video-output = Gửi một camera
 settings-avb-video-output-note = Máy tính này có một đầu ra video trên mạng. Trong khi bộ điều khiển nối nó với một Listener, plaa gửi camera được chọn bên dưới qua đó.
 settings-avb-camera = Camera được gửi
+settings-avb-calls = Gọi video
+settings-avb-calls-note = Gọi các máy tính khác trong mạng này đã bật cuộc gọi trong plaa, và nhận cuộc gọi của chúng. plaa mở ra khi có cuộc gọi đổ chuông. Âm thanh và hình ảnh sẽ có trong một phiên bản sau.
+settings-avb-call-name = Tên trong cuộc gọi
+settings-avb-call-name-note = Tên mà các máy tính khác thấy máy này. Để trống thì là tên của máy tính này, { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Không thể dùng { $interface }: { $error }
 network-title = Âm thanh qua mạng
@@ -299,6 +304,26 @@ network-clock-capable = Máy tính này có thể giữ thời gian của mạng
 network-clock-never = Máy tính này không bao giờ giữ thời gian của mạng (priority1 255, đặt trong { $config }).
 network-no-listeners = Không có Listener nào trên mạng có thể phát âm thanh của plaa.
 network-no-video-listeners = Không có Listener video nào trên mạng có thể hiển thị camera của plaa.
+# Calls with the other plaa computers on the AVB network: the
+# Call menu's note, and a call's window, under the other side's
+# name.
+call-none = Không máy tính nào ở đây nhận cuộc gọi
+call-calling = Đang gọi…
+call-ringing = Đang đổ chuông…
+call-incoming = Đang gọi bạn
+call-in-call = Đang trong cuộc gọi
+call-accept = Nhận
+call-decline = Từ chối
+call-hang-up = Gác máy
+call-ended = Cuộc gọi đã kết thúc
+call-declined = Đã từ chối
+call-busy = Máy bận, hãy thử lại sau
+call-no-answer = Không trả lời
+call-unreachable = Không liên lạc được
+call-unavailable = Không nhận cuộc gọi
+call-missed = Cuộc gọi nhỡ
+call-hung-up = Đã gác máy
+call-lost = Mất kết nối
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Phát trên { $listener }

@@ -36,13 +36,25 @@
   advertises, presented the stream's transit time after each was taken
   and paced to the reservation the daemon's status gives. It needs
   avb-endpointd with the `video-output` feature.
+- On Linux, Settings' "Video calls", off by default, with a name to be
+  called by, the computer's own where none is typed: a Call menu in the
+  toolbar and the start window lists the other plaa computers on the
+  AVB network that take calls, and rings one. A call has a window of
+  its own: Accept and Decline, with a ring plaa makes itself, on the
+  side rung, Cancel on the side that rang, Hang up once answered, and
+  how it ended. plaa computers ask and ring each other with AECP
+  vendor unique messages under Scramble Tools' protocol ID;
+  avb-endpointd answers for the computer and wakes plaa over D-Bus as a
+  call rings (`ActivateAction("avb-call")`), plaa open or not. Calls
+  carry no sound or video yet. It needs avb-endpointd with the `call`
+  feature.
 
 ### Changed
 
 - Releases carry avb-endpointd 0.4.0's packages.
-- avb-endpointd 0.4.1, for its video input, and atdecc 0.3.1 come from
-  their repositories, pinned by commit with the avb crates beside
-  atdecc, until they are released.
+- avb-endpointd 0.4.1, for its video input and calls, and atdecc 0.3.1,
+  for its calls, come from their repositories, pinned by commit with the
+  avb crates beside atdecc, until they are released.
 
 ### Fixed
 

@@ -78,6 +78,7 @@ action-visualizer = 비주얼라이저
 action-network = 네트워크 오디오
 action-cast = 전송
 action-connect = 연결
+action-call = 통화
 action-assistant = 어시스턴트
 
 ## What a sound file shows under its cover
@@ -276,6 +277,10 @@ settings-avb-wake-note = plaa가 닫혀 있을 때 컨트롤러가 이 컴퓨터
 settings-avb-video-output = 카메라 보내기
 settings-avb-video-output-note = 이 컴퓨터는 네트워크에 비디오 출력을 갖게 됩니다. 컨트롤러가 이를 리스너에 연결하는 동안 plaa는 아래에서 고른 카메라를 이 출력으로 보냅니다.
 settings-avb-camera = 보낼 카메라
+settings-avb-calls = 영상 통화
+settings-avb-calls-note = 이 네트워크에서 plaa의 통화를 켠 다른 컴퓨터에 전화를 걸고, 그 컴퓨터의 전화를 받습니다. 전화가 오면 plaa가 열립니다. 소리와 영상은 이후 버전에서 제공됩니다.
+settings-avb-call-name = 통화에서 쓸 이름
+settings-avb-call-name-note = 다른 컴퓨터에 이 컴퓨터가 표시되는 이름입니다. 비워 두면 이 컴퓨터의 이름인 { $name }입니다.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface }을(를) 사용할 수 없습니다: { $error }
 network-title = 네트워크 오디오
@@ -299,6 +304,26 @@ network-clock-capable = 이 컴퓨터는 1순위가 되면 네트워크 시간�
 network-clock-never = 이 컴퓨터는 네트워크 시간을 유지하는 일이 없습니다(priority1 255, { $config }에서 설정).
 network-no-listeners = 네트워크에 plaa의 사운드를 재생할 수 있는 리스너가 없습니다.
 network-no-video-listeners = 네트워크에 plaa의 카메라를 보여 줄 수 있는 비디오 리스너가 없습니다.
+# Calls with the other plaa computers on the AVB network: the
+# Call menu's note, and a call's window, under the other side's
+# name.
+call-none = 여기에는 통화를 받는 컴퓨터가 없습니다
+call-calling = 거는 중…
+call-ringing = 신호 가는 중…
+call-incoming = 전화가 왔습니다
+call-in-call = 통화 중
+call-accept = 받기
+call-decline = 거절
+call-hang-up = 끊기
+call-ended = 통화가 끝났습니다
+call-declined = 거절됨
+call-busy = 통화 중입니다. 나중에 다시 시도하세요
+call-no-answer = 응답 없음
+call-unreachable = 연결할 수 없음
+call-unavailable = 통화를 받지 않음
+call-missed = 부재중 통화
+call-hung-up = 상대가 끊음
+call-lost = 연결이 끊어졌습니다
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = { $listener }에서 재생

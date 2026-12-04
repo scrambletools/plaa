@@ -85,6 +85,7 @@ action-visualizer = Visualisierung
 action-network = Netzwerk-Audio
 action-cast = Streamen
 action-connect = Verbinden
+action-call = Anrufen
 action-assistant = Assistent
 
 ## What a sound file shows under its cover
@@ -284,6 +285,10 @@ settings-avb-wake-note = Verbindet ein Controller einen Stream mit diesem Comput
 settings-avb-video-output = Eine Kamera senden
 settings-avb-video-output-note = Dieser Computer erhält einen Videoausgang im Netzwerk. Solange ein Controller ihn mit einem Listener verbindet, sendet plaa darüber die unten gewählte Kamera.
 settings-avb-camera = Gesendete Kamera
+settings-avb-calls = Videoanrufe
+settings-avb-calls-note = Ruf die anderen Computer in diesem Netzwerk an, auf denen Anrufe in plaa eingeschaltet sind, und nimm ihre Anrufe an. plaa öffnet sich, wenn ein Anruf klingelt. Ton und Bild kommen in einer späteren Version.
+settings-avb-call-name = Name bei Anrufen
+settings-avb-call-name-note = So listen andere Computer diesen hier. Leer bleibt es der Name dieses Computers, { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface } konnte nicht verwendet werden: { $error }
 network-title = Netzwerk-Audio
@@ -307,6 +312,26 @@ network-clock-capable = Dieser Computer kann die Zeit des Netzwerks bereitstelle
 network-clock-never = Dieser Computer stellt die Zeit des Netzwerks nie bereit (priority1 255, festgelegt in { $config }).
 network-no-listeners = Kein Listener im Netzwerk kann den Ton von plaa abspielen.
 network-no-video-listeners = Kein Video-Listener im Netzwerk kann die Kamera von plaa zeigen.
+# Calls with the other plaa computers on the AVB network: the
+# Call menu's note, and a call's window, under the other side's
+# name.
+call-none = Hier nimmt kein Computer Anrufe an
+call-calling = Anruf läuft…
+call-ringing = Klingelt…
+call-incoming = Ruft dich an
+call-in-call = Im Gespräch
+call-accept = Annehmen
+call-decline = Ablehnen
+call-hang-up = Auflegen
+call-ended = Anruf beendet
+call-declined = Abgelehnt
+call-busy = Besetzt, versuch es später noch einmal
+call-no-answer = Keine Antwort
+call-unreachable = Nicht erreichbar
+call-unavailable = Nimmt keine Anrufe an
+call-missed = Verpasster Anruf
+call-hung-up = Aufgelegt
+call-lost = Die Verbindung ist abgebrochen
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Auf { $listener } abspielen

@@ -78,6 +78,7 @@ action-visualizer = विज़ुअलाइज़र
 action-network = नेटवर्क ऑडियो
 action-cast = कास्ट करें
 action-connect = कनेक्ट करें
+action-call = कॉल करें
 action-assistant = असिस्टेंट
 
 ## What a sound file shows under its cover
@@ -277,6 +278,10 @@ settings-avb-wake-note = plaa बंद होने पर जब कोई क
 settings-avb-video-output = कैमरा भेजें
 settings-avb-video-output-note = इस कंप्यूटर को नेटवर्क पर एक वीडियो आउटपुट मिलता है। जब तक कोई कंट्रोलर इसे किसी Listener से जोड़े रखता है, plaa इसके ज़रिए नीचे चुना गया कैमरा भेजता है।
 settings-avb-camera = भेजा जाने वाला कैमरा
+settings-avb-calls = वीडियो कॉल
+settings-avb-calls-note = इस नेटवर्क के उन दूसरे कंप्यूटरों को कॉल करें जिन पर plaa में कॉल चालू हैं, और उनकी कॉल लें। कॉल की घंटी बजने पर plaa खुल जाता है। आवाज़ और वीडियो बाद के संस्करण में आएँगे।
+settings-avb-call-name = कॉल में नाम
+settings-avb-call-name-note = दूसरे कंप्यूटर इस कंप्यूटर को इसी नाम से देखते हैं। खाली छोड़ने पर यह इस कंप्यूटर का नाम है, { $name }।
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface } इस्तेमाल नहीं किया जा सका: { $error }
 network-title = नेटवर्क ऑडियो
@@ -300,6 +305,26 @@ network-clock-capable = यह कंप्यूटर नेटवर्क �
 network-clock-never = यह कंप्यूटर कभी भी नेटवर्क का समय नहीं रखता (priority1 255, { $config } में सेट)।
 network-no-listeners = नेटवर्क पर कोई भी Listener plaa की ध्वनि नहीं चला सकता।
 network-no-video-listeners = नेटवर्क पर कोई वीडियो Listener plaa का कैमरा नहीं दिखा सकता।
+# Calls with the other plaa computers on the AVB network: the
+# Call menu's note, and a call's window, under the other side's
+# name.
+call-none = यहाँ कोई कंप्यूटर कॉल नहीं लेता
+call-calling = कॉल की जा रही है…
+call-ringing = घंटी बज रही है…
+call-incoming = आपको कॉल कर रहा है
+call-in-call = कॉल पर
+call-accept = स्वीकार करें
+call-decline = अस्वीकार करें
+call-hang-up = कॉल काटें
+call-ended = कॉल समाप्त
+call-declined = अस्वीकार किया
+call-busy = व्यस्त, बाद में फिर कोशिश करें
+call-no-answer = कोई जवाब नहीं
+call-unreachable = संपर्क नहीं हो सका
+call-unavailable = कॉल नहीं लेता
+call-missed = छूटी हुई कॉल
+call-hung-up = कॉल काट दी
+call-lost = कनेक्शन टूट गया
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = { $listener } पर चलाएँ

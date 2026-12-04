@@ -78,6 +78,7 @@ action-visualizer = Visualizer
 action-network = Network Audio
 action-cast = Cast
 action-connect = Connect
+action-call = Call
 action-assistant = Assistant
 
 ## What a sound file shows under its cover
@@ -278,6 +279,10 @@ settings-avb-wake-note = When a controller connects a stream to this computer wh
 settings-avb-video-output = Send a camera
 settings-avb-video-output-note = This computer gets a video output on the network. While a controller connects it to a listener, plaa sends the camera chosen below over it.
 settings-avb-camera = Camera to send
+settings-avb-calls = Video calls
+settings-avb-calls-note = Call the other computers on this network that have calls on in plaa, and take their calls. plaa opens when a call rings. Sound and video come in a later version.
+settings-avb-call-name = Name in calls
+settings-avb-call-name-note = What other computers list this one as. Left empty, it’s this computer’s name, { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Could not use { $interface }: { $error }
 network-title = Network Audio
@@ -301,6 +306,26 @@ network-clock-capable = This computer can keep the network's time, should it ran
 network-clock-never = This computer never keeps the network's time (priority1 255, set in { $config }).
 network-no-listeners = No listener on the network can play plaa's sound.
 network-no-video-listeners = No video listener on the network can show plaa's camera.
+# Calls with the other plaa computers on the AVB network: the
+# Call menu's note, and a call's window, under the other side's
+# name.
+call-none = No computers here take calls
+call-calling = Calling…
+call-ringing = Ringing…
+call-incoming = Calling you
+call-in-call = In a call
+call-accept = Accept
+call-decline = Decline
+call-hang-up = Hang up
+call-ended = Call ended
+call-declined = Declined
+call-busy = Busy, try again later
+call-no-answer = No answer
+call-unreachable = Couldn’t be reached
+call-unavailable = Doesn’t take calls
+call-missed = Missed call
+call-hung-up = Hung up
+call-lost = The connection was lost
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Play on { $listener }

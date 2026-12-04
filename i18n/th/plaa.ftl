@@ -78,6 +78,7 @@ action-visualizer = การแสดงภาพเสียง
 action-network = เสียงผ่านเครือข่าย
 action-cast = แคสต์
 action-connect = เชื่อมต่อ
+action-call = โทร
 action-assistant = ผู้ช่วย
 
 ## What a sound file shows under its cover
@@ -276,6 +277,10 @@ settings-avb-wake-note = เมื่อตัวควบคุมเชื่�
 settings-avb-video-output = ส่งกล้อง
 settings-avb-video-output-note = คอมพิวเตอร์เครื่องนี้จะได้เอาต์พุตวิดีโอบนเครือข่าย ขณะที่ตัวควบคุมเชื่อมต่อเอาต์พุตนั้นกับ Listener plaa จะส่งกล้องที่เลือกไว้ด้านล่างผ่านเอาต์พุตนั้น
 settings-avb-camera = กล้องที่ส่ง
+settings-avb-calls = วิดีโอคอล
+settings-avb-calls-note = โทรหาคอมพิวเตอร์เครื่องอื่นในเครือข่ายนี้ที่เปิดการโทรใน plaa ไว้ และรับสายจากเครื่องเหล่านั้น plaa จะเปิดขึ้นเมื่อมีสายเรียกเข้า เสียงและวิดีโอจะมาในรุ่นถัดไป
+settings-avb-call-name = ชื่อในการโทร
+settings-avb-call-name-note = ชื่อที่คอมพิวเตอร์เครื่องอื่นเห็นเครื่องนี้ หากเว้นว่างไว้ จะเป็นชื่อของคอมพิวเตอร์เครื่องนี้ { $name }
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = ใช้ { $interface } ไม่ได้: { $error }
 network-title = เสียงผ่านเครือข่าย
@@ -299,6 +304,26 @@ network-clock-capable = คอมพิวเตอร์เครื่อง�
 network-clock-never = คอมพิวเตอร์เครื่องนี้ไม่รักษาเวลาของเครือข่ายเลย (priority1 255, ตั้งค่าใน { $config })
 network-no-listeners = ไม่มี Listener บนเครือข่ายที่เล่นเสียงของ plaa ได้
 network-no-video-listeners = ไม่มี Listener วิดีโอบนเครือข่ายที่แสดงกล้องของ plaa ได้
+# Calls with the other plaa computers on the AVB network: the
+# Call menu's note, and a call's window, under the other side's
+# name.
+call-none = ไม่มีคอมพิวเตอร์ที่นี่รับสาย
+call-calling = กำลังโทร…
+call-ringing = กำลังเรียก…
+call-incoming = กำลังโทรหาคุณ
+call-in-call = อยู่ในสาย
+call-accept = รับสาย
+call-decline = ปฏิเสธ
+call-hang-up = วางสาย
+call-ended = สิ้นสุดการโทร
+call-declined = ถูกปฏิเสธ
+call-busy = สายไม่ว่าง ลองใหม่ภายหลัง
+call-no-answer = ไม่มีผู้รับสาย
+call-unreachable = ติดต่อไม่ได้
+call-unavailable = ไม่รับสาย
+call-missed = สายที่ไม่ได้รับ
+call-hung-up = วางสายแล้ว
+call-lost = การเชื่อมต่อขาดหาย
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = เล่นบน { $listener }

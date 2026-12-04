@@ -41,6 +41,7 @@ fn main() {
             talker: false,
             video_input: false,
             video_output: false,
+            call_name: None,
         },
         || {},
     )

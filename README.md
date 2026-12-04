@@ -168,6 +168,11 @@ Download it from [plaa.run](https://plaa.run#download) or the
   output to a listener, plaa sends the camera's pictures untouched,
   each timed the stream's transit time after it was taken and paced to
   the daemon's reservation.
+- **Video calls** (Linux, Settings' "Video calls", off by default): the
+  Call menu lists the other plaa computers on the AVB network that take
+  calls, by the names they chose, and rings one; the call shows in a
+  window of its own, ringing with Accept and Decline on the other side,
+  where plaa opens if it was closed. Calls carry no sound or video yet.
 - **Opened by the network** (Linux, Settings' "Open when a stream is
   connected", off by default): while plaa is closed, avb-endpointd
   starts it through D-Bus as a controller connects a stream to this

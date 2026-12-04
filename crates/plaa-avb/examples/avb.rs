@@ -63,6 +63,7 @@ fn open(interface: &str, talker: bool) -> Network {
         talker,
         video_input: false,
         video_output: false,
+        call_name: None,
     };
     Network::start(config, || {}).unwrap_or_else(|error| {
         eprintln!("could not start on {interface}: {error}");

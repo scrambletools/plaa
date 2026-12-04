@@ -30,6 +30,7 @@ use crate::window::{
 mod agents;
 pub(crate) mod assistant;
 mod avb;
+pub(crate) mod call;
 mod cast;
 mod edits;
 mod export;
@@ -143,6 +144,20 @@ pub struct Plaa {
     /// The camera plaa sends on this computer's video output, while a
     /// listener takes it.
     video_sending: Option<video_send::VideoSending>,
+    /// The ring, while a call rings here.
+    ringer: Option<plaa_media::ring::Ringer>,
+    /// The ended call whose window closes soon.
+    call_ended: Option<u64>,
+    /// The start window whose Call menu is open.
+    start_call: Option<window::Id>,
+    /// Whether plaa-avb was last told a Call menu shows.
+    call_listing: bool,
+    /// The name plaa-avb takes calls by, as last started.
+    call_name_applied: Option<String>,
+    /// Whether avb-endpointd was asked to take calls for plaa, so it is
+    /// told once they turn off, on Linux.
+    #[cfg(target_os = "linux")]
+    calls_offered: std::cell::Cell<bool>,
     /// The wired interfaces, as when Settings last opened.
     pub(crate) avb_interfaces: Vec<plaa_avb::Interface>,
     /// What is kept awake while something plays, and the hold on it when
@@ -245,11 +260,15 @@ enum Content {
     Start,
     Player(Box<PlayerWindow>),
     Recorder(Box<crate::recorder::Recorder>),
+    /// A call with another plaa computer, as plaa-avb says it stands.
+    Call,
 }
 
 #[derive(Debug, Clone)]
 pub enum Message {
     External(External),
+    /// What the call's window asks.
+    Call(call::CallAction),
     WindowOpened,
     WindowClosed(window::Id),
     CloseRequested(window::Id),
@@ -421,6 +440,13 @@ impl Plaa {
             listen_paused: HashSet::new(),
             video_followed: None,
             video_sending: None,
+            ringer: None,
+            call_ended: None,
+            start_call: None,
+            call_listing: false,
+            call_name_applied: None,
+            #[cfg(target_os = "linux")]
+            calls_offered: std::cell::Cell::new(false),
             avb_interfaces: Vec::new(),
             awake: None,
             media_window: None,
@@ -929,7 +955,7 @@ impl Plaa {
     fn player_mut(&mut self, id: window::Id) -> Option<&mut PlayerWindow> {
         match &mut self.windows.get_mut(&id)?.content {
             Content::Player(player) => Some(player),
-            Content::Start | Content::Recorder(_) => None,
+            Content::Start | Content::Recorder(_) | Content::Call => None,
         }
     }
 
@@ -938,6 +964,7 @@ impl Plaa {
         self.keep_awake();
         self.tell_desktop();
         self.watch_avb();
+        self.list_callable();
         task
     }
 
@@ -1115,6 +1142,7 @@ impl Plaa {
                     Some(Content::Recorder(recorder)) if recorder.hiding => {
                         self.hide_recording(id, recorder);
                     }
+                    Some(Content::Call) => self.call_window_closed(),
                     _ => {}
                 }
                 if self.windows.is_empty() && self.hidden.is_none() {
@@ -1374,8 +1402,14 @@ impl Plaa {
                 self.avb_changed();
                 self.follow_sending();
                 let listening = self.follow_listening();
-                Task::batch([listening, self.follow_watching()])
+                Task::batch([listening, self.follow_watching(), self.follow_call()])
             }
+            Message::External(External::Call(parameter)) => {
+                self.rung(&parameter);
+                Task::none()
+            }
+            Message::External(External::CallEndedShown(id)) => self.call_ended_shown(id),
+            Message::Call(action) => self.call_action(action),
             #[cfg(unix)]
             Message::External(External::Terminate) => self.quit(),
             #[cfg(target_os = "linux")]
@@ -1710,6 +1744,7 @@ impl Plaa {
         if shortcuts::is_escape(&key) {
             if window.settings_open {
                 window.settings_open = false;
+                self.apply_call_name();
                 return Task::none();
             }
             if window.address.is_some() {
@@ -2129,6 +2164,23 @@ impl Plaa {
                 self.start_connect = open.then_some(id);
                 return Task::none();
             }
+            Control::Menu(Menu::Call, open)
+                if self
+                    .windows
+                    .get(&id)
+                    .is_some_and(|window| matches!(window.content, Content::Start)) =>
+            {
+                self.start_call = open.then_some(id);
+                return Task::none();
+            }
+            Control::Call(entity) => {
+                self.start_call = None;
+                if let Some(player) = self.player_mut(id) {
+                    player.menu = None;
+                }
+                self.ring_computer(entity);
+                return Task::none();
+            }
             Control::Open => return self.perform(id, Action::Open),
             Control::Settings => return self.perform(id, Action::Settings),
             Control::Close => return window::close(id),
@@ -2361,6 +2413,11 @@ impl Plaa {
                 crate::fl!("record-screen-title")
             }
             Some(Content::Recorder(_)) => crate::fl!("record-title"),
+            Some(Content::Call) => self
+                .avb_snapshot
+                .call
+                .as_ref()
+                .map_or_else(|| crate::fl!("action-call"), |call| call.name.clone()),
             _ => crate::fl!("app-name"),
         };
         if plaa_store::paths::PRODUCTION {
@@ -2455,6 +2512,7 @@ impl Plaa {
             avb: self.avb.as_ref().map(|_| self.avb_snapshot.clone()),
             renderers: self.renderers.clone(),
             assistant_open: window.assistant.as_ref().is_some_and(|panel| panel.open),
+            calls: self.settings.avb_calls,
         };
         let body: Element<'_, Message> = match &window.content {
             Content::Start => {
@@ -2462,11 +2520,15 @@ impl Plaa {
                     .avb
                     .as_ref()
                     .map(|_| (self.avb_snapshot.clone(), self.start_connect == Some(id)));
-                start_view(id, close_button, connect)
+                let call = (self.avb.is_some() && self.settings.avb_calls)
+                    .then_some(self.start_call == Some(id));
+                start_view(id, close_button, window.size.width, connect, call)
             }
             Content::Recorder(recorder) => self.recorder_view(id, recorder, close_button),
             Content::Player(player) => player_window::view(player, &player_context)
                 .map(move |control| Message::Control(id, control)),
+            Content::Call => crate::call_view::view(self.avb_snapshot.call.as_ref(), close_button)
+                .map(Message::Call),
         };
         // Layers over the window are always in the tree, empty when not
         // shown, so opening one keeps the state underneath.
@@ -2560,7 +2622,7 @@ impl Plaa {
                 crate::recorder::side_sheet(recorder, player_context.avb.clone())?
                     .map(move |control| Message::Recorder(id, control)),
             ),
-            Content::Start => None,
+            Content::Start | Content::Call => None,
         });
         let body: Element<'_, Message> = match side {
             Some(panel) => iced::widget::row![body, panel].into(),
@@ -2638,7 +2700,7 @@ impl Window {
     pub(crate) fn player(&self) -> Option<&PlayerWindow> {
         match &self.content {
             Content::Player(player) => Some(player),
-            Content::Start | Content::Recorder(_) => None,
+            Content::Start | Content::Recorder(_) | Content::Call => None,
         }
     }
 }
@@ -2942,13 +3004,20 @@ fn recent_addresses<'a>(
     )
 }
 
-/// The start window: what it can open and record, and, on an AVB
-/// network, the talkers to `connect` to, as the network stands and with
+/// The width a start window needs for opening, connecting and calling in
+/// one row; a narrower one puts connecting and calling in a row below.
+const START_ONE_ROW: f32 = 640.0;
+
+/// The start window, `width` wide: what it can open and record, and, on
+/// an AVB network, the talkers to `connect` to, as the network stands and
+/// with its menu open or not, and with calls on, the computers to call,
 /// its menu open or not.
 fn start_view(
     id: window::Id,
     close_button: bool,
+    width: f32,
     connect: Option<(std::sync::Arc<plaa_avb::Snapshot>, bool)>,
+    call: Option<bool>,
 ) -> Element<'static, Message> {
     // Each action's name and shortcut, in a row.
     let hints = |actions: &[Action]| -> Element<'static, Message> {
@@ -2994,28 +3063,63 @@ fn start_view(
             Action::OpenAddress,
         ),
     ]);
-    // Connecting, after opening, its menu below it.
-    let opening = match connect {
-        Some((snapshot, open)) => {
-            let toggle = Message::Control(id, Control::Menu(Menu::Connect, !open));
-            let close = Message::Control(id, Control::Menu(Menu::Connect, false));
-            let anchor = scramble_ui::with_icon(
-                button::Kind::Tonal,
-                Icon::Cable,
-                crate::fl!("start-connect"),
-            )
-            .size(button::Size::Medium)
-            .on_press(toggle);
-            let menu = open.then(|| {
-                scramble_ui::dropdown::surface(crate::network::connect_entries(&snapshot), 0.0)
-                    .map(move |control| Message::Control(id, control))
+    // Calling, after connecting, its menu below it.
+    let calling =
+        connect
+            .as_ref()
+            .zip(call)
+            .map(|((snapshot, _), open)| -> Element<'static, Message> {
+                let toggle = Message::Control(id, Control::Menu(Menu::Call, !open));
+                let close = Message::Control(id, Control::Menu(Menu::Call, false));
+                let anchor = scramble_ui::with_icon(
+                    button::Kind::Tonal,
+                    Icon::Videocam,
+                    crate::fl!("action-call"),
+                )
+                .size(button::Size::Medium)
+                .on_press(toggle);
+                let entries = player_window::call_entries(snapshot);
+                let menu = open.then(|| {
+                    scramble_ui::dropdown::surface(entries, 0.0)
+                        .map(move |control| Message::Control(id, control))
+                });
+                scramble_ui::popover::popover(anchor, menu, close)
+                    .close_on_choice()
+                    .into()
             });
-            let connect = scramble_ui::popover::popover(anchor, menu, close).close_on_choice();
-            scramble_ui::dir::row(vec![opening, connect.into()])
-                .spacing(12)
-                .into()
-        }
-        None => opening,
+    // Connecting, after opening, its menu below it.
+    let mut network: Vec<Element<'static, Message>> = Vec::new();
+    if let Some((snapshot, open)) = connect {
+        let toggle = Message::Control(id, Control::Menu(Menu::Connect, !open));
+        let close = Message::Control(id, Control::Menu(Menu::Connect, false));
+        let anchor = scramble_ui::with_icon(
+            button::Kind::Tonal,
+            Icon::Cable,
+            crate::fl!("start-connect"),
+        )
+        .size(button::Size::Medium)
+        .on_press(toggle);
+        let menu = open.then(|| {
+            scramble_ui::dropdown::surface(crate::network::connect_entries(&snapshot), 0.0)
+                .map(move |control| Message::Control(id, control))
+        });
+        let connect = scramble_ui::popover::popover(anchor, menu, close).close_on_choice();
+        network.push(connect.into());
+    }
+    network.extend(calling);
+    // Opening and the network in one row, or the network in a row of its
+    // own below where the window is too narrow for both.
+    let opening: Element<'static, Message> = if network.is_empty() {
+        opening
+    } else if width < START_ONE_ROW {
+        column![opening, scramble_ui::dir::row(network).spacing(12)]
+            .spacing(12)
+            .align_x(Center)
+            .into()
+    } else {
+        let mut shown = vec![opening];
+        shown.extend(network);
+        scramble_ui::dir::row(shown).spacing(12).into()
     };
     let recording = buttons(vec![
         (

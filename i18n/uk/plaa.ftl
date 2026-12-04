@@ -88,6 +88,7 @@ action-visualizer = Візуалізація
 action-network = Мережеве аудіо
 action-cast = Транслювати
 action-connect = Підключитися
+action-call = Зателефонувати
 action-assistant = Асистент
 
 ## What a sound file shows under its cover
@@ -289,6 +290,10 @@ settings-avb-wake-note = Коли контролер підключає поті
 settings-avb-video-output = Надсилати камеру
 settings-avb-video-output-note = Цей комп’ютер отримує відеовихід у мережі. Поки контролер під’єднує його до приймача, plaa надсилає через нього камеру, вибрану нижче.
 settings-avb-camera = Камера, що надсилається
+settings-avb-calls = Відеодзвінки
+settings-avb-calls-note = Телефонуйте іншим комп’ютерам у цій мережі, на яких у plaa увімкнено дзвінки, і приймайте їхні дзвінки. plaa відкривається, коли надходить дзвінок. Звук і відео з’являться в пізнішій версії.
+settings-avb-call-name = Ім’я в дзвінках
+settings-avb-call-name-note = Під цим ім’ям цей комп’ютер бачать інші. Якщо залишити порожнім, це ім’я комп’ютера, { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Не вдалося використати { $interface }: { $error }
 network-title = Мережеве аудіо
@@ -312,6 +317,26 @@ network-clock-capable = Цей комп’ютер може підтримува
 network-clock-never = Цей комп’ютер ніколи не підтримує час мережі (priority1 255, задано в { $config }).
 network-no-listeners = У мережі немає приймача, який може відтворити звук plaa.
 network-no-video-listeners = Жоден відеоприймач у мережі не може показати камеру plaa.
+# Calls with the other plaa computers on the AVB network: the
+# Call menu's note, and a call's window, under the other side's
+# name.
+call-none = Тут немає комп’ютерів, які приймають дзвінки
+call-calling = Виклик…
+call-ringing = Дзвонить…
+call-incoming = Телефонує вам
+call-in-call = Триває дзвінок
+call-accept = Прийняти
+call-decline = Відхилити
+call-hang-up = Завершити
+call-ended = Дзвінок завершено
+call-declined = Відхилено
+call-busy = Зайнято, спробуйте пізніше
+call-no-answer = Немає відповіді
+call-unreachable = Не вдалося зв’язатися
+call-unavailable = Не приймає дзвінки
+call-missed = Пропущений дзвінок
+call-hung-up = Завершив дзвінок
+call-lost = Зв’язок втрачено
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Відтворити на пристрої { $listener }

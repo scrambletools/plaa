@@ -5,6 +5,7 @@
 mod activation;
 
 mod app;
+mod call_view;
 mod control;
 mod default_app;
 mod dialog;
@@ -107,6 +108,11 @@ pub enum External {
     /// The bus started plaa a while ago, to show a stream connected to
     /// this computer: it quits if none came.
     WokenIdle,
+    /// avb-endpointd woke plaa for a call ringing here, as its parameter
+    /// says it.
+    Call(String),
+    /// The ended call of this number has shown long enough.
+    CallEndedShown(u64),
     /// An item of the macOS menu bar was chosen.
     #[cfg(target_os = "macos")]
     Menu(shortcuts::Action),
@@ -346,6 +352,7 @@ fn main() -> iced::Result {
             activation::Asked::Open(sources) => External::OpenSources(sources),
             // plaa follows what is connected to it as it runs.
             activation::Asked::Connected => External::Avb,
+            activation::Asked::Call(parameter) => External::Call(parameter),
         });
     }));
     if woken {

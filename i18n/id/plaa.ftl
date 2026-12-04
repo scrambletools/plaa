@@ -79,6 +79,7 @@ action-visualizer = Visualisasi
 action-network = Audio Jaringan
 action-cast = Transmisikan
 action-connect = Hubungkan
+action-call = Panggil
 action-assistant = Asisten
 
 ## What a sound file shows under its cover
@@ -277,6 +278,10 @@ settings-avb-wake-note = Saat controller menghubungkan stream ke komputer ini ke
 settings-avb-video-output = Kirim kamera
 settings-avb-video-output-note = Komputer ini mendapat keluaran video di jaringan. Selama pengontrol menghubungkannya ke listener, plaa mengirim kamera yang dipilih di bawah melaluinya.
 settings-avb-camera = Kamera yang dikirim
+settings-avb-calls = Panggilan video
+settings-avb-calls-note = Panggil komputer lain di jaringan ini yang mengaktifkan panggilan di plaa, dan terima panggilan mereka. plaa terbuka saat ada panggilan berdering. Suara dan video hadir di versi berikutnya.
+settings-avb-call-name = Nama dalam panggilan
+settings-avb-call-name-note = Nama yang dilihat komputer lain untuk komputer ini. Jika kosong, ini nama komputer ini, { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Tidak dapat memakai { $interface }: { $error }
 network-title = Audio Jaringan
@@ -300,6 +305,26 @@ network-clock-capable = Komputer ini dapat menjaga waktu jaringan, jika berada d
 network-clock-never = Komputer ini tidak pernah menjaga waktu jaringan (priority1 255, diatur di { $config }).
 network-no-listeners = Tidak ada listener di jaringan yang dapat memutar suara plaa.
 network-no-video-listeners = Tidak ada listener video di jaringan yang dapat menampilkan kamera plaa.
+# Calls with the other plaa computers on the AVB network: the
+# Call menu's note, and a call's window, under the other side's
+# name.
+call-none = Tidak ada komputer di sini yang menerima panggilan
+call-calling = Memanggil…
+call-ringing = Berdering…
+call-incoming = Memanggil Anda
+call-in-call = Dalam panggilan
+call-accept = Terima
+call-decline = Tolak
+call-hang-up = Tutup
+call-ended = Panggilan berakhir
+call-declined = Ditolak
+call-busy = Sibuk, coba lagi nanti
+call-no-answer = Tidak ada jawaban
+call-unreachable = Tidak dapat dihubungi
+call-unavailable = Tidak menerima panggilan
+call-missed = Panggilan tak terjawab
+call-hung-up = Menutup panggilan
+call-lost = Sambungan terputus
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Putar di { $listener }

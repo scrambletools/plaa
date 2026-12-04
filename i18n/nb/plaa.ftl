@@ -84,6 +84,7 @@ action-visualizer = Visualisering
 action-network = Nettverkslyd
 action-cast = Cast
 action-connect = Koble til
+action-call = Ring
 action-assistant = Assistent
 
 ## What a sound file shows under its cover
@@ -283,6 +284,10 @@ settings-avb-wake-note = Når en kontroller kobler en strøm til denne datamaski
 settings-avb-video-output = Send et kamera
 settings-avb-video-output-note = Denne datamaskinen får en videoutgang på nettverket. Mens en kontroller kobler den til en mottaker, sender plaa kameraet valgt nedenfor gjennom den.
 settings-avb-camera = Kamera som sendes
+settings-avb-calls = Videosamtaler
+settings-avb-calls-note = Ring de andre datamaskinene på dette nettverket som har anrop slått på i plaa, og ta imot anropene deres. plaa åpnes når et anrop ringer. Lyd og bilde kommer i en senere versjon.
+settings-avb-call-name = Navn i samtaler
+settings-avb-call-name-note = Navnet andre datamaskiner ser denne under. Tomt blir det datamaskinens navn, { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Kunne ikke bruke { $interface }: { $error }
 network-title = Nettverkslyd
@@ -306,6 +311,26 @@ network-clock-capable = Denne datamaskinen kan holde nettverkets tid, om den ran
 network-clock-never = Denne datamaskinen holder aldri nettverkets tid (priority1 255, angitt i { $config }).
 network-no-listeners = Ingen mottaker på nettverket kan spille av lyden fra plaa.
 network-no-video-listeners = Ingen videomottaker på nettverket kan vise kameraet til plaa.
+# Calls with the other plaa computers on the AVB network: the
+# Call menu's note, and a call's window, under the other side's
+# name.
+call-none = Ingen datamaskiner her tar imot anrop
+call-calling = Ringer…
+call-ringing = Det ringer…
+call-incoming = Ringer deg
+call-in-call = I en samtale
+call-accept = Svar
+call-decline = Avvis
+call-hang-up = Legg på
+call-ended = Samtalen er avsluttet
+call-declined = Avvist
+call-busy = Opptatt, prøv igjen senere
+call-no-answer = Ikke svar
+call-unreachable = Kunne ikke nås
+call-unavailable = Tar ikke imot anrop
+call-missed = Tapt anrop
+call-hung-up = La på
+call-lost = Forbindelsen ble brutt
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Spill av på { $listener }

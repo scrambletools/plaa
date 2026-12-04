@@ -9,11 +9,13 @@
 //! own entity, which macOS runs (`host`). On Linux plaa also watches the
 //! talkers' video, IEEE 1722's compressed video, H.264 and MJPEG, which
 //! it reserves and takes itself (`video`, `watch`), through avb-stream's
-//! `cvf` and `reservation`.
+//! `cvf` and `reservation`. With calls on, plaa also finds the other plaa
+//! computers that take calls and rings them, or is rung (`call`).
 //!
 //! One thread runs the controller on the interface: frames from a raw
 //! socket, and the controller's state machine from atdecc.
 
+pub mod call;
 #[cfg(target_os = "linux")]
 mod daemon;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -38,6 +40,7 @@ use std::thread::JoinHandle;
 pub use atdecc::aem::{StreamInfo, StreamInfoFlags, StreamInputCounters};
 pub use atdecc::stream_format::StreamFormat;
 pub use atdecc::{EntityId, MacAddress};
+pub use call::{Call, Callable, Ended, Phase, Rung};
 pub use sound::Sound;
 pub use video::{Codec, Coded, Counts, VideoFormat, WatchState, Watching, video_format};
 
@@ -57,6 +60,9 @@ pub struct Config {
     /// entity, which plaa sends a camera on, and count the entity as
     /// plaa's own while not sending.
     pub video_output: bool,
+    /// Take and make calls, as this name: other plaa computers list this
+    /// one by it, and see it when it rings them.
+    pub call_name: Option<String>,
 }
 
 /// The video output plaa asks avb-endpointd to give this computer's
@@ -68,6 +74,19 @@ pub enum VideoOutput {
     /// One offering these formats, the first current: those the camera
     /// sends as it codes them.
     Offer(Vec<StreamFormat>),
+    /// None.
+    Off,
+}
+
+/// Whether plaa asks avb-endpointd to take calls for it on this
+/// computer's entity, on Linux: to say it takes them, and to wake plaa,
+/// by its name on the session bus, as one rings.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum CallOffer {
+    /// What the daemon's settings say already.
+    Keep,
+    /// Calls taken as `name`, a ring waking `wake` (`dbus:` and a name).
+    Offer { name: String, wake: String },
     /// None.
     Off,
 }
@@ -171,6 +190,10 @@ pub struct Snapshot {
     /// This computer's video output, as avb-endpointd advertises it,
     /// where plaa follows it: what plaa sends a camera on.
     pub video_output: Option<video::send::Talker>,
+    /// The computers that take calls, while a list of them shows.
+    pub callable: Vec<Callable>,
+    /// The call under way, or the last until it is let go.
+    pub call: Option<Call>,
 }
 
 /// plaa on one interface. Dropping it says goodbye to the network: the
@@ -248,6 +271,40 @@ impl Network {
 
     pub fn disconnect(&self, listener: (EntityId, u16)) {
         let _ = self.inputs.send(Input::Disconnect(listener));
+    }
+
+    /// Asks which computers take calls while `listing`, for the snapshot
+    /// to list them.
+    pub fn list_callable(&self, listing: bool) {
+        let _ = self.inputs.send(Input::CallList(listing));
+    }
+
+    /// Rings the computer of this entity, as the snapshot lists it.
+    pub fn ring(&self, entity: EntityId) {
+        let _ = self.inputs.send(Input::Ring(entity));
+    }
+
+    /// avb-endpointd woke plaa for a ring: it rings here, where it came on
+    /// this interface.
+    pub fn rung(&self, rung: Rung) {
+        if rung.interface == self.interface {
+            let _ = self.inputs.send(Input::Rung(rung));
+        }
+    }
+
+    /// Accepts or declines the call ringing here.
+    pub fn answer(&self, accept: bool) {
+        let _ = self.inputs.send(Input::Answer(accept));
+    }
+
+    /// Ends the call from this side.
+    pub fn leave_call(&self) {
+        let _ = self.inputs.send(Input::LeaveCall);
+    }
+
+    /// Lets the ended call go.
+    pub fn dismiss_call(&self) {
+        let _ = self.inputs.send(Input::DismissCall);
     }
 
     /// Keeps what the windows show of the network up to date by asking

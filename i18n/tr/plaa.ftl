@@ -78,6 +78,7 @@ action-visualizer = Görselleştirici
 action-network = Ağ Sesi
 action-cast = Yayınla
 action-connect = Bağlan
+action-call = Ara
 action-assistant = Asistan
 
 ## What a sound file shows under its cover
@@ -277,6 +278,10 @@ settings-avb-wake-note = plaa kapalıyken bir denetleyici bu bilgisayara bir ak�
 settings-avb-video-output = Bir kamera gönder
 settings-avb-video-output-note = Bu bilgisayar ağda bir video çıkışı alır. Bir denetleyici onu bir dinleyiciye bağladığı sürece plaa aşağıda seçilen kamerayı bu çıkıştan gönderir.
 settings-avb-camera = Gönderilen kamera
+settings-avb-calls = Görüntülü aramalar
+settings-avb-calls-note = Bu ağda plaa’da aramaları açık olan diğer bilgisayarları arayın ve onların aramalarını kabul edin. Bir arama geldiğinde plaa açılır. Ses ve görüntü sonraki bir sürümde gelecek.
+settings-avb-call-name = Aramalardaki ad
+settings-avb-call-name-note = Diğer bilgisayarların bunu gördüğü ad. Boş bırakılırsa bu bilgisayarın adıdır, { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface } kullanılamadı: { $error }
 network-title = Ağ Sesi
@@ -300,6 +305,26 @@ network-clock-capable = Bu bilgisayar, ilk sıraya yerleşirse ağın saatini tu
 network-clock-never = Bu bilgisayar ağın saatini asla tutmaz (priority1 255, { $config } dosyasında ayarlı).
 network-no-listeners = Ağda plaa'nın sesini oynatabilecek bir dinleyici yok.
 network-no-video-listeners = Ağdaki hiçbir video dinleyicisi plaa'nın kamerasını gösteremiyor.
+# Calls with the other plaa computers on the AVB network: the
+# Call menu's note, and a call's window, under the other side's
+# name.
+call-none = Buradaki hiçbir bilgisayar arama kabul etmiyor
+call-calling = Aranıyor…
+call-ringing = Çalıyor…
+call-incoming = Sizi arıyor
+call-in-call = Görüşmede
+call-accept = Kabul et
+call-decline = Reddet
+call-hang-up = Kapat
+call-ended = Arama bitti
+call-declined = Reddedildi
+call-busy = Meşgul, daha sonra yeniden deneyin
+call-no-answer = Yanıt yok
+call-unreachable = Ulaşılamadı
+call-unavailable = Arama kabul etmiyor
+call-missed = Cevapsız arama
+call-hung-up = Kapattı
+call-lost = Bağlantı koptu
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = { $listener } üzerinde oynat

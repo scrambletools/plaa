@@ -88,6 +88,7 @@ action-visualizer = Wizualizacja
 action-network = Dźwięk sieciowy
 action-cast = Przesyłaj
 action-connect = Połącz
+action-call = Zadzwoń
 action-assistant = Asystent
 
 ## What a sound file shows under its cover
@@ -289,6 +290,10 @@ settings-avb-wake-note = Gdy kontroler podłączy strumień do tego komputera, k
 settings-avb-video-output = Wysyłaj kamerę
 settings-avb-video-output-note = Ten komputer otrzymuje wyjście wideo w sieci. Dopóki kontroler łączy je z odbiornikiem, plaa wysyła przez nie kamerę wybraną poniżej.
 settings-avb-camera = Wysyłana kamera
+settings-avb-calls = Rozmowy wideo
+settings-avb-calls-note = Dzwoń do innych komputerów w tej sieci, które mają włączone połączenia w plaa, i odbieraj ich połączenia. plaa otwiera się, gdy dzwoni połączenie. Dźwięk i obraz pojawią się w późniejszej wersji.
+settings-avb-call-name = Nazwa w rozmowach
+settings-avb-call-name-note = Pod tą nazwą inne komputery widzą ten. Puste oznacza nazwę tego komputera, { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Nie można użyć interfejsu { $interface }: { $error }
 network-title = Dźwięk sieciowy
@@ -312,6 +317,26 @@ network-clock-capable = Ten komputer może utrzymywać czas sieci, jeśli znajdz
 network-clock-never = Ten komputer nigdy nie utrzymuje czasu sieci (priority1 255, ustawiony w { $config }).
 network-no-listeners = Żaden odbiornik w sieci nie może odtworzyć dźwięku z plaa.
 network-no-video-listeners = Żaden odbiornik wideo w sieci nie może pokazać kamery z plaa.
+# Calls with the other plaa computers on the AVB network: the
+# Call menu's note, and a call's window, under the other side's
+# name.
+call-none = Żaden komputer tutaj nie odbiera połączeń
+call-calling = Łączenie…
+call-ringing = Dzwoni…
+call-incoming = Dzwoni do ciebie
+call-in-call = W rozmowie
+call-accept = Odbierz
+call-decline = Odrzuć
+call-hang-up = Rozłącz
+call-ended = Połączenie zakończone
+call-declined = Odrzucono
+call-busy = Zajęte, spróbuj później
+call-no-answer = Brak odpowiedzi
+call-unreachable = Nie udało się połączyć
+call-unavailable = Nie odbiera połączeń
+call-missed = Nieodebrane połączenie
+call-hung-up = Rozłączono
+call-lost = Połączenie zostało utracone
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Odtwarzaj na { $listener }

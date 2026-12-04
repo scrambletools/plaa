@@ -84,6 +84,7 @@ action-visualizer = Visualitzador
 action-network = Àudio en xarxa
 action-cast = Emet
 action-connect = Connecta
+action-call = Truca
 action-assistant = Assistent
 
 ## What a sound file shows under its cover
@@ -283,6 +284,10 @@ settings-avb-wake-note = Quan un controlador connecta un flux a aquest ordinador
 settings-avb-video-output = Envia una càmera
 settings-avb-video-output-note = Aquest ordinador obté una sortida de vídeo a la xarxa. Mentre un controlador la connecta a un receptor, plaa hi envia la càmera triada a sota.
 settings-avb-camera = Càmera que s'envia
+settings-avb-calls = Videotrucades
+settings-avb-calls-note = Truca als altres ordinadors d’aquesta xarxa que tenen les trucades activades a plaa, i respon les seves trucades. plaa s’obre quan sona una trucada. El so i el vídeo arribaran en una versió posterior.
+settings-avb-call-name = Nom a les trucades
+settings-avb-call-name-note = Com veuen aquest ordinador els altres. Si el deixes buit, és el nom d’aquest ordinador, { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = No s'ha pogut utilitzar { $interface }: { $error }
 network-title = Àudio en xarxa
@@ -306,6 +311,26 @@ network-clock-capable = Aquest ordinador pot mantenir l'hora de la xarxa, si que
 network-clock-never = Aquest ordinador no manté mai l'hora de la xarxa (priority1 255, definit a { $config }).
 network-no-listeners = Cap receptor de la xarxa no pot reproduir el so del plaa.
 network-no-video-listeners = Cap receptor de vídeo de la xarxa no pot mostrar la càmera de plaa.
+# Calls with the other plaa computers on the AVB network: the
+# Call menu's note, and a call's window, under the other side's
+# name.
+call-none = Cap ordinador d’aquí accepta trucades
+call-calling = Trucant…
+call-ringing = Sonant…
+call-incoming = T’està trucant
+call-in-call = En una trucada
+call-accept = Accepta
+call-decline = Rebutja
+call-hang-up = Penja
+call-ended = Trucada acabada
+call-declined = Rebutjada
+call-busy = Ocupat, torna-ho a provar més tard
+call-no-answer = Sense resposta
+call-unreachable = No s’ha pogut contactar
+call-unavailable = No accepta trucades
+call-missed = Trucada perduda
+call-hung-up = Ha penjat
+call-lost = S’ha perdut la connexió
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Reprodueix a { $listener }

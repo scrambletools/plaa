@@ -86,6 +86,7 @@ action-visualizer = Vizualizator
 action-network = Audio în rețea
 action-cast = Proiectează
 action-connect = Conectează
+action-call = Apelează
 action-assistant = Asistent
 
 ## What a sound file shows under its cover
@@ -286,6 +287,10 @@ settings-avb-wake-note = Când un controler conectează un flux la acest compute
 settings-avb-video-output = Trimite o cameră
 settings-avb-video-output-note = Acest computer primește o ieșire video în rețea. Cât timp un controler o conectează la un receptor, plaa trimite prin ea camera aleasă mai jos.
 settings-avb-camera = Camera trimisă
+settings-avb-calls = Apeluri video
+settings-avb-calls-note = Apelează celelalte calculatoare din această rețea care au apelurile pornite în plaa și răspunde la apelurile lor. plaa se deschide când sună un apel. Sunetul și imaginea vin într-o versiune ulterioară.
+settings-avb-call-name = Nume în apeluri
+settings-avb-call-name-note = Numele sub care celelalte calculatoare îl văd pe acesta. Gol, este numele acestui calculator, { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Nu s-a putut folosi { $interface }: { $error }
 network-title = Audio în rețea
@@ -309,6 +314,26 @@ network-clock-capable = Acest computer poate menține timpul rețelei, dacă se 
 network-clock-never = Acest computer nu menține niciodată timpul rețelei (priority1 255, setat în { $config }).
 network-no-listeners = Niciun receptor din rețea nu poate reda sunetul plaa.
 network-no-video-listeners = Niciun receptor video din rețea nu poate afișa camera plaa.
+# Calls with the other plaa computers on the AVB network: the
+# Call menu's note, and a call's window, under the other side's
+# name.
+call-none = Niciun calculator de aici nu primește apeluri
+call-calling = Se apelează…
+call-ringing = Sună…
+call-incoming = Te sună
+call-in-call = În apel
+call-accept = Răspunde
+call-decline = Respinge
+call-hang-up = Închide
+call-ended = Apel încheiat
+call-declined = Respins
+call-busy = Ocupat, încearcă mai târziu
+call-no-answer = Niciun răspuns
+call-unreachable = Nu a putut fi contactat
+call-unavailable = Nu primește apeluri
+call-missed = Apel pierdut
+call-hung-up = A închis
+call-lost = Conexiunea s-a pierdut
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Redă pe { $listener }

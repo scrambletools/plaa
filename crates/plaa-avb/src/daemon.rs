@@ -23,7 +23,7 @@ use cpal::traits::{DeviceTrait, HostTrait};
 use crate::feed::{Feed, bound_input};
 use crate::sound::{CHANNELS, Sound};
 use crate::video::send::Talker;
-use crate::{Clock, ListenBlocked, Ptp, StreamFormat, TalkerState, VideoOutput};
+use crate::{CallOffer, Clock, ListenBlocked, Ptp, StreamFormat, TalkerState, VideoOutput};
 
 /// How often it reads the daemon's status, and looks for its devices
 /// while they are not open.
@@ -91,13 +91,23 @@ pub enum Wake {
 
 /// Changes the default entity avb-endpointd runs on `interface`, as
 /// plaa's settings ask: a video input, where `video_input` and it has
-/// none, what it opens as a stream is connected to an input, and its video
-/// output. Done once the daemon says it runs, on a thread of its own, as
+/// none, what it opens as a stream is connected to an input, its video
+/// output, and whether it takes calls for plaa. Done once the daemon says it runs, on a thread of its own, as
 /// it may be starting, in one edit of its settings. What the daemon does
 /// not know is left out: an older one would take a video input or output
 /// for one of sound.
-pub fn configure(interface: &str, video_input: bool, wake: Wake, video_output: VideoOutput) {
-    if !video_input && wake == Wake::Keep && video_output == VideoOutput::Keep {
+pub fn configure(
+    interface: &str,
+    video_input: bool,
+    wake: Wake,
+    video_output: VideoOutput,
+    call: CallOffer,
+) {
+    if !video_input
+        && wake == Wake::Keep
+        && video_output == VideoOutput::Keep
+        && call == CallOffer::Keep
+    {
         return;
     }
     let interface = interface.to_owned();
@@ -120,7 +130,13 @@ pub fn configure(interface: &str, video_input: bool, wake: Wake, video_output: V
                 VideoOutput::Offer(formats) => Some(Some(formats)),
                 VideoOutput::Off => Some(None),
             };
-            if !video_input && wake.is_none() && video_output.is_none() {
+            let call = match call {
+                CallOffer::Keep => None,
+                _ if !knows(&status, "call") => None,
+                CallOffer::Offer { name, wake } => Some(Some((name, wake))),
+                CallOffer::Off => Some(None),
+            };
+            if !video_input && wake.is_none() && video_output.is_none() && call.is_none() {
                 eprintln!(
                     "plaa: avb-endpointd on {interface} is too old for plaa's settings; update it"
                 );
@@ -139,6 +155,12 @@ pub fn configure(interface: &str, video_input: bool, wake: Wake, video_output: V
                 }
                 if let Some(formats) = &video_output {
                     entity.set_video_output(formats.as_deref());
+                }
+                if let Some(call) = &call {
+                    let call = call
+                        .as_ref()
+                        .map(|(name, wake)| (name.as_str(), wake.as_str()));
+                    entity.set_call(call);
                 }
             });
             if let Err(error) = edited {

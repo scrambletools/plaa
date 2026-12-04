@@ -85,6 +85,7 @@ action-visualizer = காட்சிப்படுத்தி
 action-network = நெட்வொர்க் ஆடியோ
 action-cast = அனுப்பு
 action-connect = இணை
+action-call = அழை
 action-assistant = உதவியாளர்
 
 ## What a sound file shows under its cover
@@ -284,6 +285,10 @@ settings-avb-wake-note = plaa மூடியிருக்கும்போ�
 settings-avb-video-output = கேமராவை அனுப்பு
 settings-avb-video-output-note = இந்தக் கணினிக்கு நெட்வொர்க்கில் ஒரு வீடியோ வெளியீடு கிடைக்கிறது. ஒரு கட்டுப்படுத்தி அதை ஒரு Listener உடன் இணைத்திருக்கும் வரை, கீழே தேர்ந்தெடுத்த கேமராவை plaa அதன் வழியாக அனுப்பும்.
 settings-avb-camera = அனுப்பப்படும் கேமரா
+settings-avb-calls = வீடியோ அழைப்புகள்
+settings-avb-calls-note = இந்த வலையமைப்பில் plaa-வில் அழைப்புகள் இயக்கப்பட்ட மற்ற கணினிகளை அழைக்கவும், அவற்றின் அழைப்புகளை ஏற்கவும். அழைப்பு ஒலிக்கும்போது plaa திறக்கும். ஒலியும் வீடியோவும் பிந்தைய பதிப்பில் வரும்.
+settings-avb-call-name = அழைப்புகளில் பெயர்
+settings-avb-call-name-note = மற்ற கணினிகள் இதைக் காணும் பெயர். காலியாக விட்டால், இது இந்தக் கணினியின் பெயர், { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface }-ஐப் பயன்படுத்த முடியவில்லை: { $error }
 network-title = நெட்வொர்க் ஆடியோ
@@ -307,6 +312,26 @@ network-clock-capable = இந்தக் கணினி முதலிடம
 network-clock-never = இந்தக் கணினி ஒருபோதும் நெட்வொர்க்கின் நேரத்தைப் பராமரிக்காது (priority1 255, { $config } கோப்பில் அமைக்கப்பட்டது).
 network-no-listeners = நெட்வொர்க்கில் உள்ள எந்த Listener-ஆலும் plaa-வின் ஒலியை இயக்க முடியாது.
 network-no-video-listeners = நெட்வொர்க்கில் உள்ள எந்த வீடியோ Listener-ஆலும் plaa-வின் கேமராவைக் காட்ட முடியாது.
+# Calls with the other plaa computers on the AVB network: the
+# Call menu's note, and a call's window, under the other side's
+# name.
+call-none = இங்கே எந்தக் கணினியும் அழைப்புகளை ஏற்பதில்லை
+call-calling = அழைக்கிறது…
+call-ringing = ஒலிக்கிறது…
+call-incoming = உங்களை அழைக்கிறது
+call-in-call = அழைப்பில்
+call-accept = ஏற்கவும்
+call-decline = நிராகரிக்கவும்
+call-hang-up = துண்டிக்கவும்
+call-ended = அழைப்பு முடிந்தது
+call-declined = நிராகரிக்கப்பட்டது
+call-busy = பிஸி, பிறகு மீண்டும் முயலவும்
+call-no-answer = பதில் இல்லை
+call-unreachable = தொடர்பு கொள்ள முடியவில்லை
+call-unavailable = அழைப்புகளை ஏற்பதில்லை
+call-missed = தவறிய அழைப்பு
+call-hung-up = துண்டித்தது
+call-lost = இணைப்பு துண்டிக்கப்பட்டது
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = { $listener }-இல் இயக்கு

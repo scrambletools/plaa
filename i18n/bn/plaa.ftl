@@ -78,6 +78,7 @@ action-visualizer = ভিজ্যুয়ালাইজার
 action-network = নেটওয়ার্ক অডিও
 action-cast = কাস্ট করুন
 action-connect = সংযোগ করুন
+action-call = কল করুন
 action-assistant = সহকারী
 
 ## What a sound file shows under its cover
@@ -277,6 +278,10 @@ settings-avb-wake-note = plaa বন্ধ থাকা অবস্থায়
 settings-avb-video-output = ক্যামেরা পাঠান
 settings-avb-video-output-note = এই কম্পিউটার নেটওয়ার্কে একটি ভিডিও আউটপুট পায়। কোনো কন্ট্রোলার এটিকে কোনো Listener-এর সাথে যুক্ত রাখলে, plaa এর মাধ্যমে নিচে বেছে নেওয়া ক্যামেরাটি পাঠায়।
 settings-avb-camera = যে ক্যামেরা পাঠানো হবে
+settings-avb-calls = ভিডিও কল
+settings-avb-calls-note = এই নেটওয়ার্কের যেসব কম্পিউটারে plaa-তে কল চালু আছে, তাদের কল করুন এবং তাদের কল নিন। কল এলে plaa খুলে যায়। শব্দ ও ভিডিও পরের কোনো সংস্করণে আসবে।
+settings-avb-call-name = কলে নাম
+settings-avb-call-name-note = অন্য কম্পিউটারগুলো এটিকে এই নামে দেখে। খালি রাখলে এটি এই কম্পিউটারের নাম, { $name }।
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface } ব্যবহার করা যায়নি: { $error }
 network-title = নেটওয়ার্ক অডিও
@@ -300,6 +305,26 @@ network-clock-capable = এই কম্পিউটার নেটওয়া
 network-clock-never = এই কম্পিউটার কখনো নেটওয়ার্কের সময় রাখে না (priority1 255, { $config } ফাইলে নির্ধারিত)।
 network-no-listeners = নেটওয়ার্কের কোনো Listener plaa-এর শব্দ চালাতে পারে না।
 network-no-video-listeners = নেটওয়ার্কে কোনো ভিডিও Listener plaa-র ক্যামেরা দেখাতে পারে না।
+# Calls with the other plaa computers on the AVB network: the
+# Call menu's note, and a call's window, under the other side's
+# name.
+call-none = এখানে কোনো কম্পিউটার কল নেয় না
+call-calling = কল করা হচ্ছে…
+call-ringing = রিং হচ্ছে…
+call-incoming = আপনাকে কল করছে
+call-in-call = কলে আছেন
+call-accept = গ্রহণ করুন
+call-decline = প্রত্যাখ্যান করুন
+call-hang-up = কল কাটুন
+call-ended = কল শেষ হয়েছে
+call-declined = প্রত্যাখ্যাত
+call-busy = ব্যস্ত, পরে আবার চেষ্টা করুন
+call-no-answer = কোনো উত্তর নেই
+call-unreachable = যোগাযোগ করা যায়নি
+call-unavailable = কল নেয় না
+call-missed = মিস করা কল
+call-hung-up = কল কেটে দিয়েছে
+call-lost = সংযোগ বিচ্ছিন্ন হয়েছে
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = { $listener }-এ চালান

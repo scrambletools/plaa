@@ -88,6 +88,7 @@ action-visualizer = Vizualizace
 action-network = Síťový zvuk
 action-cast = Odeslat
 action-connect = Připojit
+action-call = Zavolat
 action-assistant = Asistent
 
 ## What a sound file shows under its cover
@@ -289,6 +290,10 @@ settings-avb-wake-note = Když ovladač připojí k tomuto počítači stream, z
 settings-avb-video-output = Odesílat kameru
 settings-avb-video-output-note = Tento počítač získá v síti video výstup. Dokud ho ovladač připojuje k přijímači, plaa přes něj odesílá kameru vybranou níže.
 settings-avb-camera = Odesílaná kamera
+settings-avb-calls = Videohovory
+settings-avb-calls-note = Volejte ostatním počítačům v této síti, které mají v plaa zapnuté hovory, a přijímejte jejich hovory. plaa se otevře, když hovor vyzvání. Zvuk a obraz přijdou v pozdější verzi.
+settings-avb-call-name = Jméno v hovorech
+settings-avb-call-name-note = Pod tímto jménem vidí tento počítač ostatní. Prázdné znamená jméno tohoto počítače, { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Rozhraní { $interface } se nepodařilo použít: { $error }
 network-title = Síťový zvuk
@@ -312,6 +317,26 @@ network-clock-capable = Tento počítač může udržovat čas sítě, pokud bud
 network-clock-never = Tento počítač nikdy neudržuje čas sítě (priority1 255, nastaveno v { $config }).
 network-no-listeners = Žádný přijímač v síti nemůže přehrát zvuk z plaa.
 network-no-video-listeners = Žádný video přijímač v síti nedokáže zobrazit kameru z plaa.
+# Calls with the other plaa computers on the AVB network: the
+# Call menu's note, and a call's window, under the other side's
+# name.
+call-none = Žádný počítač tady nepřijímá hovory
+call-calling = Volá se…
+call-ringing = Vyzvání…
+call-incoming = Volá vám
+call-in-call = V hovoru
+call-accept = Přijmout
+call-decline = Odmítnout
+call-hang-up = Zavěsit
+call-ended = Hovor skončil
+call-declined = Odmítnuto
+call-busy = Obsazeno, zkuste to později
+call-no-answer = Bez odpovědi
+call-unreachable = Nepodařilo se spojit
+call-unavailable = Nepřijímá hovory
+call-missed = Zmeškaný hovor
+call-hung-up = Zavěsil(a)
+call-lost = Spojení se přerušilo
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Přehrát na přijímači { $listener }

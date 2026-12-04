@@ -28,6 +28,8 @@ impl Plaa {
         self.avb_error = None;
         self.avb_snapshot = Arc::new(Snapshot::default());
         self.avb_watched = (false, Vec::new());
+        self.call_listing = false;
+        self.ringer = None;
         // Windows has no AVB yet, whatever the settings file says.
         if cfg!(target_os = "windows") {
             return;
@@ -36,18 +38,23 @@ impl Plaa {
         // sending starts and enables on the interface; it stays on when
         // sending goes off, as other apps may use it too.
         #[cfg(target_os = "linux")]
-        if let (Some(interface), true) = (&self.settings.avb_interface, self.settings.avb_talker) {
+        if let Some(interface) = &self.settings.avb_interface
+            && (self.settings.avb_talker || self.settings.avb_calls)
+        {
             plaa_avb::enable_daemon(interface);
         }
         self.offer_daemon(false, plaa_avb::VideoOutput::Keep);
         let Some(interface) = self.settings.avb_interface.clone() else {
             return;
         };
+        let call_name = self.settings.avb_calls.then(|| self.call_name());
+        self.call_name_applied = call_name.clone();
         let config = plaa_avb::Config {
             interface: interface.clone(),
             talker: self.settings.avb_talker,
             video_input: self.settings.avb_video_input,
             video_output: self.settings.avb_video_output,
+            call_name,
         };
         match Network::start(config, || crate::post(External::Avb)) {
             Ok(network) => self.avb = Some(network),
@@ -70,7 +77,9 @@ impl Plaa {
     /// starts it. Turned off, the video input stays, as other apps may
     /// take video through it; the daemon stops opening plaa only as that
     /// switch turns off (`wake_changed`), as another app may have asked
-    /// for its own.
+    /// for its own. With calls on, the entity says this computer takes
+    /// them, as the name calls show, and wakes plaa as one rings; once
+    /// they turn off, it no longer does.
     pub(crate) fn offer_daemon(&self, wake_changed: bool, video_output: plaa_avb::VideoOutput) {
         #[cfg(target_os = "linux")]
         if let Some(interface) = &self.settings.avb_interface {
@@ -79,9 +88,21 @@ impl Plaa {
                 (false, true) => plaa_avb::Wake::Off,
                 (false, false) => plaa_avb::Wake::Keep,
             };
+            let call = if self.settings.avb_calls {
+                self.calls_offered.set(true);
+                plaa_avb::CallOffer::Offer {
+                    name: self.call_name(),
+                    wake: format!("dbus:{}", crate::activation::NAME),
+                }
+            } else if self.calls_offered.replace(false) {
+                plaa_avb::CallOffer::Off
+            } else {
+                plaa_avb::CallOffer::Keep
+            };
             if self.settings.avb_video_input
                 || self.settings.avb_wake
                 || self.settings.avb_video_output
+                || self.settings.avb_calls
             {
                 plaa_avb::enable_daemon(interface);
             }
@@ -90,10 +111,21 @@ impl Plaa {
                 self.settings.avb_video_input,
                 wake,
                 video_output,
+                call,
             );
         }
         #[cfg(not(target_os = "linux"))]
         let _ = (wake_changed, video_output);
+    }
+
+    /// The name calls show changed in Settings: plaa takes calls by it
+    /// from now on, where they are on.
+    pub(crate) fn apply_call_name(&mut self) {
+        if self.settings.avb_calls
+            && self.call_name_applied.as_deref() != Some(self.call_name().as_str())
+        {
+            self.apply_avb();
+        }
     }
 
     /// The network changed: the windows show it anew.

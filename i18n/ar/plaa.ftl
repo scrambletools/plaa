@@ -92,6 +92,7 @@ action-visualizer = المؤثرات المرئية
 action-network = الصوت عبر الشبكة
 action-cast = إرسال
 action-connect = اتصال
+action-call = اتصال مرئي
 action-assistant = المساعد
 
 ## What a sound file shows under its cover
@@ -295,6 +296,10 @@ settings-avb-wake-note = عندما توصل وحدة تحكم تدفقًا به
 settings-avb-video-output = إرسال كاميرا
 settings-avb-video-output-note = يحصل هذا الحاسوب على مخرج فيديو على الشبكة. ما دامت وحدة تحكم توصله بمستقبِل، يرسل plaa عبره الكاميرا المختارة أدناه.
 settings-avb-camera = الكاميرا المرسَلة
+settings-avb-calls = مكالمات الفيديو
+settings-avb-calls-note = اتصل بالحواسيب الأخرى على هذه الشبكة التي فعّلت المكالمات في plaa، واستقبل مكالماتها. يفتح plaa عندما ترنّ مكالمة. يأتي الصوت والصورة في إصدار لاحق.
+settings-avb-call-name = الاسم في المكالمات
+settings-avb-call-name-note = الاسم الذي ترى به الحواسيب الأخرى هذا الحاسوب. إذا تُرك فارغًا فهو اسم هذا الحاسوب، { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = تعذّر استخدام { $interface }: { $error }
 network-title = الصوت عبر الشبكة
@@ -318,6 +323,26 @@ network-clock-capable = يمكن لهذا الكمبيوتر أن يحافظ ع�
 network-clock-never = لا يحافظ هذا الكمبيوتر على وقت الشبكة أبدًا (priority1 255، المحدد في { $config }).
 network-no-listeners = لا يوجد على الشبكة مستقبِل يمكنه تشغيل صوت plaa.
 network-no-video-listeners = لا يوجد مستقبِل فيديو على الشبكة يمكنه عرض كاميرا plaa.
+# Calls with the other plaa computers on the AVB network: the
+# Call menu's note, and a call's window, under the other side's
+# name.
+call-none = لا يوجد هنا حاسوب يستقبل المكالمات
+call-calling = جارٍ الاتصال…
+call-ringing = يرنّ…
+call-incoming = يتصل بك
+call-in-call = في مكالمة
+call-accept = قبول
+call-decline = رفض
+call-hang-up = إنهاء المكالمة
+call-ended = انتهت المكالمة
+call-declined = رُفضت
+call-busy = مشغول، حاول لاحقًا
+call-no-answer = لا رد
+call-unreachable = تعذّر الوصول إليه
+call-unavailable = لا يستقبل المكالمات
+call-missed = مكالمة فائتة
+call-hung-up = أنهى المكالمة
+call-lost = انقطع الاتصال
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = تشغيل على { $listener }

@@ -68,6 +68,11 @@ pub enum SettingsMessage {
     AvbVideoInput(bool),
     AvbWake(bool),
     AvbVideoOutput(bool),
+    AvbCalls(bool),
+    /// The name in calls, as typed.
+    AvbCallName(String),
+    /// The name in calls is typed.
+    AvbCallNameDone,
     /// The camera to send, by its id.
     AvbCamera(String),
     /// The formats the camera to send was found to code.
@@ -764,10 +769,43 @@ impl Plaa {
             if self.settings.avb_video_output && !self.cameras.is_empty() {
                 content = content.push(self.sent_camera_row());
             }
+            content = content.push(switch_row(
+                crate::fl!("settings-avb-calls"),
+                crate::fl!("settings-avb-calls-note"),
+                self.settings.avb_calls,
+                SettingsMessage::AvbCalls,
+            ));
+            if self.settings.avb_calls {
+                content = content.push(self.call_name_row());
+            }
         }
         // The entity's name is its own: macOS's on a Mac, the computer's on
         // Linux, which controllers can change.
         content
+    }
+
+    /// The name other computers see this one by in calls, the computer's
+    /// own where none is typed.
+    fn call_name_row(&self) -> Element<'_, SettingsMessage> {
+        let field = component::text_field(
+            crate::fl!("settings-avb-call-name"),
+            &self.settings.avb_call_name,
+            Backdrop::ContainerHigh,
+            |input| {
+                input
+                    .on_input(SettingsMessage::AvbCallName)
+                    .on_submit(SettingsMessage::AvbCallNameDone)
+            },
+        );
+        column![
+            note(crate::fl!(
+                "settings-avb-call-name-note",
+                name = plaa_avb::call::computer_name()
+            )),
+            field,
+        ]
+        .spacing(8)
+        .into()
     }
 
     /// The camera plaa sends: the one chosen, or the first there is.
@@ -1409,6 +1447,7 @@ impl Plaa {
                 if let Some(window) = self.windows.get_mut(&id) {
                     window.settings_open = false;
                 }
+                self.apply_call_name();
                 return Task::none();
             }
             SettingsMessage::Tab(tab) => {
@@ -1561,6 +1600,18 @@ impl Plaa {
                 self.save_settings();
                 self.apply_avb();
                 return self.offer_camera();
+            }
+            SettingsMessage::AvbCalls(on) => {
+                self.settings.avb_calls = on;
+                self.save_settings();
+                self.apply_avb();
+                return Task::none();
+            }
+            SettingsMessage::AvbCallName(name) => self.settings.avb_call_name = name,
+            SettingsMessage::AvbCallNameDone => {
+                self.save_settings();
+                self.apply_call_name();
+                return Task::none();
             }
             SettingsMessage::AvbCamera(id) => {
                 self.settings.avb_camera = Some(id);
