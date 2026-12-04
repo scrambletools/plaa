@@ -80,6 +80,12 @@
 
 - The PKGBUILD depends on hicolor-icon-theme, which owns the folders
   plaa's icons go in, as namcap asks.
+- Under Wayland window managers that float windows, such as labwc on
+  Raspberry Pi OS, a window plaa resizes, to fit a video or its turned
+  picture, for picture in picture, or as a recorder's Network Audio
+  sheet or assistant opens beside it, draws at its new size at once
+  instead of showing its old picture stretched: scramble-ui 8882e28's
+  winit reports the size the window takes, as in triib and prev.
 
 ## [0.6.1] - 2026-11-21
 
