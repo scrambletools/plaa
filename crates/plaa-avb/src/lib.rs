@@ -16,6 +16,10 @@
 //! socket, and the controller's state machine from atdecc.
 
 pub mod call;
+#[cfg(target_os = "macos")]
+mod call_sound;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+mod call_sync;
 #[cfg(target_os = "linux")]
 mod daemon;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -236,6 +240,9 @@ pub struct Network {
     snapshot: Arc<Mutex<Snapshot>>,
     sound: Arc<Sound>,
     stop: Arc<AtomicBool>,
+    /// How much later than due a call's pictures show, in nanoseconds,
+    /// as the call lines up with its sound.
+    call_hold: Arc<AtomicU64>,
     thread: Option<JoinHandle<()>>,
 }
 
@@ -251,11 +258,13 @@ impl Network {
         let sound = Arc::new(Sound::new());
         let stop = Arc::new(AtomicBool::new(false));
         let interface = config.interface.clone();
+        let call_hold = Arc::new(AtomicU64::new(0));
         let (inputs, thread) = runtime::start(
             config,
             snapshot.clone(),
             sound.clone(),
             stop.clone(),
+            call_hold.clone(),
             Box::new(changed),
         )?;
         Ok(Self {
@@ -264,6 +273,7 @@ impl Network {
             snapshot,
             sound,
             stop,
+            call_hold,
             thread: Some(thread),
         })
     }
@@ -340,11 +350,14 @@ impl Network {
     }
 
     /// Mutes this computer's side of the call, or lets it be heard again:
-    /// on Linux avb-endpointd's Call output sends silence meanwhile.
+    /// the Call output sends silence meanwhile, avb-endpointd's on Linux
+    /// and plaa's own entity's on a Mac.
     pub fn mute_call(&self, muted: bool) {
         #[cfg(target_os = "linux")]
         daemon::mute_call(&self.interface, muted);
-        #[cfg(not(target_os = "linux"))]
+        #[cfg(target_os = "macos")]
+        let _ = self.inputs.send(Input::MuteCall(muted));
+        #[cfg(not(any(target_os = "linux", target_os = "macos")))]
         let _ = muted;
     }
 
@@ -379,6 +392,16 @@ impl Network {
     /// itself, with no entity to bind. Its pictures come through what it
     /// gives until that is dropped.
     pub fn watch_video(&self, talker: (EntityId, u16)) -> Watching {
+        self.watch_held(talker, None)
+    }
+
+    /// Watches the video of a call, as [`Network::watch_video`], its
+    /// pictures held back as the call lines them up with its sound.
+    pub fn watch_call_video(&self, talker: (EntityId, u16)) -> Watching {
+        self.watch_held(talker, Some(self.call_hold.clone()))
+    }
+
+    fn watch_held(&self, talker: (EntityId, u16), hold: Option<Arc<AtomicU64>>) -> Watching {
         static NEXT: AtomicU64 = AtomicU64::new(1);
         let id = NEXT.fetch_add(1, Ordering::Relaxed);
         // A few pictures' room: a player behind by more skips them.
@@ -395,6 +418,7 @@ impl Network {
             pictures,
             counts,
             inputs: self.inputs.clone(),
+            hold,
         }
     }
 }

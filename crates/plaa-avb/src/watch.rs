@@ -5,8 +5,9 @@
 //! them all, made as the first is watched and withdrawn as the last stops.
 //! On a Mac it is plaa's own participants' beside the system's, which
 //! keeps the port, and the pictures are timed by macOS's gPTP clock; there
-//! it also declares plaa's own entity's video output during a call, and
-//! says when a listener is ready for it.
+//! it also declares plaa's own entity's video and Call outputs during a
+//! call, says when a listener is ready for each, and listens to the stream
+//! its Call input takes.
 
 use std::collections::{HashMap, HashSet};
 use std::io;
@@ -122,16 +123,26 @@ impl Watched {
     }
 }
 
-/// plaa's own talker on a Mac: the declaration wanted and the one the
-/// reservation holds, the listeners the port registered for it, and the
+/// plaa's own talkers on a Mac: the declarations wanted and those the
+/// reservation holds, the listeners the port registered for each, and the
 /// SR classes' domains the bridge declares.
 #[cfg(target_os = "macos")]
 #[derive(Default)]
 struct Talking {
-    wanted: Option<TalkerDeclaration>,
-    declared: Option<TalkerDeclaration>,
-    listener: Option<ListenerState>,
+    wanted: Vec<TalkerDeclaration>,
+    declared: Vec<TalkerDeclaration>,
+    listeners: HashMap<u64, ListenerState>,
     domains: Vec<Domain>,
+}
+
+/// A stream plaa's own entity on a Mac takes, as its Call input: plaa
+/// listens to it on the port, and something else takes its frames.
+#[cfg(target_os = "macos")]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct Hearing {
+    stream_id: u64,
+    /// The reservation has been asked to listen to it.
+    listening: bool,
 }
 
 pub(crate) struct Watcher {
@@ -149,6 +160,8 @@ pub(crate) struct Watcher {
     watched: HashMap<u64, Watched>,
     #[cfg(target_os = "macos")]
     talking: Talking,
+    #[cfg(target_os = "macos")]
+    hearing: Option<Hearing>,
 }
 
 impl Watcher {
@@ -166,6 +179,8 @@ impl Watcher {
             watched: HashMap::new(),
             #[cfg(target_os = "macos")]
             talking: Talking::default(),
+            #[cfg(target_os = "macos")]
+            hearing: None,
         }
     }
 
@@ -221,6 +236,16 @@ impl Watcher {
             .collect()
     }
 
+    /// The streams the reservation listens to: those watched, and on a
+    /// Mac the one plaa's own entity hears.
+    fn listened(&self) -> HashSet<u64> {
+        #[allow(unused_mut)]
+        let mut streams = self.streams();
+        #[cfg(target_os = "macos")]
+        streams.extend(self.hearing.map(|hearing| hearing.stream_id));
+        streams
+    }
+
     /// How each talker's video watched stands.
     pub(crate) fn states(&self) -> Vec<(End, WatchState)> {
         let mut states: Vec<(End, WatchState)> = self
@@ -253,7 +278,7 @@ impl Watcher {
 
     /// What the program sharing its participant said.
     pub(crate) fn handle_shared(&mut self, since: Duration, notice: Notice) {
-        let streams = self.streams();
+        let streams = self.listened();
         let heard = self
             .reservation
             .as_mut()
@@ -294,6 +319,10 @@ impl Watcher {
                     watched.listening = false;
                     watched.declared = None;
                 }
+                #[cfg(target_os = "macos")]
+                if let Some(hearing) = &mut self.hearing {
+                    hearing.listening = false;
+                }
             }
             Heard::Available => self.unavailable = false,
             Heard::Leaving => self.take_over(since),
@@ -331,20 +360,50 @@ impl Watcher {
         Ok(own)
     }
 
-    /// Declares plaa's own talker, or withdraws it. The reservation stays
-    /// while one is wanted, as while a stream is watched.
+    /// Declares plaa's own talkers, withdrawing those no longer wanted.
+    /// The reservation stays while one is wanted, as while a stream is
+    /// watched.
     #[cfg(target_os = "macos")]
-    pub(crate) fn talk(&mut self, talker: Option<TalkerDeclaration>) {
-        self.talking.wanted = talker;
+    pub(crate) fn talk(&mut self, talkers: Vec<TalkerDeclaration>) {
+        self.talking.wanted = talkers;
     }
 
-    /// The talker plaa declares, and whether a listener behind the port is
-    /// ready for it.
+    /// The talker plaa declares for the stream `stream_id`, and whether a
+    /// listener behind the port is ready for it.
     #[cfg(target_os = "macos")]
-    pub(crate) fn talker(&self) -> Option<(TalkerDeclaration, bool)> {
-        let declared = self.talking.declared?;
-        let ready = self.talking.listener.is_some_and(ListenerState::ready);
+    pub(crate) fn talker(&self, stream_id: u64) -> Option<(TalkerDeclaration, bool)> {
+        let declared = *self
+            .talking
+            .declared
+            .iter()
+            .find(|declared| declared.stream_id == stream_id)?;
+        let ready = self
+            .talking
+            .listeners
+            .get(&stream_id)
+            .is_some_and(|listener| listener.ready());
         Some((declared, ready))
+    }
+
+    /// Listens on the port to the stream plaa's own entity takes, or to
+    /// none, for the bridge to send it here; its frames are taken
+    /// elsewhere. The reservation stays while one is heard.
+    #[cfg(target_os = "macos")]
+    pub(crate) fn hear(&mut self, since: Duration, stream_id: Option<u64>) {
+        if self.hearing.map(|hearing| hearing.stream_id) == stream_id {
+            return;
+        }
+        if let Some(old) = self.hearing.take()
+            && old.listening
+            && !self.streams().contains(&old.stream_id)
+            && let Some(reservation) = &mut self.reservation
+        {
+            reservation.unlisten(since, old.stream_id);
+        }
+        self.hearing = stream_id.map(|stream_id| Hearing {
+            stream_id,
+            listening: false,
+        });
     }
 
     /// Class B's domain as the bridge declares it, else its default.
@@ -353,11 +412,12 @@ impl Watcher {
         Domain::CLASS_B.registered(self.talking.domains.iter().copied())
     }
 
-    /// Whether plaa wants its own talker declared.
+    /// Whether plaa wants its own talkers declared, or hears a stream of
+    /// its own entity's.
     fn talks(&self) -> bool {
         #[cfg(target_os = "macos")]
         {
-            self.talking.wanted.is_some()
+            !self.talking.wanted.is_empty() || self.hearing.is_some()
         }
         #[cfg(not(target_os = "macos"))]
         {
@@ -365,32 +425,41 @@ impl Watcher {
         }
     }
 
-    /// Declares the talker wanted in the reservation, withdrawing one it
-    /// replaces, and reads its listeners and the domains.
+    /// Declares the talkers wanted in the reservation, withdrawing those
+    /// no longer wanted, and reads their listeners and the domains.
     #[cfg(target_os = "macos")]
     fn declare(&mut self, since: Duration) {
         let talking = &mut self.talking;
         let Some(reservation) = &mut self.reservation else {
-            talking.declared = None;
-            talking.listener = None;
+            talking.declared.clear();
+            talking.listeners.clear();
             return;
         };
         if talking.declared != talking.wanted {
-            if let Some(old) = talking.declared.take()
-                && talking
+            for old in &talking.declared {
+                let kept = talking
                     .wanted
-                    .is_none_or(|wanted| wanted.stream_id != old.stream_id)
-            {
-                reservation.withdraw_talker(since, old.stream_id);
+                    .iter()
+                    .any(|wanted| wanted.stream_id == old.stream_id);
+                if !kept {
+                    reservation.withdraw_talker(since, old.stream_id);
+                }
             }
-            if let Some(wanted) = talking.wanted {
-                reservation.declare_talker(since, &wanted);
+            for wanted in &talking.wanted {
+                if !talking.declared.contains(wanted) {
+                    reservation.declare_talker(since, wanted);
+                }
             }
-            talking.declared = talking.wanted;
+            talking.declared.clone_from(&talking.wanted);
         }
-        talking.listener = talking
+        talking.listeners = talking
             .declared
-            .and_then(|declared| reservation.listener_of(declared.stream_id));
+            .iter()
+            .filter_map(|declared| {
+                let listener = reservation.listener_of(declared.stream_id)?;
+                Some((declared.stream_id, listener))
+            })
+            .collect();
         talking.domains = reservation.registered_domains();
     }
 
@@ -399,8 +468,11 @@ impl Watcher {
     fn lost_participant(&mut self) {
         #[cfg(target_os = "macos")]
         {
-            self.talking.declared = None;
-            self.talking.listener = None;
+            self.talking.declared.clear();
+            self.talking.listeners.clear();
+            if let Some(hearing) = &mut self.hearing {
+                hearing.listening = false;
+            }
         }
         self.unavailable = false;
         for watched in self.watched.values_mut() {
@@ -432,7 +504,7 @@ impl Watcher {
         if let Some(reservation) = &mut self.reservation {
             reservation.handle_timeout(since);
         }
-        let streams = self.streams();
+        let streams = self.listened();
         let mut heard = Vec::new();
         let listens = self
             .reservation
@@ -450,6 +522,17 @@ impl Watcher {
                         {
                             heard.push(answer);
                         }
+                    }
+                }
+                #[cfg(target_os = "macos")]
+                if let Some(hearing) = &mut self.hearing
+                    && !hearing.listening
+                {
+                    hearing.listening = true;
+                    if asked.insert(hearing.stream_id)
+                        && let Some(answer) = reservation.listen(hearing.stream_id)
+                    {
+                        heard.push(answer);
                     }
                 }
             }

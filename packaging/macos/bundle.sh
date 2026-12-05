@@ -221,8 +221,8 @@ cat > "$app/Contents/Info.plist" <<PLIST
     <key>LSMinimumSystemVersion</key><string>$minimum</string>
     <key>LSApplicationCategoryType</key><string>public.app-category.video</string>
     <key>NSHighResolutionCapable</key><true/>
-    <key>NSMicrophoneUsageDescription</key><string>plaa records sound from a microphone when you ask it to record sound, the screen or the camera.</string>
-    <key>NSCameraUsageDescription</key><string>plaa records the camera when you ask it to.</string>
+    <key>NSMicrophoneUsageDescription</key><string>plaa records sound from a microphone when you ask it to record sound, the screen or the camera, and sends it during a call.</string>
+    <key>NSCameraUsageDescription</key><string>plaa records the camera when you ask it to, and sends it during a call.</string>
     <key>NSAudioCaptureUsageDescription</key><string>plaa records what the Mac plays when you record the screen with its sound.</string>
     <key>NSHumanReadableCopyright</key><string>GPL-3.0-or-later</string>
     <key>CFBundleDocumentTypes</key>

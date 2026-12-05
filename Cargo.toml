@@ -53,8 +53,8 @@ smithay-clipboard = { path = "vendor/smithay-clipboard" }
 # avb-endpointd's video input, wake and calls, and atdecc 0.3.1 with its
 # calls, pinned by commit until they are released, with the avb crates
 # beside atdecc at the same commit so there is one of each.
-atdecc = { git = "https://github.com/scrambletools/avb", rev = "4fd00aac4bca9dea8e1df3a1509d1917674baeb8" }
-avb-mrp = { git = "https://github.com/scrambletools/avb", rev = "4fd00aac4bca9dea8e1df3a1509d1917674baeb8" }
-avb-net = { git = "https://github.com/scrambletools/avb", rev = "4fd00aac4bca9dea8e1df3a1509d1917674baeb8" }
-avb-stream = { git = "https://github.com/scrambletools/avb", rev = "4fd00aac4bca9dea8e1df3a1509d1917674baeb8" }
-avb-endpointd = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "3682209fa0fe29a857c56abe400ee92b3461726c" }
+atdecc = { git = "https://github.com/scrambletools/avb", rev = "24bcf70191b333701ee005c35c04c3c5ded2ccb5" }
+avb-mrp = { git = "https://github.com/scrambletools/avb", rev = "24bcf70191b333701ee005c35c04c3c5ded2ccb5" }
+avb-net = { git = "https://github.com/scrambletools/avb", rev = "24bcf70191b333701ee005c35c04c3c5ded2ccb5" }
+avb-stream = { git = "https://github.com/scrambletools/avb", rev = "24bcf70191b333701ee005c35c04c3c5ded2ccb5" }
+avb-endpointd = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "f215b337727c1043614b9a764f5aa4b37f9a0dad" }

@@ -217,6 +217,11 @@ pub(crate) struct AudioErrors {
     read_at: Option<Instant>,
     errors: Vec<AudioError>,
     pipewire_alsa_missing: bool,
+    /// How long after its presentation time the Call input plays, and how
+    /// long the Call output's samples wait from capture beyond what its
+    /// presentation times take back, as the status says.
+    call_playout: Option<Duration>,
+    call_unstamped: Option<Duration>,
 }
 
 impl AudioErrors {
@@ -226,6 +231,8 @@ impl AudioErrors {
             read_at: None,
             errors: Vec::new(),
             pipewire_alsa_missing: false,
+            call_playout: None,
+            call_unstamped: None,
         }
     }
 
@@ -235,7 +242,10 @@ impl AudioErrors {
             return false;
         }
         self.read_at = Some(Instant::now());
-        let errors = status::read(&self.interface)
+        let status = status::read(&self.interface);
+        (self.call_playout, self.call_unstamped) =
+            status.as_ref().map(call_timing).unwrap_or_default();
+        let errors = status
             .map(|status| audio_errors(&status))
             .unwrap_or_default();
         let missing = !errors.is_empty() && pipewire_alsa_missing();
@@ -252,6 +262,56 @@ impl AudioErrors {
     pub(crate) fn pipewire_alsa_missing(&self) -> bool {
         self.pipewire_alsa_missing
     }
+
+    pub(crate) fn call_playout(&self) -> Option<Duration> {
+        self.call_playout
+    }
+
+    pub(crate) fn call_unstamped(&self) -> Option<Duration> {
+        self.call_unstamped
+    }
+
+    /// Has the daemon play the Call input at least `least` after its
+    /// presentation time, or as soon as it can where none.
+    pub(crate) fn set_call_least_delay(&self, least: Option<Duration>) {
+        let interface = self.interface.clone();
+        let _ = std::thread::Builder::new()
+            .name("plaa-call-delay".into())
+            .spawn(move || {
+                let edited = config::edit(&interface, |file| {
+                    if let Some(entity) = file.default_entity_mut() {
+                        entity.set_call_least_delay(least);
+                    }
+                });
+                if let Err(error) = edited {
+                    eprintln!("plaa: could not delay the call's sound on {interface}: {error}");
+                }
+            });
+    }
+}
+
+/// How long after its presentation time the default entity's Call input
+/// plays, and how long its Call output's samples wait from capture beyond
+/// what their presentation times take back, as `status` says.
+fn call_timing(status: &DaemonStatus) -> (Option<Duration>, Option<Duration>) {
+    let calls = || {
+        status
+            .endpoints
+            .iter()
+            .filter(|entity| entity.default)
+            .flat_map(|entity| &entity.streams)
+            .filter(|stream| stream.call)
+    };
+    let nanos = |nanos: i64| u64::try_from(nanos).ok().map(Duration::from_nanos);
+    let playout = calls()
+        .filter(|stream| stream.direction == Direction::In)
+        .find_map(|stream| stream.playout_ns)
+        .and_then(nanos);
+    let unstamped = calls()
+        .filter(|stream| stream.direction == Direction::Out)
+        .find_map(|stream| Some(stream.capture_lag_ns? - stream.capture_stamped_ns.unwrap_or(0)))
+        .and_then(nanos);
+    (playout, unstamped)
 }
 
 /// Whether PipeWire runs in this session while ALSA's default devices,

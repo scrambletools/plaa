@@ -312,7 +312,7 @@ impl Plaa {
                     let seen = Arc::new(Mutex::new(None));
                     let noted = seen.clone();
                     let pictures =
-                        super::avb::live_pictures(network.watch_video(talker), move || {
+                        super::avb::live_pictures(network.watch_call_video(talker), move || {
                             *noted.lock().unwrap_or_else(PoisonError::into_inner) =
                                 Some(Instant::now());
                         });

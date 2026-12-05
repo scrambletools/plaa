@@ -1,7 +1,9 @@
-//! plaa's own entity on a Mac, whose own entity carries sound only: a
-//! Milan entity with one video output, which sends the camera as H.264
-//! during a call, and one video input, which takes the other side's. With
-//! calls on, it answers Probe and Ring for the computer.
+//! plaa's own entity on a Mac, beside the Mac's own: a Milan entity with
+//! a video output, which sends the camera as H.264 during a call, and a
+//! video input, which takes the other side's; and a Call output and input,
+//! which carry a call's sound as avb-endpointd's do, in SR class B, since
+//! a Mac keeps class A's frames from programs. With calls on, it answers
+//! Probe and Ring for the computer.
 //!
 //! atdecc's `Entity` runs ADP, AEM and ACMP, its input probing the talker
 //! a controller binds it to, and its `Maap` claims the output's multicast
@@ -32,6 +34,8 @@ use atdecc::stream_format::StreamFormat;
 use atdecc::{ClockIdentity, EntityId, EntityModelId, Instant, MacAddress, StreamId};
 use avb_mrp::msrp::{Domain, TalkerDeclaration};
 use avb_stream::cvf;
+use avb_stream::formats::{CLASS_B_FRAMES, aaf};
+use avb_stream::media::Media;
 
 #[cfg(target_os = "macos")]
 use crate::runtime::Input;
@@ -46,8 +50,8 @@ const INSTANCE: u8 = 0x70;
 /// plaa's entity model, under Scramble Tools' MA-S block. Its revision,
 /// the last octet, goes up as the model changes, so controllers that keep
 /// models by their ID read it again: 2 to 5 were the Linux entity's
-/// audio, 6 the Mac's video.
-const ENTITY_MODEL: EntityModelId = EntityModelId(0x8c1f_6436_c020_0006);
+/// audio, 6 the Mac's video, 7 its call sound beside.
+const ENTITY_MODEL: EntityModelId = EntityModelId(0x8c1f_6436_c020_0007);
 
 /// plaa's app icon, which controllers show the entity with.
 const LOGO: &[u8] = include_bytes!("../../../data/icons/hicolor/128x128/apps/run.plaa.png");
@@ -55,8 +59,16 @@ const LOGO: &[u8] = include_bytes!("../../../data/icons/hicolor/128x128/apps/run
 /// Scramble Tools' logo, its vendor's.
 const VENDOR_LOGO: &[u8] = include_bytes!("../../../data/icons/scramble-vendor.png");
 
-/// The streams' names, as avb-endpointd names a computer's video streams.
+/// The streams' names, as avb-endpointd names a computer's video streams
+/// and its call sound's.
 const VIDEO: &str = "Video";
+const CALL: &str = "Call";
+
+/// The Call streams' channels, as avb-endpointd's.
+const CALL_CHANNELS: u16 = 2;
+
+/// The Call streams' sampling rate, the Basic Audio profile's.
+const CALL_RATE: u32 = 48_000;
 
 /// MJPEG's picture sizes the video input offers, in pixels, as
 /// avb-endpointd's video inputs offer them: the common ones, and those
@@ -77,11 +89,23 @@ pub(crate) fn entity_id(mac: MacAddress) -> EntityId {
     EntityId(u64::from_be_bytes([a, b, c, 0xff, INSTANCE, d, e, f]))
 }
 
-/// The video output's stream ID: the interface's address and the
-/// output's unique ID, 0.
-fn output_stream_id(mac: MacAddress) -> StreamId {
+/// An output's stream ID: the interface's address and the output's
+/// unique ID, its index.
+fn output_stream_id(mac: MacAddress, stream: OwnStream) -> StreamId {
     let [a, b, c, d, e, f] = mac.0;
-    StreamId(u64::from_be_bytes([a, b, c, d, e, f, 0, 0]))
+    let [high, low] = stream.index().to_be_bytes();
+    StreamId(u64::from_be_bytes([a, b, c, d, e, f, high, low]))
+}
+
+/// The formats the Call output and input take: AAF at 48 kHz in class B,
+/// a frame each 250 µs, in 32-bit samples and in 24 of 32, as
+/// avb-endpointd's class B audio. A Mac keeps class A's frames from
+/// programs, so neither offers class A.
+fn call_formats() -> Vec<StreamFormat> {
+    [32, 24]
+        .into_iter()
+        .map(|bits| aaf(CALL_RATE, CALL_CHANNELS, bits, CLASS_B_FRAMES))
+        .collect()
 }
 
 /// The formats the video input takes: H.264, then progressive MJPEG at
@@ -99,12 +123,46 @@ fn input_formats() -> Vec<StreamFormat> {
     formats
 }
 
+/// One of the entity's streams each way, by what it carries: its output
+/// and its input have the same index.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub(crate) enum OwnStream {
+    Video,
+    Call,
+}
+
+impl OwnStream {
+    pub(crate) const ALL: [OwnStream; 2] = [OwnStream::Video, OwnStream::Call];
+
+    pub(crate) fn index(self) -> u16 {
+        match self {
+            OwnStream::Video => 0,
+            OwnStream::Call => 1,
+        }
+    }
+
+    fn of(index: u16) -> Option<OwnStream> {
+        OwnStream::ALL
+            .into_iter()
+            .find(|stream| stream.index() == index)
+    }
+}
+
+/// An input's talker, as its probe found it, and the format the input
+/// was bound in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct OwnInput {
+    pub(crate) stream_id: u64,
+    pub(crate) destination: MacAddress,
+    pub(crate) format: StreamFormat,
+}
+
 /// What happened that the program running the entity acts on.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum OwnEvent {
-    /// The video input's talker, as its probe found it, to listen to; or
-    /// none, as it was unbound or its talker went.
-    VideoInput(Option<ProbedStream>),
+    /// An input's talker, as its probe found it, to listen to; or none, as
+    /// it was unbound or its talker went.
+    Input(OwnStream, Option<OwnInput>),
     /// A controller asked whether this computer takes calls.
     Probed,
     /// A new call rings, from the controller `controller`, whose frames
@@ -115,32 +173,35 @@ pub(crate) enum OwnEvent {
         call_id: u64,
         name: String,
     },
-    /// The video output as a call sends on it, or none while MAAP has
-    /// given it no address.
-    Output(Option<OwnOutput>),
+    /// An output as a call sends on it, or none while MAAP has given it no
+    /// address.
+    Output(OwnStream, Option<OwnOutput>),
 }
 
-/// The entity's video output: its stream, the address MAAP gave it, how
-/// long after a picture is taken it is due at the listeners, and its
-/// format.
+/// One of the entity's outputs: its stream, the address MAAP gave it, how
+/// long after a picture or sample is taken it is due at the listeners,
+/// its format, and the most octets a frame of it takes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct OwnOutput {
     pub(crate) stream_id: u64,
     pub(crate) destination: MacAddress,
     pub(crate) transit: Duration,
     pub(crate) format: StreamFormat,
+    pub(crate) frame_size: u16,
 }
 
 impl OwnOutput {
     /// How long after a picture is taken it is due at the listeners, as
     /// avb-endpointd's video outputs have it (class B's way, with room for
     /// the coding): VideoToolbox gives each picture back some pictures
-    /// after it is taken, longer than class B's default 12 ms.
+    /// after it is taken, longer than class B's default 12 ms. The Call
+    /// output keeps class B's default.
     pub(crate) const TRANSIT: Duration = Duration::from_millis(50);
 
-    /// Its stream's frames: whole Ethernet payloads, one in each class
-    /// measurement interval, as avb-endpointd's video outputs reserve.
-    pub(crate) const FRAME_SIZE: u16 = 1500;
+    /// A video stream's frames: whole Ethernet payloads, as avb-endpointd's
+    /// video outputs reserve. An audio stream's are its format's.
+    pub(crate) const VIDEO_FRAME_SIZE: u16 = 1500;
+    /// One frame in each class measurement interval.
     pub(crate) const INTERVAL_FRAMES: u16 = 1;
     /// The latency the talker declares for itself, as avb-endpointd's.
     pub(crate) const LATENCY: u32 = 125_000;
@@ -152,7 +213,7 @@ impl OwnOutput {
             stream_id: self.stream_id,
             destination: self.destination,
             vlan_id: domain.vlan_id,
-            max_frame_size: Self::FRAME_SIZE,
+            max_frame_size: self.frame_size,
             max_interval_frames: Self::INTERVAL_FRAMES,
             priority: domain.priority,
             rank: true,
@@ -168,8 +229,8 @@ pub(crate) struct Own {
     entity: Entity,
     maap: Maap,
     events: VecDeque<OwnEvent>,
-    /// The output as last told.
-    output_told: Option<OwnOutput>,
+    /// Each output as last told, by its index.
+    outputs_told: [Option<OwnOutput>; 2],
 }
 
 impl Own {
@@ -191,31 +252,38 @@ impl Own {
             clock_quality: ClockQuality::NOT_GRANDMASTER_CAPABLE,
             sampling_rates: vec![48_000],
             current_sampling_rate: 48_000,
-            outputs: vec![StreamModel {
-                name: VIDEO.into(),
-                formats: vec![cvf::h264_format()],
-                current_format: cvf::h264_format(),
-                channels: 0,
-            }],
-            inputs: vec![StreamModel {
-                name: VIDEO.into(),
-                formats: input_formats(),
-                current_format: cvf::h264_format(),
-                channels: 0,
-            }],
+            outputs: vec![
+                StreamModel {
+                    name: VIDEO.into(),
+                    formats: vec![cvf::h264_format()],
+                    current_format: cvf::h264_format(),
+                    channels: 0,
+                },
+                call_stream(),
+            ],
+            inputs: vec![
+                StreamModel {
+                    name: VIDEO.into(),
+                    formats: input_formats(),
+                    current_format: cvf::h264_format(),
+                    channels: 0,
+                },
+                call_stream(),
+            ],
             clock_source: 0,
             clock_source_inputs: Vec::new(),
             logo: Some(LOGO.to_vec()),
             vendor_logo: Some(VENDOR_LOGO.to_vec()),
         };
-        let mut entity = Entity::new(model, &[(output_stream_id(mac), UNADDRESSED)]);
+        let streams = OwnStream::ALL.map(|stream| (output_stream_id(mac, stream), UNADDRESSED));
+        let mut entity = Entity::new(model, &streams);
         let transit = u32::try_from(OwnOutput::TRANSIT.as_nanos()).unwrap_or(u32::MAX);
-        entity.restore_max_transit_time(0, transit);
+        entity.restore_max_transit_time(OwnStream::Video.index(), transit);
         Own {
             entity,
-            maap: Maap::new(mac, 1),
+            maap: Maap::new(mac, OwnStream::ALL.len() as u16),
             events: VecDeque::new(),
-            output_told: None,
+            outputs_told: [None; 2],
         }
     }
 
@@ -263,13 +331,16 @@ impl Own {
         self.entity.handle_timeout(now);
         self.maap.handle_timeout(now);
         while let Some(event) = self.maap.poll_event() {
-            let address = match event {
-                MaapEvent::Acquired(_) => self.maap.address(0).unwrap_or(UNADDRESSED),
-                // Another device holds the block: the stream stops until
-                // MAAP claims another.
-                MaapEvent::Lost => UNADDRESSED,
-            };
-            self.entity.set_output_destination(0, address);
+            for stream in OwnStream::ALL {
+                let index = stream.index();
+                let address = match event {
+                    MaapEvent::Acquired(_) => self.maap.address(index).unwrap_or(UNADDRESSED),
+                    // Another device holds the block: the streams stop
+                    // until MAAP claims another.
+                    MaapEvent::Lost => UNADDRESSED,
+                };
+                self.entity.set_output_destination(index, address);
+            }
         }
         self.take_events();
     }
@@ -295,18 +366,45 @@ impl Own {
         self.events.pop_front()
     }
 
-    /// The video output as a call sends on it, once MAAP has given it an
-    /// address.
-    pub(crate) fn output(&self) -> Option<OwnOutput> {
-        let (stream_id, destination) = self.entity.output_stream(0)?;
+    /// An output as a call sends on it, once MAAP has given it an address.
+    pub(crate) fn output(&self, stream: OwnStream) -> Option<OwnOutput> {
+        let index = stream.index();
+        let (stream_id, destination) = self.entity.output_stream(index)?;
         if destination == UNADDRESSED {
             return None;
         }
+        let format = self
+            .entity
+            .model()
+            .outputs
+            .get(usize::from(index))?
+            .current_format;
+        let frame_size = match stream {
+            OwnStream::Video => OwnOutput::VIDEO_FRAME_SIZE,
+            OwnStream::Call => u16::try_from(Media::of(format)?.pdu_length()).ok()?,
+        };
         Some(OwnOutput {
             stream_id: stream_id.0,
             destination,
-            transit: Duration::from_nanos(u64::from(self.entity.max_transit_time(0)?)),
-            format: self.entity.model().outputs.first()?.current_format,
+            transit: Duration::from_nanos(u64::from(self.entity.max_transit_time(index)?)),
+            format,
+            frame_size,
+        })
+    }
+
+    /// An input's talker, as its probe found it, with the format the input
+    /// is bound in.
+    fn input(&self, stream: OwnStream, probed: ProbedStream) -> Option<OwnInput> {
+        let format = self
+            .entity
+            .model()
+            .inputs
+            .get(usize::from(stream.index()))?
+            .current_format;
+        Some(OwnInput {
+            stream_id: probed.stream_id.0,
+            destination: probed.destination,
+            format,
         })
     }
 
@@ -318,12 +416,16 @@ impl Own {
     fn take_events(&mut self) {
         while let Some(event) = self.entity.poll_event() {
             match event {
-                EntityEvent::InputSettled { index: 0, stream } => {
-                    self.events.push_back(OwnEvent::VideoInput(Some(stream)));
+                EntityEvent::InputSettled { index, stream } => {
+                    if let Some(own) = OwnStream::of(index) {
+                        let input = self.input(own, stream);
+                        self.events.push_back(OwnEvent::Input(own, input));
+                    }
                 }
-                EntityEvent::InputUnsettled { index: 0 }
-                | EntityEvent::InputUnbound { index: 0 } => {
-                    self.events.push_back(OwnEvent::VideoInput(None));
+                EntityEvent::InputUnsettled { index } | EntityEvent::InputUnbound { index } => {
+                    if let Some(own) = OwnStream::of(index) {
+                        self.events.push_back(OwnEvent::Input(own, None));
+                    }
                 }
                 _ => {}
             }
@@ -345,11 +447,26 @@ impl Own {
                 _ => {}
             }
         }
-        let output = self.output();
-        if output != self.output_told {
-            self.output_told = output;
-            self.events.push_back(OwnEvent::Output(output));
+        for stream in OwnStream::ALL {
+            let output = self.output(stream);
+            let told = &mut self.outputs_told[usize::from(stream.index())];
+            if output != *told {
+                *told = output;
+                self.events.push_back(OwnEvent::Output(stream, output));
+            }
         }
+    }
+}
+
+/// A Call stream, output or input: two channels, avb-endpointd's Call
+/// streams' count, in class B.
+fn call_stream() -> StreamModel {
+    let formats = call_formats();
+    StreamModel {
+        name: CALL.into(),
+        current_format: formats[0],
+        formats,
+        channels: CALL_CHANNELS,
     }
 }
 
@@ -512,7 +629,41 @@ mod tests {
     #[test]
     fn the_entity_id_is_the_addresss_with_plaas_instance() {
         assert_eq!(entity_id(MAC), EntityId(0xd011_e5ff_7097_f544));
-        assert_eq!(output_stream_id(MAC), StreamId(0xd011_e597_f544_0000));
+        assert_eq!(
+            output_stream_id(MAC, OwnStream::Video),
+            StreamId(0xd011_e597_f544_0000)
+        );
+        assert_eq!(
+            output_stream_id(MAC, OwnStream::Call),
+            StreamId(0xd011_e597_f544_0001)
+        );
+    }
+
+    #[test]
+    fn the_call_streams_are_avb_endpointds_stereo_in_class_b_only() {
+        let own = Own::new("en0", MAC, "Mac mini");
+        let model = own.entity.model();
+        for stream in [&model.outputs[1], &model.inputs[1]] {
+            assert_eq!(stream.name, "Call", "as avb-endpointd names them");
+            assert_eq!(stream.channels, 2);
+            assert_eq!(
+                stream.current_format,
+                StreamFormat(0x0205_0220_0080_c000),
+                "AAF, 48 kHz, 32-bit, 2 channels, 4,000 frames a second"
+            );
+            assert!(stream.class_b());
+            assert!(
+                stream.formats.iter().all(|format| format.is_class_b()),
+                "a Mac keeps class A's frames from programs"
+            );
+            assert!(
+                stream
+                    .formats
+                    .contains(&StreamFormat(0x0205_0218_0080_c000))
+            );
+        }
+        assert_eq!(model.outputs[0].name, "Video");
+        assert_eq!(model.inputs[0].name, "Video");
     }
 
     #[test]
@@ -533,11 +684,16 @@ mod tests {
     }
 
     #[test]
-    fn it_advertises_and_its_output_is_addressed_once_maap_claims() {
+    fn it_advertises_and_its_outputs_are_addressed_once_maap_claims() {
         let mut own = Own::new("en0", MAC, "Mac mini");
         let start = Instant::from_nanos(0);
         own.start(start);
-        assert_eq!(own.output(), None, "no address before MAAP claims one");
+        assert_eq!(
+            own.output(OwnStream::Video),
+            None,
+            "no address before MAAP claims one"
+        );
+        assert_eq!(own.output(OwnStream::Call), None);
         let (_, sent) = run(&mut own, start, 5);
         assert!(
             sent.iter()
@@ -549,20 +705,48 @@ mod tests {
                 .any(|(_, bytes)| bytes.first() == Some(&subtype::MAAP)),
             "MAAP probes"
         );
-        let output = own.output().expect("MAAP claimed an address");
-        assert_eq!(StreamId(output.stream_id), output_stream_id(MAC));
-        assert_eq!(&output.destination.0[..3], &[0x91, 0xe0, 0xf0]);
-        assert_eq!(output.format, cvf::h264_format());
+        let video = own
+            .output(OwnStream::Video)
+            .expect("MAAP claimed an address");
         assert_eq!(
-            output.transit,
+            StreamId(video.stream_id),
+            output_stream_id(MAC, OwnStream::Video)
+        );
+        assert_eq!(&video.destination.0[..3], &[0x91, 0xe0, 0xf0]);
+        assert_eq!(video.format, cvf::h264_format());
+        assert_eq!(
+            video.transit,
             Duration::from_millis(50),
             "as avb-endpointd's video outputs"
+        );
+        assert_eq!(video.frame_size, 1500);
+        let call = own
+            .output(OwnStream::Call)
+            .expect("MAAP claimed a second address");
+        assert_eq!(
+            StreamId(call.stream_id),
+            output_stream_id(MAC, OwnStream::Call)
+        );
+        assert_eq!(&call.destination.0[..3], &[0x91, 0xe0, 0xf0]);
+        assert_ne!(call.destination, video.destination);
+        assert_eq!(call.format, StreamFormat(0x0205_0220_0080_c000));
+        assert_eq!(
+            call.transit,
+            Duration::from_millis(12),
+            "class B's default, as avb-endpointd's class B audio"
+        );
+        assert_eq!(
+            call.frame_size, 120,
+            "12 samples of 2 channels in 32 bits, and AVTP's 24 octets"
         );
         let told: Vec<OwnEvent> = std::iter::from_fn(|| own.poll_event()).collect();
         assert_eq!(
             told,
-            vec![OwnEvent::Output(Some(output))],
-            "the output is told once, as MAAP addresses it"
+            vec![
+                OwnEvent::Output(OwnStream::Video, Some(video)),
+                OwnEvent::Output(OwnStream::Call, Some(call)),
+            ],
+            "each output is told once, as MAAP addresses it"
         );
     }
 
@@ -573,6 +757,7 @@ mod tests {
             destination: MacAddress([0x91, 0xe0, 0xf0, 0x00, 0x12, 0x34]),
             transit: Duration::from_millis(2),
             format: cvf::h264_format(),
+            frame_size: OwnOutput::VIDEO_FRAME_SIZE,
         };
         let domain = Domain {
             class_id: 5,

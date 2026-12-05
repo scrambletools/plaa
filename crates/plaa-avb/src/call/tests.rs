@@ -457,7 +457,7 @@ fn media(index: u8) -> Media {
     Media {
         entity: with_instance(MACS[usize::from(index)], 0x70),
         video: Some((5, StreamFormat(0x0302_0100_0000_0000))),
-        audio: Some((2, StreamFormat(0x0205_0220_0080_6000))),
+        audio: Some((2, StreamFormat(0x0205_0220_0080_c000))),
     }
 }
 

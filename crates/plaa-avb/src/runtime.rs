@@ -8,7 +8,7 @@
 
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::io;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender, SyncSender};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::JoinHandle;
@@ -25,6 +25,8 @@ use avb_net::Socket;
 use avb_stream::reservation;
 
 use crate::call::{Calls, Media, Phase, Rung};
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+use crate::call_sync::Lining;
 #[cfg(target_os = "linux")]
 use crate::daemon::{AudioErrors, Daemon, VideoOutputWatch};
 #[cfg(target_os = "macos")]
@@ -148,6 +150,9 @@ pub(crate) enum Input {
     LeaveCall,
     /// Let an ended call go.
     DismissCall,
+    /// Send silence on plaa's own Call output, or the call's sound again.
+    #[cfg(target_os = "macos")]
+    MuteCall(bool),
     /// An MSRP or MVRP frame for plaa's own participants, or what the
     /// program sharing the port's participant said, as avb-stream's
     /// reservation reads them for the streams plaa watches.
@@ -213,8 +218,11 @@ pub(crate) fn start(
     snapshot: Arc<Mutex<Snapshot>>,
     sound: Arc<Sound>,
     stop: Arc<AtomicBool>,
+    call_hold: Arc<AtomicU64>,
     changed: Box<dyn Fn() + Send>,
 ) -> io::Result<(Sender<Input>, JoinHandle<()>)> {
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+    let _ = call_hold;
     let avtp = Arc::new(Socket::open(&config.interface, atdecc::ETHERTYPE_AVTP)?);
     avtp.join_multicast(ADP_ACMP_MULTICAST)?;
     let (sender, inputs) = mpsc::channel();
@@ -289,7 +297,11 @@ pub(crate) fn start(
         #[cfg(target_os = "macos")]
         own: None,
         #[cfg(target_os = "macos")]
-        own_output: None,
+        own_outputs: HashMap::new(),
+        #[cfg(target_os = "macos")]
+        own_call_input: None,
+        #[cfg(target_os = "macos")]
+        call_sound: crate::call_sound::CallSound::new(&config.interface, mac),
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         watcher: Watcher::new(&config.interface, mac, sender.clone()),
         #[cfg(not(any(target_os = "linux", target_os = "macos")))]
@@ -302,6 +314,8 @@ pub(crate) fn start(
         call_bound: None,
         calls_at: None,
         calls_heard: false,
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        lining: Lining::new(call_hold),
         inputs,
         snapshot,
         changed,
@@ -390,14 +404,20 @@ struct Runtime {
     /// The Mac's own entity, as plaa's talker.
     #[cfg(target_os = "macos")]
     host: Option<Host>,
-    /// plaa's own entity on a Mac, with calls on: its video streams carry
-    /// calls, and it answers their Probe and Ring.
+    /// plaa's own entity on a Mac, with calls on: its video and Call
+    /// streams carry calls, and it answers their Probe and Ring.
     #[cfg(target_os = "macos")]
     own: Option<crate::own::Running>,
-    /// That entity's video output, as it last said, which a call sends
-    /// the camera on.
+    /// That entity's outputs, as it last said them, which a call sends the
+    /// camera and the microphone on.
     #[cfg(target_os = "macos")]
-    own_output: Option<crate::own::OwnOutput>,
+    own_outputs: HashMap<crate::own::OwnStream, crate::own::OwnOutput>,
+    /// The stream its Call input takes, as it last said, once bound.
+    #[cfg(target_os = "macos")]
+    own_call_input: Option<crate::own::OwnInput>,
+    /// A call's sound through those Call streams.
+    #[cfg(target_os = "macos")]
+    call_sound: crate::call_sound::CallSound,
     /// The talkers' video streams plaa watches.
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     watcher: Watcher,
@@ -419,6 +439,9 @@ struct Runtime {
     /// came since.
     calls_at: Option<Duration>,
     calls_heard: bool,
+    /// How the call's sound and pictures line up at this end.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    lining: Lining,
     inputs: Receiver<Input>,
     snapshot: Arc<Mutex<Snapshot>>,
     changed: Box<dyn Fn() + Send>,
@@ -573,7 +596,18 @@ impl Runtime {
                 self.calls.rung(since, controller, source, call_id, &name);
             }
             #[cfg(target_os = "macos")]
-            Input::Own(crate::own::OwnEvent::Output(output)) => self.own_output = output,
+            Input::Own(crate::own::OwnEvent::Output(stream, output)) => match output {
+                Some(output) => {
+                    self.own_outputs.insert(stream, output);
+                }
+                None => {
+                    self.own_outputs.remove(&stream);
+                }
+            },
+            #[cfg(target_os = "macos")]
+            Input::Own(crate::own::OwnEvent::Input(crate::own::OwnStream::Call, input)) => {
+                self.own_call_input = input;
+            }
             #[cfg(target_os = "macos")]
             Input::Own(_) => {}
             Input::Answer(accept) => {
@@ -588,6 +622,8 @@ impl Runtime {
                 self.calls_heard = true;
                 self.calls.dismiss();
             }
+            #[cfg(target_os = "macos")]
+            Input::MuteCall(muted) => self.call_sound.set_muted(muted),
             #[cfg(any(target_os = "linux", target_os = "macos"))]
             Input::Reservation(input) => {
                 let since = self.since();
@@ -800,16 +836,27 @@ impl Runtime {
         }
         let _ = since;
         let mut changed = false;
-        // On a Mac, plaa's own entity's video output goes out during a
-        // call, declared on the port beside what plaa watches.
+        // On a Mac, plaa's own entity's video and Call outputs go out
+        // during a call, declared on the port beside what plaa watches,
+        // and the stream its Call input takes is listened to.
         #[cfg(target_os = "macos")]
         {
-            let talker = self.own_talker();
-            self.watcher.talk(talker);
+            let talkers = self.own_talkers();
+            self.watcher.talk(talkers);
+            let taking = self.call_taking().map(|taking| taking.stream_id);
+            self.watcher.hear(since, taking);
         }
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         {
             changed |= self.watcher.turn(now, since, &mut self.controller);
+        }
+        // The call's sound goes out once a listener is ready for it, and
+        // what comes plays.
+        #[cfg(target_os = "macos")]
+        {
+            let sending = self.call_sending();
+            let taking = self.call_taking();
+            changed |= self.call_sound.turn(since, sending, taking);
         }
         // The daemon runs this computer's streams while plaa sends or takes
         // calls.
@@ -817,6 +864,9 @@ impl Runtime {
         if self.daemon.is_some() || self.calls.on() {
             changed |= self.audio_errors.turn();
         }
+        // The call's sound and pictures line up once its sound settles.
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        self.line_up_call(since);
         while let Some(event) = self.controller.poll_event() {
             changed |= self.controller_event(now, event);
         }
@@ -848,7 +898,11 @@ impl Runtime {
         {
             self.audio_errors.errors().to_vec()
         }
-        #[cfg(not(target_os = "linux"))]
+        #[cfg(target_os = "macos")]
+        {
+            self.call_sound.errors()
+        }
+        #[cfg(not(any(target_os = "linux", target_os = "macos")))]
         {
             Vec::new()
         }
@@ -1215,16 +1269,80 @@ impl Runtime {
         own
     }
 
-    /// The talker plaa's own entity on a Mac declares for its video
-    /// output, while a call is under way and MAAP has addressed it.
-    #[cfg(target_os = "macos")]
-    fn own_talker(&self) -> Option<avb_mrp::msrp::TalkerDeclaration> {
-        let in_call = self
-            .calls
+    /// Lines the call's sound and pictures up at this end once its sound
+    /// settles, this side's pictures sent as late as its sound's stamps
+    /// leave it, and lets it go as the call ends.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    fn line_up_call(&mut self, since: Duration) {
+        let in_call = self.in_call();
+        #[cfg(target_os = "linux")]
+        let (unstamped, playout) = (
+            self.audio_errors.call_unstamped(),
+            self.audio_errors.call_playout(),
+        );
+        #[cfg(target_os = "macos")]
+        let (unstamped, playout) = (self.call_sound.unstamped(), self.call_sound.playout());
+        if let Some(least) = self.lining.turn(since, in_call, unstamped, playout) {
+            #[cfg(target_os = "linux")]
+            self.audio_errors.set_call_least_delay(least);
+            #[cfg(target_os = "macos")]
+            self.call_sound.set_least_delay(least);
+        }
+    }
+
+    /// Whether a call is under way.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    fn in_call(&self) -> bool {
+        self.calls
             .call()
-            .is_some_and(|call| call.phase == Phase::InCall);
-        let output = self.own_output.filter(|_| in_call)?;
-        Some(output.declaration(self.watcher.class_b()))
+            .is_some_and(|call| call.phase == Phase::InCall)
+    }
+
+    /// The talkers plaa's own entity on a Mac declares for its video and
+    /// Call outputs, while a call is under way, each once MAAP has
+    /// addressed it.
+    #[cfg(target_os = "macos")]
+    fn own_talkers(&self) -> Vec<avb_mrp::msrp::TalkerDeclaration> {
+        if !self.in_call() {
+            return Vec::new();
+        }
+        let domain = self.watcher.class_b();
+        crate::own::OwnStream::ALL
+            .into_iter()
+            .filter_map(|stream| self.own_outputs.get(&stream))
+            .map(|output| output.declaration(domain))
+            .collect()
+    }
+
+    /// The Call output as a call sends on it, once a listener behind the
+    /// port is ready for it.
+    #[cfg(target_os = "macos")]
+    fn call_sending(&self) -> Option<crate::call_sound::Sending> {
+        let output = self
+            .own_outputs
+            .get(&crate::own::OwnStream::Call)
+            .filter(|_| self.in_call())?;
+        let (declared, ready) = self.watcher.talker(output.stream_id)?;
+        ready.then_some(crate::call_sound::Sending {
+            stream_id: declared.stream_id,
+            destination: declared.destination,
+            vlan_id: declared.vlan_id,
+            priority: declared.priority,
+            format: output.format,
+            transit: output.transit,
+        })
+    }
+
+    /// The stream the Call input takes during a call, once bound and its
+    /// talker found.
+    #[cfg(target_os = "macos")]
+    fn call_taking(&self) -> Option<crate::call_sound::Taking> {
+        let input = self.own_call_input.filter(|_| self.in_call())?;
+        Some(crate::call_sound::Taking {
+            stream_id: input.stream_id,
+            destination: input.destination,
+            format: input.format,
+        })
     }
 
     /// This computer's video output, where plaa follows it: as
@@ -1236,11 +1354,12 @@ impl Runtime {
             self.video_output
                 .as_ref()
                 .and_then(VideoOutputWatch::talker)
+                .map(|talker| self.lining.sent(talker))
         }
         #[cfg(target_os = "macos")]
         {
-            let (declared, ready) = self.watcher.talker()?;
-            let output = self.own_output?;
+            let output = *self.own_outputs.get(&crate::own::OwnStream::Video)?;
+            let (declared, ready) = self.watcher.talker(output.stream_id)?;
             Some(crate::video::send::Talker {
                 stream_id: declared.stream_id,
                 destination: declared.destination,
@@ -1255,6 +1374,7 @@ impl Runtime {
                 format: output.format,
                 listeners: usize::from(ready),
             })
+            .map(|talker| self.lining.sent(talker))
         }
         #[cfg(not(any(target_os = "linux", target_os = "macos")))]
         {

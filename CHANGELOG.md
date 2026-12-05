@@ -65,6 +65,20 @@
   (`audio_error`, avb-endpointd 3682209). Where PipeWire runs without
   pipewire-alsa, which avb-endpointd's default devices need, both say to
   install it. The new strings are in every language.
+- Calls on a Mac, turned on with `avb-calls` in the settings file, as
+  Settings offers calls on Linux only yet: plaa runs an AVB entity of
+  its own beside macOS's, with a video and a Call sound output and
+  input, and places and answers calls like avb-endpointd's entity on
+  Linux. It codes the camera with VideoToolbox, takes the call's sound
+  from the default microphone and plays the other side's on the
+  default output, and Mute sends silence.
+- Calls line their sound and pictures up at each end. Each picture is
+  stamped when the camera took it, by the camera's own stamp, and each
+  side delays its pictures by the part of its microphone's capture lag
+  that its sound's stamps leave out. About 3 s into a call, as the
+  sound settles, each side holds the other's pictures back, or plays
+  its sound later, so the two meet, on Linux through avb-endpointd's
+  `least_delay` for the Call input.
 
 ### Changed
 
@@ -82,6 +96,11 @@
 - avb-endpointd 0.4.1, for its video input and calls, and atdecc 0.3.1,
   for its calls, come from their repositories, pinned by commit with the
   avb crates beside atdecc, until they are released.
+- A call's sound streams are SR class B, at avb-endpointd and on a Mac,
+  since macOS keeps class A frames from programs: a computer whose
+  avb-endpointd still offers class A takes no sound from a call with
+  one that offers class B. The microphone is taken in short chunks as a
+  voice, which plays sooner, and a single channel one fills both.
 
 ### Fixed
 

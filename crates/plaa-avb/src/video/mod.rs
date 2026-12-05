@@ -6,6 +6,7 @@
 //! of its own, with no entity of its own to bind (`crate::watch`).
 
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{Receiver, Sender};
 use std::time::Duration;
 
@@ -58,6 +59,9 @@ pub struct Watching {
     pub(crate) pictures: Receiver<Coded>,
     pub(crate) counts: Arc<Counts>,
     pub(crate) inputs: Sender<Input>,
+    /// How much later than due its pictures show, in nanoseconds, where
+    /// a call lines them up with its sound.
+    pub(crate) hold: Option<Arc<AtomicU64>>,
 }
 
 impl Watching {
@@ -68,7 +72,12 @@ impl Watching {
 
     /// Waits up to `timeout` for the next picture.
     pub fn next(&self, timeout: Duration) -> Option<Coded> {
-        self.pictures.recv_timeout(timeout).ok()
+        let mut coded = self.pictures.recv_timeout(timeout).ok()?;
+        if let Some(hold) = &self.hold {
+            let held = Duration::from_nanos(hold.load(Ordering::Relaxed));
+            coded.at = coded.at.map(|at| at + held);
+        }
+        Some(coded)
     }
 
     /// The pictures one at a time, as a player pulls them: the next, or
