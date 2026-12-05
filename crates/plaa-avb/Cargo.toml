@@ -15,15 +15,17 @@ atdecc.workspace = true
 avb-net.workspace = true
 avb-stream.workspace = true
 
+# What MSRP says of the video streams plaa watches, on Linux and on a Mac,
+# which avb-stream's reservation makes in MRP participants of its own or,
+# on Linux, the one avb-endpointd shares.
+[target.'cfg(any(target_os = "linux", target_os = "macos"))'.dependencies]
+avb-mrp.workspace = true
+
 # On Linux, avb-endpointd's files, which list plaa's entity for the daemon
 # and say how it stands, and the daemon's audio devices, found through the
 # sound server by their node names.
 [target.'cfg(target_os = "linux")'.dependencies]
 avb-endpointd.workspace = true
-# What MSRP says of the video streams plaa watches, which avb-stream's
-# reservation makes in MRP participants of its own or the one
-# avb-endpointd shares.
-avb-mrp.workspace = true
 cpal = { version = "0.18", features = ["pulseaudio"] }
 
 [dev-dependencies]
@@ -33,5 +35,6 @@ ffmpeg-next = { version = "9", default-features = false, features = ["codec", "d
 
 # The Mac's own AVB entity's Core Audio device, found by its UID.
 [target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
 objc2-core-audio = { version = "0.3", default-features = false, features = ["std", "AudioHardware", "objc2", "objc2-core-audio-types", "objc2-foundation"] }
 objc2-core-foundation = { version = "0.3", default-features = false, features = ["std", "CFString"] }

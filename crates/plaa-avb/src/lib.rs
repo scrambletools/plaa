@@ -22,10 +22,15 @@ mod daemon;
 mod feed;
 #[cfg(target_os = "macos")]
 mod host;
+// The entity is a Mac's; its tests run on Linux too, which has avb-mrp.
+#[cfg(any(target_os = "macos", all(test, target_os = "linux")))]
+mod own;
 mod runtime;
 mod sound;
+#[cfg(target_os = "macos")]
+pub mod timesync;
 pub mod video;
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 mod watch;
 
 #[cfg(target_os = "linux")]

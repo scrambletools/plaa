@@ -993,11 +993,13 @@ pub fn mac_of(entity: EntityId) -> MacAddress {
     MacAddress([a, b, c, d, e, f])
 }
 
-/// Whether an entity's model is one of avb-endpointd's, under Scramble
-/// Tools' MA-S, which may take calls: the daemon's entities take them for
-/// the apps on their computers.
+/// Whether an entity's model is one that may take calls, under Scramble
+/// Tools' MA-S: one of avb-endpointd's, whose entities take them for the
+/// apps on their computers, or plaa's own on a Mac, from revision 6.
 pub(crate) fn may_take_calls(model: atdecc::EntityModelId) -> bool {
-    model.0 & 0xffff_ffff_ff01_0000 == 0x8c1f_6436_c001_0000
+    let daemon = model.0 & 0xffff_ffff_ff01_0000 == 0x8c1f_6436_c001_0000;
+    let plaa = model.0 & !0xff == 0x8c1f_6436_c020_0000 && model.0 & 0xff >= 6;
+    daemon || plaa
 }
 
 /// This computer's name, which calls show where none is set.

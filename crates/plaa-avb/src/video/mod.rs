@@ -1,14 +1,15 @@
 //! Video from a talker on the network, IEEE 1722's Compressed Video
 //! Format, H.264 and MJPEG, as avb-stream's `cvf` puts it back together
 //! picture by picture, each with the moment it is due, for a player to
-//! decode and show. On Linux plaa listens to the stream itself: it
-//! reserves it on the port and takes its frames from a socket of its own,
-//! with no entity of its own to bind (`crate::watch`).
+//! decode and show. On Linux and on a Mac plaa listens to the stream
+//! itself: it reserves it on the port and takes its frames from a socket
+//! of its own, with no entity of its own to bind (`crate::watch`).
 
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, Sender};
 use std::time::Duration;
 
+use avb_stream::MediaClock;
 pub use avb_stream::cvf::{
     self, Codec, Coded, Counts, VideoFormat, h264, jpeg, unwrap_timestamp, video_format,
 };
@@ -16,6 +17,20 @@ pub use avb_stream::cvf::{
 use crate::runtime::Input;
 
 pub mod send;
+
+/// gPTP time for a stream's pictures on `interface`: gptpd's on Linux,
+/// macOS's own on a Mac, the monotonic clock elsewhere.
+pub(crate) fn media_clock(interface: &str) -> MediaClock {
+    #[cfg(target_os = "macos")]
+    {
+        let _ = interface;
+        crate::timesync::media_clock()
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        MediaClock::gptpd(interface)
+    }
+}
 
 /// How plaa's watching of a talker's video stands.
 #[derive(Debug, Clone, PartialEq, Eq)]

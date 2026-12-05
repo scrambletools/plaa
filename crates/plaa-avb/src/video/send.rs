@@ -169,7 +169,7 @@ impl Sending {
         talker: impl Fn() -> Option<Talker> + Send + 'static,
     ) -> io::Result<Self> {
         let sender = FrameSender::open(interface)?;
-        let clock = MediaClock::gptpd(interface);
+        let clock = super::media_clock(interface);
         let (pictures, taken) = sync_channel(MOST_WAITING);
         let counts = Arc::new(SendCounts::default());
         let stop = Arc::new(AtomicBool::new(false));

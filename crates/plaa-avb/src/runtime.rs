@@ -21,7 +21,7 @@ use atdecc::pdu::{self, Pdu};
 use atdecc::stream_format::StreamFormat;
 use atdecc::{ADP_ACMP_MULTICAST, AcmpStatus, AecpMessageType, EntityId, Instant, MacAddress};
 use avb_net::Socket;
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 use avb_stream::reservation;
 
 use crate::call::{Calls, Media, Phase, Rung};
@@ -31,7 +31,7 @@ use crate::daemon::{AudioErrors, Daemon, VideoOutputWatch};
 use crate::host::Host;
 use crate::sound::Sound;
 use crate::video::{Coded, Counts, WatchState};
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 use crate::watch::Watcher;
 use crate::{AudioError, Config, Found, Ptp, Snapshot, Stream, TalkerState};
 
@@ -139,6 +139,9 @@ pub(crate) enum Input {
     Ring(EntityId),
     /// avb-endpointd woke plaa for a ring.
     Rung(Rung),
+    /// What plaa's own entity on a Mac says: a ring among them.
+    #[cfg(target_os = "macos")]
+    Own(crate::own::OwnEvent),
     /// Answer the call ringing here.
     Answer(bool),
     /// End the call from this side.
@@ -148,12 +151,12 @@ pub(crate) enum Input {
     /// An MSRP or MVRP frame for plaa's own participants, or what the
     /// program sharing the port's participant said, as avb-stream's
     /// reservation reads them for the streams plaa watches.
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
     Reservation(reservation::Input),
     Stop,
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 impl From<reservation::Input> for Input {
     fn from(input: reservation::Input) -> Self {
         Input::Reservation(input)
@@ -249,9 +252,12 @@ pub(crate) fn start(
     controller_config.read_logos = false;
     // Without Apple's framework the Mac's own entity is out of reach, so
     // the controller leaves what is advertised from this address alone,
-    // until AVB is on and the runtime's thread opens the framework.
+    // until AVB is on and the runtime's thread opens the framework; but
+    // not while plaa runs its own entity here, for calls, which it
+    // reaches over the network.
     #[cfg(target_os = "macos")]
-    if atdecc::blocking::avb_enabled(&config.interface) != Some(true) {
+    if config.call_name.is_none() && atdecc::blocking::avb_enabled(&config.interface) != Some(true)
+    {
         controller_config.own_mac = Some(mac);
     }
     let mut runtime = Runtime {
@@ -280,9 +286,13 @@ pub(crate) fn start(
         local: OnThread(None),
         #[cfg(target_os = "macos")]
         host: None,
-        #[cfg(target_os = "linux")]
+        #[cfg(target_os = "macos")]
+        own: None,
+        #[cfg(target_os = "macos")]
+        own_output: None,
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
         watcher: Watcher::new(&config.interface, mac, sender.clone()),
-        #[cfg(not(target_os = "linux"))]
+        #[cfg(not(any(target_os = "linux", target_os = "macos")))]
         unwatchable: HashMap::new(),
         talker: TalkerState::Off,
         failure: None,
@@ -304,6 +314,16 @@ pub(crate) fn start(
     #[cfg(target_os = "macos")]
     if config.talker {
         runtime.host = Some(Host::new(&config.interface, mac, sound));
+    }
+    // With calls on, plaa runs an entity of its own on a Mac, whose own
+    // carries sound only.
+    #[cfg(target_os = "macos")]
+    if let Some(call_name) = &config.call_name {
+        let name = crate::call::computer_name();
+        match crate::own::Running::start(&config.interface, &name, call_name, sender.clone()) {
+            Ok(own) => runtime.own = Some(own),
+            Err(error) => eprintln!("plaa: no entity of plaa's on {}: {error}", config.interface),
+        }
     }
     #[cfg(not(any(target_os = "linux", target_os = "macos")))]
     if config.talker {
@@ -370,11 +390,19 @@ struct Runtime {
     /// The Mac's own entity, as plaa's talker.
     #[cfg(target_os = "macos")]
     host: Option<Host>,
+    /// plaa's own entity on a Mac, with calls on: its video streams carry
+    /// calls, and it answers their Probe and Ring.
+    #[cfg(target_os = "macos")]
+    own: Option<crate::own::Running>,
+    /// That entity's video output, as it last said, which a call sends
+    /// the camera on.
+    #[cfg(target_os = "macos")]
+    own_output: Option<crate::own::OwnOutput>,
     /// The talkers' video streams plaa watches.
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
     watcher: Watcher,
     /// Those asked for where plaa cannot watch them.
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
     unwatchable: HashMap<u64, End>,
     /// The talker's state where there is no entity to ask.
     talker: TalkerState,
@@ -420,7 +448,7 @@ impl Runtime {
             }
             self.turn();
         }
-        #[cfg(target_os = "linux")]
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
         self.watcher.close(self.since());
         self.controller.depart();
         self.flush();
@@ -441,12 +469,12 @@ impl Runtime {
             .then_some(LOCAL_WAIT);
         #[cfg(not(target_os = "macos"))]
         let local = None;
-        #[cfg(target_os = "linux")]
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
         let watching = self
             .watcher
             .poll_timeout()
             .map(|at| at.saturating_sub(self.since()));
-        #[cfg(not(target_os = "linux"))]
+        #[cfg(not(any(target_os = "linux", target_os = "macos")))]
         let watching = None;
         [controller, local, watching, Some(MOST_WAIT)]
             .into_iter()
@@ -503,18 +531,18 @@ impl Runtime {
                 sink,
                 counts,
             } => {
-                #[cfg(target_os = "linux")]
+                #[cfg(any(target_os = "linux", target_os = "macos"))]
                 self.watcher.watch(id, talker, sink, counts);
-                #[cfg(not(target_os = "linux"))]
+                #[cfg(not(any(target_os = "linux", target_os = "macos")))]
                 {
                     let _ = (sink, counts);
                     self.unwatchable.insert(id, talker);
                 }
             }
             Input::Unwatch(id) => {
-                #[cfg(target_os = "linux")]
+                #[cfg(any(target_os = "linux", target_os = "macos"))]
                 self.watcher.unwatch(self.since(), id);
-                #[cfg(not(target_os = "linux"))]
+                #[cfg(not(any(target_os = "linux", target_os = "macos")))]
                 self.unwatchable.remove(&id);
             }
             Input::CallList(listing) => {
@@ -533,6 +561,21 @@ impl Runtime {
                 self.calls
                     .rung(since, rung.caller, rung.mac, rung.call, &rung.name);
             }
+            #[cfg(target_os = "macos")]
+            Input::Own(crate::own::OwnEvent::Ring {
+                controller,
+                source,
+                call_id,
+                name,
+            }) => {
+                self.calls_heard = true;
+                let since = self.since();
+                self.calls.rung(since, controller, source, call_id, &name);
+            }
+            #[cfg(target_os = "macos")]
+            Input::Own(crate::own::OwnEvent::Output(output)) => self.own_output = output,
+            #[cfg(target_os = "macos")]
+            Input::Own(_) => {}
             Input::Answer(accept) => {
                 self.calls_heard = true;
                 self.calls.answer(self.since(), accept);
@@ -545,7 +588,7 @@ impl Runtime {
                 self.calls_heard = true;
                 self.calls.dismiss();
             }
-            #[cfg(target_os = "linux")]
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
             Input::Reservation(input) => {
                 let since = self.since();
                 match input {
@@ -757,14 +800,22 @@ impl Runtime {
         }
         let _ = since;
         let mut changed = false;
-        #[cfg(target_os = "linux")]
+        // On a Mac, plaa's own entity's video output goes out during a
+        // call, declared on the port beside what plaa watches.
+        #[cfg(target_os = "macos")]
+        {
+            let talker = self.own_talker();
+            self.watcher.talk(talker);
+        }
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
         {
             changed |= self.watcher.turn(now, since, &mut self.controller);
-            // The daemon runs this computer's streams while plaa sends or
-            // takes calls.
-            if self.daemon.is_some() || self.calls.on() {
-                changed |= self.audio_errors.turn();
-            }
+        }
+        // The daemon runs this computer's streams while plaa sends or takes
+        // calls.
+        #[cfg(target_os = "linux")]
+        if self.daemon.is_some() || self.calls.on() {
+            changed |= self.audio_errors.turn();
         }
         while let Some(event) = self.controller.poll_event() {
             changed |= self.controller_event(now, event);
@@ -857,7 +908,11 @@ impl Runtime {
         {
             self.video_entity
         }
-        #[cfg(not(target_os = "linux"))]
+        #[cfg(target_os = "macos")]
+        {
+            self.own.as_ref().map(crate::own::Running::entity_id)
+        }
+        #[cfg(not(any(target_os = "linux", target_os = "macos")))]
         {
             None
         }
@@ -1017,10 +1072,15 @@ impl Runtime {
         let Some(local) = &self.local.0 else {
             return false;
         };
+        // plaa's own entity shares the address, and is reached over the
+        // network as any other.
+        let own = self.call_entity();
         local.send(bytes, |entity_id| {
-            self.controller
-                .entity(entity_id)
-                .is_some_and(|entity| entity.mac == self.mac)
+            Some(entity_id) != own
+                && self
+                    .controller
+                    .entity(entity_id)
+                    .is_some_and(|entity| entity.mac == self.mac)
         })
     }
 
@@ -1123,11 +1183,11 @@ impl Runtime {
 
     /// How each talker's video plaa watches stands.
     fn watching(&self) -> Vec<(End, WatchState)> {
-        #[cfg(target_os = "linux")]
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
         let states = self.watcher.states();
-        #[cfg(not(target_os = "linux"))]
+        #[cfg(not(any(target_os = "linux", target_os = "macos")))]
         let states = {
-            let why = "plaa watches video from the network on Linux only, for now";
+            let why = "plaa watches video from the network on Linux and on a Mac only, for now";
             let mut states: Vec<(End, WatchState)> = self
                 .unwatchable
                 .values()
@@ -1155,8 +1215,21 @@ impl Runtime {
         own
     }
 
-    /// This computer's video output, as avb-endpointd says it, where
-    /// plaa follows it.
+    /// The talker plaa's own entity on a Mac declares for its video
+    /// output, while a call is under way and MAAP has addressed it.
+    #[cfg(target_os = "macos")]
+    fn own_talker(&self) -> Option<avb_mrp::msrp::TalkerDeclaration> {
+        let in_call = self
+            .calls
+            .call()
+            .is_some_and(|call| call.phase == Phase::InCall);
+        let output = self.own_output.filter(|_| in_call)?;
+        Some(output.declaration(self.watcher.class_b()))
+    }
+
+    /// This computer's video output, where plaa follows it: as
+    /// avb-endpointd says it on Linux, and as plaa's own entity declares
+    /// it on a Mac.
     fn video_output(&self) -> Option<crate::video::send::Talker> {
         #[cfg(target_os = "linux")]
         {
@@ -1164,7 +1237,26 @@ impl Runtime {
                 .as_ref()
                 .and_then(VideoOutputWatch::talker)
         }
-        #[cfg(not(target_os = "linux"))]
+        #[cfg(target_os = "macos")]
+        {
+            let (declared, ready) = self.watcher.talker()?;
+            let output = self.own_output?;
+            Some(crate::video::send::Talker {
+                stream_id: declared.stream_id,
+                destination: declared.destination,
+                source: self.mac,
+                vlan: declared.vlan_id,
+                pcp: declared.priority,
+                // Class B's measurement interval.
+                interval: Duration::from_micros(250),
+                max_frame_size: declared.max_frame_size,
+                interval_frames: declared.max_interval_frames,
+                transit: output.transit,
+                format: output.format,
+                listeners: usize::from(ready),
+            })
+        }
+        #[cfg(not(any(target_os = "linux", target_os = "macos")))]
         {
             None
         }

@@ -1,10 +1,15 @@
-//! The talkers' video streams plaa watches, on Linux: each stream's ID
-//! and address read from its talker's stream output, the stream reserved
-//! on the port (`avb_stream::reservation`), and its frames taken as they
-//! come (`avb_stream::cvf::receive`). One reservation serves them all,
-//! made as the first is watched and withdrawn as the last stops.
+//! The talkers' video streams plaa watches, on Linux and on a Mac: each
+//! stream's ID and address read from its talker's stream output, the
+//! stream reserved on the port (`avb_stream::reservation`), and its frames
+//! taken as they come (`avb_stream::cvf::receive`). One reservation serves
+//! them all, made as the first is watched and withdrawn as the last stops.
+//! On a Mac it is plaa's own participants' beside the system's, which
+//! keeps the port, and the pictures are timed by macOS's gPTP clock; there
+//! it also declares plaa's own entity's video output during a call, and
+//! says when a listener is ready for it.
 
 use std::collections::{HashMap, HashSet};
+use std::io;
 use std::sync::Arc;
 use std::sync::mpsc::{Sender, SyncSender};
 use std::time::Duration;
@@ -14,6 +19,8 @@ use atdecc::controller::Controller;
 use atdecc::descriptor::DescriptorType;
 use atdecc::{EntityId, Instant};
 use avb_mrp::msrp::TalkerDeclaration;
+#[cfg(target_os = "macos")]
+use avb_mrp::msrp::{Domain, ListenerState};
 use avb_mrp::sharing::Notice;
 use avb_net::MacAddress;
 use avb_stream::cvf::receive::Receiving;
@@ -39,6 +46,11 @@ const ASK_EVERY: Duration = Duration::from_secs(2);
 
 /// How long after its last frame a stream still counts as coming.
 const FLOWING: Duration = Duration::from_secs(1);
+
+/// How often plaa's own participants declare everything again beside a
+/// Mac's, whose frames they may not all see.
+#[cfg(target_os = "macos")]
+const AGAIN: Duration = Duration::from_millis(200);
 
 struct Watched {
     talker: End,
@@ -110,11 +122,24 @@ impl Watched {
     }
 }
 
+/// plaa's own talker on a Mac: the declaration wanted and the one the
+/// reservation holds, the listeners the port registered for it, and the
+/// SR classes' domains the bridge declares.
+#[cfg(target_os = "macos")]
+#[derive(Default)]
+struct Talking {
+    wanted: Option<TalkerDeclaration>,
+    declared: Option<TalkerDeclaration>,
+    listener: Option<ListenerState>,
+    domains: Vec<Domain>,
+}
+
 pub(crate) struct Watcher {
     interface: String,
     mac: MacAddress,
     sender: Sender<Input>,
     reservation: Option<Reservation>,
+    #[cfg(target_os = "linux")]
     generation: u64,
     look_at: Duration,
     /// When a shared participant went without saying.
@@ -122,6 +147,8 @@ pub(crate) struct Watcher {
     /// The program sharing its participant cannot listen for plaa now.
     unavailable: bool,
     watched: HashMap<u64, Watched>,
+    #[cfg(target_os = "macos")]
+    talking: Talking,
 }
 
 impl Watcher {
@@ -131,11 +158,14 @@ impl Watcher {
             mac,
             sender,
             reservation: None,
+            #[cfg(target_os = "linux")]
             generation: 0,
             look_at: Duration::ZERO,
             gone_at: None,
             unavailable: false,
             watched: HashMap::new(),
+            #[cfg(target_os = "macos")]
+            talking: Talking::default(),
         }
     }
 
@@ -277,17 +307,101 @@ impl Watcher {
     fn take_over(&mut self, since: Duration) {
         self.reservation = None;
         self.lost_participant();
-        if let Ok(mut own) = Reservation::own(&self.interface, self.mac, &self.sender) {
-            own.begin(since);
-            own.leave_all(since);
+        if let Ok(own) = self.own_participants(since) {
             self.reservation = Some(own);
         }
         self.look_at = since + LOOK;
     }
 
+    /// plaa's own participants on the port, VLAN 2 and the classes'
+    /// domains declared. On Linux a LeaveAll has the bridge declare again
+    /// what they have yet to hear. On a Mac they run beside the system's
+    /// own, which keeps the port: never with a LeaveAll, which would have
+    /// the bridge take the system's declarations off, and declaring
+    /// everything again every `AGAIN`.
+    fn own_participants(&self, since: Duration) -> io::Result<Reservation> {
+        #[cfg(target_os = "linux")]
+        let mut own = Reservation::own(&self.interface, self.mac, &self.sender)?;
+        #[cfg(target_os = "macos")]
+        let mut own =
+            Reservation::own_beside_host(&self.interface, self.mac, &self.sender, Some(AGAIN))?;
+        own.begin(since);
+        #[cfg(target_os = "linux")]
+        own.leave_all(since);
+        Ok(own)
+    }
+
+    /// Declares plaa's own talker, or withdraws it. The reservation stays
+    /// while one is wanted, as while a stream is watched.
+    #[cfg(target_os = "macos")]
+    pub(crate) fn talk(&mut self, talker: Option<TalkerDeclaration>) {
+        self.talking.wanted = talker;
+    }
+
+    /// The talker plaa declares, and whether a listener behind the port is
+    /// ready for it.
+    #[cfg(target_os = "macos")]
+    pub(crate) fn talker(&self) -> Option<(TalkerDeclaration, bool)> {
+        let declared = self.talking.declared?;
+        let ready = self.talking.listener.is_some_and(ListenerState::ready);
+        Some((declared, ready))
+    }
+
+    /// Class B's domain as the bridge declares it, else its default.
+    #[cfg(target_os = "macos")]
+    pub(crate) fn class_b(&self) -> Domain {
+        Domain::CLASS_B.registered(self.talking.domains.iter().copied())
+    }
+
+    /// Whether plaa wants its own talker declared.
+    fn talks(&self) -> bool {
+        #[cfg(target_os = "macos")]
+        {
+            self.talking.wanted.is_some()
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            false
+        }
+    }
+
+    /// Declares the talker wanted in the reservation, withdrawing one it
+    /// replaces, and reads its listeners and the domains.
+    #[cfg(target_os = "macos")]
+    fn declare(&mut self, since: Duration) {
+        let talking = &mut self.talking;
+        let Some(reservation) = &mut self.reservation else {
+            talking.declared = None;
+            talking.listener = None;
+            return;
+        };
+        if talking.declared != talking.wanted {
+            if let Some(old) = talking.declared.take()
+                && talking
+                    .wanted
+                    .is_none_or(|wanted| wanted.stream_id != old.stream_id)
+            {
+                reservation.withdraw_talker(since, old.stream_id);
+            }
+            if let Some(wanted) = talking.wanted {
+                reservation.declare_talker(since, &wanted);
+            }
+            talking.declared = talking.wanted;
+        }
+        talking.listener = talking
+            .declared
+            .and_then(|declared| reservation.listener_of(declared.stream_id));
+        talking.domains = reservation.registered_domains();
+    }
+
     /// The participant plaa listened through went: plaa asks again in the
     /// next, and the talkers are as it says.
     fn lost_participant(&mut self) {
+        #[cfg(target_os = "macos")]
+        {
+            self.talking.declared = None;
+            self.talking.listener = None;
+        }
         self.unavailable = false;
         for watched in self.watched.values_mut() {
             watched.listening = false;
@@ -305,11 +419,12 @@ impl Watcher {
         controller: &mut Controller,
     ) -> bool {
         let before = self.states();
-        if self.watched.is_empty() {
+        if self.watched.is_empty() && !self.talks() {
             if let Some(mut reservation) = self.reservation.take() {
                 reservation.close(since);
             }
             self.gone_at = None;
+            self.lost_participant();
             return before != self.states();
         }
         self.find(now, since, controller);
@@ -347,6 +462,8 @@ impl Watcher {
         for watched in self.watched.values_mut() {
             watched.follow(since);
         }
+        #[cfg(target_os = "macos")]
+        self.declare(since);
         if let Some(reservation) = &mut self.reservation {
             reservation.send();
         }
@@ -393,7 +510,8 @@ impl Watcher {
     }
 
     /// Shares the participant of a program serving the port's where one
-    /// does, else runs plaa's own; and leaves its own for one that starts.
+    /// does, on Linux, else runs plaa's own; and leaves its own for one
+    /// that starts. On a Mac no program shares the port's.
     fn reserve(&mut self, since: Duration) {
         let shared = self
             .reservation
@@ -403,23 +521,26 @@ impl Watcher {
             return;
         }
         self.look_at = since + LOOK;
-        let generation = self.generation + 1;
-        if let Some(shared) = Reservation::share(&self.interface, &self.sender, generation, since) {
-            self.generation = generation;
-            // plaa's own go without a word: the bridge holds what they
-            // declared until the shared one declares it.
-            self.reservation = Some(shared);
-            self.gone_at = None;
-            self.lost_participant();
-            return;
+        #[cfg(target_os = "linux")]
+        {
+            let generation = self.generation + 1;
+            if let Some(shared) =
+                Reservation::share(&self.interface, &self.sender, generation, since)
+            {
+                self.generation = generation;
+                // plaa's own go without a word: the bridge holds what they
+                // declared until the shared one declares it.
+                self.reservation = Some(shared);
+                self.gone_at = None;
+                self.lost_participant();
+                return;
+            }
         }
         if self.reservation.is_some() || self.gone_at.is_some_and(|gone| since < gone + BACK) {
             return;
         }
-        match Reservation::own(&self.interface, self.mac, &self.sender) {
-            Ok(mut own) => {
-                own.begin(since);
-                own.leave_all(since);
+        match self.own_participants(since) {
+            Ok(own) => {
                 self.reservation = Some(own);
                 self.gone_at = None;
                 self.lost_participant();
@@ -448,13 +569,24 @@ impl Watcher {
                 continue;
             }
             watched.receiving = None;
-            match Receiving::start(
+            #[cfg(target_os = "linux")]
+            let receiving = Receiving::start(
                 &self.interface,
                 stream_id,
                 destination,
                 watched.sink.clone(),
                 watched.counts.clone(),
-            ) {
+            );
+            #[cfg(target_os = "macos")]
+            let receiving = Receiving::start_with_clock(
+                &self.interface,
+                stream_id,
+                destination,
+                watched.sink.clone(),
+                watched.counts.clone(),
+                crate::video::media_clock(&self.interface),
+            );
+            match receiving {
                 Ok(receiving) => {
                     watched.receiving = Some(receiving);
                     watched.blocked = None;
