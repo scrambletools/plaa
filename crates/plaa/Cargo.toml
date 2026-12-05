@@ -61,6 +61,9 @@ signal-hook = { version = "0.3", default-features = false, features = ["iterator
 
 # The menu bar, and the title bar plaa's chrome runs up behind.
 [target.'cfg(target_os = "macos")'.dependencies]
+# Metal textures over the decoder's buffers, for wgpu's Metal backend:
+# the same metal as wgpu-hal's, so its textures are wgpu's.
+metal = "0.32"
 muda = { version = "0.20", default-features = false }
 objc2 = "0.6"
 objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSImage", "NSResponder", "NSView", "NSWindow", "objc2-core-foundation"] }

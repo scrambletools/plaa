@@ -9,6 +9,11 @@ use std::time::{Duration, Instant};
 
 use iced::advanced::graphics::Viewport;
 use iced::wgpu;
+
+/// A Mac's decoded pictures straight from the decoder's buffers.
+#[cfg(target_os = "macos")]
+#[path = "video_metal.rs"]
+mod video_metal;
 use iced::widget::shader::{self, Action};
 use iced::{Element, Fill, Rectangle};
 use iced::{keyboard, mouse};
@@ -472,6 +477,8 @@ impl shader::Primitive for Primitive {
                 &pipeline.layout,
                 &pipeline.sampler,
                 &pipeline.blank,
+                #[cfg(target_os = "macos")]
+                pipeline.metal.as_ref(),
             );
         }
         let subtitle = self.subtitle.as_deref();
@@ -515,6 +522,12 @@ struct Surface {
     /// The picture uploaded, by its id.
     frame: u64,
     used: Instant,
+    /// The textures are the decoder's own, not this surface's to write.
+    imported: bool,
+    /// What the last pictures shown from the decoder's buffers keep alive
+    /// while the card may read them.
+    #[cfg(target_os = "macos")]
+    kept: std::collections::VecDeque<video_metal::Kept>,
 }
 
 /// A subtitle picture on the graphics card, by its id.
@@ -586,6 +599,9 @@ impl Surface {
             subtitle: None,
             frame: 0,
             used: Instant::now(),
+            imported: false,
+            #[cfg(target_os = "macos")]
+            kept: std::collections::VecDeque::new(),
         }
     }
 
@@ -663,22 +679,83 @@ impl Surface {
         });
     }
 
-    fn upload(
+    /// The planes' group: the uniforms, each plane's texture, the blank
+    /// one where the layout has fewer, and the sampler.
+    fn bind(
         &mut self,
         device: &wgpu::Device,
-        queue: &wgpu::Queue,
-        frame: &VideoFrame,
         layout: &wgpu::BindGroupLayout,
         sampler: &wgpu::Sampler,
         blank: &wgpu::TextureView,
     ) {
+        let views: Vec<wgpu::TextureView> = self
+            .textures
+            .iter()
+            .map(|(texture, _, _)| texture.create_view(&wgpu::TextureViewDescriptor::default()))
+            .collect();
+        let view = |index: usize| views.get(index).unwrap_or(blank);
+        self.bind_group = Some(device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("plaa video planes"),
+            layout,
+            entries: &[
+                wgpu::BindGroupEntry {
+                    binding: 0,
+                    resource: self.uniforms.as_entire_binding(),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 1,
+                    resource: wgpu::BindingResource::TextureView(view(0)),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 2,
+                    resource: wgpu::BindingResource::TextureView(view(1)),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 3,
+                    resource: wgpu::BindingResource::TextureView(view(2)),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 4,
+                    resource: wgpu::BindingResource::Sampler(sampler),
+                },
+            ],
+        }));
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn upload(
+        &mut self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        frame: &Arc<VideoFrame>,
+        layout: &wgpu::BindGroupLayout,
+        sampler: &wgpu::Sampler,
+        blank: &wgpu::TextureView,
+        #[cfg(target_os = "macos")] metal: Option<&video_metal::Cache>,
+    ) {
         let formats = plane_formats(frame.layout);
+        // On a Mac, the decoder's own buffer as the planes, with no copy.
+        #[cfg(target_os = "macos")]
+        if let Some(cache) = metal
+            && let Some((planes, kept)) = video_metal::import(device, cache, frame, formats)
+        {
+            self.textures = planes;
+            self.imported = true;
+            self.bind(device, layout, sampler, blank);
+            self.kept.push_back(kept);
+            while self.kept.len() > video_metal::KEPT {
+                self.kept.pop_front();
+            }
+            self.frame = frame.id;
+            return;
+        }
         let wanted: Vec<((u32, u32), wgpu::TextureFormat)> = formats
             .iter()
             .enumerate()
             .map(|(index, format)| (frame.plane_size(index), *format))
             .collect();
-        let same = self.textures.len() == wanted.len()
+        let same = !self.imported
+            && self.textures.len() == wanted.len()
             && self.textures.iter().zip(&wanted).all(
                 |((_, size, format), (wanted_size, wanted_format))| {
                     size == wanted_size && format == wanted_format
@@ -705,38 +782,8 @@ impl Surface {
                     (texture, (*width, *height), *format)
                 })
                 .collect();
-            let views: Vec<wgpu::TextureView> = self
-                .textures
-                .iter()
-                .map(|(texture, _, _)| texture.create_view(&wgpu::TextureViewDescriptor::default()))
-                .collect();
-            let view = |index: usize| views.get(index).unwrap_or(blank);
-            self.bind_group = Some(device.create_bind_group(&wgpu::BindGroupDescriptor {
-                label: Some("plaa video planes"),
-                layout,
-                entries: &[
-                    wgpu::BindGroupEntry {
-                        binding: 0,
-                        resource: self.uniforms.as_entire_binding(),
-                    },
-                    wgpu::BindGroupEntry {
-                        binding: 1,
-                        resource: wgpu::BindingResource::TextureView(view(0)),
-                    },
-                    wgpu::BindGroupEntry {
-                        binding: 2,
-                        resource: wgpu::BindingResource::TextureView(view(1)),
-                    },
-                    wgpu::BindGroupEntry {
-                        binding: 3,
-                        resource: wgpu::BindingResource::TextureView(view(2)),
-                    },
-                    wgpu::BindGroupEntry {
-                        binding: 4,
-                        resource: wgpu::BindingResource::Sampler(sampler),
-                    },
-                ],
-            }));
+            self.imported = false;
+            self.bind(device, layout, sampler, blank);
         }
         let planes: Vec<_> = self
             .textures
@@ -895,6 +942,10 @@ pub struct Pipeline {
     no_subtitle: wgpu::BindGroup,
     srgb: bool,
     surfaces: HashMap<u64, Surface>,
+    /// On a Mac running wgpu on Metal, Core Video's cache of textures over
+    /// the decoder's buffers.
+    #[cfg(target_os = "macos")]
+    metal: Option<video_metal::Cache>,
 }
 
 /// How long a window's planes stay after it last drew, as closed windows
@@ -1030,6 +1081,8 @@ impl shader::Pipeline for Pipeline {
             no_subtitle,
             srgb: format.is_srgb(),
             surfaces: HashMap::new(),
+            #[cfg(target_os = "macos")]
+            metal: video_metal::Cache::new(device),
         }
     }
 
