@@ -101,6 +101,11 @@
   avb-endpointd still offers class A takes no sound from a call with
   one that offers class B. The microphone is taken in short chunks as a
   voice, which plays sooner, and a single channel one fills both.
+- A call's window draws each picture as soon as it is ready, rather
+  than at its next look, every 10 ms. On a Mac it shows this side's own
+  camera as the camera gives it, with no copy, rather than the pictures
+  sent, coded and decoded again: about 17 ms sooner with a Logitech
+  C270, no later than macOS hands the picture over.
 
 ### Fixed
 

@@ -12,6 +12,8 @@ workspace = true
 
 [dependencies]
 iced = { version = "0.14", features = ["advanced", "image-without-codecs", "markdown"] }
+# Redraws asked from other threads, which iced itself does not offer.
+iced_runtime = "0.14"
 png = "0.18"
 scramble-ui.workspace = true
 plaa-assist.workspace = true

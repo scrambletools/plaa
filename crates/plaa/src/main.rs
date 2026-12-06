@@ -147,6 +147,34 @@ pub fn post(event: External) {
     }
 }
 
+static REDRAW_SENDER: OnceLock<UnboundedSender<()>> = OnceLock::new();
+/// A redraw is asked for and not yet made, so asks meanwhile wait for it.
+static REDRAW_ASKED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Draws every window again soon, from any thread, without the interface
+/// being rebuilt: a live picture is ready to show.
+pub fn redraw() {
+    if !REDRAW_ASKED.swap(true, std::sync::atomic::Ordering::AcqRel)
+        && let Some(sender) = REDRAW_SENDER.get()
+    {
+        let _ = sender.unbounded_send(());
+    }
+}
+
+/// The task that makes the redraws `redraw` asks for, as the app starts.
+pub fn redraws<T: Send + 'static>() -> iced::Task<T> {
+    let (sender, receiver) = mpsc::unbounded();
+    if REDRAW_SENDER.set(sender).is_err() {
+        return iced::Task::none();
+    }
+    iced::Task::run(receiver, |()| ()).then(|()| {
+        REDRAW_ASKED.store(false, std::sync::atomic::Ordering::Release);
+        iced_runtime::task::effect(iced_runtime::Action::Window(
+            iced_runtime::window::Action::RedrawAll,
+        ))
+    })
+}
+
 /// Opens the control channel, whose calls the app answers; only the
 /// plaa that owns the single-instance socket does. plaa runs without it
 /// if it cannot be opened.

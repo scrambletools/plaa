@@ -12,7 +12,7 @@ use std::time::{Duration, Instant};
 
 use iced::{Point, Size, Task, window};
 use plaa_avb::{EntityId, Phase, Rung};
-use plaa_media::{LivePicture, LiveVideo, Options, Player, Source};
+use plaa_media::{LiveItem, LiveVideo, Options, Player, Source};
 
 use super::{Content, Message, Plaa};
 use crate::External;
@@ -265,6 +265,8 @@ impl Plaa {
         let options = Options {
             hardware: self.settings.hardware_decoding,
             live_video: Some(pictures),
+            // Each picture is drawn as it is ready, not at the next look.
+            live_wake: Some(plaa_media::LiveWake(Arc::new(crate::redraw))),
             ..Options::default()
         };
         let player = Player::open(Source::Live { id, name }, options, move |event| {
@@ -428,10 +430,12 @@ impl Plaa {
         }
     }
 
-    /// The pictures the camera sends, for this side's own picture in the
-    /// call's window: a channel the sending fills, as it starts anew.
-    pub(crate) fn call_previews(&mut self) -> std::sync::mpsc::SyncSender<LivePicture> {
-        let (previews, taken) = std::sync::mpsc::sync_channel(4);
+    /// The pictures the camera sends, or takes, for this side's own
+    /// picture in the call's window: a channel the sending fills, as it
+    /// starts anew. Few wait in it, as those the camera takes hold its
+    /// buffers.
+    pub(crate) fn call_previews(&mut self) -> std::sync::mpsc::SyncSender<LiveItem> {
+        let (previews, taken) = std::sync::mpsc::sync_channel(2);
         self.call_preview = Some(taken);
         // The window shows the new one from now on.
         if let Some(media) = self.call_media_mut() {

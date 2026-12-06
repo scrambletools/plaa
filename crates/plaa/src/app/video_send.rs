@@ -8,7 +8,8 @@
 //! while the other side takes it and the camera is on, and shows each
 //! picture in the call's window too.
 
-use std::sync::mpsc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, mpsc};
 use std::time::Duration;
 
 use iced::Task;
@@ -16,7 +17,7 @@ use plaa_avb::video::send::{Picture, Sending, mjpeg_format_of};
 use plaa_avb::video::{Codec, cvf};
 use plaa_avb::{StreamFormat, VideoOutput};
 use plaa_media::coded::{self, CodedCamera, Coding, EncodedCamera, Mode};
-use plaa_media::{LiveCodec, LivePicture};
+use plaa_media::{LiveCodec, LiveItem, LivePicture};
 
 use super::assistant::on_thread;
 use super::{Message, Plaa};
@@ -180,17 +181,29 @@ impl Plaa {
             Some(Coding::Mjpeg) => LiveCodec::Mjpeg,
             Some(Coding::H264) | None => LiveCodec::H264,
         };
-        let picture = move |data: Vec<u8>, at| {
-            // This side's own picture, where a call's window shows it; one
-            // that falls behind misses some.
-            let key = codec == LiveCodec::Mjpeg || h264_key(&data);
-            let _ = previews.try_send(LivePicture {
-                codec,
-                data: data.clone(),
-                key,
-                at: None,
-            });
-            sink.send(Picture::new(data, at));
+        // The camera shows its own pictures as it takes them, where it
+        // can, in place of those it sends.
+        let shows = Arc::new(AtomicBool::new(false));
+        let picture = {
+            let (previews, shows) = (previews.clone(), shows.clone());
+            move |data: Vec<u8>, at| {
+                // This side's own picture, where a call's window shows it;
+                // one that falls behind misses some.
+                if !shows.load(Ordering::Relaxed) {
+                    let key = codec == LiveCodec::Mjpeg || h264_key(&data);
+                    let _ = previews.try_send(LiveItem::Coded(LivePicture {
+                        codec,
+                        data: data.clone(),
+                        key,
+                        at: None,
+                    }));
+                }
+                sink.send(Picture::new(data, at));
+            }
+        };
+        let shown = move |frame| {
+            shows.store(true, Ordering::Relaxed);
+            let _ = previews.try_send(LiveItem::Ready(frame));
         };
         let opened = match mode {
             Some(mode) => CodedCamera::open(&camera, mode, picture).map(|opened| {
@@ -202,13 +215,15 @@ impl Plaa {
             }),
             None => {
                 let (size, rate, bits) = CODED_HERE;
-                EncodedCamera::open(&camera, size, rate, bits, picture).map(|opened| {
-                    eprintln!(
-                        "plaa: sending {} coded here as H.264 at {}x{}, {rate} a second",
-                        camera.name, size.0, size.1
-                    );
-                    Camera::Encoded(opened)
-                })
+                EncodedCamera::open_showing(&camera, size, rate, bits, picture, shown).map(
+                    |opened| {
+                        eprintln!(
+                            "plaa: sending {} coded here as H.264 at {}x{}, {rate} a second",
+                            camera.name, size.0, size.1
+                        );
+                        Camera::Encoded(opened)
+                    },
+                )
             }
         };
         match opened {

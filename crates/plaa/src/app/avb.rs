@@ -486,7 +486,7 @@ pub(super) fn live_pictures(
     plaa_media::LiveVideo::new(Box::new(move |timeout| {
         let coded = next(timeout)?;
         seen();
-        Some(plaa_media::LivePicture {
+        Some(plaa_media::LiveItem::Coded(plaa_media::LivePicture {
             codec: match coded.codec {
                 plaa_avb::Codec::H264 => plaa_media::LiveCodec::H264,
                 plaa_avb::Codec::Mjpeg => plaa_media::LiveCodec::Mjpeg,
@@ -494,7 +494,7 @@ pub(super) fn live_pictures(
             data: coded.data,
             key: coded.key,
             at: coded.at,
-        })
+        }))
     }))
 }
 

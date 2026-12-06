@@ -162,7 +162,7 @@ pub struct Plaa {
     call_camera_off: bool,
     /// The pictures the camera sends, for the call's window to show this
     /// side's own, while it sends.
-    call_preview: Option<std::sync::mpsc::Receiver<plaa_media::LivePicture>>,
+    call_preview: Option<std::sync::mpsc::Receiver<plaa_media::LiveItem>>,
     /// Whether avb-endpointd was asked to take calls for plaa, so it is
     /// told once they turn off, on Linux.
     #[cfg(target_os = "linux")]
@@ -499,7 +499,10 @@ impl Plaa {
             Message::AnimationsEnabled,
         );
         let accent = Task::perform(scramble_ui::desktop::accent_color(), Message::SystemAccent);
-        (plaa, Task::batch([task, system, motion, accent, models]))
+        (
+            plaa,
+            Task::batch([task, system, motion, accent, models, crate::redraws()]),
+        )
     }
 
     /// Hands the settings that change how components look to scramble-ui.
@@ -943,6 +946,7 @@ impl Plaa {
             quality: opening.quality,
             web: self.settings.web_pages,
             page: opening.page.clone(),
+            live_wake: None,
         };
         let player = Player::open(list.source().clone(), options, move |event| {
             crate::post(External::Player(id, event));
