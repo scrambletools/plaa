@@ -423,6 +423,81 @@ fn a_call_whose_other_side_goes_quiet_is_lost() {
 }
 
 #[test]
+fn a_call_given_up_unheard_ends_on_the_other_side_once_it_hears() {
+    let mut net = Net::new(&[Some("desk"), Some("pi")]);
+    net.ring(0, 1);
+    let now = net.now;
+    net.calls_mut(1).answer(now, true);
+    net.deliver();
+    // The callee hangs up while the network is down, its Hang up lost
+    // each time it goes.
+    net.cut = Some(1);
+    let now = net.now;
+    net.calls_mut(1).leave(now);
+    net.wait(Duration::from_secs(2));
+    assert_eq!(net.phase(0), Some(Phase::InCall));
+    // Back on the network, the caller's Alive is answered by word that
+    // the call is off, rather than kept up.
+    net.cut = None;
+    net.wait(ALIVE_EVERY + Duration::from_secs(1));
+    assert_eq!(net.phase(0), Some(Phase::Ended(Ended::HungUp)));
+}
+
+/// What `calls` answers to `payload`, a command to it from MACS[1]'s
+/// controller: the status and the payload.
+fn answer_to(calls: &mut Calls, payload: &[u8]) -> (u8, Vec<u8>) {
+    let command = calls.frame(
+        AecpMessageType::VENDOR_UNIQUE_COMMAND,
+        wire::SUCCESS,
+        calls.controller,
+        with_instance(MACS[1], 0xfc),
+        9,
+        payload,
+    );
+    assert!(calls.heard(Duration::from_secs(1), MACS[1], &command));
+    let mut sent = calls.drain();
+    assert_eq!(sent.len(), 1, "one response");
+    let (to, bytes) = sent.remove(0);
+    assert_eq!(to, MACS[1]);
+    let response = VendorUniquePdu::decode(&bytes).unwrap();
+    assert_eq!(
+        response.header.message_type,
+        AecpMessageType::VENDOR_UNIQUE_RESPONSE
+    );
+    assert_eq!(response.header.sequence_id, 9);
+    (response.header.status, response.payload.to_vec())
+}
+
+#[test]
+fn a_message_not_known_here_is_not_implemented() {
+    let mut calls = Calls::new(with_instance(MACS[0], 0xfc), Some("desk".into()));
+    let mut payload = wire::command(Kind::Alive, 5, None, None);
+    payload[1] = 10;
+    let (status, answer) = answer_to(&mut calls, &payload);
+    assert_eq!(status, wire::NOT_IMPLEMENTED);
+    assert_eq!(wire::common(&answer), Some((10, 5)));
+    assert_eq!(answer.len(), atdecc::call::COMMON_LEN);
+}
+
+#[test]
+fn a_probe_or_ring_to_a_controller_is_not_implemented() {
+    let mut calls = Calls::new(with_instance(MACS[0], 0xfc), Some("desk".into()));
+    let probe = wire::command(Kind::Probe, 0, None, None);
+    assert_eq!(answer_to(&mut calls, &probe).0, wire::NOT_IMPLEMENTED);
+    let ring = wire::command(Kind::Ring, 6, Some("pi"), None);
+    assert_eq!(answer_to(&mut calls, &ring).0, wire::NOT_IMPLEMENTED);
+}
+
+#[test]
+fn a_message_too_short_to_read_comes_back_as_bad_arguments() {
+    let mut calls = Calls::new(with_instance(MACS[0], 0xfc), Some("desk".into()));
+    let payload = wire::command(Kind::Alive, 5, None, None);
+    let (status, answer) = answer_to(&mut calls, &payload[..6]);
+    assert_eq!(status, wire::BAD_ARGUMENTS);
+    assert_eq!(answer, payload[..6]);
+}
+
+#[test]
 fn a_second_wake_for_one_call_rings_once() {
     let mut net = Net::new(&[Some("desk"), Some("pi")]);
     net.ring(0, 1);

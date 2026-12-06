@@ -351,11 +351,10 @@ impl Network {
 
     /// Mutes this computer's side of the call, or lets it be heard again:
     /// the Call output sends silence meanwhile, avb-endpointd's on Linux
-    /// and plaa's own entity's on a Mac.
+    /// and plaa's own entity's on a Mac. Outside a call it is silent all
+    /// the same.
     pub fn mute_call(&self, muted: bool) {
-        #[cfg(target_os = "linux")]
-        daemon::mute_call(&self.interface, muted);
-        #[cfg(target_os = "macos")]
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
         let _ = self.inputs.send(Input::MuteCall(muted));
         #[cfg(not(any(target_os = "linux", target_os = "macos")))]
         let _ = muted;

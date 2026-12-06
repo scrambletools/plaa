@@ -150,8 +150,9 @@ pub(crate) enum Input {
     LeaveCall,
     /// Let an ended call go.
     DismissCall,
-    /// Send silence on plaa's own Call output, or the call's sound again.
-    #[cfg(target_os = "macos")]
+    /// Send silence on this computer's Call output in a call, or the
+    /// call's sound again: avb-endpointd's on Linux, plaa's own on a Mac.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
     MuteCall(bool),
     /// An MSRP or MVRP frame for plaa's own participants, or what the
     /// program sharing the port's participant said, as avb-stream's
@@ -286,7 +287,7 @@ pub(crate) fn start(
         video_output: config
             .video_output
             .then(|| VideoOutputWatch::new(&config.interface, mac)),
-        #[cfg(target_os = "macos")]
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
         interface: config.interface.clone(),
         #[cfg(target_os = "macos")]
         controller_config,
@@ -314,6 +315,10 @@ pub(crate) fn start(
         call_bound: None,
         calls_at: None,
         calls_heard: false,
+        #[cfg(target_os = "linux")]
+        call_muted: false,
+        #[cfg(target_os = "linux")]
+        call_silent: None,
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         lining: Lining::new(call_hold),
         inputs,
@@ -392,7 +397,9 @@ struct Runtime {
     /// That entity's video output, which plaa sends a camera on.
     #[cfg(target_os = "linux")]
     video_output: Option<VideoOutputWatch>,
-    #[cfg(target_os = "macos")]
+    /// The interface, for the daemon's settings on Linux and Apple's
+    /// framework on a Mac.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
     interface: String,
     /// The controller's, to start it again once the framework opens.
     #[cfg(target_os = "macos")]
@@ -439,6 +446,12 @@ struct Runtime {
     /// came since.
     calls_at: Option<Duration>,
     calls_heard: bool,
+    /// Whether the person muted the call here, and whether the daemon's
+    /// Call output was last made silent: it is silent but in a call.
+    #[cfg(target_os = "linux")]
+    call_muted: bool,
+    #[cfg(target_os = "linux")]
+    call_silent: Option<bool>,
     /// How the call's sound and pictures line up at this end.
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     lining: Lining,
@@ -470,6 +483,15 @@ impl Runtime {
                 Err(RecvTimeoutError::Timeout) => {}
             }
             self.turn();
+        }
+        // A call under way ends as plaa stops, the other side told, and
+        // the Call output falls silent before plaa goes.
+        if self.calls.on() {
+            self.calls.leave(self.since());
+            #[cfg(target_os = "linux")]
+            if self.call_silent != Some(true) {
+                crate::daemon::mute_call_now(&self.interface, true);
+            }
         }
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         self.watcher.close(self.since());
@@ -624,6 +646,11 @@ impl Runtime {
             }
             #[cfg(target_os = "macos")]
             Input::MuteCall(muted) => self.call_sound.set_muted(muted),
+            #[cfg(target_os = "linux")]
+            Input::MuteCall(muted) => {
+                self.call_muted = muted;
+                self.calls_heard = true;
+            }
             #[cfg(any(target_os = "linux", target_os = "macos"))]
             Input::Reservation(input) => {
                 let since = self.since();
@@ -879,6 +906,8 @@ impl Runtime {
             self.calls.set_own(own);
             self.calls.turn(since, &candidates);
             self.follow_call(now);
+            #[cfg(target_os = "linux")]
+            self.follow_call_silence();
             changed |= (self.calls.callable(), self.calls.call()) != self.calls_shown;
         }
         self.flush();
@@ -1012,6 +1041,24 @@ impl Runtime {
             video,
             audio,
         })
+    }
+
+    /// Keeps this computer's Call output silent but in a call that is
+    /// under way here and not muted. avb-endpointd sends the microphone to
+    /// whoever binds the output, and any controller can bind it, so
+    /// between calls, and once a call ends here though the other side may
+    /// still listen, it sends silence.
+    #[cfg(target_os = "linux")]
+    fn follow_call_silence(&mut self) {
+        let in_call = self
+            .calls
+            .call()
+            .is_some_and(|call| call.phase == Phase::InCall);
+        let silent = !in_call || self.call_muted;
+        if self.call_silent != Some(silent) {
+            self.call_silent = Some(silent);
+            crate::daemon::mute_call(&self.interface, silent);
+        }
     }
 
     /// Binds this computer's video and Call inputs to the other side's

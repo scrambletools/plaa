@@ -162,7 +162,16 @@ pub fn configure(
                     let call = call
                         .as_ref()
                         .map(|(name, wake)| (name.as_str(), wake.as_str()));
+                    let had_output = entity
+                        .streams
+                        .iter()
+                        .any(|stream| stream.call && stream.direction == Direction::Out);
                     entity.set_call(call);
+                    // A new Call output starts silent: the microphone goes
+                    // out only in a call, which unmutes it.
+                    if call.is_some() && !had_output {
+                        entity.set_call_muted(true);
+                    }
                 }
             });
             if let Err(error) = edited {
@@ -189,24 +198,65 @@ pub fn has_video_output(interface: &str) -> bool {
         .unwrap_or(false)
 }
 
+/// Whether each interface's Call output was last asked to be muted, and
+/// the turn its writes take one at a time.
+static CALL_MUTES: Mutex<Vec<(String, bool)>> = Mutex::new(Vec::new());
+static CALL_MUTING: Mutex<()> = Mutex::new(());
+
 /// Mutes this computer's Call sound output in avb-endpointd on
 /// `interface`, or lets it be heard again: muted, it sends silence and
 /// stays bound. On a thread of its own, as the settings file waits for
-/// its lock.
+/// its lock. Each thread writes what was asked last, one at a time, so
+/// a mute asked just after an unmute is never undone by it.
 pub fn mute_call(interface: &str, muted: bool) {
+    {
+        let mut mutes = CALL_MUTES.lock().unwrap_or_else(PoisonError::into_inner);
+        match mutes.iter_mut().find(|(asked, _)| asked == interface) {
+            Some((_, last)) => *last = muted,
+            None => mutes.push((interface.to_owned(), muted)),
+        }
+    }
     let interface = interface.to_owned();
     let _ = std::thread::Builder::new()
         .name("plaa-call-mute".into())
         .spawn(move || {
-            let edited = config::edit(&interface, |file| {
-                if let Some(entity) = file.default_entity_mut() {
-                    entity.set_call_muted(muted);
-                }
-            });
-            if let Err(error) = edited {
-                eprintln!("plaa: could not mute the call on {interface}: {error}");
+            let _turn = CALL_MUTING.lock().unwrap_or_else(PoisonError::into_inner);
+            let last = CALL_MUTES
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .iter()
+                .find(|(asked, _)| *asked == interface)
+                .map(|(_, last)| *last);
+            if let Some(muted) = last {
+                write_call_muted(&interface, muted);
             }
         });
+}
+
+/// Mutes or unmutes the Call output on `interface` before it returns, in
+/// turn with [`mute_call`]'s writes: for plaa's last word as it stops.
+pub fn mute_call_now(interface: &str, muted: bool) {
+    let _turn = CALL_MUTING.lock().unwrap_or_else(PoisonError::into_inner);
+    if let Some((_, last)) = CALL_MUTES
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .iter_mut()
+        .find(|(asked, _)| asked == interface)
+    {
+        *last = muted;
+    }
+    write_call_muted(interface, muted);
+}
+
+fn write_call_muted(interface: &str, muted: bool) {
+    let edited = config::edit(interface, |file| {
+        if let Some(entity) = file.default_entity_mut() {
+            entity.set_call_muted(muted);
+        }
+    });
+    if let Err(error) = edited {
+        eprintln!("plaa: could not mute the call on {interface}: {error}");
+    }
 }
 
 /// The streams of this computer's entity avb-endpointd keeps from their

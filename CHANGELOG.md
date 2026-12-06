@@ -117,6 +117,16 @@
   sheet or assistant opens beside it, draws at its new size at once
   instead of showing its old picture stretched: scramble-ui 8882e28's
   winit reports the size the window takes, as in triib and prev.
+- On Linux, with video calls on, the microphone goes out only in a call:
+  avb-endpointd's Call output sends silence between calls, and from the
+  moment a call ends here, even where the other side still listens.
+  Before, it sent the microphone to anything a controller bound to it.
+  plaa ends a call as it quits, and leaves the output silent.
+- A call one side gave up without the other hearing, its network down
+  for a moment, ends on the other side too once it hears again, rather
+  than going on with no one there.
+- A call message plaa does not know is answered NOT_IMPLEMENTED rather
+  than BAD_ARGUMENTS, as for any vendor unique message not known.
 
 ## [0.6.1] - 2026-11-21
 

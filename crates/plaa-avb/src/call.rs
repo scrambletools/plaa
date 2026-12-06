@@ -287,12 +287,10 @@ pub(crate) mod wire {
         }
     }
 
-    /// Reads a payload, a command's or a response's: none where it is
-    /// short, of version 0, of a message not known, or its fields do not
-    /// read.
-    pub fn read(payload: &[u8], response: bool) -> Option<Payload> {
-        // Only the payload counts: the header is the caller's to read.
-        let pdu = VendorUniquePdu {
+    /// `payload` in a command, for atdecc to read: only the payload
+    /// counts, the header being the caller's to read.
+    fn pdu_of(payload: &[u8]) -> VendorUniquePdu<'_> {
+        VendorUniquePdu {
             header: AecpHeader {
                 message_type: AecpMessageType::VENDOR_UNIQUE_COMMAND,
                 status: 0,
@@ -302,8 +300,30 @@ pub(crate) mod wire {
             },
             protocol_id: PROTOCOL_ID,
             payload,
-        };
-        let message = CallMessage::from_pdu(&pdu).ok()?;
+        }
+    }
+
+    /// A payload's message number and call, where its common fields read,
+    /// whether or not the message is one known here.
+    pub fn common(payload: &[u8]) -> Option<(u16, u64)> {
+        let message = CallMessage::from_pdu(&pdu_of(payload)).ok()?;
+        Some((message.message.0, message.call_id))
+    }
+
+    /// A response with the common fields alone: to `message`, by its
+    /// number, for `call`, as for one not known here.
+    pub fn bare(message: u16, call: u64) -> Vec<u8> {
+        let reply = CallMessage::new(CallMessageType(message), call);
+        let mut out = [0; COMMON_LEN];
+        let length = reply.encode_payload(&mut out).unwrap_or(0);
+        out[..length].to_vec()
+    }
+
+    /// Reads a payload, a command's or a response's: none where it is
+    /// short, of version 0, of a message not known, or its fields do not
+    /// read.
+    pub fn read(payload: &[u8], response: bool) -> Option<Payload> {
+        let message = CallMessage::from_pdu(&pdu_of(payload)).ok()?;
         let kind = Kind::from_number(message.message.0)?;
         let (flags, name) = match (kind, response) {
             (Kind::Ring, false) => (0, Some(Ring::decode(message.data).ok()?.name.to_owned())),
@@ -723,7 +743,11 @@ impl Calls {
         payload: &[u8],
     ) {
         let read = wire::read(payload, false);
+        // A message whose common fields read but which does not: one not
+        // known here, or a Ring with a name that does not read.
+        let unknown = read.is_none().then(|| wire::common(payload)).flatten();
         let status = match &read {
+            None if unknown.is_some() => wire::NOT_IMPLEMENTED,
             None => wire::BAD_ARGUMENTS,
             // Only the computer's entity takes Probe and Ring.
             Some(read) if matches!(read.kind, Kind::Probe | Kind::Ring) => wire::NOT_IMPLEMENTED,
@@ -737,9 +761,11 @@ impl Calls {
             .and_then(|read| self.live(read.call))
             .filter(|current| current.call.outgoing)
             .and(self.own);
-        let answer = match &read {
-            Some(read) => wire::response(read.kind, read.call, None, media),
-            None => payload.to_vec(),
+        let answer = match (&read, unknown) {
+            (Some(read), _) => wire::response(read.kind, read.call, None, media),
+            (None, Some((message, call))) => wire::bare(message, call),
+            // Common fields that do not read go back as they came.
+            (None, None) => payload.to_vec(),
         };
         let frame = self.frame(
             AecpMessageType::VENDOR_UNIQUE_RESPONSE,
@@ -757,8 +783,10 @@ impl Calls {
         let id = read.call;
         let Some(current) = self.live(id) else {
             // A call over, or never known here, that the other side still
-            // rings or answers: it is told the call is off.
-            if matches!(read.kind, Kind::Ringing | Kind::Accept) {
+            // rings, answers or keeps: it is told the call is off. Alive
+            // answered alone would keep the other side's call going after
+            // this side gave it up unheard.
+            if matches!(read.kind, Kind::Ringing | Kind::Accept | Kind::Alive) {
                 self.command(now, from, Kind::Cancel, id, None);
             }
             return;
