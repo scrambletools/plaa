@@ -515,6 +515,9 @@ pub enum Control {
     AvbChoose((plaa_avb::EntityId, u16)),
     /// Watches a talker's video stream on the AVB network, by its output.
     AvbWatch((plaa_avb::EntityId, u16)),
+    /// Watches a talker's video in another format it offers, its output
+    /// set to that first.
+    AvbWatchIn((plaa_avb::EntityId, u16), plaa_avb::StreamFormat),
     /// Rings the plaa computer of this entity.
     Call(plaa_avb::EntityId),
     /// Opens or closes the assistant's panel.

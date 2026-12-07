@@ -13,8 +13,8 @@ use std::sync::Arc;
 use iced::widget::{container, text};
 use iced::{Center, Element, Fill, Length};
 use plaa_avb::{
-    Codec, EntityId, Found, ListenBlocked, Ptp, Snapshot, Stream, StreamFormat, StreamInfo,
-    StreamInfoFlags, TalkerState, WatchState,
+    Codec, EntityId, Found, ListenBlocked, Phase, Ptp, Snapshot, Stream, StreamFormat, StreamInfo,
+    StreamInfoFlags, TalkerState, VideoFormat, WatchState,
 };
 use scramble_ui::dropdown::{self, Entry};
 use scramble_ui::{Icon, Type, button, column, component, row, style};
@@ -239,7 +239,7 @@ fn row_for<'a>(
             .iter()
             .map(|format| {
                 Entry::item(
-                    format.to_string(),
+                    format_words(*format),
                     Control::AvbConnect(plaa, end, Some(*format)),
                 )
             })
@@ -342,9 +342,15 @@ fn listening(snapshot: &Snapshot, talker: End) -> usize {
 /// Listening to a talker that changes its format first, and what that
 /// cuts off.
 fn change_label(source: &Source, format: StreamFormat) -> String {
-    let talker = source.name.clone();
-    let format = format.to_string();
-    match source.others {
+    change_words(&source.name, format, source.others)
+}
+
+/// A talker that changes to `format` first, cutting off the `others`
+/// that take it.
+fn change_words(talker: &str, format: StreamFormat, others: usize) -> String {
+    let talker = talker.to_owned();
+    let format = format_words(format);
+    match others {
         0 => crate::fl!("connect-change", talker = talker, format = format),
         count => crate::fl!(
             "connect-change-cuts-off",
@@ -372,27 +378,30 @@ pub fn connect_entries(snapshot: &Snapshot) -> Vec<Entry<Control>> {
 
 /// The talkers of video on the network under plaa's grandmaster, each to
 /// watch, the ones watched checked, and how each that is not yet seen
-/// stands. This computer's own cameras, which never come back to it over
-/// its port, and those that send only in a call, are left out.
+/// stands; then, outside a call, the other formats each offers, to watch
+/// it in, saying which listeners the change cuts off. This computer's own
+/// cameras, which never come back to it over its port, and those that
+/// send only in a call, are left out.
 fn video_entries(snapshot: &Snapshot) -> Vec<Entry<Control>> {
+    // A call's pictures come from a talker whose format must stay.
+    let in_call = snapshot
+        .call
+        .as_ref()
+        .is_some_and(|call| call.phase == Phase::InCall);
     let mut entries = Vec::new();
     for entity in snapshot
         .entities
         .iter()
         .filter(|entity| !entity.own && !entity.apart && !entity.here && !entity.video_in_calls)
     {
-        let videos: Vec<(&Stream, Codec)> = entity
+        let videos: Vec<&Stream> = entity
             .outputs
             .iter()
-            .filter_map(|output| Some((output, plaa_avb::video_format(output.format)?.codec)))
+            .filter(|output| plaa_avb::video_format(output.format).is_some())
             .collect();
-        for &(output, codec) in &videos {
+        for &output in &videos {
             let end = (entity.id, output.index);
             let talker = name(entity, output, videos.len() > 1);
-            let codec = match codec {
-                Codec::H264 => "H.264",
-                Codec::Mjpeg => "MJPEG",
-            };
             let state = snapshot
                 .watching
                 .iter()
@@ -400,7 +409,11 @@ fn video_entries(snapshot: &Snapshot) -> Vec<Entry<Control>> {
                 .map(|(_, state)| state);
             entries.push(
                 Entry::item(
-                    crate::fl!("connect-watch", talker = talker.clone(), codec = codec),
+                    crate::fl!(
+                        "connect-watch",
+                        talker = talker.clone(),
+                        codec = format_words(output.format)
+                    ),
                     Control::AvbWatch(end),
                 )
                 .checked(state.is_some()),
@@ -408,9 +421,40 @@ fn video_entries(snapshot: &Snapshot) -> Vec<Entry<Control>> {
             if let Some(note) = state.and_then(|state| watch_note(state, &talker)) {
                 entries.push(Entry::note(note));
             }
+            if in_call {
+                continue;
+            }
+            let others = listening(snapshot, end);
+            for format in output.formats.iter().copied().filter(|format| {
+                *format != output.format && plaa_avb::video_format(*format).is_some()
+            }) {
+                let label = change_words(&talker, format, others);
+                entries.push(Entry::item(label, Control::AvbWatchIn(end, format)));
+            }
         }
     }
     entries
+}
+
+/// A stream format in words: video by its coding, and MJPEG's size too;
+/// any other as the format says itself.
+pub fn format_words(format: StreamFormat) -> String {
+    match plaa_avb::video_format(format) {
+        Some(video) => video_words(video),
+        None => format.to_string(),
+    }
+}
+
+/// Video by its coding, and MJPEG's size, which its format gives.
+fn video_words(video: VideoFormat) -> String {
+    let codec = match video.codec {
+        Codec::H264 => "H.264",
+        Codec::Mjpeg => "MJPEG",
+    };
+    match video.size {
+        Some((width, height)) => format!("{codec} {width}×{height}"),
+        None => codec.to_owned(),
+    }
 }
 
 /// How watching a talker's video stands, where it is not yet seen.
@@ -631,9 +675,9 @@ fn details<'a>(snapshot: &Snapshot, listener: &Listener<'_>) -> Element<'a, Cont
     content = content.extend(taking(snapshot, input));
     content = content.push(field(
         crate::fl!("network-format"),
-        input.format.to_string(),
+        format_words(input.format),
     ));
-    let shared: Vec<String> = listener.shared.iter().map(ToString::to_string).collect();
+    let shared: Vec<String> = listener.shared.iter().copied().map(format_words).collect();
     content = content.push(field(crate::fl!("network-formats"), shared.join("\n")));
     content = content.extend(received(input));
     content = content.push(field(
@@ -712,7 +756,7 @@ fn format_entries(
         if takes(input, format) {
             entries.push(
                 Entry::item(
-                    format.to_string(),
+                    format_words(format),
                     Control::AvbConnect(talker, ours, Some(format)),
                 )
                 .checked(format == output.format),
@@ -733,7 +777,7 @@ fn format_menu<'a>(
     menu: Option<Menu>,
 ) -> Element<'a, Control> {
     let entries = format_entries(output, input, talker, ours, others);
-    let picker = dropdown::menu(output.format.to_string(), entries)
+    let picker = dropdown::menu(format_words(output.format), entries)
         .width(Fill)
         .open(menu == Some(Menu::AvbFormats(ours)), move |open| {
             Control::Menu(Menu::AvbFormats(ours), open)
@@ -1168,7 +1212,7 @@ mod tests {
                 "-",
                 "[Video]",
                 "esp-cam: H.264 (H.264)",
-                "esp-cam: JPEG (MJPEG)",
+                "esp-cam: JPEG (MJPEG 1920×1080)",
             ]
         );
         snapshot.watching = vec![
@@ -1180,7 +1224,7 @@ mod tests {
             shown(&entries)[3..],
             [
                 "* esp-cam: H.264 (H.264)",
-                "* esp-cam: JPEG (MJPEG)",
+                "* esp-cam: JPEG (MJPEG 1920×1080)",
                 "(Waiting for esp-cam: JPEG to send…)",
             ]
         );
@@ -1190,6 +1234,59 @@ mod tests {
         assert!(matches!(message, Control::AvbWatch((id, 0)) if *id == camera));
         assert_eq!(video_talker_of(&video_id((camera, 1))), Some((camera, 1)));
         assert_eq!(talker_of(&video_id((camera, 1))), None);
+    }
+
+    /// A camera that offers other formats can be watched in each, its
+    /// output set to it first, but not in a call, whose pictures it
+    /// sends; a Mac's plaa, which sends only in calls, and this
+    /// computer's own cameras are not offered.
+    #[test]
+    fn connect_menu_offers_a_cameras_other_formats() {
+        let h264 = plaa_avb::video::cvf::h264_format();
+        let mjpeg = plaa_avb::video::cvf::mjpeg_format(1, 1280, 720);
+        let desk = EntityId(0xa010_a3ff_70a8_1140);
+        let camera = |id: EntityId, name: &str, here: bool, video_in_calls: bool| Found {
+            id,
+            name: name.into(),
+            own: false,
+            here,
+            video_in_calls,
+            apart: false,
+            outputs: vec![stream(4, "Video", h264, &[h264, mjpeg])],
+            inputs: Vec::new(),
+        };
+        let mut snapshot = Snapshot {
+            entities: vec![
+                camera(desk, "linux-desktop", false, false),
+                camera(EntityId(7), "Mac mini", false, true),
+                camera(EntityId(8), "lanears", true, false),
+            ],
+            ..Snapshot::default()
+        };
+        let entries = connect_entries(&snapshot);
+        assert_eq!(
+            shown(&entries)[3..],
+            ["linux-desktop (H.264)", "linux-desktop, in MJPEG 1280×720",]
+        );
+        let Some(Entry::Item { message, .. }) = entries.get(4) else {
+            panic!("no item");
+        };
+        assert!(matches!(
+            message,
+            Control::AvbWatchIn((id, 4), format) if *id == desk && *format == mjpeg
+        ));
+        snapshot.call = Some(plaa_avb::Call {
+            id: 1,
+            name: "Mac mini".into(),
+            outgoing: true,
+            phase: Phase::InCall,
+            peer: None,
+            quiet: false,
+        });
+        assert_eq!(
+            shown(&connect_entries(&snapshot))[3..],
+            ["linux-desktop (H.264)"]
+        );
     }
 
     /// A listener's stream info, as GET_STREAM_INFO would carry it.

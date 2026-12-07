@@ -2282,6 +2282,15 @@ impl Plaa {
                 }
                 return self.watch_video(id, talker);
             }
+            Control::AvbWatchIn(talker, format) => {
+                if let Some(player) = self.player_mut(id) {
+                    player.menu = None;
+                }
+                if let Some(network) = &self.avb {
+                    network.set_talker_format(talker, format);
+                }
+                return self.watch_video(id, talker);
+            }
             Control::Visualizer(visualizer) => {
                 self.settings.visualizer = visualizer;
                 for (window_id, window) in &mut self.windows {

@@ -319,6 +319,13 @@ impl Network {
         let _ = self.inputs.send(Input::Connect(talker, listener, format));
     }
 
+    /// Sets `talker`'s output to `format`, one it offers, where it sends
+    /// in another: those it sends to let go first, as a talker changes
+    /// format only while it streams to none.
+    pub fn set_talker_format(&self, talker: (EntityId, u16), format: StreamFormat) {
+        let _ = self.inputs.send(Input::TalkerFormat(talker, format));
+    }
+
     pub fn disconnect(&self, listener: (EntityId, u16)) {
         let _ = self.inputs.send(Input::Disconnect(listener));
     }

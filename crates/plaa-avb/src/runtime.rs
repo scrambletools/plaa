@@ -113,6 +113,9 @@ pub(crate) enum Input {
     /// Binds a listener's input to a talker's output, both in a format
     /// given, or the talker's.
     Connect(End, End, Option<StreamFormat>),
+    /// Sets a talker's output to a format it offers, as watching it in
+    /// that format asks: those it sends to let go first.
+    TalkerFormat(End, StreamFormat),
     Disconnect((EntityId, u16)),
     /// What the windows show: the talkers and listeners, and the inputs
     /// detailed.
@@ -545,6 +548,11 @@ impl Runtime {
             Input::Connect(talker, listener, format) => {
                 self.connect(now, talker, listener, format);
             }
+            Input::TalkerFormat(talker, format) => {
+                self.failure = None;
+                let steps = self.talker_steps(talker, Some(format));
+                self.next_step(now, steps);
+            }
             Input::Disconnect(listener) => {
                 self.failure = None;
                 self.unbinds
@@ -701,15 +709,32 @@ impl Runtime {
     /// stream only in their own format.
     fn connect(&mut self, now: Instant, talker: End, listener: End, format: Option<StreamFormat>) {
         self.failure = None;
-        let stream = |entity: EntityId, input: bool, index: u16| {
-            let model = self.controller.model(entity)?;
-            model
-                .streams(input)
-                .find(|stream| stream.index == index)
-                .map(|stream| (stream.current_format, stream.formats().collect::<Vec<_>>()))
-        };
+        let mut steps = self.talker_steps(talker, format);
+        let bound = self
+            .controller
+            .model(listener.0)
+            .and_then(|model| model.binding(listener.1)?.talker_stream());
+        if bound.is_some_and(|bound| bound != talker) {
+            steps.push_back(Step::Unbind(listener));
+        }
+        // The listener follows once the talker has answered, as it may
+        // send in another format than it was asked.
+        steps.push_back(Step::Follow(talker, listener));
+        steps.push_back(Step::Bind(talker, listener));
+        self.next_step(now, steps);
+    }
+
+    /// The steps that set `talker`'s output to `format`, where it sends
+    /// in another and offers it: none where it sends in it already, or
+    /// none is given.
+    fn talker_steps(&self, talker: End, format: Option<StreamFormat>) -> VecDeque<Step> {
         let mut steps = VecDeque::new();
-        let sent = stream(talker.0, false, talker.1);
+        let sent = self.controller.model(talker.0).and_then(|model| {
+            model
+                .streams(false)
+                .find(|stream| stream.index == talker.1)
+                .map(|stream| (stream.current_format, stream.formats().collect::<Vec<_>>()))
+        });
         let wanted = format.or(sent.as_ref().map(|(current, _)| *current));
         if let (Some(wanted), Some((current, formats))) = (wanted, &sent)
             && wanted != *current
@@ -742,18 +767,7 @@ impl Runtime {
                 wanted,
             ));
         }
-        let bound = self
-            .controller
-            .model(listener.0)
-            .and_then(|model| model.binding(listener.1)?.talker_stream());
-        if bound.is_some_and(|bound| bound != talker) {
-            steps.push_back(Step::Unbind(listener));
-        }
-        // The listener follows once the talker has answered, as it may
-        // send in another format than it was asked.
-        steps.push_back(Step::Follow(talker, listener));
-        steps.push_back(Step::Bind(talker, listener));
-        self.next_step(now, steps);
+        steps
     }
 
     /// The stream inputs bound to `talker`'s output, as the controller
