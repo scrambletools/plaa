@@ -109,6 +109,9 @@
 
 ### Fixed
 
+- A window showing live pictures alone, a call's or a stream's, could
+  have its clock wait for pictures as a file's does, and never go on,
+  where it asked for its first picture just as the stream began.
 - The PKGBUILD depends on hicolor-icon-theme, which owns the folders
   plaa's icons go in, as namcap asks.
 - Under Wayland window managers that float windows, such as labwc on
