@@ -282,6 +282,7 @@ settings-avb-video-output = Hantar kamera
 settings-avb-video-output-note = Komputer ini mendapat output video pada rangkaian. Selagi pengawal menyambungkannya kepada listener, plaa menghantar kamera yang dipilih di Umum melaluinya.
 settings-avb-calls = Panggilan video
 settings-avb-calls-note = Panggil komputer lain dalam rangkaian ini yang menghidupkan panggilan dalam plaa, dan terima panggilan mereka. plaa dibuka apabila panggilan berdering. Panggilan membawa kamera dan bunyi kedua-dua pihak. Tanpa fon kepala, pihak lain mungkin mendengar suaranya sendiri.
+settings-avb-calls-note-mac = Panggil komputer lain dalam rangkaian ini yang menghidupkan panggilan dalam plaa, dan terima panggilan mereka. Selagi panggilan dihidupkan, plaa bermula semasa log masuk dan kekal terbuka tanpa tetingkap, jadi ia berdering apabila panggilan masuk. Panggilan membawa kamera dan bunyi kedua-dua pihak. Tanpa fon kepala, pihak lain mungkin mendengar suaranya sendiri.
 # $stream is the stream's name, as "Call"; $error as for
 # call-microphone-error.
 settings-avb-audio-error-output = { $stream } menghantar senyap: { $error }

@@ -3,7 +3,9 @@
 //! dropped on plaa's icon, at launch as well as later. AppKit answers it
 //! through the app delegate, which is winit's and does not take it, so
 //! plaa installs its own handler as the app is about to finish launching,
-//! where Apple has apps install theirs, before the first event comes.
+//! where Apple has apps install theirs, before the first event comes. So
+//! too the "reopen" event, as plaa running is opened again from the Dock
+//! or Finder, which shows a window where none is open.
 #![allow(unsafe_code)]
 
 use std::path::PathBuf;
@@ -21,10 +23,13 @@ const fn code(text: &[u8; 4]) -> u32 {
 
 const CORE_EVENT_CLASS: u32 = code(b"aevt");
 const OPEN_DOCUMENTS: u32 = code(b"odoc");
+const REOPEN: u32 = code(b"rapp");
 const DIRECT_OBJECT: u32 = code(b"----");
 
 type Handler = Box<dyn Fn(Vec<PathBuf>) + Send>;
 static HANDLER: Mutex<Option<Handler>> = Mutex::new(None);
+type ReopenHandler = Box<dyn Fn() + Send>;
+static REOPEN_HANDLER: Mutex<Option<ReopenHandler>> = Mutex::new(None);
 
 define_class!(
     // SAFETY: NSObject has no subclassing requirements, and the class
@@ -51,6 +56,20 @@ define_class!(
                     forEventClass: CORE_EVENT_CLASS,
                     andEventID: OPEN_DOCUMENTS
                 ];
+                let _: () = msg_send![
+                    &*manager,
+                    setEventHandler: self,
+                    andSelector: sel!(reopen:withReply:),
+                    forEventClass: CORE_EVENT_CLASS,
+                    andEventID: REOPEN
+                ];
+            }
+        }
+
+        #[unsafe(method(reopen:withReply:))]
+        fn reopen(&self, _event: &AnyObject, _reply: &AnyObject) {
+            if let Some(handler) = &*REOPEN_HANDLER.lock().unwrap_or_else(PoisonError::into_inner) {
+                handler();
             }
         }
 
@@ -98,9 +117,16 @@ fn files(event: &AnyObject) -> Vec<PathBuf> {
 }
 
 /// Sends the files Finder and other apps ask plaa to open to `handler`,
-/// from the app's launch on: call it before the event loop starts.
-pub fn install(handler: impl Fn(Vec<PathBuf>) + Send + 'static) {
+/// and tells `reopen` as plaa running is opened again, from the app's
+/// launch on: call it before the event loop starts.
+pub fn install(
+    handler: impl Fn(Vec<PathBuf>) + Send + 'static,
+    reopen: impl Fn() + Send + 'static,
+) {
     *HANDLER.lock().unwrap_or_else(PoisonError::into_inner) = Some(Box::new(handler));
+    *REOPEN_HANDLER
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner) = Some(Box::new(reopen));
     let receiver: Retained<Receiver> = {
         let this = Receiver::alloc().set_ivars(());
         // SAFETY: NSObject's init on the receiver just allocated.

@@ -289,6 +289,7 @@ settings-avb-video-output = Eine Kamera senden
 settings-avb-video-output-note = Dieser Computer erhält einen Videoausgang im Netzwerk. Solange ein Controller ihn mit einem Listener verbindet, sendet plaa darüber die unter „Allgemein“ gewählte Kamera.
 settings-avb-calls = Videoanrufe
 settings-avb-calls-note = Ruf die anderen Computer in diesem Netzwerk an, auf denen Anrufe in plaa eingeschaltet sind, und nimm ihre Anrufe an. plaa öffnet sich, wenn ein Anruf klingelt. Anrufe übertragen Kamera und Ton beider Seiten. Ohne Kopfhörer hört sich die andere Seite womöglich selbst.
+settings-avb-calls-note-mac = Ruf die anderen Computer in diesem Netzwerk an, auf denen Anrufe in plaa eingeschaltet sind, und nimm ihre Anrufe an. Solange Anrufe eingeschaltet sind, startet plaa bei der Anmeldung und bleibt ohne Fenster geöffnet, damit es klingelt, wenn ein Anruf kommt. Anrufe übertragen Kamera und Ton beider Seiten. Ohne Kopfhörer hört sich die andere Seite womöglich selbst.
 # $stream is the stream's name, as "Call"; $error as for
 # call-microphone-error.
 settings-avb-audio-error-output = { $stream } sendet Stille: { $error }

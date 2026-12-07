@@ -65,13 +65,18 @@
   (`audio_error`, avb-endpointd 3682209). Where PipeWire runs without
   pipewire-alsa, which avb-endpointd's default devices need, both say to
   install it. The new strings are in every language.
-- Calls on a Mac, turned on with `avb-calls` in the settings file, as
-  Settings offers calls on Linux only yet: plaa runs an AVB entity of
-  its own beside macOS's, with a video and a Call sound output and
-  input, and places and answers calls like avb-endpointd's entity on
-  Linux. It codes the camera with VideoToolbox, takes the call's sound
-  from the default microphone and plays the other side's on the
-  default output, and Mute sends silence.
+- Calls on a Mac, turned on in Settings as on Linux: plaa runs an AVB
+  entity of its own beside macOS's, with a video and a Call sound
+  output and input, and places and answers calls like avb-endpointd's
+  entity on Linux. It codes the camera with VideoToolbox, takes the
+  call's sound from the default microphone and plays the other side's
+  on the default output, and Mute sends silence. While calls are on,
+  plaa starts in the background at login, from a launch agent it puts
+  in `~/Library/LaunchAgents` and takes away once they are off, which
+  macOS lists among the login items, and stays open with its windows
+  closed, so a call rings with no window of plaa's open; quitting
+  still ends it. Opened again from the Dock or Finder, plaa shows a
+  window. Settings' note on calls says so on a Mac, in every language.
 - Calls line their sound and pictures up at each end. Each picture is
   stamped when the camera took it, by the camera's own stamp, and each
   side delays its pictures by the part of its microphone's capture lag
@@ -125,6 +130,7 @@
   Mac's camera gives. A camera of another shape than the pictures plaa
   codes, H.264 or MJPEG, keeps its own between black bars: a 4:3 one
   has them at the sides.
+
 - On Linux, a call avb-endpointd silenced by itself, while nobody held
   plaa's name on the session bus or the bus did not say, is heard
   again once plaa is back with the call under way and holds the name,

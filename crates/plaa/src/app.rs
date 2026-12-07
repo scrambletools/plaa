@@ -380,8 +380,8 @@ fn window_icon() -> Option<window::Icon> {
 
 impl Plaa {
     /// plaa as it starts, with what it was asked to play. `woken` by the
-    /// bus to show a stream connected to this computer, it opens no
-    /// window of its own.
+    /// bus to show a stream connected to this computer, or started in the
+    /// background at login on a Mac, it opens no window of its own.
     pub fn boot(
         sources: Vec<Source>,
         omarchy_dir: Option<PathBuf>,
@@ -1183,7 +1183,7 @@ impl Plaa {
                     Some(Content::Call(_)) => self.call_window_closed(),
                     _ => {}
                 }
-                if self.windows.is_empty() && self.hidden.is_none() {
+                if self.windows.is_empty() && self.hidden.is_none() && !self.stays_unseen() {
                     return exit();
                 }
                 Task::none()
@@ -1457,8 +1457,13 @@ impl Plaa {
                 Some(id) => window::gain_focus(*id),
                 None => self.open_window(None),
             },
+            #[cfg(target_os = "macos")]
+            Message::External(External::Reopen) => match self.windows.keys().last() {
+                Some(id) => Task::batch([window::minimize(*id, false), window::gain_focus(*id)]),
+                None => self.handle(Message::External(External::OpenSources(Vec::new()))),
+            },
             Message::External(External::WokenIdle) => {
-                if self.windows.is_empty() && self.hidden.is_none() {
+                if self.windows.is_empty() && self.hidden.is_none() && !self.stays_unseen() {
                     return exit();
                 }
                 Task::none()
@@ -2102,6 +2107,13 @@ impl Plaa {
         player.activity.touch();
         player.refresh_overlay(delay);
         Task::none()
+    }
+
+    /// Whether plaa keeps running with no window open: on a Mac while
+    /// calls are on, so that a call rings, as nothing starts plaa there
+    /// for one. Quitting still ends it.
+    fn stays_unseen(&self) -> bool {
+        cfg!(target_os = "macos") && self.settings.avb_calls
     }
 
     /// Keeps where each file was left, and lets plaa go.

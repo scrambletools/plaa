@@ -281,6 +281,7 @@ settings-avb-video-output = カメラを送信
 settings-avb-video-output-note = このコンピュータはネットワーク上にビデオ出力を持ちます。コントローラーがそれをリスナーに接続している間、plaa は「一般」で選んだカメラをそこから送信します。
 settings-avb-calls = ビデオ通話
 settings-avb-calls-note = このネットワーク上で plaa の通話をオンにしているほかのコンピュータに発信し、その着信を受けられます。着信があると plaa が開きます。通話では双方のカメラと音声が届きます。ヘッドホンを使わないと、相手に自分の声が返って聞こえることがあります。
+settings-avb-calls-note-mac = このネットワーク上で plaa の通話をオンにしているほかのコンピュータに発信し、その着信を受けられます。通話がオンのあいだ、plaa はログイン時に起動し、ウインドウなしで開いたままになるので、着信があると鳴ります。通話では双方のカメラと音声が届きます。ヘッドホンを使わないと、相手に自分の声が返って聞こえることがあります。
 # $stream is the stream's name, as "Call"; $error as for
 # call-microphone-error.
 settings-avb-audio-error-output = { $stream } は無音を送っています：{ $error }

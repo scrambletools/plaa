@@ -288,6 +288,7 @@ settings-avb-video-output = Envia una càmera
 settings-avb-video-output-note = Aquest ordinador obté una sortida de vídeo a la xarxa. Mentre un controlador la connecta a un receptor, plaa hi envia la càmera triada a General.
 settings-avb-calls = Videotrucades
 settings-avb-calls-note = Truca als altres ordinadors d’aquesta xarxa que tenen les trucades activades a plaa, i respon les seves trucades. plaa s’obre quan sona una trucada. Les trucades porten la càmera i el so de cada banda. Sense auriculars, l’altra banda es pot sentir a si mateixa.
+settings-avb-calls-note-mac = Truca als altres ordinadors d’aquesta xarxa que tenen les trucades activades a plaa, i respon les seves trucades. Mentre les trucades estan activades, plaa s’inicia en iniciar la sessió i queda obert sense cap finestra, de manera que sona quan arriba una trucada. Les trucades porten la càmera i el so de cada banda. Sense auriculars, l’altra banda es pot sentir a si mateixa.
 # $stream is the stream's name, as "Call"; $error as for
 # call-microphone-error.
 settings-avb-audio-error-output = { $stream } envia silenci: { $error }

@@ -289,6 +289,7 @@ settings-avb-video-output = Een camera verzenden
 settings-avb-video-output-note = Deze computer krijgt een video-uitgang op het netwerk. Zolang een controller die met een ontvanger verbindt, verzendt plaa daarover de onder Algemeen gekozen camera.
 settings-avb-calls = Videogesprekken
 settings-avb-calls-note = Bel de andere computers in dit netwerk waarop gesprekken in plaa aanstaan, en neem hun gesprekken aan. plaa opent zodra er een gesprek binnenkomt. Gesprekken dragen de camera en het geluid van beide kanten. Zonder koptelefoon hoort de andere kant zichzelf misschien.
+settings-avb-calls-note-mac = Bel de andere computers in dit netwerk waarop gesprekken in plaa aanstaan, en neem hun gesprekken aan. Zolang gesprekken aanstaan, start plaa bij het inloggen en blijft het zonder venster open, zodat het overgaat als er een gesprek binnenkomt. Gesprekken dragen de camera en het geluid van beide kanten. Zonder koptelefoon hoort de andere kant zichzelf misschien.
 # $stream is the stream's name, as "Call"; $error as for
 # call-microphone-error.
 settings-avb-audio-error-output = { $stream } stuurt stilte: { $error }

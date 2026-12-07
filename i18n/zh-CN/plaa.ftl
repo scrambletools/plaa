@@ -280,6 +280,7 @@ settings-avb-video-output = 发送摄像头
 settings-avb-video-output-note = 这台电脑会在网络上获得一个视频输出。只要控制器把它连接到接收端，plaa 就会通过它发送“通用”中选择的摄像头。
 settings-avb-calls = 视频通话
 settings-avb-calls-note = 呼叫此网络中在 plaa 里开启了通话的其他电脑，并接听它们的来电。有来电时 plaa 会打开。通话会传送双方的摄像头画面和声音。不戴耳机时，对方可能会听到自己的声音。
+settings-avb-calls-note-mac = 呼叫此网络中在 plaa 里开启了通话的其他电脑，并接听它们的来电。开启通话期间，plaa 会在登录时启动，并在没有窗口的情况下保持打开，以便有来电时响铃。通话会传送双方的摄像头画面和声音。不戴耳机时，对方可能会听到自己的声音。
 # $stream is the stream's name, as "Call"; $error as for
 # call-microphone-error.
 settings-avb-audio-error-output = { $stream } 正在发送静音：{ $error }

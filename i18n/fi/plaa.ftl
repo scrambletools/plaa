@@ -289,6 +289,7 @@ settings-avb-video-output = Lähetä kamera
 settings-avb-video-output-note = Tämä tietokone saa verkkoon videolähdön. Kun ohjain yhdistää sen vastaanottimeen, plaa lähettää sen kautta Yleiset-kohdassa valitun kameran.
 settings-avb-calls = Videopuhelut
 settings-avb-calls-note = Soita tämän verkon muille tietokoneille, joissa puhelut ovat päällä plaassa, ja vastaa niiden puheluihin. plaa avautuu, kun puhelu hälyttää. Puhelut välittävät kummankin puolen kameran ja äänen. Ilman kuulokkeita toinen puoli voi kuulla itsensä.
+settings-avb-calls-note-mac = Soita tämän verkon muille tietokoneille, joissa puhelut ovat päällä plaassa, ja vastaa niiden puheluihin. Kun puhelut ovat päällä, plaa käynnistyy kirjautuessa ja pysyy auki ilman ikkunaa, joten se hälyttää, kun puhelu tulee. Puhelut välittävät kummankin puolen kameran ja äänen. Ilman kuulokkeita toinen puoli voi kuulla itsensä.
 # $stream is the stream's name, as "Call"; $error as for
 # call-microphone-error.
 settings-avb-audio-error-output = { $stream } lähettää hiljaisuutta: { $error }

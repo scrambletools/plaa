@@ -280,6 +280,7 @@ settings-avb-video-output = 傳送攝影機
 settings-avb-video-output-note = 這台電腦會在網路上取得一個視訊輸出。只要控制器將它連接到接收端，plaa 就會透過它傳送「一般」中選擇的攝影機。
 settings-avb-calls = 視訊通話
 settings-avb-calls-note = 撥打給此網路中在 plaa 開啟通話的其他電腦，並接聽它們的來電。有來電時 plaa 會開啟。通話會傳送雙方的攝影機畫面和聲音。不戴耳機時，對方可能會聽到自己的聲音。
+settings-avb-calls-note-mac = 撥打給此網路中在 plaa 開啟通話的其他電腦，並接聽它們的來電。開啟通話期間，plaa 會在登入時啟動，並在沒有視窗的情況下保持開啟，以便有來電時響鈴。通話會傳送雙方的攝影機畫面和聲音。不戴耳機時，對方可能會聽到自己的聲音。
 # $stream is the stream's name, as "Call"; $error as for
 # call-microphone-error.
 settings-avb-audio-error-output = { $stream } 正在傳送靜音：{ $error }

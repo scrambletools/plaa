@@ -282,6 +282,7 @@ settings-avb-video-output = Kamera küldése
 settings-avb-video-output-note = Ez a számítógép videokimenetet kap a hálózaton. Amíg egy vezérlő egy vevőhöz kapcsolja, a plaa ezen keresztül küldi az Általános részben kiválasztott kamerát.
 settings-avb-calls = Videohívások
 settings-avb-calls-note = Hívd a hálózat többi számítógépét, amelyeken a plaa-ban be vannak kapcsolva a hívások, és fogadd a hívásaikat. A plaa megnyílik, amikor hívás érkezik. A hívások mindkét oldal kameráját és hangját viszik. Fejhallgató nélkül a másik oldal hallhatja saját magát.
+settings-avb-calls-note-mac = Hívd a hálózat többi számítógépét, amelyeken a plaa-ban be vannak kapcsolva a hívások, és fogadd a hívásaikat. Amíg a hívások be vannak kapcsolva, a plaa bejelentkezéskor elindul, és ablak nélkül nyitva marad, így megszólal, amikor hívás érkezik. A hívások mindkét oldal kameráját és hangját viszik. Fejhallgató nélkül a másik oldal hallhatja saját magát.
 # $stream is the stream's name, as "Call"; $error as for
 # call-microphone-error.
 settings-avb-audio-error-output = { $stream } csendet küld: { $error }

@@ -281,6 +281,7 @@ settings-avb-video-output = 카메라 보내기
 settings-avb-video-output-note = 이 컴퓨터는 네트워크에 비디오 출력을 갖게 됩니다. 컨트롤러가 이를 리스너에 연결하는 동안 plaa는 '일반'에서 고른 카메라를 이 출력으로 보냅니다.
 settings-avb-calls = 영상 통화
 settings-avb-calls-note = 이 네트워크에서 plaa의 통화를 켠 다른 컴퓨터에 전화를 걸고, 그 컴퓨터의 전화를 받습니다. 전화가 오면 plaa가 열립니다. 통화는 양쪽의 카메라와 소리를 전합니다. 헤드폰 없이 쓰면 상대가 자기 목소리를 들을 수 있습니다.
+settings-avb-calls-note-mac = 이 네트워크에서 plaa의 통화를 켠 다른 컴퓨터에 전화를 걸고, 그 컴퓨터의 전화를 받습니다. 통화가 켜져 있는 동안 plaa는 로그인할 때 시작되어 창 없이 열려 있으므로, 전화가 오면 울립니다. 통화는 양쪽의 카메라와 소리를 전합니다. 헤드폰 없이 쓰면 상대가 자기 목소리를 들을 수 있습니다.
 # $stream is the stream's name, as "Call"; $error as for
 # call-microphone-error.
 settings-avb-audio-error-output = { $stream }에서 무음을 보내고 있습니다: { $error }

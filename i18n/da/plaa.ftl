@@ -288,6 +288,7 @@ settings-avb-video-output = Send et kamera
 settings-avb-video-output-note = Denne computer får en videoudgang på netværket. Mens en controller forbinder den til en modtager, sender plaa kameraet valgt under Generelt gennem den.
 settings-avb-calls = Videoopkald
 settings-avb-calls-note = Ring til de andre computere på dette netværk, der har opkald slået til i plaa, og tag imod deres opkald. plaa åbner, når et opkald ringer. Opkald bærer begge siders kamera og lyd. Uden hovedtelefoner kan den anden side høre sig selv.
+settings-avb-calls-note-mac = Ring til de andre computere på dette netværk, der har opkald slået til i plaa, og tag imod deres opkald. Mens opkald er slået til, starter plaa ved login og forbliver åben uden vindue, så det ringer, når et opkald kommer. Opkald bærer begge siders kamera og lyd. Uden hovedtelefoner kan den anden side høre sig selv.
 # $stream is the stream's name, as "Call"; $error as for
 # call-microphone-error.
 settings-avb-audio-error-output = { $stream } sender stilhed: { $error }

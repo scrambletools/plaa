@@ -291,6 +291,7 @@ settings-avb-video-output = Trimite o cameră
 settings-avb-video-output-note = Acest computer primește o ieșire video în rețea. Cât timp un controler o conectează la un receptor, plaa trimite prin ea camera aleasă în General.
 settings-avb-calls = Apeluri video
 settings-avb-calls-note = Apelează celelalte calculatoare din această rețea care au apelurile pornite în plaa și răspunde la apelurile lor. plaa se deschide când sună un apel. Apelurile transmit camera și sunetul fiecărei părți. Fără căști, cealaltă parte se poate auzi pe sine.
+settings-avb-calls-note-mac = Apelează celelalte calculatoare din această rețea care au apelurile pornite în plaa și răspunde la apelurile lor. Cât timp apelurile sunt pornite, plaa pornește la autentificare și rămâne deschis fără fereastră, ca să sune când vine un apel. Apelurile transmit camera și sunetul fiecărei părți. Fără căști, cealaltă parte se poate auzi pe sine.
 # $stream is the stream's name, as "Call"; $error as for
 # call-microphone-error.
 settings-avb-audio-error-output = { $stream } trimite liniște: { $error }

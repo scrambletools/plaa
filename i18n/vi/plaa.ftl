@@ -281,6 +281,7 @@ settings-avb-video-output = Gửi một camera
 settings-avb-video-output-note = Máy tính này có một đầu ra video trên mạng. Trong khi bộ điều khiển nối nó với một Listener, plaa gửi camera được chọn trong mục Chung qua đó.
 settings-avb-calls = Gọi video
 settings-avb-calls-note = Gọi các máy tính khác trong mạng này đã bật cuộc gọi trong plaa, và nhận cuộc gọi của chúng. plaa mở ra khi có cuộc gọi đổ chuông. Cuộc gọi truyền camera và âm thanh của mỗi bên. Không dùng tai nghe, bên kia có thể nghe thấy chính mình.
+settings-avb-calls-note-mac = Gọi các máy tính khác trong mạng này đã bật cuộc gọi trong plaa, và nhận cuộc gọi của chúng. Khi cuộc gọi đang bật, plaa khởi động lúc đăng nhập và vẫn mở mà không có cửa sổ, để đổ chuông khi có cuộc gọi đến. Cuộc gọi truyền camera và âm thanh của mỗi bên. Không dùng tai nghe, bên kia có thể nghe thấy chính mình.
 # $stream is the stream's name, as "Call"; $error as for
 # call-microphone-error.
 settings-avb-audio-error-output = { $stream } đang gửi khoảng lặng: { $error }

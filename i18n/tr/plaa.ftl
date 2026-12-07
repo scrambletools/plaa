@@ -282,6 +282,7 @@ settings-avb-video-output = Bir kamera gönder
 settings-avb-video-output-note = Bu bilgisayar ağda bir video çıkışı alır. Bir denetleyici onu bir dinleyiciye bağladığı sürece plaa Genel bölümünde seçilen kamerayı bu çıkıştan gönderir.
 settings-avb-calls = Görüntülü aramalar
 settings-avb-calls-note = Bu ağda plaa’da aramaları açık olan diğer bilgisayarları arayın ve onların aramalarını kabul edin. Bir arama geldiğinde plaa açılır. Aramalar iki tarafın kamerasını ve sesini taşır. Kulaklık olmadan karşı taraf kendi sesini duyabilir.
+settings-avb-calls-note-mac = Bu ağda plaa’da aramaları açık olan diğer bilgisayarları arayın ve onların aramalarını kabul edin. Aramalar açıkken plaa oturum açılırken başlar ve penceresiz açık kalır, böylece bir arama geldiğinde çalar. Aramalar iki tarafın kamerasını ve sesini taşır. Kulaklık olmadan karşı taraf kendi sesini duyabilir.
 # $stream is the stream's name, as "Call"; $error as for
 # call-microphone-error.
 settings-avb-audio-error-output = { $stream } sessizlik gönderiyor: { $error }

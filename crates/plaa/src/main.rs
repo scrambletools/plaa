@@ -18,6 +18,8 @@ mod instance;
 #[cfg(windows)]
 #[path = "instance_windows.rs"]
 mod instance;
+#[cfg(any(target_os = "macos", test))]
+mod login_macos;
 mod mcp;
 mod media;
 #[cfg(target_os = "macos")]
@@ -105,6 +107,9 @@ pub enum External {
     /// A launcher asked through the bus for plaa to show itself.
     #[cfg(target_os = "linux")]
     Activate,
+    /// plaa was opened again as it ran, from the Dock or Finder.
+    #[cfg(target_os = "macos")]
+    Reopen,
     /// The bus started plaa a while ago, to show a stream connected to
     /// this computer: it quits if none came.
     WokenIdle,
@@ -279,6 +284,12 @@ fn main() -> iced::Result {
     // Started by the session bus, from plaa's D-Bus service file: no
     // window of its own until it is asked for one or a stream comes.
     let mut woken = false;
+    // Started at login on a Mac while calls are on: no window of its own
+    // until it is asked for one or a call rings.
+    #[cfg(target_os = "macos")]
+    let mut background = false;
+    #[cfg(not(target_os = "macos"))]
+    let background = false;
     for argument in std::env::args_os().skip(1) {
         let text = argument.to_string_lossy().into_owned();
         // As a launcher passes for a field it left empty.
@@ -308,6 +319,11 @@ fn main() -> iced::Result {
                 }
                 "--gapplication-service" => {
                     woken = true;
+                    continue;
+                }
+                #[cfg(target_os = "macos")]
+                login_macos::BACKGROUND => {
+                    background = true;
                     continue;
                 }
                 "--" => {
@@ -369,11 +385,14 @@ fn main() -> iced::Result {
     {
         menu_macos::leave_out_system_full_screen();
         menu_macos::set_handler(|action| post(External::Menu(action)));
-        open_macos::install(|files| {
-            post(External::OpenSources(
-                files.into_iter().map(Source::File).collect(),
-            ));
-        });
+        open_macos::install(
+            |files| {
+                post(External::OpenSources(
+                    files.into_iter().map(Source::File).collect(),
+                ));
+            },
+            || post(External::Reopen),
+        );
     }
 
     let omarchy_dir = omarchy::current_theme_dir();
@@ -404,9 +423,13 @@ fn main() -> iced::Result {
             post(External::WokenIdle);
         });
     }
+    // Started at login with calls turned off since, plaa goes at once.
+    if background {
+        post(External::WokenIdle);
+    }
 
     iced::daemon(
-        move || app::Plaa::boot(sources.clone(), omarchy_dir.clone(), woken),
+        move || app::Plaa::boot(sources.clone(), omarchy_dir.clone(), woken || background),
         app::Plaa::update,
         app::Plaa::view,
     )

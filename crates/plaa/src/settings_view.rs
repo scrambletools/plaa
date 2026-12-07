@@ -828,9 +828,18 @@ impl Plaa {
                 self.settings.avb_video_output,
                 SettingsMessage::AvbVideoOutput,
             ));
+        }
+        // Calls on Linux and a Mac, where plaa runs a video entity of its
+        // own and starts at login to take them.
+        if cfg!(any(target_os = "linux", target_os = "macos")) {
+            let calls_note = if cfg!(target_os = "macos") {
+                crate::fl!("settings-avb-calls-note-mac")
+            } else {
+                crate::fl!("settings-avb-calls-note")
+            };
             content = content.push(switch_row(
                 crate::fl!("settings-avb-calls"),
-                crate::fl!("settings-avb-calls-note"),
+                calls_note,
                 self.settings.avb_calls,
                 SettingsMessage::AvbCalls,
             ));

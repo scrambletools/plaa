@@ -294,6 +294,7 @@ settings-avb-video-output = Wysyłaj kamerę
 settings-avb-video-output-note = Ten komputer otrzymuje wyjście wideo w sieci. Dopóki kontroler łączy je z odbiornikiem, plaa wysyła przez nie kamerę wybraną w sekcji Ogólne.
 settings-avb-calls = Rozmowy wideo
 settings-avb-calls-note = Dzwoń do innych komputerów w tej sieci, które mają włączone połączenia w plaa, i odbieraj ich połączenia. plaa otwiera się, gdy dzwoni połączenie. Rozmowy przenoszą kamerę i dźwięk obu stron. Bez słuchawek druga strona może słyszeć samą siebie.
+settings-avb-calls-note-mac = Dzwoń do innych komputerów w tej sieci, które mają włączone połączenia w plaa, i odbieraj ich połączenia. Dopóki połączenia są włączone, plaa uruchamia się przy logowaniu i pozostaje otwarte bez okna, aby dzwonić, gdy przychodzi połączenie. Rozmowy przenoszą kamerę i dźwięk obu stron. Bez słuchawek druga strona może słyszeć samą siebie.
 # $stream is the stream's name, as "Call"; $error as for
 # call-microphone-error.
 settings-avb-audio-error-output = { $stream } wysyła ciszę: { $error }

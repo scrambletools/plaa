@@ -104,7 +104,7 @@ beyond trimming and splitting.
 10. **Release** (done): packages for each system, with installer tests
     (`docs/RELEASING.md`), translations (38 languages), signing, and the
     website, plaa.run.
-11. **Video calls** (stages 1 and 2 built): finding and ringing
+11. **Video calls** (built): finding and ringing
     the other plaa computers on the AVB network; then sound and picture
     both ways between Linux computers; then the Mac
     ([Video calls](#video-calls)).
@@ -497,8 +497,7 @@ picks the other's computer from a list, the other's plaa rings, opening
 first if it was closed, and once the call is answered each side sends
 the other its camera and its microphone as AVB streams. It comes in
 three stages, each merged behind Settings' "Video calls", off by
-default. Stage 1, finding and ringing with no sound or picture yet, is
-built.
+default. All three are built.
 
 ### Decided (December 2026)
 
@@ -508,7 +507,7 @@ built.
 | Who | Two people, one to one, and only plaa computers: no other AVB devices, such as cameras |
 | Starting a call | A Call button in the toolbar, and in the start window, opens the list of the plaa computers found; choosing one rings it |
 | Ringing | A ring and the caller's name, with Accept and Decline; nothing is sent until the call is accepted |
-| plaa closed | plaa opens and rings: on Linux avb-endpointd wakes it through D-Bus; on a Mac plaa starts hidden at login while calls are on |
+| plaa closed | plaa opens and rings: on Linux avb-endpointd wakes it through D-Bus; on a Mac plaa starts in the background at login while calls are on, and stays open with its windows closed |
 | Picture | The camera's own MJPEG, or its own H.264 where it meets the Basic Video Profile (Constrained Baseline at level 4.0 or lower), untouched; else plaa codes H.264 itself, Constrained Baseline, and MJPEG at 720p where the camera's own does not go out at that size |
 | Window | The other side fills it; one's own camera shows small and mirrored in a corner it can be dragged to |
 | Buttons in a call | Hang up, Mute and Camera off |
@@ -597,11 +596,11 @@ controller's ID is whatever its frames say.
 | plaa's call sound | Binding the Call input to the other side's Call output, and Mute through the daemon's setting; the daemon carries the sound | plaa | 2 | Built |
 | plaa's call picture | The camera on the entity's video output as Send a camera does, or coded by plaa with low delay where its pictures cannot go out as they are: x264 or VideoToolbox, no B pictures, a key picture each second; the other's on the video input; Camera off | plaa | 2 | Built |
 | The call's view | The other side filling the window, one's own camera small, mirrored and dragged to a corner, Mute, Camera and Hang up | plaa | 2 | Built |
-| plaa's own entity on a Mac | Video out and in, as macOS's own entity carries sound only: ADP, AECP, ACMP, MAAP and the MSRP talker and listener, over BPF, with atdecc's entity and avb-mrp; it answers Probe and Ring itself | plaa | 3 | To build, after the trials |
-| A login item on a Mac | Starts plaa hidden at login while calls are on, so a ring finds it | plaa | 3 | To build |
-| gPTP time on a Mac | The presentation times of the Mac's pictures, from macOS's own gPTP if a program can read it | plaa | 3 | Trial |
-| Call sound on a Mac | Through macOS's own entity, on a second stream, if it can carry it | plaa | 3 | Trial |
-| VideoToolbox coding | A Mac's camera gives raw pictures, so a Mac always codes H.264, Constrained Baseline as the Basic Video Profile has it | plaa | 3 | To build |
+| plaa's own entity on a Mac | Video and Call sound out and in, beside macOS's own entity: ADP, AECP, ACMP, MAAP and the MSRP talker and listener, over BPF, with atdecc's entity and avb-mrp; it answers Probe and Ring itself | plaa | 3 | Built |
+| Starting at login on a Mac | A launch agent of the person's own, in `~/Library/LaunchAgents`, starts plaa in the background at login while calls are on, and plaa stays open with its windows closed, so a ring finds it; Settings turns calls on as on Linux | plaa | 3 | Built |
+| gPTP time on a Mac | The presentation times of the Mac's pictures and sound, from macOS's own gPTP through TimeSync | plaa | 3 | Built |
+| Call sound on a Mac | Through plaa's own entity, in SR class B, as macOS keeps class A frames from programs | plaa | 3 | Built |
+| VideoToolbox coding | A Mac's camera gives raw pictures, so a Mac codes H.264 itself, Constrained Baseline as the Basic Video Profile has it, and MJPEG at 720p through FFmpeg | plaa | 3 | Built |
 
 ### Stages
 
@@ -615,10 +614,10 @@ controller's ID is whatever its frames say.
    itself; the bench with real cameras next. plaa's controller takes
    only ATDECC's own frames, as the streams' reach its socket too
    wherever the daemon listens.
-3. **The Mac**, after two trials on the Mac mini: whether plaa's stream
-   reservations can run beside macOS's own on the same port, and
-   whether plaa can read macOS's gPTP time to stamp its pictures. If it
-   cannot, the Mac's pictures show as they arrive.
+3. **The Mac**: plaa's own entity beside macOS's, its reservations
+   kept through macOS's LeaveAll, its pictures and sound stamped with
+   macOS's gPTP time. Built, and tested in calls between the Mac mini
+   and the desktop.
 
 ### Limits
 

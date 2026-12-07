@@ -288,6 +288,7 @@ settings-avb-video-output = Enviar uma câmera
 settings-avb-video-output-note = Este computador recebe uma saída de vídeo na rede. Enquanto um controlador a conecta a um listener, o plaa envia por ela a câmera escolhida em Geral.
 settings-avb-calls = Chamadas de vídeo
 settings-avb-calls-note = Ligue para os outros computadores desta rede que têm as chamadas ativadas no plaa e atenda as chamadas deles. O plaa abre quando uma chamada toca. As chamadas levam a câmera e o som de cada lado. Sem fones de ouvido, o outro lado pode ouvir a si mesmo.
+settings-avb-calls-note-mac = Ligue para os outros computadores desta rede que têm as chamadas ativadas no plaa e atenda as chamadas deles. Enquanto as chamadas estão ativadas, o plaa abre ao iniciar a sessão e fica aberto sem janela, para tocar quando chega uma chamada. As chamadas levam a câmera e o som de cada lado. Sem fones de ouvido, o outro lado pode ouvir a si mesmo.
 # $stream is the stream's name, as "Call"; $error as for
 # call-microphone-error.
 settings-avb-audio-error-output = { $stream } envia silêncio: { $error }

@@ -294,6 +294,7 @@ settings-avb-video-output = Odesílat kameru
 settings-avb-video-output-note = Tento počítač získá v síti video výstup. Dokud ho ovladač připojuje k přijímači, plaa přes něj odesílá kameru vybranou v části Obecné.
 settings-avb-calls = Videohovory
 settings-avb-calls-note = Volejte ostatním počítačům v této síti, které mají v plaa zapnuté hovory, a přijímejte jejich hovory. plaa se otevře, když hovor vyzvání. Hovory přenášejí kameru a zvuk obou stran. Bez sluchátek může druhá strana slyšet sama sebe.
+settings-avb-calls-note-mac = Volejte ostatním počítačům v této síti, které mají v plaa zapnuté hovory, a přijímejte jejich hovory. Dokud jsou hovory zapnuté, plaa se spustí při přihlášení a zůstane otevřený bez okna, takže zazvoní, když přijde hovor. Hovory přenášejí kameru a zvuk obou stran. Bez sluchátek může druhá strana slyšet sama sebe.
 # $stream is the stream's name, as "Call"; $error as for
 # call-microphone-error.
 settings-avb-audio-error-output = { $stream } posílá ticho: { $error }

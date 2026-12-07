@@ -283,6 +283,7 @@ settings-avb-video-output = Tuma kamera
 settings-avb-video-output-note = Kompyuta hii inapata tokeo la video kwenye mtandao. Wakati kidhibiti kinaliunganisha na Listener, plaa hutuma kupitia hilo kamera iliyochaguliwa kwenye Jumla.
 settings-avb-calls = Simu za video
 settings-avb-calls-note = Piga simu kwa kompyuta nyingine kwenye mtandao huu ambazo zimewasha simu katika plaa, na upokee simu zao. plaa hufunguka simu inapoita. Simu hubeba kamera na sauti ya kila upande. Bila vipokea sauti, upande mwingine unaweza kujisikia wenyewe.
+settings-avb-calls-note-mac = Piga simu kwa kompyuta nyingine kwenye mtandao huu ambazo zimewasha simu katika plaa, na upokee simu zao. Simu zikiwa zimewashwa, plaa huanza unapoingia na hubaki wazi bila dirisha, ili ilie simu inapoingia. Simu hubeba kamera na sauti ya kila upande. Bila vipokea sauti, upande mwingine unaweza kujisikia wenyewe.
 # $stream is the stream's name, as "Call"; $error as for
 # call-microphone-error.
 settings-avb-audio-error-output = { $stream } inatuma ukimya: { $error }

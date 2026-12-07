@@ -34,6 +34,9 @@ impl Plaa {
         if cfg!(target_os = "windows") {
             return;
         }
+        // A Mac starts plaa at login while calls are on, so that one rings.
+        #[cfg(target_os = "macos")]
+        crate::login_macos::follow(self.settings.avb_calls);
         // On Linux, this computer's entity runs in avb-endpointd, which
         // sending starts and enables on the interface; it stays on when
         // sending goes off, as other apps may use it too.
