@@ -585,7 +585,7 @@ controller's ID is whatever its frames say.
 
 | Component | What it is for | Built by | Stage | State |
 |---|---|---|---|---|
-| The protocol ID's entry in the registry (`eui.toml`, `C0:09`, was `C0:CA`) | Holds the ID for calls | plaa | 1 | To register |
+| The protocol ID's entry in the registry (`eui.toml`, `C0:09`, was `C0:CA`; scrambletools/registry#4) | Holds the ID for calls | plaa | 1 | Registered |
 | `atdecc::call` | The messages' wire form, shared by the daemon and plaa | endpointd | 1 | Built |
 | atdecc's entity answering Probe and Ring | Answers within AECP's time and tells the daemon a call rings (`CallEvent`) | endpointd | 1 | Built |
 | avb-endpointd's `call` setting and `avb-call` wake | Says the computer takes calls, by which name, and wakes the app named, with the limits above; the status lists `call` | endpointd | 1 | Built |
