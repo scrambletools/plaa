@@ -337,6 +337,7 @@ call-interrupted = Verbindung unterbrochen…
 # often in English.
 call-microphone-error = Dein Mikrofon erreicht den Anruf nicht: { $error }
 call-speakers-error = Der Anruf erreicht deine Lautsprecher nicht: { $error }
+call-microphone-silent = Dein Mikrofon ist stumm. Prüfe, ob es eingeschaltet und aufgedreht ist.
 avb-pipewire-alsa = Installiere pipewire-alsa, damit AVB-Streams Mikrofon und Lautsprecher des Soundservers nutzen können.
 call-ended = Anruf beendet
 call-declined = Abgelehnt

@@ -337,6 +337,7 @@ call-interrupted = Verbinding onderbroken…
 # often in English.
 call-microphone-error = Je microfoon komt niet in het gesprek: { $error }
 call-speakers-error = Het gesprek komt niet uit je luidsprekers: { $error }
+call-microphone-silent = Je microfoon is stil. Controleer of hij aanstaat en het volume omhoog staat.
 avb-pipewire-alsa = Installeer pipewire-alsa, zodat AVB-streams de microfoon en luidsprekers van de geluidsserver kunnen gebruiken.
 call-ended = Gesprek beëindigd
 call-declined = Geweigerd

@@ -26,6 +26,8 @@ mod daemon;
 mod feed;
 #[cfg(target_os = "macos")]
 mod host;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+mod mic_check;
 // The entity is a Mac's; its tests run on Linux too, which has avb-mrp.
 #[cfg(any(target_os = "macos", all(test, target_os = "linux")))]
 mod own;
@@ -238,6 +240,9 @@ pub struct Snapshot {
     /// default devices, which avb-endpointd opens, don't reach it, as
     /// pipewire-alsa isn't installed.
     pub pipewire_alsa_missing: bool,
+    /// In a call, not muted, the microphone has sent only silence a
+    /// while, as one turned all the way down or muted by the system does.
+    pub call_mic_silent: bool,
 }
 
 /// plaa on one interface. Dropping it says goodbye to the network: the

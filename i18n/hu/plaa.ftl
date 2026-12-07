@@ -330,6 +330,7 @@ call-interrupted = Akadozik a kapcsolat…
 # often in English.
 call-microphone-error = A mikrofonod hangja nem jut el a hívásba: { $error }
 call-speakers-error = A hívás hangja nem jut el a hangszóróidhoz: { $error }
+call-microphone-silent = A mikrofonod néma. Ellenőrizd, hogy be van-e kapcsolva, és fel van-e hangosítva.
 avb-pipewire-alsa = Telepítsd a pipewire-alsa csomagot, hogy az AVB-adatfolyamok használhassák a hangkiszolgáló mikrofonját és hangszóróit.
 call-ended = A hívás véget ért
 call-declined = Elutasítva

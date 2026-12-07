@@ -337,6 +337,7 @@ call-interrupted = Yhteydessä on katkos…
 # often in English.
 call-microphone-error = Mikrofonisi ääni ei kulje puheluun: { $error }
 call-speakers-error = Puhelun ääni ei kulje kaiuttimiisi: { $error }
+call-microphone-silent = Mikrofonisi on hiljaa. Tarkista, että se on päällä ja äänenvoimakkuus ylhäällä.
 avb-pipewire-alsa = Asenna pipewire-alsa, jotta AVB-virrat voivat käyttää äänipalvelimen mikrofonia ja kaiuttimia.
 call-ended = Puhelu päättyi
 call-declined = Hylätty

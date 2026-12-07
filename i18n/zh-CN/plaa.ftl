@@ -328,6 +328,7 @@ call-interrupted = 连接不稳定…
 # often in English.
 call-microphone-error = 麦克风的声音没有传到通话中：{ $error }
 call-speakers-error = 通话的声音没有传到扬声器：{ $error }
+call-microphone-silent = 麦克风没有声音。请检查它是否已打开并调高了音量。
 avb-pipewire-alsa = 安装 pipewire-alsa，让 AVB 流可以使用声音服务器的麦克风和扬声器。
 call-ended = 通话已结束
 call-declined = 已拒绝

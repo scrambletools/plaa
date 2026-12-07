@@ -342,6 +342,7 @@ call-interrupted = Зв’язок переривається…
 # often in English.
 call-microphone-error = Звук мікрофона не доходить до дзвінка: { $error }
 call-speakers-error = Звук дзвінка не доходить до ваших динаміків: { $error }
+call-microphone-silent = Мікрофон мовчить. Перевірте, що його ввімкнено й гучність додано.
 avb-pipewire-alsa = Установіть pipewire-alsa, щоб потоки AVB могли використовувати мікрофон і динаміки звукового сервера.
 call-ended = Дзвінок завершено
 call-declined = Відхилено

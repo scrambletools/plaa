@@ -342,6 +342,7 @@ call-interrupted = Połączenie przerwane…
 # often in English.
 call-microphone-error = Dźwięk z mikrofonu nie dociera do połączenia: { $error }
 call-speakers-error = Dźwięk połączenia nie dociera do głośników: { $error }
+call-microphone-silent = Mikrofon jest wyciszony. Sprawdź, czy jest włączony i ma podgłośnioną głośność.
 avb-pipewire-alsa = Zainstaluj pipewire-alsa, aby strumienie AVB mogły używać mikrofonu i głośników serwera dźwięku.
 call-ended = Połączenie zakończone
 call-declined = Odrzucono

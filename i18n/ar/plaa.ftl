@@ -348,6 +348,7 @@ call-interrupted = الاتصال متقطع…
 # often in English.
 call-microphone-error = لا يصل صوت ميكروفونك إلى المكالمة: { $error }
 call-speakers-error = لا يصل صوت المكالمة إلى مكبرات الصوت لديك: { $error }
+call-microphone-silent = الميكروفون صامت. تحقق من أنه مشغّل وأن مستواه مرتفع.
 avb-pipewire-alsa = ثبّت pipewire-alsa لتتمكن تدفقات AVB من استخدام ميكروفون خادم الصوت ومكبرات الصوت فيه.
 call-ended = انتهت المكالمة
 call-declined = رُفضت

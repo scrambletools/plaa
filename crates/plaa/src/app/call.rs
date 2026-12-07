@@ -475,7 +475,8 @@ impl Plaa {
 /// What the call's window says of this computer's call sound that can't
 /// reach its devices, as `snapshot` has it: the microphone, whose silence
 /// the other side hears, and the speakers, which play nothing of the
-/// call; and to install pipewire-alsa, where that is why.
+/// call; and to install pipewire-alsa, where that is why. Then a
+/// microphone that sends only silence, though not muted here.
 fn sound_notices(snapshot: &plaa_avb::Snapshot) -> Vec<String> {
     let mut notices: Vec<String> = snapshot
         .audio_errors
@@ -492,6 +493,9 @@ fn sound_notices(snapshot: &plaa_avb::Snapshot) -> Vec<String> {
         .collect();
     if !notices.is_empty() && snapshot.pipewire_alsa_missing {
         notices.push(crate::fl!("avb-pipewire-alsa"));
+    }
+    if snapshot.call_mic_silent {
+        notices.push(crate::fl!("call-microphone-silent"));
     }
     notices
 }

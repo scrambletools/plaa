@@ -329,6 +329,7 @@ call-interrupted = การเชื่อมต่อสะดุด…
 # often in English.
 call-microphone-error = เสียงจากไมโครโฟนไปไม่ถึงสายสนทนา: { $error }
 call-speakers-error = เสียงสายสนทนาไปไม่ถึงลำโพง: { $error }
+call-microphone-silent = ไมโครโฟนของคุณเงียบ ตรวจสอบว่าเปิดอยู่และเร่งระดับเสียงไว้
 avb-pipewire-alsa = ติดตั้ง pipewire-alsa เพื่อให้สตรีม AVB ใช้ไมโครโฟนและลำโพงของเซิร์ฟเวอร์เสียงได้
 call-ended = สิ้นสุดการโทร
 call-declined = ถูกปฏิเสธ

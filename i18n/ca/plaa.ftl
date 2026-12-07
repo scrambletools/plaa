@@ -336,6 +336,7 @@ call-interrupted = La connexió s’ha interromput…
 # often in English.
 call-microphone-error = El teu micròfon no arriba a la trucada: { $error }
 call-speakers-error = La trucada no arriba als teus altaveus: { $error }
+call-microphone-silent = El micròfon no capta res. Comprova que estigui encès i amb el volum alt.
 avb-pipewire-alsa = Instal·la pipewire-alsa perquè els fluxos AVB puguin fer servir el micròfon i els altaveus del servidor de so.
 call-ended = Trucada acabada
 call-declined = Rebutjada

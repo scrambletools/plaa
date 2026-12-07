@@ -329,6 +329,7 @@ call-interrupted = 接続が途切れています…
 # often in English.
 call-microphone-error = マイクの音声が通話に届いていません：{ $error }
 call-speakers-error = 通話の音声がスピーカーに届いていません：{ $error }
+call-microphone-silent = マイクが無音です。オンになっていて音量が上がっているか確認してください。
 avb-pipewire-alsa = pipewire-alsa をインストールすると、AVB ストリームでサウンドサーバーのマイクとスピーカーを使えます。
 call-ended = 通話が終了しました
 call-declined = 拒否されました

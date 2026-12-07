@@ -329,6 +329,7 @@ call-interrupted = 연결이 불안정합니다…
 # often in English.
 call-microphone-error = 마이크 소리가 통화에 전달되지 않습니다: { $error }
 call-speakers-error = 통화 소리가 스피커에 전달되지 않습니다: { $error }
+call-microphone-silent = 마이크에서 소리가 들어오지 않습니다. 마이크가 켜져 있고 볼륨이 올라가 있는지 확인하세요.
 avb-pipewire-alsa = pipewire-alsa를 설치하면 AVB 스트림이 사운드 서버의 마이크와 스피커를 쓸 수 있습니다.
 call-ended = 통화가 끝났습니다
 call-declined = 거절됨

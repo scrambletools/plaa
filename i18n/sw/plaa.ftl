@@ -331,6 +331,7 @@ call-interrupted = Muunganisho umekatizwa…
 # often in English.
 call-microphone-error = Sauti ya maikrofoni yako haifiki kwenye simu: { $error }
 call-speakers-error = Sauti ya simu haifiki kwenye spika zako: { $error }
+call-microphone-silent = Maikrofoni yako iko kimya. Hakikisha imewashwa na sauti yake imeongezwa.
 avb-pipewire-alsa = Sakinisha pipewire-alsa ili mitiririko ya AVB iweze kutumia maikrofoni na spika za seva ya sauti.
 call-ended = Simu imekwisha
 call-declined = Imekataliwa

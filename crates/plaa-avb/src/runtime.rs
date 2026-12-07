@@ -322,6 +322,10 @@ pub(crate) fn start(
         call_muted: false,
         #[cfg(target_os = "linux")]
         call_silent: None,
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        mic_check: None,
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        mic_silent: false,
         #[cfg(target_os = "linux")]
         holds_wake_name: config.holds_wake_name,
         #[cfg(target_os = "linux")]
@@ -460,6 +464,13 @@ struct Runtime {
     call_muted: bool,
     #[cfg(target_os = "linux")]
     call_silent: Option<(bool, std::time::Instant)>,
+    /// The microphone listened to in a call, not muted, for whether it
+    /// sends only silence: none where it could not open, until the call
+    /// or the mute changes. And whether it was last found silent.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    mic_check: Option<Option<crate::mic_check::MicCheck>>,
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    mic_silent: bool,
     /// Whether plaa holds the name the daemon wakes it by, and the call
     /// it last had the daemon's silence undone in.
     #[cfg(target_os = "linux")]
@@ -918,6 +929,10 @@ impl Runtime {
         // The call's sound and pictures line up once its sound settles.
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         self.line_up_call(since);
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        {
+            changed |= self.follow_mic();
+        }
         while let Some(event) = self.controller.poll_event() {
             changed |= self.controller_event(now, event);
         }
@@ -1381,6 +1396,29 @@ impl Runtime {
         }
     }
 
+    /// Listens to the microphone in a call, not muted, for whether it
+    /// sends only silence, and lets it go otherwise. Whether that changed.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    fn follow_mic(&mut self) -> bool {
+        #[cfg(target_os = "linux")]
+        let muted = self.call_muted;
+        #[cfg(target_os = "macos")]
+        let muted = self.call_sound.muted();
+        if self.in_call() && !muted {
+            if self.mic_check.is_none() {
+                self.mic_check = Some(crate::mic_check::MicCheck::open());
+            }
+        } else {
+            self.mic_check = None;
+        }
+        let silent = self
+            .mic_check
+            .as_ref()
+            .and_then(Option::as_ref)
+            .is_some_and(crate::mic_check::MicCheck::silent);
+        std::mem::replace(&mut self.mic_silent, silent) != silent
+    }
+
     /// Whether a call is under way.
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     fn in_call(&self) -> bool {
@@ -1522,6 +1560,10 @@ impl Runtime {
             call: self.calls.call(),
             audio_errors: self.audio_errors(),
             pipewire_alsa_missing: self.pipewire_alsa_missing(),
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            call_mic_silent: self.mic_silent,
+            #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+            call_mic_silent: false,
         };
         self.calls_shown = (snapshot.callable.clone(), snapshot.call.clone());
         let mut shared = self.snapshot.lock().unwrap_or_else(PoisonError::into_inner);

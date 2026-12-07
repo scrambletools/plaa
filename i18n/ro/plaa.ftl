@@ -339,6 +339,7 @@ call-interrupted = Conexiune întreruptă…
 # often in English.
 call-microphone-error = Microfonul tău nu ajunge în apel: { $error }
 call-speakers-error = Apelul nu ajunge la difuzoarele tale: { $error }
+call-microphone-silent = Microfonul tău e silențios. Verifică dacă este pornit și dat mai tare.
 avb-pipewire-alsa = Instalează pipewire-alsa ca fluxurile AVB să poată folosi microfonul și difuzoarele serverului de sunet.
 call-ended = Apel încheiat
 call-declined = Respins

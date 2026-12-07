@@ -330,6 +330,7 @@ call-interrupted = Sambungan tergendala…
 # often in English.
 call-microphone-error = Suara mikrofon anda tidak sampai ke panggilan: { $error }
 call-speakers-error = Suara panggilan tidak sampai ke pembesar suara anda: { $error }
+call-microphone-silent = Mikrofon anda senyap. Pastikan ia dihidupkan dan kelantangannya dinaikkan.
 avb-pipewire-alsa = Pasang pipewire-alsa supaya strim AVB boleh menggunakan mikrofon dan pembesar suara pelayan bunyi.
 call-ended = Panggilan tamat
 call-declined = Ditolak

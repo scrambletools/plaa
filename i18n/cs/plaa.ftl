@@ -342,6 +342,7 @@ call-interrupted = Spojení vypadává…
 # often in English.
 call-microphone-error = Váš mikrofon se do hovoru nedostane: { $error }
 call-speakers-error = Hovor se do vašich reproduktorů nedostane: { $error }
+call-microphone-silent = Mikrofon je potichu. Zkontrolujte, že je zapnutý a zesílený.
 avb-pipewire-alsa = Nainstalujte pipewire-alsa, aby proudy AVB mohly používat mikrofon a reproduktory zvukového serveru.
 call-ended = Hovor skončil
 call-declined = Odmítnuto

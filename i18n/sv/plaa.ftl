@@ -336,6 +336,7 @@ call-interrupted = Anslutningen är instabil…
 # often in English.
 call-microphone-error = Din mikrofon når inte fram till samtalet: { $error }
 call-speakers-error = Samtalet når inte fram till dina högtalare: { $error }
+call-microphone-silent = Din mikrofon är tyst. Kontrollera att den är på och uppskruvad.
 avb-pipewire-alsa = Installera pipewire-alsa så att AVB-strömmar kan använda ljudserverns mikrofon och högtalare.
 call-ended = Samtalet avslutat
 call-declined = Avvisat

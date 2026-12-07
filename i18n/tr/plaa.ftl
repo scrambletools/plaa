@@ -330,6 +330,7 @@ call-interrupted = Bağlantı kesintili…
 # often in English.
 call-microphone-error = Mikrofonunuzun sesi aramaya ulaşmıyor: { $error }
 call-speakers-error = Aramanın sesi hoparlörlerinize ulaşmıyor: { $error }
+call-microphone-silent = Mikrofonunuz sessiz. Açık olduğunu ve sesinin açıldığını kontrol edin.
 avb-pipewire-alsa = AVB akışlarının ses sunucusunun mikrofonunu ve hoparlörlerini kullanabilmesi için pipewire-alsa’yı yükleyin.
 call-ended = Arama bitti
 call-declined = Reddedildi

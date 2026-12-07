@@ -165,6 +165,11 @@ impl CallSound {
         }
     }
 
+    /// Whether the Call output sends silence, as the person muted it.
+    pub(crate) fn muted(&self) -> bool {
+        self.muted
+    }
+
     /// Sends silence on the Call output while `muted`, as avb-endpointd's
     /// does, so the call's other side hears nothing from here.
     pub(crate) fn set_muted(&mut self, muted: bool) {

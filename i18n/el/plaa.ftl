@@ -336,6 +336,7 @@ call-interrupted = Η σύνδεση διακόπτεται…
 # often in English.
 call-microphone-error = Το μικρόφωνό σας δεν φτάνει στην κλήση: { $error }
 call-speakers-error = Η κλήση δεν φτάνει στα ηχεία σας: { $error }
+call-microphone-silent = Το μικρόφωνό σας είναι σιωπηλό. Ελέγξτε ότι είναι ενεργό και ότι η ένταση είναι ανεβασμένη.
 avb-pipewire-alsa = Εγκαταστήστε το pipewire-alsa, ώστε οι ροές AVB να μπορούν να χρησιμοποιούν το μικρόφωνο και τα ηχεία του διακομιστή ήχου.
 call-ended = Η κλήση τερματίστηκε
 call-declined = Απορρίφθηκε

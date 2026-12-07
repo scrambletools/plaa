@@ -38,3 +38,5 @@ ffmpeg-next = { version = "9", default-features = false, features = ["codec", "d
 objc2 = "0.6"
 objc2-core-audio = { version = "0.3", default-features = false, features = ["std", "AudioHardware", "objc2", "objc2-core-audio-types", "objc2-foundation"] }
 objc2-core-foundation = { version = "0.3", default-features = false, features = ["std", "CFString"] }
+# The microphone a call sends, listened to for whether it is silent.
+cpal = "0.18"

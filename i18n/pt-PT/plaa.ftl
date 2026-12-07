@@ -336,6 +336,7 @@ call-interrupted = Ligação instável…
 # often in English.
 call-microphone-error = O seu microfone não está a chegar à chamada: { $error }
 call-speakers-error = A chamada não está a chegar aos seus altifalantes: { $error }
+call-microphone-silent = O microfone está em silêncio. Verifique se está ligado e com o volume alto.
 avb-pipewire-alsa = Instale o pipewire-alsa para que os fluxos AVB possam usar o microfone e os altifalantes do servidor de som.
 call-ended = Chamada terminada
 call-declined = Recusada

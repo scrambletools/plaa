@@ -330,6 +330,7 @@ call-interrupted = اتصال ناپایدار است…
 # often in English.
 call-microphone-error = صدای میکروفون شما به تماس نمی‌رسد: { $error }
 call-speakers-error = صدای تماس به بلندگوهای شما نمی‌رسد: { $error }
+call-microphone-silent = میکروفون شما بی‌صداست. بررسی کنید که روشن باشد و صدایش زیاد باشد.
 avb-pipewire-alsa = pipewire-alsa را نصب کنید تا جریان‌های AVB بتوانند از میکروفون و بلندگوهای سرور صدا استفاده کنند.
 call-ended = تماس پایان یافت
 call-declined = رد شد

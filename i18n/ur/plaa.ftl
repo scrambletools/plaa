@@ -330,6 +330,7 @@ call-interrupted = رابطے میں خلل…
 # often in English.
 call-microphone-error = آپ کے مائیکروفون کی آواز کال تک نہیں پہنچ رہی: { $error }
 call-speakers-error = کال کی آواز آپ کے اسپیکرز تک نہیں پہنچ رہی: { $error }
+call-microphone-silent = آپ کا مائیکروفون خاموش ہے۔ دیکھیں کہ یہ آن ہو اور اس کی آواز بڑھی ہوئی ہو۔
 avb-pipewire-alsa = pipewire-alsa انسٹال کریں تاکہ AVB اسٹریمز ساؤنڈ سرور کے مائیکروفون اور اسپیکرز استعمال کر سکیں۔
 call-ended = کال ختم ہو گئی
 call-declined = مسترد کر دی گئی

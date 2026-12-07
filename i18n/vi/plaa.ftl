@@ -329,6 +329,7 @@ call-interrupted = Kết nối bị gián đoạn…
 # often in English.
 call-microphone-error = Âm thanh micro của bạn không đến được cuộc gọi: { $error }
 call-speakers-error = Âm thanh cuộc gọi không đến được loa của bạn: { $error }
+call-microphone-silent = Micrô của bạn đang im lặng. Hãy kiểm tra xem micrô đã bật và được tăng âm lượng chưa.
 avb-pipewire-alsa = Hãy cài pipewire-alsa để các luồng AVB có thể dùng micro và loa của máy chủ âm thanh.
 call-ended = Cuộc gọi đã kết thúc
 call-declined = Đã từ chối
