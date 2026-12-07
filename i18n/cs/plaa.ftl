@@ -337,6 +337,7 @@ call-decline = Odmítnout
 call-hang-up = Zavěsit
 call-camera = Kamera
 call-camera-off = Kamera vypnutá
+call-interrupted = Spojení vypadává…
 # $error is the sound device's own words, as avb-endpointd gives them,
 # often in English.
 call-microphone-error = Váš mikrofon se do hovoru nedostane: { $error }

@@ -69,7 +69,11 @@ fn in_call_view<'a>(
     (muted, camera_off): (bool, bool),
     size: Size,
 ) -> Element<'a, CallAction> {
+    let quiet = call.is_some_and(|call| call.quiet);
     let other: Element<'a, CallAction> = match &media.remote {
+        // Unheard, the other side may be gone: said so, not its last
+        // picture or a camera gone off.
+        _ if quiet => status_view(call, false),
         Some(shown) => match shown.pictures() {
             Pictures::Coming => container(picture(shown, false))
                 .width(Fill)
@@ -211,15 +215,17 @@ fn picture(shown: &Shown, mirrored: bool) -> Element<'_, CallAction> {
 }
 
 /// The call as it rings, as it waits for the other side's camera or
-/// that camera is off, `camera_off`, or as it ended: the name, how it
-/// stands, and what can be done.
+/// that camera is off, `camera_off`, as the other side goes unheard, or
+/// as it ended: the name, how it stands, and what can be done.
 fn status_view<'a>(call: Option<&Call>, camera_off: bool) -> Element<'a, CallAction> {
     let name = call.map(|call| call.name.clone()).unwrap_or_default();
     let phase = call.map(|call| call.phase);
+    let quiet = call.is_some_and(|call| call.quiet);
     let status = match phase {
         Some(Phase::Calling) => crate::fl!("call-calling"),
         Some(Phase::Ringing) => crate::fl!("call-ringing"),
         Some(Phase::Incoming) => crate::fl!("call-incoming"),
+        Some(Phase::InCall) if quiet => crate::fl!("call-interrupted"),
         Some(Phase::InCall) if camera_off => crate::fl!("call-camera-off"),
         Some(Phase::InCall) => crate::fl!("call-in-call"),
         Some(Phase::Ended(why)) => ended(why),

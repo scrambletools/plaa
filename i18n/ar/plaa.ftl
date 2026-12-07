@@ -343,6 +343,7 @@ call-decline = رفض
 call-hang-up = إنهاء المكالمة
 call-camera = الكاميرا
 call-camera-off = الكاميرا متوقفة
+call-interrupted = الاتصال متقطع…
 # $error is the sound device's own words, as avb-endpointd gives them,
 # often in English.
 call-microphone-error = لا يصل صوت ميكروفونك إلى المكالمة: { $error }

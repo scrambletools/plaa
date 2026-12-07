@@ -423,6 +423,26 @@ fn a_call_whose_other_side_goes_quiet_is_lost() {
 }
 
 #[test]
+fn a_call_unheard_a_while_says_so_until_heard_again() {
+    let quiet = |net: &Net, index: usize| net.calls(index).call().is_some_and(|call| call.quiet);
+    let mut net = Net::new(&[Some("desk"), Some("pi")]);
+    net.ring(0, 1);
+    let now = net.now;
+    net.calls_mut(1).answer(now, true);
+    net.deliver();
+    net.wait(QUIET_AFTER + Duration::from_secs(1));
+    assert!(!quiet(&net, 0) && !quiet(&net, 1));
+    net.cut = Some(1);
+    net.wait(QUIET_AFTER + Duration::from_secs(1));
+    assert_eq!(net.phase(0), Some(Phase::InCall));
+    assert!(quiet(&net, 0) && quiet(&net, 1));
+    net.cut = None;
+    net.wait(ALIVE_EVERY + Duration::from_secs(1));
+    assert_eq!(net.phase(0), Some(Phase::InCall));
+    assert!(!quiet(&net, 0) && !quiet(&net, 1));
+}
+
+#[test]
 fn a_call_given_up_unheard_ends_on_the_other_side_once_it_hears() {
     let mut net = Net::new(&[Some("desk"), Some("pi")]);
     net.ring(0, 1);

@@ -323,6 +323,7 @@ call-decline = 拒绝
 call-hang-up = 挂断
 call-camera = 摄像头
 call-camera-off = 摄像头已关闭
+call-interrupted = 连接不稳定…
 # $error is the sound device's own words, as avb-endpointd gives them,
 # often in English.
 call-microphone-error = 麦克风的声音没有传到通话中：{ $error }

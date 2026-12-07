@@ -50,6 +50,10 @@ const RING_FOR: Duration = Duration::from_secs(30);
 const ALIVE_EVERY: Duration = Duration::from_secs(2);
 const LOST_AFTER: Duration = Duration::from_secs(10);
 
+/// How long the other side goes unheard in a call before the app says
+/// the connection is interrupted: two of its Alives missed.
+const QUIET_AFTER: Duration = Duration::from_secs(5);
+
 /// The most bytes of a name, in UTF-8.
 pub const NAME_MOST: usize = 64;
 
@@ -125,6 +129,9 @@ pub struct Call {
     /// The other side's streams, once it said them: the caller's in its
     /// answer to Ringing, the callee's as it accepts.
     pub peer: Option<Media>,
+    /// In the call, the other side has gone unheard a while, as when the
+    /// connection is interrupted; unheard for longer, the call is lost.
+    pub quiet: bool,
 }
 
 /// A call message, after its `u` bit and message number.
@@ -575,6 +582,7 @@ impl Calls {
                 outgoing: true,
                 phase: Phase::Calling,
                 peer: None,
+                quiet: false,
             },
             peer: None,
             since: now,
@@ -616,6 +624,7 @@ impl Calls {
                 outgoing: false,
                 phase: Phase::Incoming,
                 peer: None,
+                quiet: false,
             },
             peer: Some((caller, mac)),
             since: now,
@@ -795,6 +804,7 @@ impl Calls {
         let outgoing = current.call.outgoing;
         if let Some(current) = &mut self.current {
             current.heard = now;
+            current.call.quiet = false;
         }
         match (read.kind, phase) {
             (Kind::Ringing, Phase::Calling) if outgoing => {
@@ -852,6 +862,7 @@ impl Calls {
             && let Some(current) = &mut self.current
         {
             current.heard = now;
+            current.call.quiet = false;
         }
         // The caller's answer to Ringing says its streams.
         if sent.kind == Kind::Ringing
@@ -977,6 +988,10 @@ impl Calls {
             return;
         };
         let id = current.call.id;
+        let quiet = current.call.phase == Phase::InCall && now >= current.heard + QUIET_AFTER;
+        if let Some(current) = &mut self.current {
+            current.call.quiet = quiet;
+        }
         match current.call.phase {
             Phase::Calling if now >= current.since + WAKE_WAIT => {
                 self.end(now, Ended::Unreachable);

@@ -326,6 +326,7 @@ call-decline = Kataa
 call-hang-up = Kata simu
 call-camera = Kamera
 call-camera-off = Kamera imezimwa
+call-interrupted = Muunganisho umekatizwa…
 # $error is the sound device's own words, as avb-endpointd gives them,
 # often in English.
 call-microphone-error = Sauti ya maikrofoni yako haifiki kwenye simu: { $error }

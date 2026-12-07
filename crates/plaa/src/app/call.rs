@@ -11,7 +11,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use iced::{Point, Size, Task, window};
-use plaa_avb::{EntityId, Phase, Rung};
+use plaa_avb::{Ended, EntityId, Phase, Rung};
 use plaa_media::{LiveItem, LiveVideo, Options, Player, Source};
 
 use super::{Content, Message, Plaa};
@@ -415,11 +415,15 @@ impl Plaa {
             }
             Some(_) if ended && self.call_ended != Some(call.id) => {
                 self.call_ended = Some(call.id);
-                let id = call.id;
-                std::thread::spawn(move || {
-                    std::thread::sleep(ENDED_SHOWN);
-                    crate::post(External::CallEndedShown(id));
-                });
+                // A lost call stays saying so until closed, as it may
+                // have gone while nobody looked.
+                if call.phase != Phase::Ended(Ended::Lost) {
+                    let id = call.id;
+                    std::thread::spawn(move || {
+                        std::thread::sleep(ENDED_SHOWN);
+                        crate::post(External::CallEndedShown(id));
+                    });
+                }
                 self.follow_call_media();
                 Task::none()
             }

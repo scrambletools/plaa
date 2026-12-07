@@ -332,6 +332,7 @@ call-decline = நிராகரிக்கவும்
 call-hang-up = துண்டிக்கவும்
 call-camera = கேமரா
 call-camera-off = கேமரா அணைக்கப்பட்டுள்ளது
+call-interrupted = இணைப்பில் தடங்கல்…
 # $error is the sound device's own words, as avb-endpointd gives them,
 # often in English.
 call-microphone-error = உங்கள் மைக்ரோஃபோன் ஒலி அழைப்பை அடையவில்லை: { $error }
