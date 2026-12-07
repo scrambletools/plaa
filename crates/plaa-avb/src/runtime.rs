@@ -319,6 +319,10 @@ pub(crate) fn start(
         call_muted: false,
         #[cfg(target_os = "linux")]
         call_silent: None,
+        #[cfg(target_os = "linux")]
+        holds_wake_name: config.holds_wake_name,
+        #[cfg(target_os = "linux")]
+        call_heard_again: None,
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         lining: Lining::new(call_hold),
         inputs,
@@ -447,11 +451,18 @@ struct Runtime {
     calls_at: Option<Duration>,
     calls_heard: bool,
     /// Whether the person muted the call here, and whether the daemon's
-    /// Call output was last made silent: it is silent but in a call.
+    /// Call output was last made silent, and when: it is silent but in a
+    /// call.
     #[cfg(target_os = "linux")]
     call_muted: bool,
     #[cfg(target_os = "linux")]
-    call_silent: Option<bool>,
+    call_silent: Option<(bool, std::time::Instant)>,
+    /// Whether plaa holds the name the daemon wakes it by, and the call
+    /// it last had the daemon's silence undone in.
+    #[cfg(target_os = "linux")]
+    holds_wake_name: bool,
+    #[cfg(target_os = "linux")]
+    call_heard_again: Option<u64>,
     /// How the call's sound and pictures line up at this end.
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     lining: Lining,
@@ -489,7 +500,7 @@ impl Runtime {
         if self.calls.on() {
             self.calls.leave(self.since());
             #[cfg(target_os = "linux")]
-            if self.call_silent != Some(true) {
+            if self.call_silent.is_none_or(|(silent, _)| !silent) {
                 crate::daemon::mute_call_now(&self.interface, true);
             }
         }
@@ -1047,7 +1058,9 @@ impl Runtime {
     /// under way here and not muted. avb-endpointd sends the microphone to
     /// whoever binds the output, and any controller can bind it, so
     /// between calls, and once a call ends here though the other side may
-    /// still listen, it sends silence.
+    /// still listen, it sends silence. The daemon also silences it by
+    /// itself while plaa is not on the bus to answer for it; plaa, back
+    /// with the call still under way and not muted, has it heard again.
     #[cfg(target_os = "linux")]
     fn follow_call_silence(&mut self) {
         let in_call = self
@@ -1055,8 +1068,26 @@ impl Runtime {
             .call()
             .is_some_and(|call| call.phase == Phase::InCall);
         let silent = !in_call || self.call_muted;
-        if self.call_silent != Some(silent) {
-            self.call_silent = Some(silent);
+        let call = self.calls.call().map(|call| call.id);
+        let again = match (self.call_silent, call) {
+            (Some((false, asked_at)), Some(call)) if !silent => {
+                let again = crate::daemon::unmute_again(
+                    asked_at,
+                    self.audio_errors.call_output_muted(),
+                    self.holds_wake_name,
+                    call,
+                    self.call_heard_again,
+                );
+                if again {
+                    self.call_heard_again = Some(call);
+                }
+                again
+            }
+            (Some((was, _)), _) => was != silent,
+            (None, _) => true,
+        };
+        if again {
+            self.call_silent = Some((silent, std::time::Instant::now()));
             crate::daemon::mute_call(&self.interface, silent);
         }
     }

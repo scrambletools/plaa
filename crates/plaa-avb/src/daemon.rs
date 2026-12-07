@@ -30,6 +30,10 @@ use crate::{
 /// How often it reads the daemon's status, and looks for its devices
 /// while they are not open.
 const LOOK: Duration = Duration::from_secs(1);
+/// How long the daemon may take to save a status that shows what plaa
+/// asked of it: it takes a setting at once, but saves its status at each
+/// of its looks, every 2 s or a little more.
+const STATUS_LAG: Duration = Duration::from_secs(3);
 
 /// Whether a package, or a dev install, put the daemon's unit in.
 fn installed() -> bool {
@@ -272,6 +276,9 @@ pub(crate) struct AudioErrors {
     /// presentation times take back, as the status says.
     call_playout: Option<Duration>,
     call_unstamped: Option<Duration>,
+    /// Whether the Call output sends silence, as the status said when it
+    /// was last read.
+    call_output_muted: Option<bool>,
 }
 
 impl AudioErrors {
@@ -283,6 +290,7 @@ impl AudioErrors {
             pipewire_alsa_missing: false,
             call_playout: None,
             call_unstamped: None,
+            call_output_muted: None,
         }
     }
 
@@ -295,6 +303,7 @@ impl AudioErrors {
         let status = status::read(&self.interface);
         (self.call_playout, self.call_unstamped) =
             status.as_ref().map(call_timing).unwrap_or_default();
+        self.call_output_muted = status.as_ref().and_then(call_output_muted);
         let errors = status
             .map(|status| audio_errors(&status))
             .unwrap_or_default();
@@ -319,6 +328,12 @@ impl AudioErrors {
 
     pub(crate) fn call_unstamped(&self) -> Option<Duration> {
         self.call_unstamped
+    }
+
+    /// Whether the Call output sends silence, as the status said, and
+    /// when it was read.
+    pub(crate) fn call_output_muted(&self) -> Option<(bool, Instant)> {
+        Some((self.call_output_muted?, self.read_at?))
     }
 
     /// Has the daemon play the Call input at least `least` after its
@@ -362,6 +377,44 @@ fn call_timing(status: &DaemonStatus) -> (Option<Duration>, Option<Duration>) {
         .find_map(|stream| Some(stream.capture_lag_ns? - stream.capture_stamped_ns.unwrap_or(0)))
         .and_then(nanos);
     (playout, unstamped)
+}
+
+/// Whether this computer's Call output sends silence, as `status` says.
+fn call_output_muted(status: &DaemonStatus) -> Option<bool> {
+    status
+        .endpoints
+        .iter()
+        .filter(|entity| entity.default)
+        .flat_map(|entity| &entity.streams)
+        .find(|stream| stream.call && stream.direction == Direction::Out)
+        .map(|stream| stream.muted)
+}
+
+/// Whether to ask again for the Call output to be heard in call `call`:
+/// plaa last asked for it at `asked_at`, and `muted_now`, what the status
+/// said and when it was read, says the daemon still sends silence a
+/// [`STATUS_LAG`] after, too late to be a status saved before it took the
+/// ask. The daemon mutes the output by itself once nobody holds
+/// plaa's name on the bus, or the bus does not say, and does not undo
+/// that. plaa, back with the call still under way, does: while it holds
+/// the name (`holds_name`), and once a call, `heard_again` being the call
+/// it last did so in, so that a bus that still does not answer leaves the
+/// call silent rather than heard by turns.
+pub(crate) fn unmute_again(
+    asked_at: Instant,
+    muted_now: Option<(bool, Instant)>,
+    holds_name: bool,
+    call: u64,
+    heard_again: Option<u64>,
+) -> bool {
+    holds_name
+        && heard_again != Some(call)
+        && muted_now.is_some_and(|(muted, read_at)| {
+            muted
+                && read_at
+                    .checked_duration_since(asked_at)
+                    .is_some_and(|after| after >= STATUS_LAG)
+        })
 }
 
 /// Whether PipeWire runs in this session while ALSA's default devices,
@@ -767,6 +820,50 @@ mod tests {
         stream.call = call;
         stream.audio_error = error.map(Into::into);
         stream
+    }
+
+    #[test]
+    fn the_call_outputs_silence_is_read_from_this_computers_entity() {
+        let mut call = stream("Call", Direction::Out, true, None);
+        call.muted = true;
+        let mut own = EndpointStatus::default();
+        own.default = true;
+        own.streams = vec![
+            stream("Playback", Direction::Out, false, None),
+            stream("Call", Direction::In, true, None),
+            call,
+        ];
+        let mut other = EndpointStatus::default();
+        let mut others = stream("Call", Direction::Out, true, None);
+        others.muted = false;
+        other.streams = vec![others];
+        let mut status = DaemonStatus::default();
+        status.endpoints = vec![other, own];
+        assert_eq!(call_output_muted(&status), Some(true));
+        status.endpoints.pop();
+        assert_eq!(call_output_muted(&status), None);
+    }
+
+    #[test]
+    fn a_call_the_daemon_muted_by_itself_is_heard_again_once() {
+        let asked = Instant::now();
+        let later = |by: Duration| asked + by;
+        let again = |asked_at, muted_now| unmute_again(asked_at, muted_now, true, 7, None);
+        // Muted well after plaa asked for it to be heard: the daemon muted
+        // it, so plaa asks again.
+        assert!(again(asked, Some((true, later(STATUS_LAG)))));
+        // Read too soon after the ask for the daemon to have saved what it
+        // took: 2 s after, its status may be the one saved before.
+        assert!(!again(asked, Some((true, later(Duration::from_secs(2))))));
+        // Read before the ask.
+        assert!(!again(later(STATUS_LAG), Some((true, asked))));
+        assert!(!again(asked, Some((false, later(STATUS_LAG * 2)))));
+        assert!(!again(asked, None));
+        // Not while plaa does not hold its name, nor twice in a call.
+        let muted = Some((true, later(STATUS_LAG)));
+        assert!(!unmute_again(asked, muted, false, 7, None));
+        assert!(!unmute_again(asked, muted, true, 7, Some(7)));
+        assert!(unmute_again(asked, muted, true, 8, Some(7)));
     }
 
     #[test]

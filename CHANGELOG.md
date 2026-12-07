@@ -122,6 +122,11 @@
   Mac's camera gives. A camera of another shape than the pictures plaa
   codes, H.264 or MJPEG, keeps its own between black bars: a 4:3 one
   has them at the sides.
+- On Linux, a call avb-endpointd silenced by itself, while nobody held
+  plaa's name on the session bus or the bus did not say, is heard
+  again once plaa is back with the call under way and holds the name,
+  once a call, so that a bus that still does not answer leaves it
+  silent.
 
 ### Fixed
 

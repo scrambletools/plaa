@@ -56,6 +56,7 @@ impl Plaa {
             // A call sends the camera on the video output too.
             video_output: self.settings.avb_video_output || self.settings.avb_calls,
             call_name,
+            holds_wake_name: crate::holds_bus_name(),
         };
         match Network::start(config, || crate::post(External::Avb)) {
             Ok(network) => self.avb = Some(network),

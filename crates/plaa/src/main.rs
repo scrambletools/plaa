@@ -135,6 +135,19 @@ static EXTERNAL_SENDER: OnceLock<UnboundedSender<External>> = OnceLock::new();
 #[cfg(target_os = "linux")]
 static ACTIVATION: OnceLock<Option<activation::Service>> = OnceLock::new();
 
+/// Whether plaa holds its name on the session bus, by which avb-endpointd
+/// wakes it.
+pub(crate) fn holds_bus_name() -> bool {
+    #[cfg(target_os = "linux")]
+    {
+        ACTIVATION.get().is_some_and(Option::is_some)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        false
+    }
+}
+
 /// How long plaa, started by the bus to show a stream connected to this
 /// computer, waits for one before it quits: its controller finds its
 /// entity and the binding in a few seconds.

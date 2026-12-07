@@ -42,6 +42,7 @@ fn main() {
             video_input: false,
             video_output: false,
             call_name: None,
+            holds_wake_name: false,
         },
         || {},
     )

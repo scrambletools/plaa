@@ -75,6 +75,11 @@ pub struct Config {
     /// Take and make calls, as this name: other plaa computers list this
     /// one by it, and see it when it rings them.
     pub call_name: Option<String>,
+    /// On Linux, whether plaa holds the name on the session bus that
+    /// avb-endpointd wakes it by for calls. The daemon silences a call's
+    /// sound once nobody holds the name, or the bus does not say; plaa has
+    /// it heard again only while it holds the name.
+    pub holds_wake_name: bool,
 }
 
 /// The video output plaa asks avb-endpointd to give this computer's
