@@ -487,6 +487,10 @@ impl Drop for Network {
 #[cfg(target_os = "linux")]
 pub const HELPER: &str = "avb-netraw";
 
+/// The name avb-endpointd gives the Call sound streams of an entity that
+/// takes calls.
+pub const CALL_STREAM: &str = "Call";
+
 /// Has every raw socket come from the helper, started once: plaa itself
 /// holds no capability, so the desktop's portals keep answering it.
 #[cfg(target_os = "linux")]

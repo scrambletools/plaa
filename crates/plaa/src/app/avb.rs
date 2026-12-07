@@ -278,6 +278,20 @@ impl Plaa {
         Some(((own.id, input.index), input.bound))
     }
 
+    /// The entity this computer's Call input is bound to, where it is.
+    fn call_input_talker(&self) -> Option<plaa_avb::EntityId> {
+        let own = self
+            .avb_snapshot
+            .entities
+            .iter()
+            .find(|entity| entity.own)?;
+        let input = own
+            .inputs
+            .iter()
+            .find(|input| input.name == plaa_avb::CALL_STREAM)?;
+        input.bound.map(|(talker, _)| talker)
+    }
+
     /// This computer's stream input of video, as avb-endpointd's entity
     /// may have, and the talker a controller connected it to, where it
     /// has been read.
@@ -354,12 +368,25 @@ impl Plaa {
             return Task::none();
         };
         // A call shows the other side's camera in its own window, also
-        // once it is over, until its binding is undone.
-        if bound.is_some() && bound == self.call_peer_video() {
+        // once it is over, until its binding is undone. So it does one a
+        // call left bound as plaa stopped in it: the Call input, which
+        // only calls bind, takes the same side. Either is kept as the
+        // call's until the video input's own unbinding is seen, as the
+        // Call input may be let go first. A window that followed such a
+        // binding first lets it go.
+        if calls_own(
+            bound,
+            self.call_peer_video(),
+            self.call_video_bound,
+            self.call_input_talker(),
+        ) {
             self.call_video_bound = bound;
-            return Task::none();
-        }
-        if bound.is_some() && bound == self.call_video_bound {
+            if self.video_followed == bound {
+                self.video_followed = None;
+                if let Some(id) = bound.and_then(|talker| self.window_watching(talker)) {
+                    return self.let_go_of_video(id);
+                }
+            }
             return Task::none();
         }
         self.call_video_bound = None;
@@ -386,6 +413,17 @@ impl Plaa {
         }
         let into = self.lone_start();
         self.open_sources(vec![source], into)
+    }
+
+    /// Closes window `id`, whose video a call claims, with the start
+    /// window opening in its place where it was plaa's only one, so plaa
+    /// stays open.
+    fn let_go_of_video(&mut self, id: window::Id) -> Task<Message> {
+        let close = window::close(id);
+        if self.windows.len() == 1 {
+            return Task::batch([self.open_window(None), close]);
+        }
+        close
     }
 
     /// The talker whose stream window `id` plays.
@@ -516,11 +554,26 @@ fn takes_video(input: &plaa_avb::Stream) -> bool {
         .any(|format| plaa_avb::video_format(format).is_some())
 }
 
+/// Whether the talker this computer's video input is `bound` to is a
+/// call's: the other side's in the call under way, `in_call`; one a call
+/// took, `kept` until its binding is undone; or that of the side the Call
+/// input is bound to, `call_input`, as only calls bind that.
+fn calls_own(
+    bound: Option<End>,
+    in_call: Option<End>,
+    kept: Option<End>,
+    call_input: Option<plaa_avb::EntityId>,
+) -> bool {
+    bound.is_some_and(|bound| {
+        in_call == Some(bound) || kept == Some(bound) || call_input == Some(bound.0)
+    })
+}
+
 #[cfg(test)]
 mod tests {
-    use plaa_avb::{Stream, StreamFormat};
+    use plaa_avb::{EntityId, Stream, StreamFormat};
 
-    use super::takes_video;
+    use super::{calls_own, takes_video};
 
     const STEREO: StreamFormat = StreamFormat(0x0205_0220_0080_6000);
     const H264: StreamFormat = StreamFormat(0x0302_0100_0000_0000);
@@ -545,5 +598,21 @@ mod tests {
         assert!(!takes_video(&input(STEREO, &[STEREO])));
         assert!(takes_video(&input(H264, &[H264, MJPEG_1080])));
         assert!(takes_video(&input(STEREO, &[STEREO, MJPEG_1080])));
+    }
+
+    /// The video a call binds stays out of the main window: in the call,
+    /// after it until undone, and as one a call left when plaa stopped in
+    /// it, told by the Call input's binding. Connect's to others is shown.
+    #[test]
+    fn a_calls_video_is_told_apart() {
+        let mac = EntityId(0xd011_e5ff_7097_f544);
+        let esp = EntityId(0x8c1f_6436_c170_0000);
+        let video = Some((mac, 0));
+        assert!(calls_own(video, video, None, Some(mac)));
+        assert!(calls_own(video, None, video, None));
+        assert!(calls_own(video, None, None, Some(mac)));
+        assert!(!calls_own(video, None, None, None));
+        assert!(!calls_own(Some((esp, 0)), None, None, Some(mac)));
+        assert!(!calls_own(None, None, None, Some(mac)));
     }
 }

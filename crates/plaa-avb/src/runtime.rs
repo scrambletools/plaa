@@ -24,6 +24,7 @@ use avb_net::Socket;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 use avb_stream::reservation;
 
+use crate::CALL_STREAM;
 use crate::call::{Calls, Media, Phase, Rung};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 use crate::call_sync::Lining;
@@ -71,10 +72,6 @@ fn failure(outcome: Outcome) -> String {
 
 /// The longest the thread waits without looking at its timers.
 const MOST_WAIT: Duration = Duration::from_millis(250);
-
-/// The name avb-endpointd gives the Call sound streams of an entity that
-/// takes calls.
-const CALL_STREAM: &str = "Call";
 
 /// How often the calls' timers and this computer's streams are looked at,
 /// at most, when no call message came.
@@ -316,6 +313,7 @@ pub(crate) fn start(
         calls: Calls::new(controller_id, config.call_name.clone()),
         calls_shown: (Vec::new(), None),
         call_bound: None,
+        left_call_checked: false,
         calls_at: None,
         calls_heard: false,
         #[cfg(target_os = "linux")]
@@ -453,6 +451,10 @@ struct Runtime {
     /// The call this computer's inputs were bound for, and those inputs,
     /// to unbind as it ends.
     call_bound: Option<(u64, Vec<End>)>,
+    /// Whether the Call input was looked at for a call that ended
+    /// without letting it go, as plaa stopped in one: once, as its
+    /// binding is first read, or as a call is under way.
+    left_call_checked: bool,
     /// When the calls were last looked at, and whether a call message
     /// came since.
     calls_at: Option<Duration>,
@@ -1138,19 +1140,17 @@ impl Runtime {
             }
         }
         let Some((id, peer)) = live else {
+            self.undo_left_call(now);
             return;
         };
+        self.left_call_checked = true;
         if self.call_bound.is_some() {
             return;
         }
         let Some(own) = self.call_entity() else {
             return;
         };
-        let video_input = self.own_stream(true, |_, format, formats| {
-            std::iter::once(format)
-                .chain(formats.iter().copied())
-                .any(|format| crate::video::video_format(format).is_some())
-        });
+        let video_input = self.own_video_input();
         let audio_input = self.own_stream(true, |name, _, _| name == CALL_STREAM);
         let mut inputs = Vec::new();
         for (talker, input) in [(peer.video, video_input), (peer.audio, audio_input)] {
@@ -1160,6 +1160,52 @@ impl Runtime {
             }
         }
         self.call_bound = Some((id, inputs));
+    }
+
+    /// This computer's stream input of video, and its format.
+    fn own_video_input(&self) -> Option<(u16, StreamFormat)> {
+        self.own_stream(true, |_, format, formats| {
+            std::iter::once(format)
+                .chain(formats.iter().copied())
+                .any(|format| crate::video::video_format(format).is_some())
+        })
+    }
+
+    /// Unbinds what a call left bound, as plaa stopped in it before it
+    /// could: the video input where it is bound to the same side, then
+    /// the Call input, which tells the video apart as the call's until
+    /// both are let go. Looked at once, as the Call input's binding is
+    /// first read with no call under way, as only a call binds it.
+    fn undo_left_call(&mut self, now: Instant) {
+        if self.left_call_checked {
+            return;
+        }
+        let (Some(own), Some((call_input, _))) = (
+            self.call_entity(),
+            self.own_stream(true, |name, _, _| name == CALL_STREAM),
+        ) else {
+            return;
+        };
+        let video_input = self.own_video_input().map(|(index, _)| index);
+        let Some(model) = self.controller.model(own) else {
+            return;
+        };
+        let binding = |input: u16| {
+            model
+                .binding(input)
+                .map(atdecc::model::Binding::talker_stream)
+        };
+        let Some(inputs) = left_by_call(
+            (call_input, binding(call_input)),
+            video_input.map(|input| (input, binding(input).flatten())),
+        ) else {
+            return;
+        };
+        self.left_call_checked = true;
+        for input in inputs {
+            self.unbinds
+                .insert(self.controller.disconnect(now, (own, input)));
+        }
     }
 
     /// The entities that may take calls: Scramble Tools' on other
@@ -1642,6 +1688,24 @@ fn found(
     }
 }
 
+/// The inputs a call left bound on this computer, in the order to let
+/// them go, by what its Call input is bound to, none until that is read:
+/// the video input where it is bound to the same side, then the Call
+/// input where it is bound.
+fn left_by_call(
+    call_input: (u16, Option<Option<End>>),
+    video_input: Option<(u16, Option<End>)>,
+) -> Option<Vec<u16>> {
+    let (call_index, call_bound) = call_input;
+    let Some((peer, _)) = call_bound? else {
+        return Some(Vec::new());
+    };
+    let video = video_input
+        .filter(|(_, bound)| bound.is_some_and(|(talker, _)| talker == peer))
+        .map(|(index, _)| index);
+    Some(video.into_iter().chain([call_index]).collect())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1696,5 +1760,33 @@ mod tests {
             None
         );
         assert_eq!(notifier(&[0xfa, 0], CONTROLLER), None);
+    }
+
+    /// A call's binding left on the Call input is undone, with the video
+    /// input's to the same side, once the Call input is read; nothing
+    /// else.
+    #[test]
+    fn a_call_left_bound_is_undone_once_read() {
+        let mac = EntityId(0xd011_e5ff_7097_f544);
+        let esp = EntityId(0x8c1f_6436_c170_0000);
+        let video = |bound| Some((4, bound));
+        // Not read yet: looked at again.
+        assert_eq!(left_by_call((2, None), video(Some((mac, 0)))), None);
+        // No call left: nothing to undo.
+        assert_eq!(
+            left_by_call((2, Some(None)), video(Some((mac, 0)))),
+            Some(vec![])
+        );
+        // A call's: both, the video bound to the same side first.
+        assert_eq!(
+            left_by_call((2, Some(Some((mac, 1)))), video(Some((mac, 0)))),
+            Some(vec![4, 2])
+        );
+        // The video bound elsewhere, by Connect, stays.
+        assert_eq!(
+            left_by_call((2, Some(Some((mac, 1)))), video(Some((esp, 0)))),
+            Some(vec![2])
+        );
+        assert_eq!(left_by_call((2, Some(Some((mac, 1)))), None), Some(vec![2]));
     }
 }
