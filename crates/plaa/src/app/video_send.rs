@@ -134,13 +134,13 @@ impl Plaa {
         })
     }
 
-    /// With calls on, offers the camera on this computer's video output
-    /// where avb-endpointd's settings have none yet, as at the first start
-    /// with calls on, so a call can send it.
-    pub(crate) fn offer_call_camera(&mut self) -> Task<Message> {
+    /// With calls or sending a camera on, offers the camera on this
+    /// computer's video output where avb-endpointd's settings have none,
+    /// as at the first start with either on, or once the daemon's settings
+    /// were put back without it, so the camera can go out.
+    pub(crate) fn offer_missing_camera(&mut self) -> Task<Message> {
         #[cfg(target_os = "linux")]
-        if self.settings.avb_calls
-            && !self.settings.avb_video_output
+        if (self.settings.avb_calls || self.settings.avb_video_output)
             && let Some(interface) = &self.settings.avb_interface
             && !plaa_avb::daemon_has_video_output(interface)
         {

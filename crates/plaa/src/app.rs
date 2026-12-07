@@ -489,7 +489,7 @@ impl Plaa {
         } else {
             plaa.open_sources(sources, None)
         };
-        let task = Task::batch([task, plaa.offer_call_camera()]);
+        let task = Task::batch([task, plaa.offer_missing_camera()]);
         let system = iced::system::theme().map(Message::SystemTheme);
         #[cfg(target_os = "linux")]
         let system = Task::batch([
