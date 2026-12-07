@@ -111,7 +111,10 @@
   Basic Video Profile has it, rather than Main or High. A camera's own
   H.264 goes into a call as it is only where its parameters say the
   same: else plaa codes H.264 itself in its place, from the camera's
-  MJPEG. The Anker C200's own is Main at level 5.1.
+  MJPEG. The Anker C200's own is Main at level 5.1. Its parameters say
+  its colours, which players took to be BT.709 or BT.601 by their own
+  rules: BT.709 at video range, turned from a JPEG camera's BT.601, and
+  on a Mac those its camera marks, else BT.709.
 - A camera's video output offers MJPEG at 720p, which every call
   endpoint takes, as the Basic Video Profile has it. plaa codes the
   JPEGs itself where the camera's own don't go out at that size: on a
