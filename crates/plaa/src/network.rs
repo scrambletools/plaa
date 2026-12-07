@@ -372,13 +372,14 @@ pub fn connect_entries(snapshot: &Snapshot) -> Vec<Entry<Control>> {
 
 /// The talkers of video on the network under plaa's grandmaster, each to
 /// watch, the ones watched checked, and how each that is not yet seen
-/// stands.
+/// stands. This computer's own cameras, which never come back to it over
+/// its port, and those that send only in a call, are left out.
 fn video_entries(snapshot: &Snapshot) -> Vec<Entry<Control>> {
     let mut entries = Vec::new();
     for entity in snapshot
         .entities
         .iter()
-        .filter(|entity| !entity.own && !entity.apart)
+        .filter(|entity| !entity.own && !entity.apart && !entity.here && !entity.video_in_calls)
     {
         let videos: Vec<(&Stream, Codec)> = entity
             .outputs
@@ -859,6 +860,7 @@ mod tests {
             name: name.into(),
             own: false,
             here: false,
+            video_in_calls: false,
             apart: false,
             outputs: Vec::new(),
             inputs,
@@ -1136,6 +1138,7 @@ mod tests {
                     name: "esp-cam".into(),
                     own: false,
                     here: false,
+                    video_in_calls: false,
                     apart: false,
                     outputs: vec![
                         stream(0, "H.264", h264, &[h264]),
@@ -1150,6 +1153,7 @@ mod tests {
                     name: "far-cam".into(),
                     own: false,
                     here: false,
+                    video_in_calls: false,
                     apart: true,
                     outputs: vec![stream(0, "Camera", h264, &[h264])],
                     inputs: Vec::new(),

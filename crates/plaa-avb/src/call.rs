@@ -1041,22 +1041,62 @@ pub fn mac_of(entity: EntityId) -> MacAddress {
 /// apps on their computers, or plaa's own on a Mac, from revision 6.
 pub(crate) fn may_take_calls(model: atdecc::EntityModelId) -> bool {
     let daemon = model.0 & 0xffff_ffff_ff01_0000 == 0x8c1f_6436_c001_0000;
-    let plaa = model.0 & !0xff == 0x8c1f_6436_c020_0000 && model.0 & 0xff >= 6;
+    let plaa = model.0 & !0xff == PLAA_MAC_MODEL && model.0 & 0xff >= 6;
     daemon || plaa
 }
 
-/// This computer's name, which calls show where none is set.
+/// plaa's own entity model on a Mac, its revision left out.
+const PLAA_MAC_MODEL: u64 = 0x8c1f_6436_c020_0000;
+
+/// Whether an entity of `model` sends video only in a call: plaa's own on
+/// a Mac, which has no camera to send otherwise.
+pub(crate) fn video_in_calls_only(model: atdecc::EntityModelId) -> bool {
+    model.0 & !0xff == PLAA_MAC_MODEL
+}
+
+/// This computer's name, which calls show where none is set, and a Mac's
+/// entity takes: on a Mac, the one System Settings gives it, as an app
+/// the Finder or launchd starts has no COMPUTERNAME or HOSTNAME.
 pub fn computer_name() -> String {
     #[cfg(target_os = "linux")]
     {
         avb_endpointd::config::computer_name()
     }
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(target_os = "macos")]
+    {
+        mac_computer_name().unwrap_or_else(|| "This computer".into())
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
     {
         std::env::var("COMPUTERNAME")
             .or_else(|_| std::env::var("HOSTNAME"))
             .unwrap_or_else(|_| "This computer".into())
     }
+}
+
+/// The Mac's name, as Sharing in System Settings shows it.
+#[cfg(target_os = "macos")]
+#[allow(unsafe_code)]
+fn mac_computer_name() -> Option<String> {
+    use std::ptr::NonNull;
+
+    use objc2_core_foundation::{CFRetained, CFString};
+
+    #[link(name = "SystemConfiguration", kind = "framework")]
+    unsafe extern "C" {
+        fn SCDynamicStoreCopyComputerName(
+            store: *const std::ffi::c_void,
+            encoding: *mut u32,
+        ) -> *const CFString;
+    }
+    // SAFETY: with no store, the system's own is read; no encoding is
+    // asked back.
+    let name = unsafe { SCDynamicStoreCopyComputerName(std::ptr::null(), std::ptr::null_mut()) };
+    // SAFETY: the copy is handed over retained, or none.
+    let name = unsafe { CFRetained::from_raw(NonNull::new(name.cast_mut())?) };
+    let name = name.to_string();
+    let name = name.trim();
+    (!name.is_empty()).then(|| name.to_owned())
 }
 
 /// The name calls show this computer by: `typed`, or the computer's own

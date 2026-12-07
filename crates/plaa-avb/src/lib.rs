@@ -133,6 +133,9 @@ pub struct Found {
     pub own: bool,
     /// On this computer, as triib's entities are.
     pub here: bool,
+    /// Sends video only in a call, as plaa's own entity on a Mac does:
+    /// outside one, it has none to watch.
+    pub video_in_calls: bool,
     /// Under another gPTP grandmaster than plaa's entity, so keeping
     /// another time: no stream passes between them.
     pub apart: bool,

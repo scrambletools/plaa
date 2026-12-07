@@ -1477,12 +1477,20 @@ impl Runtime {
             .map(|discovered| discovered.entity_id())
             .filter_map(|id| {
                 let model = self.controller.model(id)?;
-                let here = self
-                    .controller
-                    .entity(id)
-                    .is_some_and(|entity| entity.mac == self.mac);
+                let entity = self.controller.entity(id);
+                let here = entity.is_some_and(|entity| entity.mac == self.mac);
+                let video_in_calls = entity.is_some_and(|entity| {
+                    crate::call::video_in_calls_only(entity.adp.entity_model_id)
+                });
                 let apart = ours.is_some_and(|ours| clock(id).is_some_and(|theirs| theirs != ours));
-                Some(found(id, model, own == Some(id), here, apart))
+                Some(found(
+                    id,
+                    model,
+                    own == Some(id),
+                    here,
+                    apart,
+                    video_in_calls,
+                ))
             })
             .collect();
         entities.sort_by(|left, right| {
@@ -1525,7 +1533,14 @@ fn notifier(bytes: &[u8], controller: EntityId) -> Option<EntityId> {
 
 /// An entity as the app shows it, from what the controller read: its
 /// audio streams, media clocks left out.
-fn found(id: EntityId, model: &EntityModel, own: bool, here: bool, apart: bool) -> Found {
+fn found(
+    id: EntityId,
+    model: &EntityModel,
+    own: bool,
+    here: bool,
+    apart: bool,
+    video_in_calls: bool,
+) -> Found {
     let streams = |input: bool| {
         model
             .streams(input)
@@ -1565,6 +1580,7 @@ fn found(id: EntityId, model: &EntityModel, own: bool, here: bool, apart: bool) 
         own,
         here,
         apart,
+        video_in_calls,
         outputs: streams(false),
         inputs: streams(true),
     }
