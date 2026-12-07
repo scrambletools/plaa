@@ -467,8 +467,8 @@ struct Runtime {
     #[cfg(target_os = "linux")]
     call_silent: Option<(bool, std::time::Instant)>,
     /// The microphone listened to in a call, not muted, for whether it
-    /// sends only silence: none where it could not open, until the call
-    /// or the mute changes. And whether it was last found silent.
+    /// sends only silence: none where its thread could not start, until
+    /// the call or the mute changes. And whether it was last found silent.
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     mic_check: Option<Option<crate::mic_check::MicCheck>>,
     #[cfg(any(target_os = "linux", target_os = "macos"))]

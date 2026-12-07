@@ -20,49 +20,58 @@ const SILENT_FOR: Duration = Duration::from_secs(3);
 pub(crate) struct MicCheck {
     _stop: Sender<()>,
     opened: Instant,
+    /// When the stream started, in nanoseconds after `opened` and one
+    /// more, so not yet, or never, is 0.
+    listening_at: Arc<AtomicU64>,
     /// When the microphone last sent anything but zeros, in nanoseconds
     /// after `opened` and one more, so none yet is 0.
     sound_at: Arc<AtomicU64>,
 }
 
 impl MicCheck {
-    /// Listens to the default input, where there is one.
+    /// Listens to the default input, where there is one, from a thread
+    /// of its own. It returns at once: a device can take seconds to open,
+    /// and the call's messages, answered on the caller's thread, may not
+    /// wait for it.
     pub(crate) fn open() -> Option<MicCheck> {
         let opened = Instant::now();
+        let listening_at = Arc::new(AtomicU64::new(0));
         let sound_at = Arc::new(AtomicU64::new(0));
-        let heard = sound_at.clone();
+        let (listening, heard) = (listening_at.clone(), sound_at.clone());
         let (stop, stopped) = mpsc::channel::<()>();
-        let (started, start) = mpsc::channel();
         std::thread::Builder::new()
             .name("plaa-mic-check".into())
             .spawn(move || {
-                let stream = listen(opened, heard);
-                let ok = stream.is_some();
-                let _ = started.send(ok);
-                if ok {
-                    // Until the check is dropped.
-                    let _ = stopped.recv();
-                }
+                let Some(stream) = listen(opened, heard) else {
+                    return;
+                };
+                let at = u64::try_from(opened.elapsed().as_nanos()).unwrap_or(u64::MAX);
+                listening.store(at.saturating_add(1), Ordering::Relaxed);
+                // Until the check is dropped.
+                let _ = stopped.recv();
                 drop(stream);
             })
             .ok()?;
-        start
-            .recv_timeout(Duration::from_secs(2))
-            .ok()?
-            .then_some(MicCheck {
-                _stop: stop,
-                opened,
-                sound_at,
-            })
+        Some(MicCheck {
+            _stop: stop,
+            opened,
+            listening_at,
+            sound_at,
+        })
     }
 
-    /// Whether the microphone has sent only zeros for a while.
+    /// Whether the microphone has sent only zeros for a while since its
+    /// stream started: never while it opens, or where it could not.
     pub(crate) fn silent(&self) -> bool {
-        let elapsed = self.opened.elapsed();
-        let since = match self.sound_at.load(Ordering::Relaxed) {
-            0 => elapsed,
-            at => elapsed.saturating_sub(Duration::from_nanos(at - 1)),
-        };
+        let listening = self.listening_at.load(Ordering::Relaxed);
+        if listening == 0 {
+            return false;
+        }
+        let last = self.sound_at.load(Ordering::Relaxed).max(listening);
+        let since = self
+            .opened
+            .elapsed()
+            .saturating_sub(Duration::from_nanos(last - 1));
         since >= SILENT_FOR
     }
 }
@@ -97,11 +106,12 @@ fn listen(opened: Instant, heard: Arc<AtomicU64>) -> Option<cpal::Stream> {
 mod tests {
     use super::*;
 
-    fn check(sound_at: u64, opened: Instant) -> MicCheck {
+    fn check(listening_at: u64, sound_at: u64, opened: Instant) -> MicCheck {
         let (stop, _) = mpsc::channel();
         MicCheck {
             _stop: stop,
             opened,
+            listening_at: Arc::new(AtomicU64::new(listening_at)),
             sound_at: Arc::new(AtomicU64::new(sound_at)),
         }
     }
@@ -109,11 +119,21 @@ mod tests {
     #[test]
     fn a_microphone_unheard_a_while_is_silent() {
         let long_ago = Instant::now() - SILENT_FOR - Duration::from_secs(1);
-        assert!(check(0, long_ago).silent());
+        assert!(check(1, 0, long_ago).silent());
         // Heard just now.
         let now = u64::try_from(long_ago.elapsed().as_nanos()).unwrap();
-        assert!(!check(now + 1, long_ago).silent());
+        assert!(!check(1, now + 1, long_ago).silent());
         // Just opened, not yet long enough.
-        assert!(!check(0, Instant::now()).silent());
+        assert!(!check(1, 0, Instant::now()).silent());
+    }
+
+    /// A device slow to open, or one that never does, says nothing of the
+    /// microphone: the time counts from when its stream started.
+    #[test]
+    fn a_microphone_not_yet_listened_to_is_not_silent() {
+        let long_ago = Instant::now() - SILENT_FOR - Duration::from_secs(1);
+        assert!(!check(0, 0, long_ago).silent());
+        let now = u64::try_from(long_ago.elapsed().as_nanos()).unwrap();
+        assert!(!check(now + 1, 0, long_ago).silent());
     }
 }
