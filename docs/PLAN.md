@@ -545,8 +545,9 @@ unbinds them.
 ### The call protocol
 
 Each message is an AECP vendor unique command, answered by a response,
-under the protocol ID `8C:1F:64:36:C0:CA`, from Scramble Tools' MA-S,
-as the registry lists it. After the protocol ID
+under the protocol ID `8C:1F:64:36:C0:09`, from Scramble Tools' MA-S,
+as the registry lists it and the tsLAN AV Calling Profile gives it
+(earlier `C0:CA`). After the protocol ID
 come a 16 bit word, its top bit `u` (always 0 here) and the message in
 the rest, a 16 bit version, from 1, and the call's 64 bit ID, chosen at
 random by the caller; then the message's own fields. A later version
@@ -584,7 +585,7 @@ controller's ID is whatever its frames say.
 
 | Component | What it is for | Built by | Stage | State |
 |---|---|---|---|---|
-| The protocol ID's entry in the registry (`eui.toml`, `C0:CA`) | Holds the ID for calls | endpointd | 1 | Registered |
+| The protocol ID's entry in the registry (`eui.toml`, `C0:09`, was `C0:CA`) | Holds the ID for calls | plaa | 1 | To register |
 | `atdecc::call` | The messages' wire form, shared by the daemon and plaa | endpointd | 1 | Built |
 | atdecc's entity answering Probe and Ring | Answers within AECP's time and tells the daemon a call rings (`CallEvent`) | endpointd | 1 | Built |
 | avb-endpointd's `call` setting and `avb-call` wake | Says the computer takes calls, by which name, and wakes the app named, with the limits above; the status lists `call` | endpointd | 1 | Built |

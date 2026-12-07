@@ -130,12 +130,15 @@
   Mac's camera gives. A camera of another shape than the pictures plaa
   codes, H.264 or MJPEG, keeps its own between black bars: a 4:3 one
   has them at the sides.
-
 - On Linux, a call avb-endpointd silenced by itself, while nobody held
   plaa's name on the session bus or the bus did not say, is heard
   again once plaa is back with the call under way and holds the name,
   once a call, so that a bus that still does not answer leaves it
   silent.
+- Calls use the protocol ID of the tsLAN AV Calling Profile,
+  `8C:1F:64:36:C0:09`, rather than `C0:CA`, with atdecc and
+  avb-endpointd: a build from before can't call one from after, or be
+  called by it.
 
 ### Fixed
 

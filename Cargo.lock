@@ -355,7 +355,7 @@ dependencies = [
 [[package]]
 name = "atdecc"
 version = "0.3.1"
-source = "git+https://github.com/scrambletools/avb?rev=24bcf70191b333701ee005c35c04c3c5ded2ccb5#24bcf70191b333701ee005c35c04c3c5ded2ccb5"
+source = "git+https://github.com/scrambletools/avb?rev=898308854f5fc01784ffb2504338937b07482f54#898308854f5fc01784ffb2504338937b07482f54"
 dependencies = [
  "avb-mrp",
  "avb-net",
@@ -379,7 +379,7 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 [[package]]
 name = "avb-endpointd"
 version = "0.4.1"
-source = "git+https://github.com/scrambletools/Linux-AVB-Endpoint?rev=f215b337727c1043614b9a764f5aa4b37f9a0dad#f215b337727c1043614b9a764f5aa4b37f9a0dad"
+source = "git+https://github.com/scrambletools/Linux-AVB-Endpoint?rev=a9705acf90cd2abe1f00feb3ea711b6d363000d4#a9705acf90cd2abe1f00feb3ea711b6d363000d4"
 dependencies = [
  "atdecc",
  "avb-net",
@@ -389,8 +389,8 @@ dependencies = [
 
 [[package]]
 name = "avb-mrp"
-version = "0.1.7"
-source = "git+https://github.com/scrambletools/avb?rev=24bcf70191b333701ee005c35c04c3c5ded2ccb5#24bcf70191b333701ee005c35c04c3c5ded2ccb5"
+version = "0.1.8"
+source = "git+https://github.com/scrambletools/avb?rev=898308854f5fc01784ffb2504338937b07482f54#898308854f5fc01784ffb2504338937b07482f54"
 dependencies = [
  "avb-net",
 ]
@@ -398,7 +398,7 @@ dependencies = [
 [[package]]
 name = "avb-net"
 version = "0.1.6"
-source = "git+https://github.com/scrambletools/avb?rev=24bcf70191b333701ee005c35c04c3c5ded2ccb5#24bcf70191b333701ee005c35c04c3c5ded2ccb5"
+source = "git+https://github.com/scrambletools/avb?rev=898308854f5fc01784ffb2504338937b07482f54#898308854f5fc01784ffb2504338937b07482f54"
 dependencies = [
  "libc",
  "raw-ether",
@@ -407,7 +407,7 @@ dependencies = [
 [[package]]
 name = "avb-stream"
 version = "0.5.0"
-source = "git+https://github.com/scrambletools/avb?rev=24bcf70191b333701ee005c35c04c3c5ded2ccb5#24bcf70191b333701ee005c35c04c3c5ded2ccb5"
+source = "git+https://github.com/scrambletools/avb?rev=898308854f5fc01784ffb2504338937b07482f54#898308854f5fc01784ffb2504338937b07482f54"
 dependencies = [
  "atdecc",
  "avb-mrp",
