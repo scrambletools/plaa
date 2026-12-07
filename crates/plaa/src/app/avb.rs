@@ -353,10 +353,16 @@ impl Plaa {
         let Some((_, bound)) = self.own_video_input() else {
             return Task::none();
         };
-        // A call shows the other side's camera in its own window.
+        // A call shows the other side's camera in its own window, also
+        // once it is over, until its binding is undone.
         if bound.is_some() && bound == self.call_peer_video() {
+            self.call_video_bound = bound;
             return Task::none();
         }
+        if bound.is_some() && bound == self.call_video_bound {
+            return Task::none();
+        }
+        self.call_video_bound = None;
         if bound == self.video_followed {
             return Task::none();
         }

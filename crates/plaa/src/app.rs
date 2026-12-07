@@ -144,6 +144,9 @@ pub struct Plaa {
     /// The talker this computer's video input was last seen connected
     /// to, whose video a window shows.
     video_followed: Option<(plaa_avb::EntityId, u16)>,
+    /// The other side's video a call bound this computer's video input
+    /// to, kept until the input lets it go, as the call may be over first.
+    call_video_bound: Option<(plaa_avb::EntityId, u16)>,
     /// The camera plaa sends on this computer's video output, while a
     /// listener takes it.
     video_sending: Option<video_send::VideoSending>,
@@ -452,6 +455,7 @@ impl Plaa {
             connect_window: None,
             listen_paused: HashSet::new(),
             video_followed: None,
+            call_video_bound: None,
             video_sending: None,
             camera_own: video_send::CameraOwn::default(),
             ringer: None,
