@@ -87,8 +87,9 @@ pub enum SettingsMessage {
         Vec<plaa_media::record::InputDevice>,
         Vec<plaa_media::capture::Camera>,
     ),
-    /// The formats the camera to send was found to code.
-    CameraFormats(Vec<plaa_avb::StreamFormat>),
+    /// The formats the camera to send was found to code, and whether its
+    /// own H.264 meets the Basic Video Profile.
+    CameraFormats(Vec<plaa_avb::StreamFormat>, bool),
     /// The entity's name as typed, and Enter.
     OutsideControl(bool),
     /// The allowed agents are asked about again.
@@ -1723,8 +1724,8 @@ impl Plaa {
                 self.cameras = cameras;
                 return Task::none();
             }
-            SettingsMessage::CameraFormats(formats) => {
-                self.camera_formats_found(formats);
+            SettingsMessage::CameraFormats(formats, own_h264) => {
+                self.camera_formats_found(formats, own_h264);
                 return Task::none();
             }
             SettingsMessage::OutsideControl(on) => {

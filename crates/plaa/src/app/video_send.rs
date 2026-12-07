@@ -6,17 +6,21 @@
 //! camera in the format the output sends and hands each picture,
 //! untouched, to plaa-avb to send. A call sends the camera the same way,
 //! while the other side takes it and the camera is on, and shows each
-//! picture in the call's window too.
+//! picture in the call's window too. In a call, the camera's own H.264
+//! goes out as it is only where it meets the Basic Video Profile,
+//! Constrained Baseline at level 4.0 or lower: else plaa codes H.264
+//! itself in its place. Outside a call it goes out as it is.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, mpsc};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use iced::Task;
 use plaa_avb::video::send::{Picture, Sending, mjpeg_format_of};
 use plaa_avb::video::{Codec, cvf};
 use plaa_avb::{StreamFormat, VideoOutput};
 use plaa_media::coded::{self, CodedCamera, Coding, EncodedCamera, Mode};
+use plaa_media::h264;
 use plaa_media::{LiveCodec, LiveItem, LivePicture};
 
 use super::assistant::on_thread;
@@ -32,6 +36,9 @@ const MOST_RATE: u32 = 30;
 /// it is, and how long each may take to come.
 const LOOKED_AT: usize = 5;
 const JPEG_WAIT: Duration = Duration::from_secs(2);
+/// How long the camera's H.264 may take to bring its sequence parameter
+/// set, which comes with each key picture.
+const SPS_WAIT: Duration = Duration::from_secs(3);
 
 /// The size, rate and bits a second of the H.264 plaa codes itself, for a
 /// camera that codes none that can go out as it is.
@@ -55,6 +62,8 @@ impl Camera {
 /// A camera being sent. The camera closes before the sending stops.
 pub(crate) struct VideoSending {
     format: StreamFormat,
+    /// Whether the camera's own H.264 may go out as it is.
+    own_h264: bool,
     camera: Camera,
     sending: Sending,
 }
@@ -100,7 +109,8 @@ impl Plaa {
             return Task::none();
         };
         Task::perform(on_thread(move || camera_formats(&camera)), |found| {
-            Message::Settings(SettingsMessage::CameraFormats(found.unwrap_or_default()))
+            let (formats, own_h264) = found.unwrap_or_default();
+            Message::Settings(SettingsMessage::CameraFormats(formats, own_h264))
         })
     }
 
@@ -119,8 +129,10 @@ impl Plaa {
         Task::none()
     }
 
-    /// The formats the camera was found to send: the output offers them.
-    pub(crate) fn camera_formats_found(&mut self, formats: Vec<StreamFormat>) {
+    /// The formats the camera was found to send, which the output offers,
+    /// and whether its own H.264 meets the Basic Video Profile.
+    pub(crate) fn camera_formats_found(&mut self, formats: Vec<StreamFormat>, own_h264: bool) {
+        self.camera_h264_conforms = own_h264;
         if !self.settings.avb_video_output && !self.settings.avb_calls {
             return;
         }
@@ -150,10 +162,11 @@ impl Plaa {
             self.video_sending = None;
             return;
         };
+        let own_h264 = own_h264_goes(format, self.camera_h264_conforms, self.in_call());
         if self
             .video_sending
             .as_ref()
-            .is_some_and(|sending| sending.format == format)
+            .is_some_and(|sending| sending.format == format && sending.own_h264 == own_h264)
         {
             return;
         }
@@ -161,9 +174,13 @@ impl Plaa {
         let (Some(network), Some(camera)) = (&self.avb, self.sent_camera()) else {
             return;
         };
-        // The camera's own coding where it has the format, else plaa's
-        // H.264.
-        let mode = mode_for(format, &coded::modes(&camera));
+        // The camera's own coding where it has the format and it may go
+        // out, else plaa's H.264.
+        let modes: Vec<Mode> = coded::modes(&camera)
+            .into_iter()
+            .filter(|mode| mode.coding != Coding::H264 || own_h264)
+            .collect();
+        let mode = mode_for(format, &modes);
         if mode.is_none() && format != cvf::h264_format() {
             eprintln!("plaa: {} does not code {format:?}", camera.name);
             return;
@@ -230,6 +247,7 @@ impl Plaa {
             Ok(camera) => {
                 self.video_sending = Some(VideoSending {
                     format,
+                    own_h264,
                     camera,
                     sending,
                 });
@@ -237,6 +255,13 @@ impl Plaa {
             Err(error) => eprintln!("plaa: could not open {} to send it: {error}", camera.name),
         }
     }
+}
+
+/// Whether the camera's own H.264 goes out as it is in `format`: outside a
+/// call, or in one where it meets the Basic Video Profile, as `conforms`
+/// says.
+fn own_h264_goes(format: StreamFormat, conforms: bool, in_call: bool) -> bool {
+    format == cvf::h264_format() && (conforms || !in_call)
 }
 
 /// Whether an H.264 access unit in Annex B holds an IDR picture, or the
@@ -251,13 +276,16 @@ fn fits(pixels: u32) -> bool {
     pixels > 0 && pixels.is_multiple_of(8) && pixels <= 2040
 }
 
-/// The formats `camera` sends as it codes them: H.264 first, where it
-/// codes it, then MJPEG at each size RFC 2435 carries, largest first,
-/// where its JPEGs can go out as they are.
-fn camera_formats(camera: &plaa_media::capture::Camera) -> Vec<StreamFormat> {
+/// The formats `camera` sends: H.264 first, where it codes it, then MJPEG
+/// at each size RFC 2435 carries, largest first, where its JPEGs can go
+/// out as they are; with whether its own H.264 meets the Basic Video
+/// Profile, to go out as it is. Where it does not, plaa codes H.264 itself
+/// in its place.
+fn camera_formats(camera: &plaa_media::capture::Camera) -> (Vec<StreamFormat>, bool) {
     let modes = coded::modes(camera);
     let mut formats = Vec::new();
-    if modes.iter().any(|mode| mode.coding == Coding::H264) {
+    let h264 = mode_for(cvf::h264_format(), &modes);
+    if h264.is_some() {
         formats.push(cvf::h264_format());
     }
     let mut mjpeg: Vec<Mode> = modes
@@ -278,7 +306,45 @@ fn camera_formats(camera: &plaa_media::capture::Camera) -> Vec<StreamFormat> {
     if formats.is_empty() {
         formats.push(cvf::h264_format());
     }
-    formats
+    let own_h264 = h264.is_some_and(|mode| match camera_sps(camera, mode) {
+        Some(sps) if sps.basic_video() => true,
+        Some(sps) => {
+            eprintln!(
+                "plaa: {} codes H.264 in profile {} at level {}, not the Basic \
+                 Video Profile's Constrained Baseline at 4.0 or lower: plaa codes \
+                 H.264 itself in its place",
+                camera.name, sps.profile, sps.level
+            );
+            false
+        }
+        None => {
+            eprintln!("plaa: {} sent no H.264 parameters to check", camera.name);
+            false
+        }
+    });
+    (formats, own_h264)
+}
+
+/// The profile and level of the H.264 `camera` codes in `mode`, as the
+/// first sequence parameter set it sends gives them.
+fn camera_sps(camera: &plaa_media::capture::Camera, mode: Mode) -> Option<h264::Sps> {
+    let (sender, taken) = mpsc::sync_channel(LOOKED_AT);
+    let mode = Mode {
+        rate: mode.rate.min(MOST_RATE),
+        ..mode
+    };
+    let _opened = CodedCamera::open(camera, mode, move |unit, _| {
+        let _ = sender.try_send(unit);
+    })
+    .ok()?;
+    let until = Instant::now() + SPS_WAIT;
+    while let Some(left) = until.checked_duration_since(Instant::now()) {
+        let unit = taken.recv_timeout(left).ok()?;
+        if let Some(sps) = h264::sps(&unit) {
+            return Some(sps);
+        }
+    }
+    None
 }
 
 /// RFC 2435's type of the JPEGs `camera` codes in `mode`, 0 for 4:2:2 or
@@ -400,6 +466,17 @@ mod tests {
         assert_eq!(mode_for(cvf::mjpeg_format(1, 640, 480), &modes), None);
         assert_eq!(mjpeg_kind(cvf::mjpeg_format(1, 1280, 720)), 1);
         assert_eq!(mjpeg_kind(cvf::mjpeg_format(0, 1280, 720)), 0);
+    }
+
+    #[test]
+    fn the_cameras_h264_goes_as_it_is_where_it_meets_the_profile() {
+        let h264 = cvf::h264_format();
+        assert!(own_h264_goes(h264, true, true));
+        assert!(own_h264_goes(h264, true, false));
+        assert!(!own_h264_goes(h264, false, true));
+        assert!(own_h264_goes(h264, false, false));
+        let mjpeg = cvf::mjpeg_format(1, 1280, 720);
+        assert!(!own_h264_goes(mjpeg, true, true));
     }
 
     #[test]

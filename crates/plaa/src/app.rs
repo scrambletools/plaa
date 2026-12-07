@@ -147,6 +147,9 @@ pub struct Plaa {
     /// The camera plaa sends on this computer's video output, while a
     /// listener takes it.
     video_sending: Option<video_send::VideoSending>,
+    /// Whether the camera's own H.264 was found to meet the Basic Video
+    /// Profile, so that it may go out as it is.
+    camera_h264_conforms: bool,
     /// The ring, while a call rings here.
     ringer: Option<plaa_media::ring::Ringer>,
     /// The ended call whose window closes soon.
@@ -450,6 +453,7 @@ impl Plaa {
             listen_paused: HashSet::new(),
             video_followed: None,
             video_sending: None,
+            camera_h264_conforms: false,
             ringer: None,
             call_ended: None,
             start_call: None,

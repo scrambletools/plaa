@@ -106,6 +106,12 @@
   camera as the camera gives it, with no copy, rather than the pictures
   sent, coded and decoded again: about 17 ms sooner with a Logitech
   C270, no later than macOS hands the picture over.
+- H.264 that plaa codes for a camera, with x264 or a Mac's
+  VideoToolbox, is Constrained Baseline at level 4.0 or lower, as the
+  Basic Video Profile has it, rather than Main or High. A camera's own
+  H.264 goes into a call as it is only where its parameters say the
+  same: else plaa codes H.264 itself in its place, from the camera's
+  MJPEG. The Anker C200's own is Main at level 5.1.
 
 ### Fixed
 

@@ -509,7 +509,7 @@ built.
 | Starting a call | A Call button in the toolbar, and in the start window, opens the list of the plaa computers found; choosing one rings it |
 | Ringing | A ring and the caller's name, with Accept and Decline; nothing is sent until the call is accepted |
 | plaa closed | plaa opens and rings: on Linux avb-endpointd wakes it through D-Bus; on a Mac plaa starts hidden at login while calls are on |
-| Picture | The camera's own H.264 or MJPEG, untouched; plaa codes H.264 itself only for a camera that cannot |
+| Picture | The camera's own MJPEG, or its own H.264 where it meets the Basic Video Profile (Constrained Baseline at level 4.0 or lower), untouched; else plaa codes H.264 itself, Constrained Baseline |
 | Window | The other side fills it; one's own camera shows small and mirrored in a corner it can be dragged to |
 | Buttons in a call | Hang up, Mute and Camera off |
 | Name shown | The computer's name, which Settings can change |
@@ -601,7 +601,7 @@ controller's ID is whatever its frames say.
 | A login item on a Mac | Starts plaa hidden at login while calls are on, so a ring finds it | plaa | 3 | To build |
 | gPTP time on a Mac | The presentation times of the Mac's pictures, from macOS's own gPTP if a program can read it | plaa | 3 | Trial |
 | Call sound on a Mac | Through macOS's own entity, on a second stream, if it can carry it | plaa | 3 | Trial |
-| VideoToolbox coding | A Mac's camera gives raw pictures, so a Mac always codes H.264 | plaa | 3 | To build |
+| VideoToolbox coding | A Mac's camera gives raw pictures, so a Mac always codes H.264, Constrained Baseline as the Basic Video Profile has it | plaa | 3 | To build |
 
 ### Stages
 
