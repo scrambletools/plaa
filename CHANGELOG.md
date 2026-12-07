@@ -84,6 +84,13 @@
   sound settles, each side holds the other's pictures back, or plays
   its sound later, so the two meet, on Linux through avb-endpointd's
   `least_delay` for the Call input.
+- Connect offers each camera's other formats outside a call: one item
+  changes the talker's format and watches it. MJPEG's format names say
+  its size, "MJPEG 1280×720", in the inspector and the format picker
+  alike.
+- A call's window says when this side's microphone, not muted, sends
+  only silence, as one turned all the way down does. The new strings
+  are in every language.
 
 ### Changed
 
@@ -163,6 +170,22 @@
   than going on with no one there.
 - A call message plaa does not know is answered NOT_IMPLEMENTED rather
   than BAD_ARGUMENTS, as for any vendor unique message not known.
+- On Linux, with calls or sending a camera on, plaa gives the daemon's
+  entity its Video output at start where its settings have none, so a
+  call sends pictures after the daemon's settings were put back.
+- A call's pictures stay out of the main window, in the call and after
+  it, until the video input lets them go. Where plaa stopped in a call,
+  it undoes the bindings the call left as it starts again.
+- A call's window says "Connection interrupted…" while the other side
+  goes unheard for 5 s, rather than "Camera off", and stays open once
+  the call is lost, saying why.
+- plaa mutes the call as it quits, in its stop path, rather than on a
+  thread its exit could cut off.
+- On a Mac, plaa's own entity takes the computer's name rather than
+  "This computer", and Connect leaves out cameras nothing here can
+  watch: this computer's own, and those that send only in a call.
+- A call's sound waits for its pictures from the call's start, not only
+  once both were measured.
 
 ## [0.6.1] - 2026-11-21
 
