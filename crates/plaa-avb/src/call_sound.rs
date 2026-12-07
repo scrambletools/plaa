@@ -121,6 +121,9 @@ pub(crate) struct CallSound {
     /// How long after its presentation time the stream taken plays has
     /// been told, once its device said.
     told_playout: bool,
+    /// How often its device had run dry by then, as it waited for the
+    /// stream's first frames and chose its delay: those after count apart.
+    dry_settled: Option<u64>,
     /// The least the stream taken plays after its presentation time, as
     /// the call lines its sound up with its pictures.
     least: Duration,
@@ -136,6 +139,7 @@ impl CallSound {
             taking: Way::default(),
             muted: false,
             told_playout: false,
+            dry_settled: None,
             least: Duration::ZERO,
         }
     }
@@ -192,6 +196,7 @@ impl CallSound {
         let mac = self.mac;
         let muted = self.muted;
         let least = self.least;
+        let dry_settled = self.dry_settled;
         let mut taking_anew = false;
         let kept = &mut self.clock;
         let mut clock = || {
@@ -245,20 +250,23 @@ impl CallSound {
                 )
                 .inspect(|listener| listener.set_least_delay(least))
             },
-            |listener| tell_took(&listener),
+            |listener| tell_took(&listener, dry_settled),
         );
         if taking_anew {
             self.told_playout = false;
+            self.dry_settled = None;
         }
         if !self.told_playout
             && let Some((_, listener)) = &self.taking.running
-            && let Some((playout, _)) = listener.stats().playout
+            && let stats = listener.stats()
+            && let Some((playout, _)) = stats.playout
         {
             eprintln!(
                 "plaa: call sound plays {:.1} ms after its presentation time",
                 playout as f64 / 1e6
             );
             self.told_playout = true;
+            self.dry_settled = Some(stats.device_underruns);
         }
         before != self.errors()
     }
@@ -297,7 +305,7 @@ impl Drop for CallSound {
             tell_sent(&talker);
         }
         if let Some((_, listener)) = self.taking.running.take() {
-            tell_took(&listener);
+            tell_took(&listener, self.dry_settled);
         }
     }
 }
@@ -317,8 +325,10 @@ fn tell_sent(talker: &Talker) {
     );
 }
 
-/// What the Call input took and how it played, as it stops.
-fn tell_took(listener: &Listener) {
+/// What the Call input took and how it played, as it stops: how often its
+/// device ran dry, and how often of that after it settled, `dry_settled`
+/// times before.
+fn tell_took(listener: &Listener, dry_settled: Option<u64>) {
     let stats = listener.stats();
     let playout = stats.playout.map_or_else(
         || "unknown".to_owned(),
@@ -330,9 +340,15 @@ fn tell_took(listener: &Listener) {
             )
         },
     );
+    let after = dry_settled.map_or_else(String::new, |settled| {
+        format!(
+            " ({} after it settled)",
+            stats.device_underruns.saturating_sub(settled)
+        )
+    });
     eprintln!(
         "plaa: call sound took {} frames, {} late, {} early, {} out of sequence, \
-         {} interrupted, {} dropped here, device ran dry {} times, {} ppm, \
+         {} interrupted, {} dropped here, device ran dry {} times{after}, {} ppm, \
          plays {} after its presentation time",
         stats.frames_received,
         stats.late,

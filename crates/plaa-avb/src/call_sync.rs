@@ -4,7 +4,9 @@
 //! transit. Here the sound plays its playout after it is due, and a
 //! picture shows about a frame of the display after. Whichever comes
 //! sooner waits for the other: the pictures are held back, or the sound
-//! plays later, at least the delay that matches them.
+//! plays later, at least the delay that matches them. The sound is given
+//! that least from the call's start, so its device settles on it at once
+//! rather than moving to it after.
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -27,6 +29,13 @@ pub(crate) const SHOWING: Duration = Duration::from_micros(16_667);
 /// How long into a call its sound's playout has settled, as avb-stream
 /// chooses it in its first two seconds.
 const SETTLING: Duration = Duration::from_secs(3);
+
+/// The least the sound plays after it is due from a call's start: as
+/// late as the pictures show, so a device quicker than that settles there
+/// at once. One slower holds the pictures back once it has settled.
+const EARLY_LEAST: Duration = PICTURE_TRANSIT
+    .saturating_add(SHOWING)
+    .saturating_sub(SOUND_TRANSIT);
 
 /// How the call's sound and pictures line up here.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -70,6 +79,9 @@ pub(crate) struct Lining {
     since: Option<Duration>,
     /// How it lined up, once.
     lined: Option<Lined>,
+    /// The sound was given the least that matches the pictures, as the
+    /// call started.
+    early: bool,
 }
 
 impl Lining {
@@ -103,12 +115,17 @@ impl Lining {
             self.since = None;
             self.sent_lag = None;
             self.hold.store(0, Ordering::Relaxed);
-            let least = self.lined.take()?.sound_least;
-            return least.map(|_| None);
+            let early = std::mem::take(&mut self.early);
+            let least = self.lined.take().and_then(|lined| lined.sound_least);
+            return (early || least.is_some()).then_some(None);
         }
         let started = *self.since.get_or_insert(since);
         if self.sent_lag.is_none() {
             self.sent_lag = unstamped;
+        }
+        if !self.early {
+            self.early = true;
+            return Some(Some(EARLY_LEAST));
         }
         if self.lined.is_some() || since < started + SETTLING {
             return None;
@@ -152,6 +169,32 @@ mod tests {
             PICTURE_TRANSIT + SHOWING + lined.pictures_held,
             SOUND_TRANSIT + Duration::from_millis(80)
         );
+    }
+
+    #[test]
+    fn the_sound_waits_for_the_pictures_from_the_start_until_the_call_ends() {
+        let hold = Arc::new(AtomicU64::new(0));
+        let mut lining = Lining::new(hold.clone());
+        let at = Duration::from_secs;
+        let mac = Some(Duration::from_millis(28));
+        // At once, the least that matches the pictures.
+        assert_eq!(
+            lining.turn(at(1), true, None, None),
+            Some(Some(EARLY_LEAST))
+        );
+        assert_eq!(lining.turn(at(2), true, None, mac), None);
+        // Settled at that least, it changes nothing more.
+        assert_eq!(lining.turn(at(5), true, None, Some(EARLY_LEAST)), None);
+        assert_eq!(hold.load(Ordering::Relaxed), 0);
+        // A device slower than the pictures holds them back.
+        let mut slow = Lining::new(hold.clone());
+        assert_eq!(slow.turn(at(1), true, None, None), Some(Some(EARLY_LEAST)));
+        let later = EARLY_LEAST + Duration::from_millis(10);
+        assert_eq!(slow.turn(at(5), true, None, Some(later)), None);
+        assert_eq!(hold.load(Ordering::Relaxed), 10_000_000);
+        // Over, the least goes.
+        assert_eq!(lining.turn(at(9), false, None, None), Some(None));
+        assert_eq!(lining.turn(at(10), false, None, None), None);
     }
 
     #[test]
