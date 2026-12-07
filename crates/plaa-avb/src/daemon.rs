@@ -207,6 +207,10 @@ pub fn has_video_output(interface: &str) -> bool {
 static CALL_MUTES: Mutex<Vec<(String, bool)>> = Mutex::new(Vec::new());
 static CALL_MUTING: Mutex<()> = Mutex::new(());
 
+/// Whether each interface's Call output was last written muted, in
+/// avb-endpointd's settings.
+static CALL_WRITTEN: Mutex<Vec<(String, bool)>> = Mutex::new(Vec::new());
+
 /// Mutes this computer's Call sound output in avb-endpointd on
 /// `interface`, or lets it be heard again: muted, it sends silence and
 /// stays bound. On a thread of its own, as the settings file waits for
@@ -237,10 +241,26 @@ pub fn mute_call(interface: &str, muted: bool) {
         });
 }
 
-/// Mutes or unmutes the Call output on `interface` before it returns, in
-/// turn with [`mute_call`]'s writes: for plaa's last word as it stops.
-pub fn mute_call_now(interface: &str, muted: bool) {
+/// Mutes the Call output on `interface` before it returns, as plaa stops,
+/// where it was not last written muted: a mute just asked may still wait
+/// for its thread, which would not run once plaa has gone.
+pub fn mute_call_before_going(interface: &str) {
     let _turn = CALL_MUTING.lock().unwrap_or_else(PoisonError::into_inner);
+    let written = CALL_WRITTEN
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .iter()
+        .find(|(asked, _)| asked == interface)
+        .map(|(_, muted)| *muted);
+    if written == Some(true) {
+        return;
+    }
+    mute_call_in_turn(interface, true);
+}
+
+/// Writes the Call output's mute, `CALL_MUTING` held, as what was asked
+/// last.
+fn mute_call_in_turn(interface: &str, muted: bool) {
     if let Some((_, last)) = CALL_MUTES
         .lock()
         .unwrap_or_else(PoisonError::into_inner)
@@ -260,6 +280,12 @@ fn write_call_muted(interface: &str, muted: bool) {
     });
     if let Err(error) = edited {
         eprintln!("plaa: could not mute the call on {interface}: {error}");
+        return;
+    }
+    let mut written = CALL_WRITTEN.lock().unwrap_or_else(PoisonError::into_inner);
+    match written.iter_mut().find(|(asked, _)| asked == interface) {
+        Some((_, last)) => *last = muted,
+        None => written.push((interface.to_owned(), muted)),
     }
 }
 

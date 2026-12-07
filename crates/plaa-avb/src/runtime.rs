@@ -496,13 +496,12 @@ impl Runtime {
             self.turn();
         }
         // A call under way ends as plaa stops, the other side told, and
-        // the Call output falls silent before plaa goes.
+        // the Call output falls silent before plaa goes, though a call
+        // just over may have asked for it on a thread still waiting.
         if self.calls.on() {
             self.calls.leave(self.since());
             #[cfg(target_os = "linux")]
-            if self.call_silent.is_none_or(|(silent, _)| !silent) {
-                crate::daemon::mute_call_now(&self.interface, true);
-            }
+            crate::daemon::mute_call_before_going(&self.interface);
         }
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         self.watcher.close(self.since());
