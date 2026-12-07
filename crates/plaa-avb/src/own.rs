@@ -123,6 +123,13 @@ fn input_formats() -> Vec<StreamFormat> {
     formats
 }
 
+/// The formats the video output sends, as plaa codes the camera: H.264,
+/// then MJPEG at 720p in 4:2:0, which every call endpoint takes (Basic
+/// Video Profile).
+fn output_formats() -> Vec<StreamFormat> {
+    vec![cvf::h264_format(), cvf::mjpeg_format(1, 1280, 720)]
+}
+
 /// One of the entity's streams each way, by what it carries: its output
 /// and its input have the same index.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -255,7 +262,7 @@ impl Own {
             outputs: vec![
                 StreamModel {
                     name: VIDEO.into(),
-                    formats: vec![cvf::h264_format()],
+                    formats: output_formats(),
                     current_format: cvf::h264_format(),
                     channels: 0,
                 },
@@ -672,6 +679,20 @@ mod tests {
         assert!(
             !crate::call::may_take_calls(EntityModelId(0x8c1f_6436_c020_0005)),
             "not the Linux entity's audio model of before"
+        );
+    }
+
+    #[test]
+    fn the_output_sends_h264_first_then_mjpeg_at_720p() {
+        assert_eq!(
+            output_formats(),
+            [cvf::h264_format(), cvf::mjpeg_format(1, 1280, 720)]
+        );
+        // The input takes all it sends.
+        assert!(
+            output_formats()
+                .iter()
+                .all(|format| input_formats().contains(format))
         );
     }
 

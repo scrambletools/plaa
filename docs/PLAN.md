@@ -509,7 +509,7 @@ built.
 | Starting a call | A Call button in the toolbar, and in the start window, opens the list of the plaa computers found; choosing one rings it |
 | Ringing | A ring and the caller's name, with Accept and Decline; nothing is sent until the call is accepted |
 | plaa closed | plaa opens and rings: on Linux avb-endpointd wakes it through D-Bus; on a Mac plaa starts hidden at login while calls are on |
-| Picture | The camera's own MJPEG, or its own H.264 where it meets the Basic Video Profile (Constrained Baseline at level 4.0 or lower), untouched; else plaa codes H.264 itself, Constrained Baseline |
+| Picture | The camera's own MJPEG, or its own H.264 where it meets the Basic Video Profile (Constrained Baseline at level 4.0 or lower), untouched; else plaa codes H.264 itself, Constrained Baseline, and MJPEG at 720p where the camera's own does not go out at that size |
 | Window | The other side fills it; one's own camera shows small and mirrored in a corner it can be dragged to |
 | Buttons in a call | Hang up, Mute and Camera off |
 | Name shown | The computer's name, which Settings can change |

@@ -112,6 +112,16 @@
   H.264 goes into a call as it is only where its parameters say the
   same: else plaa codes H.264 itself in its place, from the camera's
   MJPEG. The Anker C200's own is Main at level 5.1.
+- A camera's video output offers MJPEG at 720p, which every call
+  endpoint takes, as the Basic Video Profile has it. plaa codes the
+  JPEGs itself where the camera's own don't go out at that size: on a
+  Mac, whose output offered H.264 alone, and on Linux for a camera with
+  no MJPEG, none at 720p, or JPEGs with Huffman tables of their own.
+  They are baseline JPEGs in 4:2:0 with JPEG's suggested tables, at
+  about 20 Mbit/s, in JPEG's BT.601 colours, turned from the BT.709 a
+  Mac's camera gives. A camera of another shape than the pictures plaa
+  codes, H.264 or MJPEG, keeps its own between black bars: a 4:3 one
+  has them at the sides.
 
 ### Fixed
 
