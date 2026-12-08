@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A tour of plaa</title>
-<meta name="description" content="A tour of plaa: opening files, streams and web videos, playing, subtitles, sound files, editing, mixing, filters and exporting, recording, casting, network audio, the assistant and AI agents.">
+<meta name="description" content="A tour of plaa: opening files, streams and web videos, playing, subtitles, sound files, editing, mixing, filters and exporting, recording, casting, network audio, video calls, the assistant and AI agents.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -40,6 +40,7 @@
 <li><a href="#recording">Recording</a></li>
 <li><a href="#casting">Casting</a></li>
 <li><a href="#network-audio">Network audio</a></li>
+<li><a href="#calls">Video calls</a></li>
 <li><a href="#assistant">The assistant</a></li>
 <li><a href="#agents">AI agents</a></li>
 <li><a href="#system">On each system</a></li>
@@ -257,6 +258,33 @@ network's reservations with triib's entity service where that runs.
 The <a href="https://github.com/scrambletools/plaa#avb-on-linux">README</a>
 says what each system needs.</p>
 
+<h2 id="calls">Video calls</h2>
+<figure><img class="shot" src="screenshots/tour-calls.webp" alt="A video call: the other computer's camera, a smiling woman in a striped top, fills the window, and this computer's own, a woman with earphones, shows small and mirrored in a corner, above Mute, Camera and Hang up" width="2048" height="1280" loading="lazy"></figure>
+<p>On Linux and on a Mac, plaa calls the other computers on the same AVB
+network that run plaa, with each side's camera and sound. Turn on Video
+calls in Settings, Network, where Name in calls sets the name the others
+list this computer by, the computer's own if left empty. The Call menu,
+in the toolbar and the start window, then lists the computers that take
+calls; choose one to ring it.</p>
+<p>A call has a window of its own. On the computer rung, plaa rings and
+shows who is calling, with Accept and Decline, and the one calling can
+cancel while it rings. Once answered, the other side's camera fills the
+window, or its name while that camera is off, and your own shows small
+and mirrored in a corner you can drag it to, with Mute, Camera and Hang
+up. plaa lines up each side's sound with its pictures, and the window
+says when your microphone sends only silence or the other side can't be
+heard. There is no echo cancelling: without headphones, the other side
+may hear itself.</p>
+<p>plaa need not be open for a call to ring. On Linux, the computer's AVB
+entity, which avb-endpointd runs, answers the network for it and opens
+plaa as a call comes; calls need the release of avb-endpointd that
+plaa's packages depend on, or a later one. On a Mac, plaa runs an AVB
+entity of its own for calls, beside the Mac's, and while calls are on it
+starts at login and stays open with no window, so that a call rings;
+macOS asks once to let plaa use the camera and the microphone. Linux
+computers and Macs call each other alike. On Windows, which has no AVB
+in plaa, there are no calls.</p>
+
 <h2 id="assistant">The assistant</h2>
 <figure><img class="shot" src="screenshots/tour-assistant.webp" alt="The assistant panel beside Big Buck Bunny in a meadow: asked to make the colors warmer and richer and cut the first 20 seconds, it got pictures, applied filters, got pictures again and cut out the start, its two pictures showing the colors before and after, and says what it changed" width="2048" height="1280" loading="lazy"></figure>
 <p>The assistant button opens a chat panel beside what plays. Ask it to
@@ -337,10 +365,12 @@ controls look and when they hide. Playback has hardware decoding, the sound
 output, resuming, folder playlists, the streams' quality, yt-dlp, and
 Make Default, which makes plaa the system's default app for video and
 sound files. Storage chooses the folders recordings and saved frames go
-to; Network, the AVB interface, Send what plays and plaa's name on the
-network; Language, plaa's language and the
-languages tracks are chosen by; Agents and Assistant, what the previous
-sections describe.</p>
+to; Network, the AVB interface, Send what plays, Video calls and the
+name in calls, and on Linux the switches for video sent here, opening
+when a stream is connected and sending a camera; General, plaa's
+language, the microphone and camera that recordings and calls take, and
+the languages tracks are chosen by; Agents and Assistant, what the
+previous sections describe.</p>
 <p>plaa keeps its settings in <code>~/.config/plaa.toml</code> on Linux,
 <code>%APPDATA%\plaa\plaa.toml</code> on Windows and
 <code>~/Library/Application Support/plaa/plaa.toml</code> on macOS. The
