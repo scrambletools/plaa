@@ -77,6 +77,12 @@
   </provides>
 
   <releases>
+    <release version="0.7.0" date="2026-12-08">
+      <description>
+        <p>Video on an AVB network: on Linux, watching the talkers' video and sending a camera; video calls between plaa computers, on Linux with avb-endpointd 0.4.1 or later and on a Mac, with call sound in SR class B.</p>
+      </description>
+      <url type="details">https://github.com/scrambletools/plaa/releases/tag/v0.7.0</url>
+    </release>
     <release version="0.6.1" date="2026-11-21">
       <description>
         <p>A RISC-V package for Fedora and RISC-V in the Arch recipe; on Linux, avb-endpointd 0.3.4 or later, with 0.3.5's packages beside plaa's.</p>

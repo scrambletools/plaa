@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## [0.7.0] - 2026-12-08
 
 ### Added
 
@@ -46,7 +46,7 @@
   vendor unique messages under Scramble Tools' protocol ID;
   avb-endpointd answers for the computer and wakes plaa over D-Bus as a
   call rings (`ActivateAction("avb-call")`), plaa open or not. It needs
-  avb-endpointd with the `call` feature.
+  avb-endpointd 0.4.1 or later with the `call` feature.
 - Calls carry each side's camera and sound. Each side tells the other
   its entity's video and Call sound outputs, with their formats, as it
   answers Ringing or accepts, and binds its own inputs to them;
@@ -104,10 +104,12 @@
   turning into it and resizing. Under window managers that float
   windows, such as labwc on Raspberry Pi OS, the resized window showed
   its old picture stretched.
-- Releases carry avb-endpointd 0.4.0's packages.
+- Releases carry avb-endpointd 0.4.1's packages and gptpd 0.2.4's, and
+  the Linux packages need avb-endpointd 0.4.1 or later, for its video
+  input and calls.
 - avb-endpointd 0.4.1, for its video input and calls, and atdecc 0.3.1,
   for its calls, come from their repositories, pinned by commit with the
-  avb crates beside atdecc, until they are released.
+  avb crates beside atdecc, until they are on crates.io.
 - A call's sound streams are SR class B, at avb-endpointd and on a Mac,
   since macOS keeps class A frames from programs: a computer whose
   avb-endpointd still offers class A takes no sound from a call with

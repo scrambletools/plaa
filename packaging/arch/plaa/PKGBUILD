@@ -1,12 +1,12 @@
 # Maintainer: Scramble Tools <https://github.com/scrambletools>
 pkgname=plaa
-pkgver=0.6.1
+pkgver=0.7.0
 pkgrel=1
 pkgdesc='Play video and audio files and streams'
 arch=('x86_64' 'aarch64' 'riscv64')
 url='https://github.com/scrambletools/plaa'
 license=('GPL-3.0-or-later')
-depends=('alsa-lib' 'avb-endpointd>=0.3.4' 'ffmpeg' 'gcc-libs' 'glibc'
+depends=('alsa-lib' 'avb-endpointd>=0.4.1' 'ffmpeg' 'gcc-libs' 'glibc'
          'hicolor-icon-theme' 'libass' 'libpipewire' 'libxkbcommon'
          'vulkan-icd-loader' 'wayland')
 makedepends=('cargo' 'clang' 'git')
