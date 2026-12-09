@@ -320,7 +320,7 @@ pub(crate) fn start(
         call_muted: false,
         #[cfg(target_os = "linux")]
         call_silent: None,
-        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        #[cfg(target_os = "linux")]
         mic_check: None,
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         mic_silent: false,
@@ -468,8 +468,9 @@ struct Runtime {
     call_silent: Option<(bool, std::time::Instant)>,
     /// The microphone listened to in a call, not muted, for whether it
     /// sends only silence: none where its thread could not start, until
-    /// the call or the mute changes. And whether it was last found silent.
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    /// the call or the mute changes. And whether it was last found silent,
+    /// on a Mac from the call's own stream.
+    #[cfg(target_os = "linux")]
     mic_check: Option<Option<crate::mic_check::MicCheck>>,
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     mic_silent: bool,
@@ -933,7 +934,7 @@ impl Runtime {
         self.line_up_call(since);
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         {
-            changed |= self.follow_mic();
+            changed |= self.follow_mic(since);
         }
         while let Some(event) = self.controller.poll_event() {
             changed |= self.controller_event(now, event);
@@ -1442,26 +1443,30 @@ impl Runtime {
         }
     }
 
-    /// Listens to the microphone in a call, not muted, for whether it
-    /// sends only silence, and lets it go otherwise. Whether that changed.
+    /// Finds whether the microphone in a call, not muted, sends only
+    /// silence, at `since`. On Linux it listens to the microphone, and
+    /// lets it go otherwise; on a Mac it hears the call's own stream from
+    /// it, as a second stream there can deadlock CoreAudio as the call's
+    /// starts. Whether that changed.
     #[cfg(any(target_os = "linux", target_os = "macos"))]
-    fn follow_mic(&mut self) -> bool {
+    fn follow_mic(&mut self, since: Duration) -> bool {
         #[cfg(target_os = "linux")]
-        let muted = self.call_muted;
-        #[cfg(target_os = "macos")]
-        let muted = self.call_sound.muted();
-        if self.in_call() && !muted {
-            if self.mic_check.is_none() {
-                self.mic_check = Some(crate::mic_check::MicCheck::open());
+        let silent = {
+            let _ = since;
+            if self.in_call() && !self.call_muted {
+                if self.mic_check.is_none() {
+                    self.mic_check = Some(crate::mic_check::MicCheck::open());
+                }
+            } else {
+                self.mic_check = None;
             }
-        } else {
-            self.mic_check = None;
-        }
-        let silent = self
-            .mic_check
-            .as_ref()
-            .and_then(Option::as_ref)
-            .is_some_and(crate::mic_check::MicCheck::silent);
+            self.mic_check
+                .as_ref()
+                .and_then(Option::as_ref)
+                .is_some_and(crate::mic_check::MicCheck::silent)
+        };
+        #[cfg(target_os = "macos")]
+        let silent = self.in_call() && self.call_sound.mic_silent(since);
         std::mem::replace(&mut self.mic_silent, silent) != silent
     }
 

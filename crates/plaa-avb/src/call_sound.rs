@@ -3,17 +3,23 @@
 //! short chunks as a voice and sent on the Call output once a listener
 //! behind the port is ready for it, and the stream the Call input takes
 //! played on the default speakers. Both run in SR class B, timed by
-//! macOS's gPTP clock.
+//! macOS's gPTP clock. What the Call output sends tells whether the
+//! microphone is heard at all, as plaa opens no second stream on it.
 
+use std::io;
 use std::sync::Arc;
 use std::time::Duration;
 
 use atdecc::stream_format::StreamFormat;
 use avb_net::MacAddress;
 use avb_stream::audio::{Sink, Source};
-use avb_stream::{Listener, ListenerConfig, MediaClock, Talker, TalkerConfig};
+use avb_stream::media::Media;
+use avb_stream::{
+    GroupConfig, GroupStream, Listener, ListenerConfig, MediaClock, TalkerGroup, TalkerStats,
+};
 
 use crate::AudioError;
+use crate::mic_check::Heard;
 
 /// The name the Call streams' errors go by, as avb-endpointd's.
 const CALL: &str = "Call";
@@ -67,7 +73,7 @@ impl<Wanted: Copy + PartialEq, Running> Way<Wanted, Running> {
         &mut self,
         since: Duration,
         wanted: Option<Wanted>,
-        start: impl FnOnce(Wanted) -> std::io::Result<Running>,
+        start: impl FnOnce(Wanted) -> io::Result<Running>,
         stopped: impl FnOnce(Running),
     ) {
         if self
@@ -113,11 +119,15 @@ pub(crate) struct CallSound {
     interface: String,
     mac: MacAddress,
     clock: Option<Arc<MediaClock>>,
-    sending: Way<Sending, Talker>,
+    /// The Call output, a talker group of its one stream, whose loudest
+    /// samples it keeps.
+    sending: Way<Sending, TalkerGroup>,
     taking: Way<Taking, Listener>,
     /// The call's sound from here goes out as silence, the Call output
     /// still sending.
     muted: bool,
+    /// When the Call output last sent the microphone's sound, not muted.
+    heard: Heard,
     /// How long after its presentation time the stream taken plays has
     /// been told, once its device said.
     told_playout: bool,
@@ -138,6 +148,7 @@ impl CallSound {
             sending: Way::default(),
             taking: Way::default(),
             muted: false,
+            heard: Heard::default(),
             told_playout: false,
             dry_settled: None,
             least: Duration::ZERO,
@@ -156,7 +167,7 @@ impl CallSound {
     /// its presentation times take back, once measured.
     pub(crate) fn unstamped(&self) -> Option<Duration> {
         let (_, talker) = self.sending.running.as_ref()?;
-        let (lag, stamped) = talker.stats().capture?;
+        let (lag, stamped) = talker.stats(0).capture?;
         u64::try_from(lag - stamped).ok().map(Duration::from_nanos)
     }
 
@@ -169,18 +180,19 @@ impl CallSound {
         }
     }
 
-    /// Whether the Call output sends silence, as the person muted it.
-    pub(crate) fn muted(&self) -> bool {
-        self.muted
-    }
-
     /// Sends silence on the Call output while `muted`, as avb-endpointd's
     /// does, so the call's other side hears nothing from here.
     pub(crate) fn set_muted(&mut self, muted: bool) {
         self.muted = muted;
         if let Some((_, talker)) = &self.sending.running {
-            talker.set_muted(muted);
+            talker.set_muted(0, muted);
         }
+    }
+
+    /// Whether the microphone the Call output sends, not muted, has sent
+    /// only zeros for a while, at `since`.
+    pub(crate) fn mic_silent(&self, since: Duration) -> bool {
+        self.heard.silent(since)
     }
 
     /// Sends and takes the Call streams as wanted, starting and stopping
@@ -197,6 +209,7 @@ impl CallSound {
         let muted = self.muted;
         let least = self.least;
         let dry_settled = self.dry_settled;
+        let mut sending_anew = false;
         let mut taking_anew = false;
         let kept = &mut self.clock;
         let mut clock = || {
@@ -207,27 +220,23 @@ impl CallSound {
             since,
             sending,
             |sending| {
-                Talker::start(
-                    TalkerConfig {
-                        interface: interface.clone(),
-                        mac,
-                        stream_id: sending.stream_id,
-                        destinations: vec![sending.destination],
-                        vlan_id: sending.vlan_id,
-                        priority: sending.priority,
-                        format: sending.format,
-                        max_transit_time: sending.transit,
-                        source: Source::Voice {
-                            name: None,
-                            first_channel: 0,
-                        },
-                    },
-                    clock(),
-                )
-                .inspect(|talker| talker.set_muted(muted))
+                sending_anew = true;
+                start_sending(interface, mac, sending, muted, clock())
             },
-            |talker| tell_sent(&talker),
+            |talker| tell_sent(&talker.stats(0)),
         );
+        // The microphone's sound as sent, its time started again with a
+        // new stream.
+        if sending_anew {
+            self.heard = Heard::default();
+        }
+        let peaks = self
+            .sending
+            .running
+            .as_ref()
+            .filter(|_| !self.muted)
+            .map(|(_, talker)| talker.take_peaks(0));
+        self.heard.hear(since, peaks);
         self.taking.turn(
             since,
             taking,
@@ -284,7 +293,7 @@ impl CallSound {
             .sending
             .error()
             .map(str::to_owned)
-            .or_else(|| self.sending.running.as_ref()?.1.audio_error());
+            .or_else(|| self.sending.running.as_ref()?.1.audio_error(0));
         let taking = self
             .taking
             .error()
@@ -302,7 +311,7 @@ impl Drop for CallSound {
     /// as a call's end does.
     fn drop(&mut self) {
         if let Some((_, talker)) = self.sending.running.take() {
-            tell_sent(&talker);
+            tell_sent(&talker.stats(0));
         }
         if let Some((_, listener)) = self.taking.running.take() {
             tell_took(&listener, self.dry_settled);
@@ -310,9 +319,55 @@ impl Drop for CallSound {
     }
 }
 
+/// Starts the Call output: the default microphone, taken in short chunks
+/// as a voice, sent as `sending` says, as silence while `muted`. It runs
+/// as a group of one stream, as a plain talker does, as the group keeps
+/// the loudest samples it sends.
+fn start_sending(
+    interface: &str,
+    mac: MacAddress,
+    sending: Sending,
+    muted: bool,
+    clock: Arc<MediaClock>,
+) -> io::Result<TalkerGroup> {
+    let media = Media::of(sending.format).ok_or_else(|| {
+        io::Error::new(
+            io::ErrorKind::Unsupported,
+            "not an AAF, AM824 or CRF format this talker sends",
+        )
+    })?;
+    let group = TalkerGroup::start(
+        GroupConfig {
+            interface: interface.to_owned(),
+            mac,
+            rate: media.sample_rate(),
+        },
+        1,
+        clock,
+    )?;
+    // Before its first frame.
+    group.set_muted(0, muted);
+    group.set_stream(
+        0,
+        Some(GroupStream {
+            stream_id: sending.stream_id,
+            destinations: vec![sending.destination],
+            vlan_id: sending.vlan_id,
+            priority: sending.priority,
+            format: sending.format,
+            max_transit_time: sending.transit,
+            source: Source::Voice {
+                name: None,
+                first_channel: 0,
+            },
+            channels: media.channels(),
+        }),
+    )?;
+    Ok(group)
+}
+
 /// What the Call output sent, as it stops.
-fn tell_sent(talker: &Talker) {
-    let stats = talker.stats();
+fn tell_sent(stats: &TalkerStats) {
     eprintln!(
         "plaa: call sound sent {} frames, {} late, {} send errors, {} underruns, \
          device {} ppm, real time {}",

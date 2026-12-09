@@ -1,22 +1,62 @@
 //! Whether the microphone a call sends is heard at all. In a call, not
-//! muted, plaa listens to the default input itself, as the call's sound
-//! takes it, and finds whether it sends nothing but zeros, as a
-//! microphone turned all the way down, or muted by the system, does: no
+//! muted, plaa finds whether the microphone sends nothing but zeros, as
+//! one turned all the way down, or muted by the system, does: no
 //! microphone that is on sends exact zeros for long, as its own noise
-//! comes through.
+//! comes through. On Linux plaa listens to the default input itself, as
+//! avb-endpointd takes it for the call. On a Mac it hears the call's own
+//! stream from the microphone ([`Heard`]): a second stream on the
+//! microphone there can deadlock CoreAudio as the call's starts.
 
+#[cfg(target_os = "linux")]
 use std::sync::Arc;
+#[cfg(target_os = "linux")]
 use std::sync::atomic::{AtomicU64, Ordering};
+#[cfg(target_os = "linux")]
 use std::sync::mpsc::{self, Sender};
-use std::time::{Duration, Instant};
+use std::time::Duration;
+#[cfg(target_os = "linux")]
+use std::time::Instant;
 
+#[cfg(target_os = "linux")]
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 
 /// How long the microphone sends only zeros before the call says so.
 const SILENT_FOR: Duration = Duration::from_secs(3);
 
+/// When the call's own stream from the microphone was last heard, as a
+/// Mac's call sends it: its loudest samples, taken each turn.
+#[cfg(any(target_os = "macos", test))]
+#[derive(Debug, Default)]
+pub(crate) struct Heard {
+    /// When the microphone last sent anything but zeros, or its stream
+    /// began to be heard: none while it is not.
+    at: Option<Duration>,
+}
+
+#[cfg(any(target_os = "macos", test))]
+impl Heard {
+    /// Hears the stream's loudest samples since the last turn, at
+    /// `since`, or none while no stream sends from the microphone, or it
+    /// is muted, which starts the time again.
+    pub(crate) fn hear(&mut self, since: Duration, peaks: Option<[f32; 2]>) {
+        self.at = match peaks {
+            Some(peaks) if self.at.is_none() || peaks.iter().any(|peak| *peak > 0.0) => Some(since),
+            Some(_) => self.at,
+            None => None,
+        };
+    }
+
+    /// Whether the microphone has sent only zeros for a while since its
+    /// stream began to be heard: never while none is.
+    pub(crate) fn silent(&self, since: Duration) -> bool {
+        self.at
+            .is_some_and(|at| since.saturating_sub(at) >= SILENT_FOR)
+    }
+}
+
 /// The default input, listened to on a thread of its own, as a stream
 /// stays on the thread that opened it, until dropped.
+#[cfg(target_os = "linux")]
 pub(crate) struct MicCheck {
     _stop: Sender<()>,
     opened: Instant,
@@ -28,6 +68,7 @@ pub(crate) struct MicCheck {
     sound_at: Arc<AtomicU64>,
 }
 
+#[cfg(target_os = "linux")]
 impl MicCheck {
     /// Listens to the default input, where there is one, from a thread
     /// of its own. It returns at once: a device can take seconds to open,
@@ -79,6 +120,7 @@ impl MicCheck {
 /// The default input's stream, telling `heard` when it last sent other
 /// than zeros. A format whose silence is not zero, as unsigned samples',
 /// counts as heard, so it never says the microphone is silent.
+#[cfg(target_os = "linux")]
 fn listen(opened: Instant, heard: Arc<AtomicU64>) -> Option<cpal::Stream> {
     let device = cpal::default_host().default_input_device()?;
     let config = device.default_input_config().ok()?;
@@ -106,6 +148,7 @@ fn listen(opened: Instant, heard: Arc<AtomicU64>) -> Option<cpal::Stream> {
 mod tests {
     use super::*;
 
+    #[cfg(target_os = "linux")]
     fn check(listening_at: u64, sound_at: u64, opened: Instant) -> MicCheck {
         let (stop, _) = mpsc::channel();
         MicCheck {
@@ -116,6 +159,7 @@ mod tests {
         }
     }
 
+    #[cfg(target_os = "linux")]
     #[test]
     fn a_microphone_unheard_a_while_is_silent() {
         let long_ago = Instant::now() - SILENT_FOR - Duration::from_secs(1);
@@ -129,11 +173,56 @@ mod tests {
 
     /// A device slow to open, or one that never does, says nothing of the
     /// microphone: the time counts from when its stream started.
+    #[cfg(target_os = "linux")]
     #[test]
     fn a_microphone_not_yet_listened_to_is_not_silent() {
         let long_ago = Instant::now() - SILENT_FOR - Duration::from_secs(1);
         assert!(!check(0, 0, long_ago).silent());
         let now = u64::try_from(long_ago.elapsed().as_nanos()).unwrap();
         assert!(!check(now + 1, 0, long_ago).silent());
+    }
+
+    const SILENCE: Option<[f32; 2]> = Some([0.0; 2]);
+
+    fn at(seconds: u64) -> Duration {
+        Duration::from_secs(seconds)
+    }
+
+    /// A call's stream of only zeros is silent once it has sent them a
+    /// while, counted from when it began to be heard.
+    #[test]
+    fn a_stream_of_zeros_a_while_is_silent() {
+        let mut heard = Heard::default();
+        assert!(!heard.silent(at(100)));
+        heard.hear(at(100), SILENCE);
+        heard.hear(at(102), SILENCE);
+        assert!(!heard.silent(at(102)));
+        heard.hear(at(103), SILENCE);
+        assert!(heard.silent(at(103)));
+    }
+
+    /// Any sound at all, in either channel, starts the time again.
+    #[test]
+    fn a_stream_heard_is_not_silent() {
+        let mut heard = Heard::default();
+        heard.hear(at(0), SILENCE);
+        heard.hear(at(2), Some([0.0, 0.000_03]));
+        heard.hear(at(4), SILENCE);
+        assert!(!heard.silent(at(4)));
+        heard.hear(at(5), SILENCE);
+        assert!(heard.silent(at(5)));
+    }
+
+    /// A stream stopped, or muted, is not silent, and its time starts
+    /// again once it is heard again.
+    #[test]
+    fn a_stream_muted_is_not_silent() {
+        let mut heard = Heard::default();
+        heard.hear(at(0), SILENCE);
+        heard.hear(at(5), None);
+        assert!(!heard.silent(at(5)));
+        heard.hear(at(6), SILENCE);
+        assert!(!heard.silent(at(8)));
+        assert!(heard.silent(at(9)));
     }
 }

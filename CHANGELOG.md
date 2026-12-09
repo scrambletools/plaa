@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- On a Mac, a call no longer freezes as it is answered. plaa listened
+  to the microphone a second time, for whether it sends only silence,
+  and as the call's own stream from it started, CoreAudio could
+  deadlock between the two: the call never sent, the other side hung up
+  after 10 s, and Hang up did nothing. plaa now finds the silence in
+  what the call sends.
+
 ## [0.7.0] - 2026-12-08
 
 ### Added
