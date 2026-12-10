@@ -341,6 +341,13 @@ jobs:
       - if: steps.kegs.outputs.cache-hit == 'true'
         name: Homebrew's builds, from the cache
         run: packaging/macos/homebrew-cache.sh restore ~/homebrew-kegs
+      # The runner's own Python, from python.org, has links in
+      # /usr/local/bin where Homebrew's Python puts its own, so on Intel,
+      # where brew builds Python, linking it fails before its pip is
+      # installed, and what needs pip to build, libass among them, fails.
+      - if: matrix.arch == 'x86_64'
+        name: The runner's Python out of Homebrew's way
+        run: find /usr/local/bin -maxdepth 1 -lname '/Library/Frameworks/Python.framework/*' -print -delete
       - name: FFmpeg and libass
         id: brew
         run: |
