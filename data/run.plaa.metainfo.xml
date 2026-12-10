@@ -77,6 +77,12 @@
   </provides>
 
   <releases>
+    <release version="0.7.1" date="2026-12-10">
+      <description>
+        <p>On a Mac, a call no longer freezes as it is answered.</p>
+      </description>
+      <url type="details">https://github.com/scrambletools/plaa/releases/tag/v0.7.1</url>
+    </release>
     <release version="0.7.0" date="2026-12-08">
       <description>
         <p>Video on an AVB network: on Linux, watching the talkers' video and sending a camera; video calls between plaa computers, on Linux with avb-endpointd 0.4.1 or later and on a Mac, with call sound in SR class B.</p>
