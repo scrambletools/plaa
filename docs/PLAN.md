@@ -503,7 +503,7 @@ default. All three are built.
 
 | Question | Decision |
 |---|---|
-| Network | AVB first; the internet, through WebRTC, later |
+| Network | AVB first; the internet, through WebRTC, later ([Internet calls](#internet-calls)) |
 | Who | Two people, one to one, and only plaa computers: no other AVB devices, such as cameras |
 | Starting a call | A Call button in the toolbar, and in the start window, opens the list of the plaa computers found; choosing one rings it |
 | Ringing | A ring and the caller's name, with Accept and Decline; nothing is sent until the call is accepted |
@@ -628,6 +628,174 @@ controller's ID is whatever its frames say.
 - Without echo cancellation, one side hears itself unless the other
   uses headphones.
 - No Windows: plaa runs no AVB endpoint there.
+
+## Internet calls
+
+Planned in December 2026; nothing is built yet. Two people call each
+other over the internet through WebRTC, with the ring, the window and
+the buttons of the [video calls](#video-calls) on AVB. One makes a call
+link and sends it however they like; opening it rings the one who made
+it, and once the call is answered the two connect directly where their
+networks let them, else through a relay. A small service of plaa's own,
+on Cloudflare Workers, introduces them; it never carries the call.
+
+### Decided (December 2026)
+
+| Question | Decision |
+|---|---|
+| What first | One to one calls between plaa computers over the internet. Watching WebRTC streams, browsers joining a call and sending to WebRTC servers may come later |
+| Reaching someone | A call link, made by one side and sent by any means; opening it rings the side that made it. No accounts and no contact list |
+| Systems | Linux, macOS and Windows, as WebRTC needs no AVB hardware |
+| WebRTC | str0m, driven by a thread of plaa's own, with plaa's sockets, TURN client and jitter buffer ([ADR 0002](decisions/0002-webrtc.md), proposed) |
+| Echo, noise and level | WebRTC's audio processing (AEC3, noise suppression, AGC2) through sonora, with what the speakers play as the echo's reference |
+| Where calls live | An app of their own, built from this repository and shipped in plaa's packages, so one install brings both. Calls move out of plaa before any WebRTC work lands (stage 0) |
+| The service | On Cloudflare Workers: a Worker in Rust through workers-rs, and for each person who makes links a Durable Object, their mailbox. The mailbox keeps that person's links and holds the WebSocket to their app through the hibernation API, so it is not billed while the connection sits idle. There are no accounts, and nothing of a call's offer or answer is kept or logged |
+| Relays | Cloudflare's TURN service, as it answers near both sides, on port 443 too, with 1,000 GB a month free and $0.05 a GB after. The service hands out credentials that last the call, so a coturn of our own can take over without changing the app. Settings can name one's own TURN server |
+| A link's life | Its maker chooses, from a number of days to never, one day unless they pick another. Until it expires or is withdrawn, it rings its maker each time it is opened |
+
+### Proposed, to decide
+
+| Question | Proposal |
+|---|---|
+| The app's name | Open |
+
+### How a call goes
+
+1. **Making a link.** The maker's app has a mailbox on the service,
+   made with its first link, and a key to it that only the app keeps
+   and shows each time it connects. It asks the mailbox for a link that
+   lasts as long as the maker chose, and makes a secret of 128 bits
+   itself.
+   The link is `https://plaa.run/call/<mailbox>.<link>#<secret>`; what
+   follows `#` never reaches the service. The app holds one WebSocket to
+   its mailbox however many links it has out, so it must be running to
+   be rung: it starts at login while calls are on, as plaa does on a Mac
+   now.
+2. **Opening it.** Pasted into the Call menu, or clicked: the page on
+   plaa.run hands the link to the app through its URL scheme, or says
+   where to get the app. The opener's app connects to the mailbox,
+   which checks that the link is still open, and sends Ring with the
+   name Settings give it; the maker's app rings. A mailbox carries one
+   call at a time; anyone who opens one of its links during a call is
+   told the maker is busy.
+3. **Answering.** Until Accept nothing more passes, so neither side
+   learns the other's address before the call is answered. Then each
+   gathers its candidates (its own addresses, its outside address from
+   STUN, and a relay's), and the offer, the answer and the candidates go
+   through the mailbox. ICE finds a path and DTLS-SRTP keys the media end
+   to end, relayed or not. Each side signs its DTLS fingerprint with the
+   link's secret and checks the other's before trusting the connection,
+   so the service, which never has the secret, cannot sit between them.
+4. **In the call.** Mute, Camera off and Hang up as on AVB; the call's
+   own messages go over a data channel. When a network changes, as from
+   Wi-Fi to a phone's, ICE starts again through the mailbox, which keeps
+   the call until it ends; with nothing heard for 10 seconds the call
+   is lost.
+5. **The end.** The mailbox forgets the call. The link rings its maker
+   again the next time it is opened, until it expires or is withdrawn.
+
+### Media
+
+| | Choice |
+|---|---|
+| Sound | Opus at 48 kHz in 10 ms packets with its own error correction, coded through FFmpeg's libopus. Against 20 ms packets they take 10 ms off each direction, for about 50 kbit/s of packet headers each way instead of 25 |
+| Picture | H.264 Constrained Baseline (`42e01f`, packetization mode 1), coded as the AVB calls code it, with x264 or VideoToolbox, and on Windows with the encoders export uses; its rate follows the bandwidth estimate, its size steps down from 720p as the rate falls, and a key picture goes when the other side asks for one |
+| As browsers expect | BUNDLE, rtcp-mux and RTX; the mid, transport-wide-cc, abs-send-time and ssrc-audio-level header extensions; nack, nack pli, ccm fir and transport-cc feedback; and VP8, through FFmpeg's libvpx, once a browser can join |
+| Jitter and loss | An adaptive jitter buffer of plaa's own for sound, as deep as the measured jitter needs, with Opus's concealment for what is lost; for pictures NACK first, then a key picture |
+| Lip sync | From the RTCP sender reports, which tie each stream's RTP time to the sender's clock; sound plays at most 40 ms ahead of its picture ([latency budget](#latency-budget)) |
+| Echo | sonora on the microphone in 10 ms frames, with what the speakers play as its reference, resampled where the microphone and the speakers keep different clocks |
+
+### Latency budget
+
+One way, from the microphone or the camera on one side to the speakers
+or the screen on the other, on top of the network's own delay. The aim
+is under 60 ms for the voice and under 100 ms for the picture, so that
+with 40 ms of network, as across a continent, the voice stays well
+inside the 150 ms that ITU-T G.114 gives for easy conversation.
+
+| Stage | Sound | Picture |
+|---|---|---|
+| Capture | 10 ms: the microphone's buffer, one 10 ms frame, the same frame sonora and Opus work on | 33 ms: a frame's time at 30 fps, and the camera's own delay on top |
+| Processing | 2 ms: echo, noise and level through sonora | |
+| Coding | 8 ms: Opus's 6.5 ms look-ahead and the coding itself | 10 ms: x264 with `zerolatency`, or VideoToolbox in real time, with no B-frames |
+| Sending | 1 ms | 10 ms: the pacer spreading a frame's packets |
+| Network | The path's own delay | The same |
+| Jitter buffer | 20 ms on a good path: as deep as the measured jitter needs, and never less than one packet | 15 ms: waiting for a frame's last packet |
+| Decoding | 1 ms | 10 ms |
+| Playing | 10 ms: the speakers' buffer | 17 ms at most: until the screen's next refresh at 60 Hz |
+| In all | 52 ms | 95 ms, and the camera's own delay |
+
+- The sound devices' buffers are asked for at 10 ms on every system.
+  PipeWire lowers its period to what its clients ask for.
+- Sound plays up to 40 ms ahead of its picture, as ITU-R BT.1359 finds
+  sound leading by less than 45 ms goes unnoticed. With the figures
+  above the voice waits about 3 ms for the picture.
+- A key picture is several times the size of others and takes longer
+  to send, so one goes only when the other side asks for it.
+- Stage 2 measures the whole path with both apps on one computer, in
+  network namespaces, so one clock times both ends: a test picture that
+  carries its capture time as a pattern, and clicks in the sound. Each
+  stage also logs its own time. The camera's and the sound devices' own
+  delays are measured for those at hand.
+
+### Components
+
+| Component | What it is for | Stage |
+|---|---|---|
+| The call app | Calls, AVB's and the internet's, out of plaa: its own app ID, D-Bus name, launcher entry, controller ID on the AVB network, settings, Mac login item and permissions | 0 |
+| The service | The Worker and the mailboxes: links and when they expire, passing Ring and the offers between two apps, TURN credentials from Cloudflare's API, and limits: one call to a mailbox at a time, links made per address an hour, message sizes | 1 |
+| Links | Making them, with a life from days to never, listing and withdrawing them, the URL scheme on each system, the page on plaa.run | 1 |
+| Calls through a mailbox | Ring, Ringing, Accept, Decline, Busy, Cancel and Hang up, with `call.rs`'s state machine over a mailbox beside AVB's AECP | 1 |
+| The connection | str0m on the app's thread: sockets on each interface, STUN, ICE, DTLS-SRTP, the fingerprint check, ICE restarts | 2 |
+| The call's sound | cpal in and out, Opus, the jitter buffer, and echo, noise and level through sonora | 2, echo in 3 |
+| The call's picture | The camera, encoders with their rate from the estimate, decoding, and the call's view as on AVB, with a sign when the connection is poor | 2 |
+| TURN | A client over UDP, TCP and TLS on port 443 | 3 |
+
+### Stages
+
+0. **The call app.** Calls move out of plaa into an app of their own in
+   the same workspace and packages. AVB calls work as before, and plaa
+   keeps no call code.
+1. **Links and ringing** over the internet, with no sound or picture:
+   the service, making and opening links, and Ring to Hang up through a
+   mailbox. Tested with the service under `wrangler dev`, which runs
+   Cloudflare's runtime locally, and two apps in network namespaces.
+2. **Sound and picture, direct**: str0m with host and STUN candidates,
+   Opus and H.264 with the rate following the estimate, the jitter
+   buffer and lip sync; Linux to Linux, then the Mac. Tested in network
+   namespaces behind NAT, with loss, delay and jitter from netem, then
+   between the desktop and the Mac mini with one of them on a phone's
+   hotspot. Measured against the [latency budget](#latency-budget).
+3. **Relays and echo**: TURN, tested behind a symmetric NAT and behind a
+   firewall that lets only port 443 out; echo cancellation, noise
+   suppression and level, tried against recordings and against the C++.
+4. **Windows**, and the release: packages, the service running with its
+   relays, and a privacy note on plaa.run.
+
+### Limits
+
+- The service sees both sides' addresses and when they call, and keeps
+  each mailbox's links and when they expire; a relay sees the addresses
+  and how much passes through it, and the media it carries is encrypted
+  end to end.
+- Connected directly, each side sees the other's address; a setting to
+  always relay, later, would hide it.
+- Anyone holding a link can ring its maker, under any name; the link is
+  the only proof of who calls. A link that never expires keeps ringing
+  until it is withdrawn.
+- One person's links all name the same mailbox, so whoever holds two of
+  them can tell they come from the same person.
+- The service starts on the Workers free plan: 100,000 requests a day,
+  where 20 incoming WebSocket messages count as one, and connections
+  idle under the hibernation API are not billed for their time.
+- The maker's app must be running to be rung; there are no push
+  notifications.
+- Two people a call.
+- On older figures about a fifth of calls need a relay, more where one
+  side is behind a phone network's NAT; plan for a third. A relayed call
+  at 1.5 Mbit/s each way sends about 1.4 GB an hour out of the relay, so
+  Cloudflare's free 1,000 GB a month covers about 700 relayed hours, and
+  each hour after costs about 7 cents.
 
 ## Dependency and license policy
 
