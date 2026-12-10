@@ -249,6 +249,8 @@ pub(crate) struct Window {
     dropped: Vec<Source>,
     /// In picture in picture: the size to go back to.
     pip: Option<Size>,
+    /// In picture in picture: where the window stood before, once known.
+    pip_from: Option<iced::Point>,
     /// The height of the window's screen in its pixels, once known.
     screen_lines: Option<u32>,
     /// The Export dialog's choices, while it shows.
@@ -290,6 +292,7 @@ pub enum Message {
     CloseRequested(window::Id),
     Resized(window::Id, Size),
     Rescaled(window::Id, f32),
+    PipFrom(window::Id, Option<iced::Point>),
     /// The height of a window's screen in its pixels, if the system says.
     Screen(window::Id, Option<u32>),
     /// A window's Wayland surface or AppKit view, once it shows.
@@ -705,10 +708,15 @@ impl Plaa {
             return Task::none();
         };
         if let Some(size) = window.pip.take() {
-            return Task::batch([
-                window::set_level(id, window::Level::Normal),
-                window::resize(id, size),
-            ]);
+            let back = window.pip_from.take().map(|at| window::move_to(id, at));
+            return Task::batch(
+                [
+                    window::set_level(id, window::Level::Normal),
+                    window::resize(id, size),
+                ]
+                .into_iter()
+                .chain(back),
+            );
         }
         let Some(video) = window.player().and_then(|player| {
             let track = player.picture()?;
@@ -718,29 +726,32 @@ impl Plaa {
             return Task::none();
         };
         window.pip = Some(window.size);
-        let leave_fullscreen = if window.fullscreen {
-            self.set_fullscreen(id, false)
+        let (leave_fullscreen, place) = if window.fullscreen {
+            (self.set_fullscreen(id, false), Task::done(None))
         } else {
-            Task::none()
+            (Task::none(), window::position(id))
         };
         let (width, height, aspect, turns) = video;
         let size = fitted_window(width, height, aspect, turns, overlay, PIP_ROOM);
-        let corner = window::monitor_size(id).then(move |monitor| match monitor {
-            Some(monitor) => window::move_to(
-                id,
-                iced::Point::new(
-                    monitor.width - size.width - PIP_MARGIN,
-                    monitor.height - size.height - 2.0 * PIP_MARGIN,
+        let to_corner = move |from: Option<iced::Point>| {
+            let corner = window::monitor_size(id).then(move |monitor| match monitor {
+                Some(monitor) => window::move_to(
+                    id,
+                    iced::Point::new(
+                        monitor.width - size.width - PIP_MARGIN,
+                        monitor.height - size.height - 2.0 * PIP_MARGIN,
+                    ),
                 ),
-            ),
-            None => Task::none(),
-        });
-        Task::batch([
-            leave_fullscreen,
-            window::set_level(id, window::Level::AlwaysOnTop),
-            window::resize(id, size),
-            corner,
-        ])
+                None => Task::none(),
+            });
+            Task::batch([
+                Task::done(Message::PipFrom(id, from)),
+                window::set_level(id, window::Level::AlwaysOnTop),
+                window::resize(id, size),
+                corner,
+            ])
+        };
+        Task::batch([leave_fullscreen, place.then(to_corner)])
     }
 
     /// Plays item `index` of window `id`'s list.
@@ -843,6 +854,7 @@ impl Plaa {
                 address: None,
                 dropped: Vec::new(),
                 pip: None,
+                pip_from: None,
                 screen_lines: None,
                 export: None,
                 exporting: None,
@@ -1379,11 +1391,33 @@ impl Plaa {
                 match (target, action) {
                     (Some(id), action) => self.perform(id, action),
                     (None, Action::Quit) => exit(),
+                    (
+                        None,
+                        Action::Settings
+                        | Action::Open
+                        | Action::OpenAddress
+                        | Action::RecordSound
+                        | Action::RecordScreen
+                        | Action::RecordCamera,
+                    ) => {
+                        let (id, opened) = self.new_window(START_WINDOW);
+                        // A file dialog asked for before its window is up never shows.
+                        let then = self.perform(id, action);
+                        opened.chain(then)
+                    }
                     (None, _) => Task::none(),
                 }
             }
             #[cfg(target_os = "linux")]
             Message::External(External::Drag(event)) => self.dragged(event),
+            Message::PipFrom(id, from) => {
+                if let Some(window) = self.windows.get_mut(&id)
+                    && window.pip.is_some()
+                {
+                    window.pip_from = from;
+                }
+                Task::none()
+            }
             Message::Rescaled(id, scale) => {
                 if let Some(window) = self.windows.get_mut(&id) {
                     window.scale = scale;

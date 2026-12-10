@@ -70,6 +70,13 @@ impl Plaa {
             }
             Action::Undo | Action::Redo | Action::Revert => {
                 let turns = player.transform().turns;
+                let trimming = match player.editor.mode {
+                    Some(Mode::Trim { clip, .. }) => {
+                        end_trim(player, clip);
+                        Some(clip)
+                    }
+                    _ => None,
+                };
                 player.editor.mode = None;
                 change(
                     player,
@@ -80,6 +87,10 @@ impl Plaa {
                     },
                     0.0,
                 );
+                // A clip trimmed may be gone; the whole movie trims on.
+                if trimming == Some(None) {
+                    start_trim(player, None);
+                }
                 if player.transform().turns % 2 != turns % 2 {
                     return self.fit_turned(id);
                 }
@@ -116,8 +127,8 @@ impl Plaa {
                     Some(clip) => edit.trim_clip(clip, from, to),
                     None => edit.trim(from, to),
                 };
-                end_trim(player, clip);
                 if trimmed {
+                    end_trim(player, clip);
                     // From the start of what is kept, unless it plays on
                     // from where it is.
                     let start = match clip {
@@ -125,6 +136,8 @@ impl Plaa {
                         None => 0.0,
                     };
                     change(player, |editor| editor.commit(edit, duration), start);
+                    // Trimming goes on over what is kept until Done.
+                    start_trim(player, clip);
                 }
             }
             Control::CancelTrim => {

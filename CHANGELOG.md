@@ -1,5 +1,25 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- The trim tool stays open after each trim, over the part kept, until
+  you press Done, which replaces Cancel. Undo, Redo and Revert while
+  trimming the whole movie leave it open too.
+
+### Fixed
+
+- On a Mac, the menu bar works when no plaa window is open, as after
+  plaa starts at login. Settings, Open, Open Address and the recording
+  items now open a window for themselves; before, they did nothing.
+- Leaving picture in picture puts the window back in its old place as
+  well as its old size. On Wayland, where apps can't place their
+  windows, only the size comes back.
+- Dragging an end of the trim tool shows the picture at that end. The
+  loop over the part kept could throw the picture back to its start
+  while the end was dragged, and leave it there.
+
 ## [0.7.1] - 2026-12-10
 
 ### Fixed

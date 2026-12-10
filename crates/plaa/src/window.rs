@@ -1047,7 +1047,7 @@ fn edit_bar(window: &PlayerWindow, mode: Mode) -> Element<'_, Control> {
                 .height(height)
                 .into(),
                 time(to),
-                scramble_ui::button(button::Kind::Text, crate::fl!("common-cancel"))
+                scramble_ui::button(button::Kind::Text, crate::fl!("edit-done"))
                     .on_press(Control::CancelTrim)
                     .into(),
                 scramble_ui::button(button::Kind::Filled, crate::fl!("edit-trim-apply"))
