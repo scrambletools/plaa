@@ -1,7 +1,7 @@
 //! Takes a compressed video stream's frames from an interface, puts its
 //! pictures back together and counts them, writing them out where asked:
 //!
-//! `cargo run -p plaa-avb --example watch -- <interface> <stream ID>
+//! `cargo run -p avb-media --example watch -- <interface> <stream ID>
 //! <destination> [seconds] [out]`
 //!
 //! H.264 goes to `out.h264` in Annex B, and MJPEG to `out-<n>.jpg`. It

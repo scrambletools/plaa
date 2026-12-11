@@ -253,7 +253,7 @@ fn gstreamers_frames_decode() {
 
 #[test]
 fn only_jpegs_with_the_suggested_tables_go_out_as_they_are() {
-    use plaa_avb::video::send::mjpeg_format_of;
+    use avb_media::video::send::mjpeg_format_of;
     let suggested = encoder("mjpeg", Pixel::YUVJ420P, &[("huffman", "default")]);
     let optimal = encoder("mjpeg", Pixel::YUVJ420P, &[("huffman", "optimal")]);
     let (Some(mut suggested), Some(mut optimal)) = (suggested, optimal) else {
@@ -276,7 +276,7 @@ fn only_jpegs_with_the_suggested_tables_go_out_as_they_are() {
 /// Each is one RFC 2435 carries as it is, of one type and size.
 #[test]
 fn a_cameras_jpegs_go_out_as_they_are() {
-    use plaa_avb::video::send::mjpeg_format_of;
+    use avb_media::video::send::mjpeg_format_of;
     let Some(folder) = std::env::var_os("PLAA_CAMERA_JPEGS") else {
         return;
     };

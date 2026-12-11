@@ -78,7 +78,6 @@ action-visualizer = Hiệu ứng hình ảnh
 action-network = Âm thanh qua mạng
 action-cast = Truyền
 action-connect = Kết nối
-action-call = Gọi
 action-assistant = Trợ lý
 
 ## What a sound file shows under its cover
@@ -224,7 +223,7 @@ settings-hardware-note = Giải mã video và mã hóa tệp xuất bằng card 
 settings-audio-device = Đầu ra âm thanh
 settings-audio-device-system = Mặc định của hệ thống
 settings-microphone-note = Bản ghi âm lấy âm thanh từ đây, và bản ghi màn hình, camera cũng vậy khi chúng ghi âm.
-settings-camera-note = Bản ghi camera, camera gửi qua mạng và cuộc gọi lấy hình ảnh từ đây.
+settings-camera-note = Bản ghi camera lấy hình ảnh từ đây.
 settings-resume = Tiếp tục từ chỗ đã dừng
 settings-resume-note = Tệp bắt đầu từ vị trí lúc được đóng lần gần nhất.
 settings-folder-playlists = Phát các tệp khác trong thư mục
@@ -277,17 +276,10 @@ settings-avb-video-input = Hiển thị video gửi đến đây
 settings-avb-video-input-note = Máy tính này có một đầu vào video trên mạng. Khi một bộ điều khiển kết nối camera vào đó, plaa hiển thị camera trong một cửa sổ, và đóng cửa sổ sẽ ngắt kết nối.
 settings-avb-wake = Mở khi có luồng được kết nối
 settings-avb-wake-note = Khi một bộ điều khiển kết nối một luồng vào máy tính này lúc plaa đang đóng, plaa sẽ mở để phát: âm thanh khi “Gửi nội dung đang phát” được bật, video khi “Hiển thị video gửi đến đây” được bật.
-settings-avb-video-output = Gửi một camera
-settings-avb-video-output-note = Máy tính này có một đầu ra video trên mạng. Trong khi bộ điều khiển nối nó với một Listener, plaa gửi camera được chọn trong mục Chung qua đó.
-settings-avb-calls = Gọi video
-settings-avb-calls-note = Gọi các máy tính khác trong mạng này đã bật cuộc gọi trong plaa, và nhận cuộc gọi của chúng. plaa mở ra khi có cuộc gọi đổ chuông. Cuộc gọi truyền camera và âm thanh của mỗi bên. Không dùng tai nghe, bên kia có thể nghe thấy chính mình.
-settings-avb-calls-note-mac = Gọi các máy tính khác trong mạng này đã bật cuộc gọi trong plaa, và nhận cuộc gọi của chúng. Khi cuộc gọi đang bật, plaa khởi động lúc đăng nhập và vẫn mở mà không có cửa sổ, để đổ chuông khi có cuộc gọi đến. Cuộc gọi truyền camera và âm thanh của mỗi bên. Không dùng tai nghe, bên kia có thể nghe thấy chính mình.
-# $stream is the stream's name, as "Call"; $error as for
-# call-microphone-error.
+# $stream is the stream's name, as "Call"; $error is the sound
+# device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } đang gửi khoảng lặng: { $error }
 settings-avb-audio-error-input = { $stream } không phát ở đâu cả: { $error }
-settings-avb-call-name = Tên trong cuộc gọi
-settings-avb-call-name-note = Tên mà các máy tính khác thấy máy này. Để trống thì là tên của máy tính này, { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Không thể dùng { $interface }: { $error }
 network-title = Âm thanh qua mạng
@@ -311,35 +303,7 @@ network-clock-capable = Máy tính này có thể giữ thời gian của mạng
 network-clock-never = Máy tính này không bao giờ giữ thời gian của mạng (priority1 255, đặt trong { $config }).
 network-no-listeners = Không có Listener nào trên mạng có thể phát âm thanh của plaa.
 network-no-video-listeners = Không có Listener video nào trên mạng có thể hiển thị camera của plaa.
-# Calls with the other plaa computers on the AVB network: the
-# Call menu's note, and a call's window, under the other side's
-# name.
-call-none = Không máy tính nào ở đây nhận cuộc gọi
-call-calling = Đang gọi…
-call-ringing = Đang đổ chuông…
-call-incoming = Đang gọi bạn
-call-in-call = Đang trong cuộc gọi
-call-accept = Nhận
-call-decline = Từ chối
-call-hang-up = Gác máy
-call-camera = Camera
-call-camera-off = Camera đang tắt
-call-interrupted = Kết nối bị gián đoạn…
-# $error is the sound device's own words, as avb-endpointd gives them,
-# often in English.
-call-microphone-error = Âm thanh micro của bạn không đến được cuộc gọi: { $error }
-call-speakers-error = Âm thanh cuộc gọi không đến được loa của bạn: { $error }
-call-microphone-silent = Micrô của bạn đang im lặng. Hãy kiểm tra xem micrô đã bật và được tăng âm lượng chưa.
 avb-pipewire-alsa = Hãy cài pipewire-alsa để các luồng AVB có thể dùng micro và loa của máy chủ âm thanh.
-call-ended = Cuộc gọi đã kết thúc
-call-declined = Đã từ chối
-call-busy = Máy bận, hãy thử lại sau
-call-no-answer = Không trả lời
-call-unreachable = Không liên lạc được
-call-unavailable = Không nhận cuộc gọi
-call-missed = Cuộc gọi nhỡ
-call-hung-up = Đã gác máy
-call-lost = Mất kết nối
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Phát trên { $listener }

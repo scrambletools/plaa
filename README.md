@@ -160,22 +160,15 @@ Download it from [plaa.run](https://plaa.run#download) or the
   video input, which any Milan controller can connect a camera to, and
   plaa shows what comes in a window, as it watches under Connect.
   Closing the window disconnects the input, and the window closes when
-  a controller disconnects it.
-- **Send a camera** (Linux, Settings' "Send a camera", off by default):
-  the computer's entity in avb-endpointd gets a video output offering
-  the formats the camera codes: H.264, and MJPEG where its JPEGs are
-  ones RFC 2435 carries as they are. While a controller connects the
-  output to a listener, plaa sends the camera's pictures untouched,
-  each timed the stream's transit time after it was taken and paced to
-  the daemon's reservation.
-- **Video calls** (Linux, Settings' "Video calls", off by default): the
-  Call menu lists the other plaa computers on the AVB network that take
-  calls, by the names they chose, and rings one; the call shows in a
-  window of its own, ringing with Accept and Decline on the other side,
-  where plaa opens if it was closed. Answered, each side sees the
-  other's camera filling the window, its own small and mirrored in a
-  corner, and hears the other through its default speakers, with Mute,
-  Camera and Hang up. Use headphones: there is no echo cancelling.
+  a controller disconnects it. A call's pictures, which come on the
+  same input, are left to foon.
+- **Sending a camera** has moved to avb-endpointd, which sends the
+  computer's camera on its entity's video output itself while an app
+  such as foon turns it on. plaa's Network sheet still connects that
+  output to the video listeners that can show it.
+- **Video calls** have moved to their own app,
+  [foon](https://github.com/scrambletools/foon), which takes over the
+  call settings plaa had.
 - **Opened by the network** (Linux, Settings' "Open when a stream is
   connected", off by default): while plaa is closed, avb-endpointd
   starts it through D-Bus as a controller connects a stream to this
@@ -503,6 +496,10 @@ things play. The filters play at once, export, and show in what
 ## License
 
 plaa is licensed under the [GNU General Public License v3.0 or
-later](LICENSE). The fonts it uses come with scramble-ui under their own
-licenses: Roboto Flex under the SIL Open Font License 1.1 and Material
-Symbols under the Apache License 2.0.
+later](LICENSE). Its media engine, plaa-media, and its AVB media crate,
+avb-media, are licensed under either the MIT License or the Apache
+License 2.0, at your option, so other apps can use them; both licenses
+are in each crate's folder, [plaa-media](crates/plaa-media) and
+[avb-media](crates/avb-media). The fonts plaa uses come with scramble-ui
+under their own licenses: Roboto Flex under the SIL Open Font License
+1.1 and Material Symbols under the Apache License 2.0.

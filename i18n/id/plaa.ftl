@@ -79,7 +79,6 @@ action-visualizer = Visualisasi
 action-network = Audio Jaringan
 action-cast = Transmisikan
 action-connect = Hubungkan
-action-call = Panggil
 action-assistant = Asisten
 
 ## What a sound file shows under its cover
@@ -225,7 +224,7 @@ settings-hardware-note = Mendekode video dan mengodekan hasil ekspor dengan kart
 settings-audio-device = Keluaran suara
 settings-audio-device-system = Bawaan sistem
 settings-microphone-note = Rekaman suara mengambil suaranya dari sini, begitu pula rekaman layar dan kamera saat merekam suara.
-settings-camera-note = Rekaman kamera, kamera yang dikirim lewat jaringan, dan panggilan mengambil gambarnya dari sini.
+settings-camera-note = Rekaman kamera mengambil gambarnya dari sini.
 settings-resume = Lanjutkan dari posisi terakhir
 settings-resume-note = Berkas dimulai dari posisinya saat terakhir ditutup.
 settings-folder-playlists = Putar berkas lain di folder
@@ -278,17 +277,10 @@ settings-avb-video-input = Tampilkan video yang dikirim ke sini
 settings-avb-video-input-note = Komputer ini mendapat input video di jaringan. Saat controller menghubungkan kamera ke input itu, plaa menampilkan kamera di jendela, dan menutup jendela akan memutus sambungannya.
 settings-avb-wake = Buka saat stream disambungkan
 settings-avb-wake-note = Saat controller menghubungkan stream ke komputer ini ketika plaa tertutup, plaa terbuka untuk memutarnya: suara bila “Kirim yang sedang diputar” aktif, video bila “Tampilkan video yang dikirim ke sini” aktif.
-settings-avb-video-output = Kirim kamera
-settings-avb-video-output-note = Komputer ini mendapat keluaran video di jaringan. Selama pengontrol menghubungkannya ke listener, plaa mengirim kamera yang dipilih di Umum melaluinya.
-settings-avb-calls = Panggilan video
-settings-avb-calls-note = Panggil komputer lain di jaringan ini yang mengaktifkan panggilan di plaa, dan terima panggilan mereka. plaa terbuka saat ada panggilan berdering. Panggilan membawa kamera dan suara dari kedua sisi. Tanpa headphone, sisi lain mungkin mendengar suaranya sendiri.
-settings-avb-calls-note-mac = Panggil komputer lain di jaringan ini yang mengaktifkan panggilan di plaa, dan terima panggilan mereka. Selama panggilan aktif, plaa mulai saat login dan tetap terbuka tanpa jendela, sehingga berdering saat ada panggilan. Panggilan membawa kamera dan suara dari kedua sisi. Tanpa headphone, sisi lain mungkin mendengar suaranya sendiri.
-# $stream is the stream's name, as "Call"; $error as for
-# call-microphone-error.
+# $stream is the stream's name, as "Call"; $error is the sound
+# device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } mengirim keheningan: { $error }
 settings-avb-audio-error-input = { $stream } tidak diputar di mana pun: { $error }
-settings-avb-call-name = Nama dalam panggilan
-settings-avb-call-name-note = Nama yang dilihat komputer lain untuk komputer ini. Jika kosong, ini nama komputer ini, { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Tidak dapat memakai { $interface }: { $error }
 network-title = Audio Jaringan
@@ -312,35 +304,7 @@ network-clock-capable = Komputer ini dapat menjaga waktu jaringan, jika berada d
 network-clock-never = Komputer ini tidak pernah menjaga waktu jaringan (priority1 255, diatur di { $config }).
 network-no-listeners = Tidak ada listener di jaringan yang dapat memutar suara plaa.
 network-no-video-listeners = Tidak ada listener video di jaringan yang dapat menampilkan kamera plaa.
-# Calls with the other plaa computers on the AVB network: the
-# Call menu's note, and a call's window, under the other side's
-# name.
-call-none = Tidak ada komputer di sini yang menerima panggilan
-call-calling = Memanggil…
-call-ringing = Berdering…
-call-incoming = Memanggil Anda
-call-in-call = Dalam panggilan
-call-accept = Terima
-call-decline = Tolak
-call-hang-up = Tutup
-call-camera = Kamera
-call-camera-off = Kamera mati
-call-interrupted = Sambungan tersendat…
-# $error is the sound device's own words, as avb-endpointd gives them,
-# often in English.
-call-microphone-error = Suara mikrofon Anda tidak sampai ke panggilan: { $error }
-call-speakers-error = Suara panggilan tidak sampai ke speaker Anda: { $error }
-call-microphone-silent = Mikrofon Anda senyap. Pastikan mikrofon menyala dan volumenya dinaikkan.
 avb-pipewire-alsa = Pasang pipewire-alsa agar stream AVB dapat memakai mikrofon dan speaker server suara.
-call-ended = Panggilan berakhir
-call-declined = Ditolak
-call-busy = Sibuk, coba lagi nanti
-call-no-answer = Tidak ada jawaban
-call-unreachable = Tidak dapat dihubungi
-call-unavailable = Tidak menerima panggilan
-call-missed = Panggilan tak terjawab
-call-hung-up = Menutup panggilan
-call-lost = Sambungan terputus
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Putar di { $listener }

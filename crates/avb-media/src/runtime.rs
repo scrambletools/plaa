@@ -4,11 +4,13 @@
 //! read is laid out for the app. plaa's talker is an entity another
 //! program runs: avb-endpointd on Linux (`daemon`), and on a Mac the Mac's
 //! own entity, whose commands go through Apple's AVB framework, which
-//! answers them (`host`).
+//! answers them (`host`). An app's extension, as calls are, runs here
+//! too (`extension`).
 
+use std::any::Any;
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::io;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender, SyncSender};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::JoinHandle;
@@ -24,12 +26,11 @@ use avb_net::Socket;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 use avb_stream::reservation;
 
-use crate::CALL_STREAM;
-use crate::call::{Calls, Media, Phase, Rung};
-#[cfg(any(target_os = "linux", target_os = "macos"))]
-use crate::call_sync::Lining;
 #[cfg(target_os = "linux")]
 use crate::daemon::{AudioErrors, Daemon, VideoOutputWatch};
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+use crate::extension::LiveCall;
+use crate::extension::{Asked, Bind, Context, Extension};
 #[cfg(target_os = "macos")]
 use crate::host::Host;
 use crate::sound::Sound;
@@ -38,12 +39,7 @@ use crate::video::{Coded, Counts, WatchState};
 use crate::watch::Watcher;
 use crate::{AudioError, Config, Found, Ptp, Snapshot, Stream, TalkerState};
 
-/// The middle of plaa's controller's ID, after the interface address's
-/// first half; triib's controller has 0xfd there.
-const CONTROLLER_INSTANCE: u8 = 0xfc;
-
-/// A stream's end: an entity, and its stream output's or input's index.
-type End = (EntityId, u16);
+use crate::extension::End;
 
 /// A step in connecting: the talker's rate and format, the listener's
 /// following what it then sends, then the binding.
@@ -72,10 +68,6 @@ fn failure(outcome: Outcome) -> String {
 
 /// The longest the thread waits without looking at its timers.
 const MOST_WAIT: Duration = Duration::from_millis(250);
-
-/// How often the calls' timers and this computer's streams are looked at,
-/// at most, when no call message came.
-const CALL_TURN: Duration = Duration::from_millis(50);
 
 /// How often the inputs the windows detail are asked how they stand.
 const CHOSEN_EVERY: Duration = Duration::from_secs(1);
@@ -135,25 +127,11 @@ pub(crate) enum Input {
     },
     /// Stop watching the one of this number.
     Unwatch(u64),
-    /// Whether a list of the computers that take calls shows.
-    CallList(bool),
-    /// Ring this computer's entity.
-    Ring(EntityId),
-    /// avb-endpointd woke plaa for a ring.
-    Rung(Rung),
-    /// What plaa's own entity on a Mac says: a ring among them.
+    /// What the app sends its extension.
+    Extension(Box<dyn Any + Send>),
+    /// What this computer's own entity on a Mac says: a ring among them.
     #[cfg(target_os = "macos")]
     Own(crate::own::OwnEvent),
-    /// Answer the call ringing here.
-    Answer(bool),
-    /// End the call from this side.
-    LeaveCall,
-    /// Let an ended call go.
-    DismissCall,
-    /// Send silence on this computer's Call output in a call, or the
-    /// call's sound again: avb-endpointd's on Linux, plaa's own on a Mac.
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
-    MuteCall(bool),
     /// An MSRP or MVRP frame for plaa's own participants, or what the
     /// program sharing the port's participant said, as avb-stream's
     /// reservation reads them for the streams plaa watches.
@@ -219,11 +197,9 @@ pub(crate) fn start(
     snapshot: Arc<Mutex<Snapshot>>,
     sound: Arc<Sound>,
     stop: Arc<AtomicBool>,
-    call_hold: Arc<AtomicU64>,
+    extension: Option<Box<dyn Extension>>,
     changed: Box<dyn Fn() + Send>,
 ) -> io::Result<(Sender<Input>, JoinHandle<()>)> {
-    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
-    let _ = call_hold;
     let avtp = Arc::new(Socket::open(&config.interface, atdecc::ETHERTYPE_AVTP)?);
     avtp.join_multicast(ADP_ACMP_MULTICAST)?;
     let (sender, inputs) = mpsc::channel();
@@ -242,7 +218,7 @@ pub(crate) fn start(
         b,
         c,
         0xff,
-        CONTROLLER_INSTANCE,
+        config.controller_instance,
         d,
         e,
         f,
@@ -287,7 +263,6 @@ pub(crate) fn start(
         video_output: config
             .video_output
             .then(|| VideoOutputWatch::new(&config.interface, mac)),
-        #[cfg(any(target_os = "linux", target_os = "macos"))]
         interface: config.interface.clone(),
         #[cfg(target_os = "macos")]
         controller_config,
@@ -310,16 +285,17 @@ pub(crate) fn start(
         talker: TalkerState::Off,
         failure: None,
         watch: Watch::default(),
-        calls: Calls::new(controller_id, config.call_name.clone()),
-        calls_shown: (Vec::new(), None),
-        call_bound: None,
-        left_call_checked: false,
-        calls_at: None,
-        calls_heard: false,
+        extension,
         #[cfg(target_os = "linux")]
-        call_muted: false,
+        takes_calls: config.call_name.is_some(),
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        call: None,
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        sent_lag: None,
         #[cfg(target_os = "linux")]
         call_silent: None,
+        #[cfg(target_os = "linux")]
+        call_silenced_again: false,
         #[cfg(target_os = "linux")]
         mic_check: None,
         #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -328,8 +304,6 @@ pub(crate) fn start(
         holds_wake_name: config.holds_wake_name,
         #[cfg(target_os = "linux")]
         call_heard_again: None,
-        #[cfg(any(target_os = "linux", target_os = "macos"))]
-        lining: Lining::new(call_hold),
         inputs,
         snapshot,
         changed,
@@ -347,7 +321,7 @@ pub(crate) fn start(
     // carries sound only.
     #[cfg(target_os = "macos")]
     if let Some(call_name) = &config.call_name {
-        let name = crate::call::computer_name();
+        let name = crate::computer_name();
         match crate::own::Running::start(&config.interface, &name, call_name, sender.clone()) {
             Ok(own) => runtime.own = Some(own),
             Err(error) => eprintln!("plaa: no entity of plaa's on {}: {error}", config.interface),
@@ -360,7 +334,7 @@ pub(crate) fn start(
             TalkerState::Blocked("plaa sends streams on Linux and macOS only, for now".into());
     }
     let thread = std::thread::Builder::new()
-        .name("plaa-avb".into())
+        .name("avb-media".into())
         .spawn(move || runtime.run())?;
     Ok((sender, thread))
 }
@@ -406,9 +380,8 @@ struct Runtime {
     /// That entity's video output, which plaa sends a camera on.
     #[cfg(target_os = "linux")]
     video_output: Option<VideoOutputWatch>,
-    /// The interface, for the daemon's settings on Linux and Apple's
-    /// framework on a Mac.
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    /// The interface, for the daemon's settings on Linux, Apple's
+    /// framework on a Mac, and the extension.
     interface: String,
     /// The controller's, to start it again once the framework opens.
     #[cfg(target_os = "macos")]
@@ -444,28 +417,25 @@ struct Runtime {
     talker: TalkerState,
     failure: Option<String>,
     watch: Watch,
-    /// Calls with other plaa computers, and what the app was last shown
-    /// of them.
-    calls: Calls,
-    calls_shown: (Vec<crate::Callable>, Option<crate::Call>),
-    /// The call this computer's inputs were bound for, and those inputs,
-    /// to unbind as it ends.
-    call_bound: Option<(u64, Vec<End>)>,
-    /// Whether the Call input was looked at for a call that ended
-    /// without letting it go, as plaa stopped in one: once, as its
-    /// binding is first read, or as a call is under way.
-    left_call_checked: bool,
-    /// When the calls were last looked at, and whether a call message
-    /// came since.
-    calls_at: Option<Duration>,
-    calls_heard: bool,
-    /// Whether the person muted the call here, and whether the daemon's
-    /// Call output was last made silent, and when: it is silent but in a
-    /// call.
+    /// The app's extension, as calls are.
+    extension: Option<Box<dyn Extension>>,
+    /// Whether this computer takes calls, its call streams following
+    /// the call under way at this end, as the extension says it.
     #[cfg(target_os = "linux")]
-    call_muted: bool,
+    takes_calls: bool,
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    call: Option<LiveCall>,
+    /// How much later than it says this computer's video output sends
+    /// its pictures due, as the extension asks.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    sent_lag: Option<Duration>,
+    /// Whether the daemon's Call output was last made silent, and when:
+    /// it is silent but in a call, not muted.
     #[cfg(target_os = "linux")]
     call_silent: Option<(bool, std::time::Instant)>,
+    /// Whether the Call output's last silence was already asked twice.
+    #[cfg(target_os = "linux")]
+    call_silenced_again: bool,
     /// The microphone listened to in a call, not muted, for whether it
     /// sends only silence: none where its thread could not start, until
     /// the call or the mute changes. And whether it was last found silent,
@@ -480,9 +450,6 @@ struct Runtime {
     holds_wake_name: bool,
     #[cfg(target_os = "linux")]
     call_heard_again: Option<u64>,
-    /// How the call's sound and pictures line up at this end.
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
-    lining: Lining,
     inputs: Receiver<Input>,
     snapshot: Arc<Mutex<Snapshot>>,
     changed: Box<dyn Fn() + Send>,
@@ -502,6 +469,7 @@ impl Runtime {
         #[cfg(target_os = "macos")]
         self.open_local();
         self.controller.discover(None);
+        self.with_extension(|extension, cx| extension.start(cx));
         self.publish();
         while !self.stop.load(Ordering::Relaxed) {
             let wait = self.next_wait();
@@ -512,13 +480,11 @@ impl Runtime {
             }
             self.turn();
         }
-        // A call under way ends as plaa stops, the other side told, and
-        // the Call output falls silent before plaa goes, though a call
-        // just over may have asked for it on a thread still waiting.
-        if self.calls.on() {
-            self.calls.leave(self.since());
-            #[cfg(target_os = "linux")]
-            crate::daemon::mute_call_before_going(&self.interface);
+        // A call under way ends as plaa stops, its streams' settings left as between calls.
+        self.with_extension(|extension, cx| extension.stop(cx));
+        #[cfg(target_os = "linux")]
+        if self.takes_calls {
+            crate::daemon::end_call_before_going(&self.interface);
         }
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         self.watcher.close(self.since());
@@ -622,21 +588,8 @@ impl Runtime {
                 #[cfg(not(any(target_os = "linux", target_os = "macos")))]
                 self.unwatchable.remove(&id);
             }
-            Input::CallList(listing) => {
-                self.calls_heard = true;
-                self.calls.list(listing);
-            }
-            Input::Ring(entity) => {
-                self.calls_heard = true;
-                if let Some(mac) = self.controller.entity(entity).map(|found| found.mac) {
-                    self.calls.ring(self.since(), entity, mac);
-                }
-            }
-            Input::Rung(rung) => {
-                self.calls_heard = true;
-                let since = self.since();
-                self.calls
-                    .rung(since, rung.caller, rung.mac, rung.call, &rung.name);
+            Input::Extension(input) => {
+                self.with_extension(|extension, cx| extension.input(cx, input));
             }
             #[cfg(target_os = "macos")]
             Input::Own(crate::own::OwnEvent::Ring {
@@ -645,9 +598,13 @@ impl Runtime {
                 call_id,
                 name,
             }) => {
-                self.calls_heard = true;
-                let since = self.since();
-                self.calls.rung(since, controller, source, call_id, &name);
+                let ringing = crate::extension::Ringing {
+                    caller: controller,
+                    mac: source,
+                    call: call_id,
+                    name,
+                };
+                self.with_extension(|extension, cx| extension.rung(cx, ringing));
             }
             #[cfg(target_os = "macos")]
             Input::Own(crate::own::OwnEvent::Output(stream, output)) => match output {
@@ -664,25 +621,6 @@ impl Runtime {
             }
             #[cfg(target_os = "macos")]
             Input::Own(_) => {}
-            Input::Answer(accept) => {
-                self.calls_heard = true;
-                self.calls.answer(self.since(), accept);
-            }
-            Input::LeaveCall => {
-                self.calls_heard = true;
-                self.calls.leave(self.since());
-            }
-            Input::DismissCall => {
-                self.calls_heard = true;
-                self.calls.dismiss();
-            }
-            #[cfg(target_os = "macos")]
-            Input::MuteCall(muted) => self.call_sound.set_muted(muted),
-            #[cfg(target_os = "linux")]
-            Input::MuteCall(muted) => {
-                self.call_muted = muted;
-                self.calls_heard = true;
-            }
             #[cfg(any(target_os = "linux", target_os = "macos"))]
             Input::Reservation(input) => {
                 let since = self.since();
@@ -707,8 +645,10 @@ impl Runtime {
         if bytes.first() == Some(&atdecc::avtp::subtype::MAAP) {
             return;
         }
-        if self.calls.heard(self.since(), source, bytes) {
-            self.calls_heard = true;
+        if self
+            .with_extension(|extension, cx| extension.heard(cx, source, bytes))
+            .unwrap_or(false)
+        {
             return;
         }
         if let Some(entity) = notifier(bytes, self.controller.entity_id()) {
@@ -926,12 +866,9 @@ impl Runtime {
         // The daemon runs this computer's streams while plaa sends or takes
         // calls.
         #[cfg(target_os = "linux")]
-        if self.daemon.is_some() || self.calls.on() {
+        if self.daemon.is_some() || self.takes_calls {
             changed |= self.audio_errors.turn();
         }
-        // The call's sound and pictures line up once its sound settles.
-        #[cfg(any(target_os = "linux", target_os = "macos"))]
-        self.line_up_call(since);
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         {
             changed |= self.follow_mic(since);
@@ -939,18 +876,12 @@ impl Runtime {
         while let Some(event) = self.controller.poll_event() {
             changed |= self.controller_event(now, event);
         }
-        let calls_due = self.calls_heard || self.calls_at.is_none_or(|at| since >= at + CALL_TURN);
-        if self.calls.on() && calls_due {
-            self.calls_at = Some(since);
-            self.calls_heard = false;
-            let candidates = self.call_candidates();
-            let own = self.own_media();
-            self.calls.set_own(own);
-            self.calls.turn(since, &candidates);
-            self.follow_call(now);
-            #[cfg(target_os = "linux")]
+        changed |= self
+            .with_extension(|extension, cx| extension.turn(cx))
+            .unwrap_or(false);
+        #[cfg(target_os = "linux")]
+        if self.takes_calls {
             self.follow_call_silence();
-            changed |= (self.calls.callable(), self.calls.call()) != self.calls_shown;
         }
         self.flush();
         #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -1043,46 +974,24 @@ impl Runtime {
         }
     }
 
-    /// One of this computer's entity's streams, by the controller's model
-    /// of it: an input or an output, the first `pick` takes.
-    fn own_stream(
-        &self,
-        input: bool,
-        pick: impl Fn(&str, StreamFormat, &[StreamFormat]) -> bool,
-    ) -> Option<(u16, StreamFormat)> {
-        let own = self.call_entity()?;
-        let model = self.controller.model(own)?;
-        let descriptor_type = if input {
-            DescriptorType::STREAM_INPUT
-        } else {
-            DescriptorType::STREAM_OUTPUT
+    /// Whether this computer's Call input is bound, as read.
+    fn call_bound(&self) -> bool {
+        let Some(own) = self.call_entity() else {
+            return false;
+        };
+        let Some(model) = self.controller.model(own) else {
+            return false;
         };
         model
-            .streams(input)
+            .streams(true)
             .filter(|stream| !stream.is_media_clock())
             .find(|stream| {
-                let name = model
-                    .name_of(descriptor_type, stream.index)
-                    .unwrap_or_default();
-                let formats: Vec<StreamFormat> = stream.formats().collect();
-                pick(name, stream.current_format, &formats)
+                model.name_of(DescriptorType::STREAM_INPUT, stream.index)
+                    == Some(crate::CALL_STREAM)
             })
-            .map(|stream| (stream.index, stream.current_format))
-    }
-
-    /// This computer's streams for a call: its video output, where it has
-    /// one, and its Call sound output, as avb-endpointd names it.
-    fn own_media(&self) -> Option<Media> {
-        let entity = self.call_entity()?;
-        let video = self.own_stream(false, |_, format, _| {
-            crate::video::video_format(format).is_some()
-        });
-        let audio = self.own_stream(false, |name, _, _| name == CALL_STREAM);
-        Some(Media {
-            entity,
-            video,
-            audio,
-        })
+            .and_then(|stream| model.binding(stream.index))
+            .and_then(atdecc::model::Binding::talker_stream)
+            .is_some()
     }
 
     /// Keeps this computer's Call output silent but in a call that is
@@ -1094,12 +1003,8 @@ impl Runtime {
     /// with the call still under way and not muted, has it heard again.
     #[cfg(target_os = "linux")]
     fn follow_call_silence(&mut self) {
-        let in_call = self
-            .calls
-            .call()
-            .is_some_and(|call| call.phase == Phase::InCall);
-        let silent = !in_call || self.call_muted;
-        let call = self.calls.call().map(|call| call.id);
+        let silent = self.call.is_none_or(|call| call.muted);
+        let call = self.call.map(|call| call.id);
         let again = match (self.call_silent, call) {
             (Some((false, asked_at)), Some(call)) if !silent => {
                 let again = crate::daemon::unmute_again(
@@ -1114,117 +1019,29 @@ impl Runtime {
                 }
                 again
             }
+            (Some((true, asked_at)), _) if silent => {
+                !self.call_silenced_again
+                    && crate::daemon::still_heard(asked_at, self.audio_errors.call_output_muted())
+            }
             (Some((was, _)), _) => was != silent,
             (None, _) => true,
         };
         if again {
+            self.call_silenced_again = silent && self.call_silent.is_some_and(|(was, _)| was);
             self.call_silent = Some((silent, std::time::Instant::now()));
             crate::daemon::mute_call(&self.interface, silent);
         }
     }
 
-    /// Binds this computer's video and Call inputs to the other side's
-    /// outputs once a call is answered, each in the format the other side
-    /// sends, and unbinds them as the call ends.
-    fn follow_call(&mut self, now: Instant) {
-        let call = self.calls.call();
-        let live = call
-            .as_ref()
-            .filter(|call| call.phase == Phase::InCall)
-            .and_then(|call| Some((call.id, call.peer?)));
-        if let Some((bound_for, _)) = &self.call_bound
-            && live.is_none_or(|(id, _)| id != *bound_for)
-            && let Some((_, inputs)) = self.call_bound.take()
-        {
-            for input in inputs {
-                self.unbinds.insert(self.controller.disconnect(now, input));
-            }
-        }
-        let Some((id, peer)) = live else {
-            self.undo_left_call(now);
-            return;
-        };
-        self.left_call_checked = true;
-        if self.call_bound.is_some() {
-            return;
-        }
-        let Some(own) = self.call_entity() else {
-            return;
-        };
-        let video_input = self.own_video_input();
-        let audio_input = self.own_stream(true, |name, _, _| name == CALL_STREAM);
-        let mut inputs = Vec::new();
-        for (talker, input) in [(peer.video, video_input), (peer.audio, audio_input)] {
-            if let (Some((output, format)), Some((input, _))) = (talker, input) {
-                self.connect(now, (peer.entity, output), (own, input), Some(format));
-                inputs.push((own, input));
-            }
-        }
-        self.call_bound = Some((id, inputs));
-    }
-
-    /// This computer's stream input of video, and its format.
-    fn own_video_input(&self) -> Option<(u16, StreamFormat)> {
-        self.own_stream(true, |_, format, formats| {
-            std::iter::once(format)
-                .chain(formats.iter().copied())
-                .any(|format| crate::video::video_format(format).is_some())
-        })
-    }
-
-    /// Unbinds what a call left bound, as plaa stopped in it before it
-    /// could: the video input where it is bound to the same side, then
-    /// the Call input, which tells the video apart as the call's until
-    /// both are let go. Looked at once, as the Call input's binding is
-    /// first read with no call under way, as only a call binds it.
-    fn undo_left_call(&mut self, now: Instant) {
-        if self.left_call_checked {
-            return;
-        }
-        let (Some(own), Some((call_input, _))) = (
-            self.call_entity(),
-            self.own_stream(true, |name, _, _| name == CALL_STREAM),
-        ) else {
-            return;
-        };
-        let video_input = self.own_video_input().map(|(index, _)| index);
-        let Some(model) = self.controller.model(own) else {
-            return;
-        };
-        let binding = |input: u16| {
-            model
-                .binding(input)
-                .map(atdecc::model::Binding::talker_stream)
-        };
-        let Some(inputs) = left_by_call(
-            (call_input, binding(call_input)),
-            video_input.map(|input| (input, binding(input).flatten())),
-        ) else {
-            return;
-        };
-        self.left_call_checked = true;
-        for input in inputs {
-            self.unbinds
-                .insert(self.controller.disconnect(now, (own, input)));
-        }
-    }
-
-    /// The entities that may take calls: Scramble Tools' on other
-    /// computers, and where each is.
-    fn call_candidates(&self) -> Vec<(EntityId, MacAddress)> {
-        self.controller
-            .entities()
-            .filter(|entity| {
-                entity.mac != self.mac && crate::call::may_take_calls(entity.adp.entity_model_id)
-            })
-            .map(|entity| (entity.entity_id(), entity.mac))
-            .collect()
-    }
-
-    /// Sends what the controller and the calls queued: on a Mac, commands
-    /// to the Mac's own entity through the framework.
+    /// Sends what the controller and the extension queued: on a Mac,
+    /// commands to the Mac's own entity through the framework.
     fn flush(&mut self) {
-        for (to, bytes) in self.calls.drain() {
+        let queued = self
+            .extension
+            .as_mut()
+            .map(|extension| extension.drain())
+            .unwrap_or_default();
+        for (to, bytes) in queued {
             let _ = self.avtp.send(to, &bytes);
         }
         let mut out = [0u8; 1500];
@@ -1422,25 +1239,96 @@ impl Runtime {
         own
     }
 
-    /// Lines the call's sound and pictures up at this end once its sound
-    /// settles, this side's pictures sent as late as its sound's stamps
-    /// leave it, and lets it go as the call ends.
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
-    fn line_up_call(&mut self, since: Duration) {
-        let in_call = self.in_call();
+    /// This computer's call sound as its Call output stamps it: the lag
+    /// its stamps leave out, and how long after it is due the other
+    /// side's sound plays here.
+    fn call_timing(&self) -> (Option<Duration>, Option<Duration>) {
         #[cfg(target_os = "linux")]
-        let (unstamped, playout) = (
-            self.audio_errors.call_unstamped(),
-            self.audio_errors.call_playout(),
-        );
-        #[cfg(target_os = "macos")]
-        let (unstamped, playout) = (self.call_sound.unstamped(), self.call_sound.playout());
-        if let Some(least) = self.lining.turn(since, in_call, unstamped, playout) {
-            #[cfg(target_os = "linux")]
-            self.audio_errors.set_call_least_delay(least);
-            #[cfg(target_os = "macos")]
-            self.call_sound.set_least_delay(least);
+        {
+            (
+                self.audio_errors.call_unstamped(),
+                self.audio_errors.call_playout(),
+            )
         }
+        #[cfg(target_os = "macos")]
+        {
+            (self.call_sound.unstamped(), self.call_sound.playout())
+        }
+        #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+        {
+            (None, None)
+        }
+    }
+
+    /// Runs `act` on the extension, where there is one, and then does what
+    /// it asked.
+    fn with_extension<R>(
+        &mut self,
+        act: impl FnOnce(&mut dyn Extension, &mut Context<'_>) -> R,
+    ) -> Option<R> {
+        let mut extension = self.extension.take()?;
+        let mut asked = Asked::default();
+        let result = {
+            let mut cx = Context {
+                since: self.since(),
+                mac: self.mac,
+                interface: &self.interface,
+                controller: &self.controller,
+                controller_id: self.controller.entity_id(),
+                call_entity: self.call_entity(),
+                call_timing: self.call_timing(),
+                asked: &mut asked,
+            };
+            act(extension.as_mut(), &mut cx)
+        };
+        self.extension = Some(extension);
+        self.do_asked(asked);
+        Some(result)
+    }
+
+    /// Does what the extension asked: its bindings in turn, and how this
+    /// computer's call streams follow its call.
+    fn do_asked(&mut self, asked: Asked) {
+        let Asked {
+            binds,
+            call,
+            sent_lag,
+            least_delay,
+        } = asked;
+        let now = self.now();
+        for bind in binds {
+            match bind {
+                Bind::Connect(talker, listener, format) => {
+                    self.connect(now, talker, listener, format);
+                }
+                Bind::Disconnect(listener) => {
+                    self.unbinds
+                        .insert(self.controller.disconnect(now, listener));
+                }
+            }
+        }
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        {
+            if let Some(call) = call {
+                #[cfg(target_os = "macos")]
+                if call.map(|call| call.muted) != self.call.map(|call| call.muted) {
+                    self.call_sound
+                        .set_muted(call.is_some_and(|call| call.muted));
+                }
+                self.call = call;
+            }
+            if let Some(lag) = sent_lag {
+                self.sent_lag = lag;
+            }
+            if let Some(least) = least_delay {
+                #[cfg(target_os = "linux")]
+                self.audio_errors.set_call_least_delay(least);
+                #[cfg(target_os = "macos")]
+                self.call_sound.set_least_delay(least);
+            }
+        }
+        #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+        let _ = (call, sent_lag, least_delay);
     }
 
     /// Finds whether the microphone in a call, not muted, sends only
@@ -1453,7 +1341,7 @@ impl Runtime {
         #[cfg(target_os = "linux")]
         let silent = {
             let _ = since;
-            if self.in_call() && !self.call_muted {
+            if self.call.is_some_and(|call| !call.muted) {
                 if self.mic_check.is_none() {
                     self.mic_check = Some(crate::mic_check::MicCheck::open());
                 }
@@ -1471,11 +1359,9 @@ impl Runtime {
     }
 
     /// Whether a call is under way.
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(target_os = "macos")]
     fn in_call(&self) -> bool {
-        self.calls
-            .call()
-            .is_some_and(|call| call.phase == Phase::InCall)
+        self.call.is_some()
     }
 
     /// The talkers plaa's own entity on a Mac declares for its video and
@@ -1534,7 +1420,7 @@ impl Runtime {
             self.video_output
                 .as_ref()
                 .and_then(VideoOutputWatch::talker)
-                .map(|talker| self.lining.sent(talker))
+                .map(|talker| self.lagged(talker))
         }
         #[cfg(target_os = "macos")]
         {
@@ -1554,12 +1440,20 @@ impl Runtime {
                 format: output.format,
                 listeners: usize::from(ready),
             })
-            .map(|talker| self.lining.sent(talker))
+            .map(|talker| self.lagged(talker))
         }
         #[cfg(not(any(target_os = "linux", target_os = "macos")))]
         {
             None
         }
+    }
+
+    /// `talker`, this computer's video output, its pictures due as much
+    /// later as the extension asks.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    fn lagged(&self, mut talker: crate::video::send::Talker) -> crate::video::send::Talker {
+        talker.transit += self.sent_lag.unwrap_or_default();
+        talker
     }
 
     /// Lays out what the controller read for the app, and tells it.
@@ -1583,7 +1477,7 @@ impl Runtime {
                 let entity = self.controller.entity(id);
                 let here = entity.is_some_and(|entity| entity.mac == self.mac);
                 let video_in_calls = entity.is_some_and(|entity| {
-                    crate::call::video_in_calls_only(entity.adp.entity_model_id)
+                    crate::models::video_in_calls_only(entity.adp.entity_model_id)
                 });
                 let apart = ours.is_some_and(|ours| clock(id).is_some_and(|theirs| theirs != ours));
                 Some(found(
@@ -1607,20 +1501,25 @@ impl Runtime {
             listen_blocked: self.listen_blocked(),
             watching: self.watching(),
             video_output: self.video_output(),
-            callable: self.calls.callable(),
-            call: self.calls.call(),
             audio_errors: self.audio_errors(),
             pipewire_alsa_missing: self.pipewire_alsa_missing(),
             #[cfg(any(target_os = "linux", target_os = "macos"))]
             call_mic_silent: self.mic_silent,
             #[cfg(not(any(target_os = "linux", target_os = "macos")))]
             call_mic_silent: false,
+            call_bound: self.call_bound(),
         };
-        self.calls_shown = (snapshot.callable.clone(), snapshot.call.clone());
+        let extended = self
+            .extension
+            .as_mut()
+            .is_some_and(|extension| extension.publish());
         let mut shared = self.snapshot.lock().unwrap_or_else(PoisonError::into_inner);
-        if *shared != snapshot {
+        let changed = *shared != snapshot;
+        if changed {
             *shared = snapshot;
-            drop(shared);
+        }
+        drop(shared);
+        if changed || extended {
             (self.changed)();
         }
     }
@@ -1693,24 +1592,6 @@ fn found(
     }
 }
 
-/// The inputs a call left bound on this computer, in the order to let
-/// them go, by what its Call input is bound to, none until that is read:
-/// the video input where it is bound to the same side, then the Call
-/// input where it is bound.
-fn left_by_call(
-    call_input: (u16, Option<Option<End>>),
-    video_input: Option<(u16, Option<End>)>,
-) -> Option<Vec<u16>> {
-    let (call_index, call_bound) = call_input;
-    let Some((peer, _)) = call_bound? else {
-        return Some(Vec::new());
-    };
-    let video = video_input
-        .filter(|(_, bound)| bound.is_some_and(|(talker, _)| talker == peer))
-        .map(|(index, _)| index);
-    Some(video.into_iter().chain([call_index]).collect())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1765,33 +1646,5 @@ mod tests {
             None
         );
         assert_eq!(notifier(&[0xfa, 0], CONTROLLER), None);
-    }
-
-    /// A call's binding left on the Call input is undone, with the video
-    /// input's to the same side, once the Call input is read; nothing
-    /// else.
-    #[test]
-    fn a_call_left_bound_is_undone_once_read() {
-        let mac = EntityId(0xd011_e5ff_7097_f544);
-        let esp = EntityId(0x8c1f_6436_c170_0000);
-        let video = |bound| Some((4, bound));
-        // Not read yet: looked at again.
-        assert_eq!(left_by_call((2, None), video(Some((mac, 0)))), None);
-        // No call left: nothing to undo.
-        assert_eq!(
-            left_by_call((2, Some(None)), video(Some((mac, 0)))),
-            Some(vec![])
-        );
-        // A call's: both, the video bound to the same side first.
-        assert_eq!(
-            left_by_call((2, Some(Some((mac, 1)))), video(Some((mac, 0)))),
-            Some(vec![4, 2])
-        );
-        // The video bound elsewhere, by Connect, stays.
-        assert_eq!(
-            left_by_call((2, Some(Some((mac, 1)))), video(Some((esp, 0)))),
-            Some(vec![2])
-        );
-        assert_eq!(left_by_call((2, Some(Some((mac, 1)))), None), Some(vec![2]));
     }
 }

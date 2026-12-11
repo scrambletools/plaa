@@ -5,14 +5,14 @@
 //! plaa's entity as avb-endpointd runs it, once plaa has listed it with
 //! "Send what plays" on.
 //!
-//! cargo run -p plaa-avb --example avb -- list <interface>
-//! cargo run -p plaa-avb --example avb -- talk <interface> <seconds> [--tone]
-//! cargo run -p plaa-avb --example avb -- connect <interface> <talker>:<output> <listener>:<input> [format]
-//! cargo run -p plaa-avb --example avb -- disconnect <interface> <listener>:<input>
+//! cargo run -p avb-media --example avb -- list <interface>
+//! cargo run -p avb-media --example avb -- talk <interface> <seconds> [--tone]
+//! cargo run -p avb-media --example avb -- connect <interface> <talker>:<output> <listener>:<input> [format]
+//! cargo run -p avb-media --example avb -- disconnect <interface> <listener>:<input>
 
 use std::time::{Duration, Instant};
 
-use plaa_avb::{Config, EntityId, Network, Snapshot, StreamFormat};
+use avb_media::{Config, EntityId, Network, Snapshot, StreamFormat};
 
 fn usage() -> ! {
     eprintln!(
@@ -60,6 +60,7 @@ fn print(snapshot: &Snapshot) {
 fn open(interface: &str, talker: bool) -> Network {
     let config = Config {
         interface: interface.to_owned(),
+        controller_instance: 0xfc,
         talker,
         video_input: false,
         video_output: false,

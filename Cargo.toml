@@ -11,8 +11,8 @@ license = "GPL-3.0-or-later"
 repository = "https://github.com/scrambletools/plaa"
 
 [workspace.dependencies]
+avb-media = { path = "crates/avb-media", version = "0.7.1" }
 plaa-assist = { path = "crates/plaa-assist", version = "0.7.1" }
-plaa-avb = { path = "crates/plaa-avb", version = "0.7.1" }
 plaa-cast = { path = "crates/plaa-cast", version = "0.7.1" }
 plaa-media = { path = "crates/plaa-media", version = "0.7.1" }
 plaa-store = { path = "crates/plaa-store", version = "0.7.1" }

@@ -24,7 +24,7 @@ look follows Material Design 3, as in prev.
 
 | Area | Decision |
 |---|---|
-| License | GPL-3.0-or-later, so packages can bundle a full FFmpeg build, GPL parts included |
+| License | GPL-3.0-or-later, so packages can bundle a full FFmpeg build, GPL parts included; avb-media and plaa-media are MIT OR Apache-2.0, as other apps use them |
 | Platforms | Linux (Wayland first, X11 supported), Windows 10 and 11, macOS 15 and later on Apple Silicon and Intel, the oldest the FFmpeg it carries there is built for |
 | Language | Rust, stable toolchain, edition 2024, minimum Rust 1.95 |
 | GUI | iced 0.14 with scramble-ui's Material 3 components; the picture through a wgpu shader widget of plaa's own |
@@ -42,7 +42,7 @@ look follows Material Design 3, as in prev.
 | Interface languages | Fluent files in `i18n/`, English first, and the 38 languages prev has |
 | Assistant and MCP | As prev: one tool registry for MCP clients (`plaa --mcp`) and an assistant panel with the user's own model |
 | AVB and Milan | plaa's Milan entity in avb-endpointd on Linux, the daemon that runs every entity on the computer, and the Mac's own entity on macOS, with the `atdecc`, `avb-net` and `avb-stream` crates of scrambletools/avb and `avb-endpointd` of scrambletools/Linux-AVB-Endpoint from crates.io: a talker of what plays, and a listener to play or record a stream. gptpd, shared with triib, on Linux; audio (AAF, AM824), and on Linux IEEE 1722 CVF video to watch, H.264 and MJPEG, which plaa reserves and receives itself |
-| Video calls | One to one between plaa computers on an AVB network: AECP vendor unique messages to find and ring a computer, avb-endpointd answering for plaa and waking it, the camera's own coding over CVF and the microphone over AAF ([Video calls](#video-calls)) |
+| Video calls | One to one between plaa computers on an AVB network: AECP vendor unique messages to find and ring a computer, avb-endpointd answering for plaa and waking it, the camera's own coding over CVF and the microphone over AAF ([Video calls](#video-calls)). Moved to foon, an app of their own ([Internet calls](#internet-calls), stage 0) |
 | Distribution | A .deb for each Debian and Ubuntu release and an .rpm for Fedora's, each built against its FFmpeg, a PKGBUILD, an MSI and zip for Windows and an installer package for macOS ([Releasing](RELEASING.md)); no AppImage, Flatpak or plain archive for Linux, as none can grant the raw socket capability AVB needs |
 
 ## Scope
@@ -56,7 +56,8 @@ Playback as QuickTime Player and IINA have it, and beyond them:
 - casting to Chromecast and DLNA/UPnP renderers;
 - recording from a microphone, a camera, the screen and AVB streams;
 - being an AVB/Milan talker and listener;
-- two-person video calls between plaa computers on an AVB network;
+- two-person video calls between computers on an AVB network, moved
+  to foon;
 - the assistant panel and MCP server prev has.
 
 Not in scope: a media library, DVD and Blu-ray menus, and editing
@@ -104,7 +105,7 @@ beyond trimming and splitting.
 10. **Release** (done): packages for each system, with installer tests
     (`docs/RELEASING.md`), translations (38 languages), signing, and the
     website, plaa.run.
-11. **Video calls** (built): finding and ringing
+11. **Video calls** (built, moved to foon): finding and ringing
     the other plaa computers on the AVB network; then sound and picture
     both ways between Linux computers; then the Mac
     ([Video calls](#video-calls)).
@@ -118,11 +119,13 @@ crates/
   plaa/          the app: iced windows, the picture's shader, controls,
                  Settings, dialogs, single instance
   plaa-media/    the engine: FFmpeg reading and decoding, sound out, the
-                 clock, pictures and subtitles for the interface
+                 clock, pictures and subtitles for the interface; MIT OR
+                 Apache-2.0, as foon uses it too
   plaa-store/    settings, where files were left off, atomic writes
 ```
 
-Then `plaa-avb` (AVB and Milan), `plaa-cast` (casting: SSDP and mDNS to
+Then `avb-media` (AVB and Milan, MIT OR Apache-2.0 for other apps, foon
+among them), `plaa-cast` (casting: SSDP and mDNS to
 find DLNA renderers and Chromecasts, a small HTTP server for the file,
 AVTransport and RenderingControl over SOAP for DLNA, CASTV2 over TLS
 for Chromecasts) and `plaa-assist` (the
@@ -430,7 +433,7 @@ plaa uses the AVB crates triib grew, which moved for it to their own
 repository, scrambletools/avb: `atdecc` for ATDECC's controller, `avb-net`
 for raw Ethernet, `avb-stream` for the audio between plaa and its entity's
 device; and on Linux the files of avb-endpointd, the daemon in
-scrambletools/Linux-AVB-Endpoint. The `plaa-avb` crate runs the
+scrambletools/Linux-AVB-Endpoint. The `avb-media` crate runs the
 controller on one thread for the interface Settings choose.
 
 Its controller, on every system, reads each entity's names, streams,
@@ -497,7 +500,10 @@ picks the other's computer from a list, the other's plaa rings, opening
 first if it was closed, and once the call is answered each side sends
 the other its camera and its microphone as AVB streams. It comes in
 three stages, each merged behind Settings' "Video calls", off by
-default. All three are built.
+default. All three are built. They have since moved to foon
+([Internet calls](#internet-calls), stage 0): the protocol, its state
+machine and lip sync to the crate tslan-av-calling, the window and
+Settings to foon's app. This section keeps how they work.
 
 ### Decided (December 2026)
 
@@ -589,7 +595,7 @@ controller's ID is whatever its frames say.
 | `atdecc::call` | The messages' wire form, shared by the daemon and plaa | endpointd | 1 | Built |
 | atdecc's entity answering Probe and Ring | Answers within AECP's time and tells the daemon a call rings (`CallEvent`) | endpointd | 1 | Built |
 | avb-endpointd's `call` setting and `avb-call` wake | Says the computer takes calls, by which name, and wakes the app named, with the limits above; the status lists `call` | endpointd | 1 | Built |
-| plaa-avb's calls (`call.rs`) | The state machine on plaa's controller: Probe, ringing, answering, Alive, retries and timeouts, and the snapshot the windows show | plaa | 1 | Built |
+| avb-media's calls (`call.rs`) | The state machine on plaa's controller: Probe, ringing, answering, Alive, retries and timeouts, and the snapshot the windows show | plaa | 1 | Built |
 | The call's window, the Call menu and Settings | The list, ringing, Accept and Decline, Cancel, Hang up and how a call ended; the switch and the name; plaa's `avb-call` action on the bus | plaa | 1 | Built |
 | The ring (plaa-media `ring.rs`) | Two soft notes, twice, then a rest, made by plaa | plaa | 1 | Built |
 | Streams in Ring and Accept | Each side's entity, its video and Call outputs and their formats (`CallStreams`, protocol version 2), in the caller's answer to Ringing and in Accept, for the other to bind | endpointd (wire form), plaa | 2 | Built |
@@ -636,28 +642,27 @@ other over the internet through WebRTC, with the ring, the window and
 the buttons of the [video calls](#video-calls) on AVB. One makes a call
 link and sends it however they like; opening it rings the one who made
 it, and once the call is answered the two connect directly where their
-networks let them, else through a relay. A small service of plaa's own,
+networks let them, else through a relay. A small service of foon's own,
 on Cloudflare Workers, introduces them; it never carries the call.
 
 ### Decided (December 2026)
 
 | Question | Decision |
 |---|---|
-| What first | One to one calls between plaa computers over the internet. Watching WebRTC streams, browsers joining a call and sending to WebRTC servers may come later |
+| What first | One to one calls between computers running foon over the internet. Watching WebRTC streams, browsers joining a call and sending to WebRTC servers may come later |
 | Reaching someone | A call link, made by one side and sent by any means; opening it rings the side that made it. No accounts and no contact list |
 | Systems | Linux, macOS and Windows, as WebRTC needs no AVB hardware |
-| WebRTC | str0m, driven by a thread of plaa's own, with plaa's sockets, TURN client and jitter buffer ([ADR 0002](decisions/0002-webrtc.md), proposed) |
+| WebRTC | str0m, driven by a thread of foon's own, with foon's sockets, TURN client and jitter buffer ([ADR 0002](decisions/0002-webrtc.md), proposed) |
 | Echo, noise and level | WebRTC's audio processing (AEC3, noise suppression, AGC2) through sonora, with what the speakers play as the echo's reference |
-| Where calls live | An app of their own, built from this repository and shipped in plaa's packages, so one install brings both. Calls move out of plaa before any WebRTC work lands (stage 0) |
+| Where calls live | foon, an app of their own in its own public repository, scrambletools/foon, MIT OR Apache-2.0, with plaa-media relicensed the same so foon can use it, and an FFmpeg without x264 or other GPL parts in foon's packages. Calls move out of plaa before any WebRTC work lands (stage 0) |
+| The app's name | foon |
+| The crates | AVB calls in tslan-av-calling, in foon's repository for now, running as an extension on avb-media's network thread. avb-media stays in this repository, MIT OR Apache-2.0, and may move under avb-endpointd, tslan-av-calling following it there |
+| Media in avb-endpointd | The daemon codes and decodes nothing compressed except MJPEG: it always offers 720p MJPEG, which every call endpoint takes, and codes it where the camera's own does not come at that size or cannot go out as it is, as for a camera that gives only raw pictures. The apps convert other formats where they need to |
+| The camera on Linux | avb-endpointd owns it, the only program that opens it through V4L2, and sends it on the computer's video output: its capture settings, muted until an app turns the camera on, and the cameras and any capture error in its status. A camera plaa sent before starts muted too. Send a camera leaves plaa for the daemon, and foon's calls send their picture through it as one more listener on the same stream; neither app opens the camera on Linux. On a Mac, avb-media's own entity sends as before |
+| Releases | plaa and foon ship together: plaa's release that drops calls goes out with foon's first, so nobody loses calls in between. foon takes over plaa's call settings |
 | The service | On Cloudflare Workers: a Worker in Rust through workers-rs, and for each person who makes links a Durable Object, their mailbox. The mailbox keeps that person's links and holds the WebSocket to their app through the hibernation API, so it is not billed while the connection sits idle. There are no accounts, and nothing of a call's offer or answer is kept or logged |
 | Relays | Cloudflare's TURN service, as it answers near both sides, on port 443 too, with 1,000 GB a month free and $0.05 a GB after. The service hands out credentials that last the call, so a coturn of our own can take over without changing the app. Settings can name one's own TURN server |
 | A link's life | Its maker chooses, from a number of days to never, one day unless they pick another. Until it expires or is withdrawn, it rings its maker each time it is opened |
-
-### Proposed, to decide
-
-| Question | Proposal |
-|---|---|
-| The app's name | Open |
 
 ### How a call goes
 
@@ -669,8 +674,8 @@ on Cloudflare Workers, introduces them; it never carries the call.
    The link is `https://plaa.run/call/<mailbox>.<link>#<secret>`; what
    follows `#` never reaches the service. The app holds one WebSocket to
    its mailbox however many links it has out, so it must be running to
-   be rung: it starts at login while calls are on, as plaa does on a Mac
-   now.
+   be rung: it starts at login while calls are on, as it does on a Mac
+   for AVB calls.
 2. **Opening it.** Pasted into the Call menu, or clicked: the page on
    plaa.run hands the link to the app through its URL scheme, or says
    where to get the app. The opener's app connects to the mailbox,
@@ -701,7 +706,7 @@ on Cloudflare Workers, introduces them; it never carries the call.
 | Sound | Opus at 48 kHz in 10 ms packets with its own error correction, coded through FFmpeg's libopus. Against 20 ms packets they take 10 ms off each direction, for about 50 kbit/s of packet headers each way instead of 25 |
 | Picture | H.264 Constrained Baseline (`42e01f`, packetization mode 1), coded as the AVB calls code it, with x264 or VideoToolbox, and on Windows with the encoders export uses; its rate follows the bandwidth estimate, its size steps down from 720p as the rate falls, and a key picture goes when the other side asks for one |
 | As browsers expect | BUNDLE, rtcp-mux and RTX; the mid, transport-wide-cc, abs-send-time and ssrc-audio-level header extensions; nack, nack pli, ccm fir and transport-cc feedback; and VP8, through FFmpeg's libvpx, once a browser can join |
-| Jitter and loss | An adaptive jitter buffer of plaa's own for sound, as deep as the measured jitter needs, with Opus's concealment for what is lost; for pictures NACK first, then a key picture |
+| Jitter and loss | An adaptive jitter buffer of foon's own for sound, as deep as the measured jitter needs, with Opus's concealment for what is lost; for pictures NACK first, then a key picture |
 | Lip sync | From the RTCP sender reports, which tie each stream's RTP time to the sender's clock; sound plays at most 40 ms ahead of its picture ([latency budget](#latency-budget)) |
 | Echo | sonora on the microphone in 10 ms frames, with what the speakers play as its reference, resampled where the microphone and the speakers keep different clocks |
 
@@ -742,7 +747,8 @@ inside the 150 ms that ITU-T G.114 gives for easy conversation.
 
 | Component | What it is for | Stage |
 |---|---|---|
-| The call app | Calls, AVB's and the internet's, out of plaa: its own app ID, D-Bus name, launcher entry, controller ID on the AVB network, settings, Mac login item and permissions | 0 |
+| foon | Calls, AVB's and the internet's, out of plaa: its own app ID, D-Bus name, launcher entry, controller ID on the AVB network, settings, Mac login item and permissions | 0 |
+| tslan-av-calling | AVB calls as tsLAN's AV Calling Profile has them, as an extension on avb-media's network thread: finding, ringing, binding the other side's streams and lip sync | 0 |
 | The service | The Worker and the mailboxes: links and when they expire, passing Ring and the offers between two apps, TURN credentials from Cloudflare's API, and limits: one call to a mailbox at a time, links made per address an hour, message sizes | 1 |
 | Links | Making them, with a life from days to never, listing and withdrawing them, the URL scheme on each system, the page on plaa.run | 1 |
 | Calls through a mailbox | Ring, Ringing, Accept, Decline, Busy, Cancel and Hang up, with `call.rs`'s state machine over a mailbox beside AVB's AECP | 1 |
@@ -753,9 +759,12 @@ inside the 150 ms that ITU-T G.114 gives for easy conversation.
 
 ### Stages
 
-0. **The call app.** Calls move out of plaa into an app of their own in
-   the same workspace and packages. AVB calls work as before, and plaa
-   keeps no call code.
+0. **foon.** Calls move out of plaa into foon, in its own repository,
+   their protocol in tslan-av-calling over avb-media. AVB calls work as
+   before, and plaa keeps no call code; it leaves a call's pictures on
+   the video input to foon, by the Call input's binding. Send a camera
+   moves into avb-endpointd, and the daemon wakes foon only for a ring,
+   never for a call's stream bindings.
 1. **Links and ringing** over the internet, with no sound or picture:
    the service, making and opening links, and Ring to Hang up through a
    mailbox. Tested with the service under `wrangler dev`, which runs

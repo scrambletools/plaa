@@ -3,7 +3,7 @@
 //! time now, and how far a time taken there and back lands from where it
 //! started:
 //!
-//! `cargo run -p plaa-avb --example timesync`
+//! `cargo run -p avb-media --example timesync`
 //!
 //! Elsewhere than on a Mac it says there is nothing to read.
 
@@ -12,7 +12,7 @@ fn main() {
     {
         use std::time::{Duration, Instant};
 
-        let Some(clock) = plaa_avb::timesync::TimeSync::open() else {
+        let Some(clock) = avb_media::timesync::TimeSync::open() else {
             println!("no AVB domain clock: AVB is off on every port, or TimeSync is not there");
             return;
         };

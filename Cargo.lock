@@ -388,6 +388,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "avb-media"
+version = "0.7.1"
+dependencies = [
+ "atdecc",
+ "avb-endpointd",
+ "avb-mrp",
+ "avb-net",
+ "avb-stream",
+ "cpal",
+ "ffmpeg-next",
+ "objc2 0.6.5",
+ "objc2-core-audio",
+ "objc2-core-foundation",
+]
+
+[[package]]
 name = "avb-mrp"
 version = "0.1.8"
 source = "git+https://github.com/scrambletools/avb?rev=898308854f5fc01784ffb2504338937b07482f54#898308854f5fc01784ffb2504338937b07482f54"
@@ -3986,6 +4002,7 @@ name = "plaa"
 version = "0.7.1"
 dependencies = [
  "ashpd",
+ "avb-media",
  "base64 0.22.1",
  "block2 0.6.2",
  "i18n-embed",
@@ -4003,7 +4020,6 @@ dependencies = [
  "objc2-foundation 0.3.2",
  "objc2-media-player",
  "plaa-assist",
- "plaa-avb",
  "plaa-cast",
  "plaa-media",
  "plaa-store",
@@ -4039,22 +4055,6 @@ dependencies = [
  "serde",
  "serde_json",
  "tokio",
-]
-
-[[package]]
-name = "plaa-avb"
-version = "0.7.1"
-dependencies = [
- "atdecc",
- "avb-endpointd",
- "avb-mrp",
- "avb-net",
- "avb-stream",
- "cpal",
- "ffmpeg-next",
- "objc2 0.6.5",
- "objc2-core-audio",
- "objc2-core-foundation",
 ]
 
 [[package]]

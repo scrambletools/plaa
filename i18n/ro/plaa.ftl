@@ -86,7 +86,6 @@ action-visualizer = Vizualizator
 action-network = Audio în rețea
 action-cast = Proiectează
 action-connect = Conectează
-action-call = Apelează
 action-assistant = Asistent
 
 ## What a sound file shows under its cover
@@ -234,7 +233,7 @@ settings-hardware-note = Decodează videoclipurile și codifică exporturile pe 
 settings-audio-device = Ieșire de sunet
 settings-audio-device-system = Ieșirea implicită a sistemului
 settings-microphone-note = Înregistrările de sunet își iau sunetul de aici, la fel și cele de ecran și de cameră când înregistrează sunet.
-settings-camera-note = Înregistrările de cameră, camera trimisă prin rețea și apelurile își iau imaginea de aici.
+settings-camera-note = Înregistrările de cameră își iau imaginea de aici.
 settings-resume = Reia de unde ai rămas
 settings-resume-note = Fișierele pornesc de unde erau când au fost închise ultima dată.
 settings-folder-playlists = Redă celelalte fișiere din dosar
@@ -287,17 +286,10 @@ settings-avb-video-input = Afișează videoclipul trimis aici
 settings-avb-video-input-note = Acest computer primește o intrare video în rețea. Când un controler conectează o cameră la ea, plaa afișează camera într-o fereastră, iar închiderea ferestrei o deconectează.
 settings-avb-wake = Deschide când se conectează un flux
 settings-avb-wake-note = Când un controler conectează un flux la acest computer în timp ce plaa este închis, plaa se deschide ca să-l redea: sunetul când „Trimite ce se redă” este activat, video când „Afișează videoclipul trimis aici” este activat.
-settings-avb-video-output = Trimite o cameră
-settings-avb-video-output-note = Acest computer primește o ieșire video în rețea. Cât timp un controler o conectează la un receptor, plaa trimite prin ea camera aleasă în General.
-settings-avb-calls = Apeluri video
-settings-avb-calls-note = Apelează celelalte calculatoare din această rețea care au apelurile pornite în plaa și răspunde la apelurile lor. plaa se deschide când sună un apel. Apelurile transmit camera și sunetul fiecărei părți. Fără căști, cealaltă parte se poate auzi pe sine.
-settings-avb-calls-note-mac = Apelează celelalte calculatoare din această rețea care au apelurile pornite în plaa și răspunde la apelurile lor. Cât timp apelurile sunt pornite, plaa pornește la autentificare și rămâne deschis fără fereastră, ca să sune când vine un apel. Apelurile transmit camera și sunetul fiecărei părți. Fără căști, cealaltă parte se poate auzi pe sine.
-# $stream is the stream's name, as "Call"; $error as for
-# call-microphone-error.
+# $stream is the stream's name, as "Call"; $error is the sound
+# device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } trimite liniște: { $error }
 settings-avb-audio-error-input = { $stream } nu se redă nicăieri: { $error }
-settings-avb-call-name = Nume în apeluri
-settings-avb-call-name-note = Numele sub care celelalte calculatoare îl văd pe acesta. Gol, este numele acestui calculator, { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Nu s-a putut folosi { $interface }: { $error }
 network-title = Audio în rețea
@@ -321,35 +313,7 @@ network-clock-capable = Acest computer poate menține timpul rețelei, dacă se 
 network-clock-never = Acest computer nu menține niciodată timpul rețelei (priority1 255, setat în { $config }).
 network-no-listeners = Niciun receptor din rețea nu poate reda sunetul plaa.
 network-no-video-listeners = Niciun receptor video din rețea nu poate afișa camera plaa.
-# Calls with the other plaa computers on the AVB network: the
-# Call menu's note, and a call's window, under the other side's
-# name.
-call-none = Niciun calculator de aici nu primește apeluri
-call-calling = Se apelează…
-call-ringing = Sună…
-call-incoming = Te sună
-call-in-call = În apel
-call-accept = Răspunde
-call-decline = Respinge
-call-hang-up = Închide
-call-camera = Cameră
-call-camera-off = Cameră oprită
-call-interrupted = Conexiune întreruptă…
-# $error is the sound device's own words, as avb-endpointd gives them,
-# often in English.
-call-microphone-error = Microfonul tău nu ajunge în apel: { $error }
-call-speakers-error = Apelul nu ajunge la difuzoarele tale: { $error }
-call-microphone-silent = Microfonul tău e silențios. Verifică dacă este pornit și dat mai tare.
 avb-pipewire-alsa = Instalează pipewire-alsa ca fluxurile AVB să poată folosi microfonul și difuzoarele serverului de sunet.
-call-ended = Apel încheiat
-call-declined = Respins
-call-busy = Ocupat, încearcă mai târziu
-call-no-answer = Niciun răspuns
-call-unreachable = Nu a putut fi contactat
-call-unavailable = Nu primește apeluri
-call-missed = Apel pierdut
-call-hung-up = A închis
-call-lost = Conexiunea s-a pierdut
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Redă pe { $listener }

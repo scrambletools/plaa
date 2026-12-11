@@ -85,7 +85,6 @@ action-visualizer = Visualisointi
 action-network = Verkkoääni
 action-cast = Suoratoista
 action-connect = Yhdistä
-action-call = Soita
 action-assistant = Avustaja
 
 ## What a sound file shows under its cover
@@ -232,7 +231,7 @@ settings-hardware-note = Dekoodaa videon ja koodaa viennit näytönohjaimella: k
 settings-audio-device = Äänen ulostulo
 settings-audio-device-system = Järjestelmän oletus
 settings-microphone-note = Äänitallenteet ottavat äänensä tästä, samoin näyttö- ja kameratallenteet, kun ne tallentavat ääntä.
-settings-camera-note = Kameratallenteet, verkon yli lähetetty kamera ja puhelut ottavat kuvansa tästä.
+settings-camera-note = Kameratallenteet ottavat kuvansa tästä.
 settings-resume = Jatka siitä, mihin jäit
 settings-resume-note = Tiedostot alkavat kohdasta, jossa ne olivat, kun ne viimeksi suljettiin.
 settings-folder-playlists = Toista kansion muut tiedostot
@@ -285,17 +284,10 @@ settings-avb-video-input = Näytä tänne lähetetty video
 settings-avb-video-input-note = Tämä tietokone saa verkossa videotulon. Kun ohjain yhdistää siihen kameran, plaa näyttää kameran ikkunassa, ja ikkunan sulkeminen katkaisee yhteyden.
 settings-avb-wake = Avaa, kun virta yhdistetään
 settings-avb-wake-note = Kun ohjain yhdistää virran tähän tietokoneeseen plaan ollessa suljettuna, plaa avautuu toistamaan sen: äänen, kun ”Lähetä toistettava ääni” on käytössä, ja videon, kun ”Näytä tänne lähetetty video” on käytössä.
-settings-avb-video-output = Lähetä kamera
-settings-avb-video-output-note = Tämä tietokone saa verkkoon videolähdön. Kun ohjain yhdistää sen vastaanottimeen, plaa lähettää sen kautta Yleiset-kohdassa valitun kameran.
-settings-avb-calls = Videopuhelut
-settings-avb-calls-note = Soita tämän verkon muille tietokoneille, joissa puhelut ovat päällä plaassa, ja vastaa niiden puheluihin. plaa avautuu, kun puhelu hälyttää. Puhelut välittävät kummankin puolen kameran ja äänen. Ilman kuulokkeita toinen puoli voi kuulla itsensä.
-settings-avb-calls-note-mac = Soita tämän verkon muille tietokoneille, joissa puhelut ovat päällä plaassa, ja vastaa niiden puheluihin. Kun puhelut ovat päällä, plaa käynnistyy kirjautuessa ja pysyy auki ilman ikkunaa, joten se hälyttää, kun puhelu tulee. Puhelut välittävät kummankin puolen kameran ja äänen. Ilman kuulokkeita toinen puoli voi kuulla itsensä.
-# $stream is the stream's name, as "Call"; $error as for
-# call-microphone-error.
+# $stream is the stream's name, as "Call"; $error is the sound
+# device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } lähettää hiljaisuutta: { $error }
 settings-avb-audio-error-input = { $stream } ei soi missään: { $error }
-settings-avb-call-name = Nimi puheluissa
-settings-avb-call-name-note = Nimi, jolla muut tietokoneet näkevät tämän. Tyhjänä se on tämän tietokoneen nimi, { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Liitännän { $interface } käyttäminen epäonnistui: { $error }
 network-title = Verkkoääni
@@ -319,35 +311,7 @@ network-clock-capable = Tämä tietokone voi ylläpitää verkon aikaa, jos se o
 network-clock-never = Tämä tietokone ei koskaan ylläpidä verkon aikaa (priority1 255, asetettu tiedostossa { $config }).
 network-no-listeners = Mikään verkon vastaanotin ei pysty toistamaan plaan ääntä.
 network-no-video-listeners = Mikään verkon videovastaanotin ei voi näyttää plaan kameraa.
-# Calls with the other plaa computers on the AVB network: the
-# Call menu's note, and a call's window, under the other side's
-# name.
-call-none = Mikään tietokone täällä ei ota puheluita vastaan
-call-calling = Soitetaan…
-call-ringing = Hälyttää…
-call-incoming = Soittaa sinulle
-call-in-call = Puhelussa
-call-accept = Vastaa
-call-decline = Hylkää
-call-hang-up = Lopeta puhelu
-call-camera = Kamera
-call-camera-off = Kamera pois päältä
-call-interrupted = Yhteydessä on katkos…
-# $error is the sound device's own words, as avb-endpointd gives them,
-# often in English.
-call-microphone-error = Mikrofonisi ääni ei kulje puheluun: { $error }
-call-speakers-error = Puhelun ääni ei kulje kaiuttimiisi: { $error }
-call-microphone-silent = Mikrofonisi on hiljaa. Tarkista, että se on päällä ja äänenvoimakkuus ylhäällä.
 avb-pipewire-alsa = Asenna pipewire-alsa, jotta AVB-virrat voivat käyttää äänipalvelimen mikrofonia ja kaiuttimia.
-call-ended = Puhelu päättyi
-call-declined = Hylätty
-call-busy = Varattu, yritä myöhemmin uudelleen
-call-no-answer = Ei vastausta
-call-unreachable = Ei tavoitettu
-call-unavailable = Ei ota puheluita vastaan
-call-missed = Vastaamaton puhelu
-call-hung-up = Lopetti puhelun
-call-lost = Yhteys katkesi
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Toista laitteella { $listener }

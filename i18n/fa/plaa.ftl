@@ -78,7 +78,6 @@ action-visualizer = نمایش بصری
 action-network = صدای شبکه
 action-cast = ارسال محتوا
 action-connect = اتصال
-action-call = تماس
 action-assistant = دستیار
 
 ## What a sound file shows under its cover
@@ -225,7 +224,7 @@ settings-hardware-note = کدگشایی ویدیو و کدگذاری خروجی�
 settings-audio-device = خروجی صدا
 settings-audio-device-system = پیش‌فرض سیستم
 settings-microphone-note = ضبط‌های صدا صدای خود را از آن می‌گیرند، و ضبط‌های صفحه و دوربین نیز وقتی صدا ضبط می‌کنند.
-settings-camera-note = ضبط‌های دوربین، دوربینی که در شبکه فرستاده می‌شود و تماس‌ها تصویر خود را از آن می‌گیرند.
+settings-camera-note = ضبط‌های دوربین تصویر خود را از آن می‌گیرند.
 settings-resume = ادامه از جای قبلی
 settings-resume-note = پرونده‌ها از جایی شروع می‌شوند که آخرین بار بسته شدند.
 settings-folder-playlists = پخش دیگر پرونده‌های پوشه
@@ -278,17 +277,10 @@ settings-avb-video-input = نمایش ویدیوی ارسال‌شده به ای
 settings-avb-video-input-note = این رایانه یک ورودی ویدیو در شبکه می‌گیرد. وقتی یک کنترلر دوربینی را به آن وصل کند، plaa دوربین را در یک پنجره نشان می‌دهد و بستن پنجره اتصال را قطع می‌کند.
 settings-avb-wake = باز شدن هنگام اتصال یک جریان
 settings-avb-wake-note = وقتی یک کنترلر جریانی را به این رایانه وصل کند و plaa بسته باشد، plaa برای پخش آن باز می‌شود: صدا وقتی «ارسال آنچه پخش می‌شود» روشن است و ویدیو وقتی «نمایش ویدیوی ارسال‌شده به اینجا» روشن است.
-settings-avb-video-output = ارسال یک دوربین
-settings-avb-video-output-note = این رایانه یک خروجی ویدیو در شبکه می‌گیرد. تا وقتی یک کنترلر آن را به یک گیرنده وصل کرده است، plaa دوربینِ انتخاب‌شده در «عمومی» را از طریق آن می‌فرستد.
-settings-avb-calls = تماس‌های تصویری
-settings-avb-calls-note = با رایانه‌های دیگر این شبکه که تماس در plaa برایشان روشن است تماس بگیرید و تماس‌هایشان را بپذیرید. وقتی تماسی زنگ می‌خورد plaa باز می‌شود. تماس‌ها دوربین و صدای هر دو طرف را می‌برند. بدون هدفون، ممکن است طرف مقابل صدای خودش را بشنود.
-settings-avb-calls-note-mac = با رایانه‌های دیگر این شبکه که تماس در plaa برایشان روشن است تماس بگیرید و تماس‌هایشان را بپذیرید. تا وقتی تماس‌ها روشن است، plaa هنگام ورود به سیستم شروع می‌شود و بدون پنجره باز می‌ماند تا وقتی تماسی می‌آید زنگ بزند. تماس‌ها دوربین و صدای هر دو طرف را می‌برند. بدون هدفون، ممکن است طرف مقابل صدای خودش را بشنود.
-# $stream is the stream's name, as "Call"; $error as for
-# call-microphone-error.
+# $stream is the stream's name, as "Call"; $error is the sound
+# device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } سکوت می‌فرستد: { $error }
 settings-avb-audio-error-input = { $stream } هیچ جا پخش نمی‌شود: { $error }
-settings-avb-call-name = نام در تماس‌ها
-settings-avb-call-name-note = نامی که رایانه‌های دیگر این یکی را با آن می‌بینند. اگر خالی بماند، نام همین رایانه است، { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = استفاده از { $interface } ممکن نشد: { $error }
 network-title = صدای شبکه
@@ -312,35 +304,7 @@ network-clock-capable = این رایانه می‌تواند زمان شبکه 
 network-clock-never = این رایانه هرگز زمان شبکه را نگه نمی‌دارد (priority1 255، تنظیم‌شده در { $config }).
 network-no-listeners = هیچ گیرنده‌ای روی شبکه نمی‌تواند صدای plaa را پخش کند.
 network-no-video-listeners = هیچ گیرنده‌ی ویدیویی در شبکه نمی‌تواند دوربین plaa را نشان دهد.
-# Calls with the other plaa computers on the AVB network: the
-# Call menu's note, and a call's window, under the other side's
-# name.
-call-none = هیچ رایانه‌ای در اینجا تماس نمی‌پذیرد
-call-calling = در حال تماس…
-call-ringing = در حال زنگ خوردن…
-call-incoming = با شما تماس می‌گیرد
-call-in-call = در تماس
-call-accept = پذیرفتن
-call-decline = رد کردن
-call-hang-up = قطع تماس
-call-camera = دوربین
-call-camera-off = دوربین خاموش است
-call-interrupted = اتصال ناپایدار است…
-# $error is the sound device's own words, as avb-endpointd gives them,
-# often in English.
-call-microphone-error = صدای میکروفون شما به تماس نمی‌رسد: { $error }
-call-speakers-error = صدای تماس به بلندگوهای شما نمی‌رسد: { $error }
-call-microphone-silent = میکروفون شما بی‌صداست. بررسی کنید که روشن باشد و صدایش زیاد باشد.
 avb-pipewire-alsa = pipewire-alsa را نصب کنید تا جریان‌های AVB بتوانند از میکروفون و بلندگوهای سرور صدا استفاده کنند.
-call-ended = تماس پایان یافت
-call-declined = رد شد
-call-busy = مشغول است، بعداً دوباره امتحان کنید
-call-no-answer = پاسخی نیامد
-call-unreachable = دسترسی ممکن نشد
-call-unavailable = تماس نمی‌پذیرد
-call-missed = تماس از دست رفته
-call-hung-up = تماس را قطع کرد
-call-lost = ارتباط قطع شد
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = پخش روی { $listener }

@@ -84,7 +84,6 @@ action-visualizer = Visualitzador
 action-network = Àudio en xarxa
 action-cast = Emet
 action-connect = Connecta
-action-call = Truca
 action-assistant = Assistent
 
 ## What a sound file shows under its cover
@@ -231,7 +230,7 @@ settings-hardware-note = Descodifica el vídeo i codifica les exportacions amb l
 settings-audio-device = Sortida de so
 settings-audio-device-system = Predeterminada del sistema
 settings-microphone-note = Les gravacions de so en prenen el so, i també les de pantalla i de càmera quan graven so.
-settings-camera-note = Les gravacions de càmera, la càmera enviada per la xarxa i les trucades en prenen les imatges.
+settings-camera-note = Les gravacions de càmera en prenen les imatges.
 settings-resume = Continua on ho vas deixar
 settings-resume-note = Els fitxers comencen on eren quan es van tancar per última vegada.
 settings-folder-playlists = Reprodueix els altres fitxers de la carpeta
@@ -284,17 +283,10 @@ settings-avb-video-input = Mostra el vídeo enviat aquí
 settings-avb-video-input-note = Aquest ordinador obté una entrada de vídeo a la xarxa. Quan un controlador hi connecta una càmera, el plaa la mostra en una finestra, i en tancar la finestra es desconnecta.
 settings-avb-wake = Obre quan es connecta un flux
 settings-avb-wake-note = Quan un controlador connecta un flux a aquest ordinador amb el plaa tancat, el plaa s'obre per reproduir-lo: el so si «Envia el que es reprodueix» està activat, i el vídeo si «Mostra el vídeo enviat aquí» està activat.
-settings-avb-video-output = Envia una càmera
-settings-avb-video-output-note = Aquest ordinador obté una sortida de vídeo a la xarxa. Mentre un controlador la connecta a un receptor, plaa hi envia la càmera triada a General.
-settings-avb-calls = Videotrucades
-settings-avb-calls-note = Truca als altres ordinadors d’aquesta xarxa que tenen les trucades activades a plaa, i respon les seves trucades. plaa s’obre quan sona una trucada. Les trucades porten la càmera i el so de cada banda. Sense auriculars, l’altra banda es pot sentir a si mateixa.
-settings-avb-calls-note-mac = Truca als altres ordinadors d’aquesta xarxa que tenen les trucades activades a plaa, i respon les seves trucades. Mentre les trucades estan activades, plaa s’inicia en iniciar la sessió i queda obert sense cap finestra, de manera que sona quan arriba una trucada. Les trucades porten la càmera i el so de cada banda. Sense auriculars, l’altra banda es pot sentir a si mateixa.
-# $stream is the stream's name, as "Call"; $error as for
-# call-microphone-error.
+# $stream is the stream's name, as "Call"; $error is the sound
+# device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } envia silenci: { $error }
 settings-avb-audio-error-input = { $stream } no sona enlloc: { $error }
-settings-avb-call-name = Nom a les trucades
-settings-avb-call-name-note = Com veuen aquest ordinador els altres. Si el deixes buit, és el nom d’aquest ordinador, { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = No s'ha pogut utilitzar { $interface }: { $error }
 network-title = Àudio en xarxa
@@ -318,35 +310,7 @@ network-clock-capable = Aquest ordinador pot mantenir l'hora de la xarxa, si que
 network-clock-never = Aquest ordinador no manté mai l'hora de la xarxa (priority1 255, definit a { $config }).
 network-no-listeners = Cap receptor de la xarxa no pot reproduir el so del plaa.
 network-no-video-listeners = Cap receptor de vídeo de la xarxa no pot mostrar la càmera de plaa.
-# Calls with the other plaa computers on the AVB network: the
-# Call menu's note, and a call's window, under the other side's
-# name.
-call-none = Cap ordinador d’aquí accepta trucades
-call-calling = Trucant…
-call-ringing = Sonant…
-call-incoming = T’està trucant
-call-in-call = En una trucada
-call-accept = Accepta
-call-decline = Rebutja
-call-hang-up = Penja
-call-camera = Càmera
-call-camera-off = Càmera apagada
-call-interrupted = La connexió s’ha interromput…
-# $error is the sound device's own words, as avb-endpointd gives them,
-# often in English.
-call-microphone-error = El teu micròfon no arriba a la trucada: { $error }
-call-speakers-error = La trucada no arriba als teus altaveus: { $error }
-call-microphone-silent = El micròfon no capta res. Comprova que estigui encès i amb el volum alt.
 avb-pipewire-alsa = Instal·la pipewire-alsa perquè els fluxos AVB puguin fer servir el micròfon i els altaveus del servidor de so.
-call-ended = Trucada acabada
-call-declined = Rebutjada
-call-busy = Ocupat, torna-ho a provar més tard
-call-no-answer = Sense resposta
-call-unreachable = No s’ha pogut contactar
-call-unavailable = No accepta trucades
-call-missed = Trucada perduda
-call-hung-up = Ha penjat
-call-lost = S’ha perdut la connexió
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Reprodueix a { $listener }

@@ -102,7 +102,7 @@ pub struct Recorder {
     /// The Network Audio sheet is open beside the controls.
     pub network: bool,
     /// The listener chosen in the Network Audio sheet.
-    pub listener: Option<(plaa_avb::EntityId, u16)>,
+    pub listener: Option<(avb_media::EntityId, u16)>,
     /// The recording just saved, asking for its name.
     pub naming: Option<Naming>,
     /// A camera's latest picture as the window shows it, mirrored, and
@@ -280,7 +280,7 @@ pub struct Context<'a> {
     pub cameras: &'a [Camera],
     pub close_button: bool,
     /// The AVB network, while plaa is on one.
-    pub avb: Option<std::sync::Arc<plaa_avb::Snapshot>>,
+    pub avb: Option<std::sync::Arc<avb_media::Snapshot>>,
     /// The assistant's panel is open beside the window.
     pub assistant_open: bool,
 }
@@ -365,7 +365,7 @@ pub fn view<'a>(recorder: &'a Recorder, context: &Context<'_>) -> Element<'a, Re
 /// when open on an AVB network.
 pub fn side_sheet<'a>(
     recorder: &Recorder,
-    avb: Option<std::sync::Arc<plaa_avb::Snapshot>>,
+    avb: Option<std::sync::Arc<avb_media::Snapshot>>,
 ) -> Option<Element<'a, RecorderControl>> {
     let snapshot = avb.filter(|_| recorder.network)?;
     Some(

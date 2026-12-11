@@ -78,7 +78,6 @@ action-visualizer = विज़ुअलाइज़र
 action-network = नेटवर्क ऑडियो
 action-cast = कास्ट करें
 action-connect = कनेक्ट करें
-action-call = कॉल करें
 action-assistant = असिस्टेंट
 
 ## What a sound file shows under its cover
@@ -225,7 +224,7 @@ settings-hardware-note = वीडियो उस पर डिकोड हो
 settings-audio-device = ध्वनि आउटपुट
 settings-audio-device-system = सिस्टम डिफ़ॉल्ट
 settings-microphone-note = ध्वनि रिकॉर्डिंग इसी से आवाज़ लेती हैं, और स्क्रीन व कैमरा रिकॉर्डिंग भी जब वे आवाज़ रिकॉर्ड करती हैं।
-settings-camera-note = कैमरा रिकॉर्डिंग, नेटवर्क पर भेजा गया कैमरा और कॉल इसी से तस्वीर लेते हैं।
+settings-camera-note = कैमरा रिकॉर्डिंग इसी से तस्वीर लेती है।
 settings-resume = जहाँ छोड़ा था, वहीं से जारी रखें
 settings-resume-note = फ़ाइलें वहीं से शुरू होती हैं, जहाँ वे पिछली बार बंद करते समय थीं।
 settings-folder-playlists = फ़ोल्डर की अन्य फ़ाइलें चलाएँ
@@ -278,17 +277,10 @@ settings-avb-video-input = यहाँ भेजा गया वीडिय�
 settings-avb-video-input-note = इस कंप्यूटर को नेटवर्क पर एक वीडियो इनपुट मिलता है। जब कोई कंट्रोलर इससे कोई कैमरा कनेक्ट करता है, तो plaa उस कैमरे को एक विंडो में दिखाता है, और विंडो बंद करने पर कनेक्शन हट जाता है।
 settings-avb-wake = स्ट्रीम कनेक्ट होने पर खोलें
 settings-avb-wake-note = plaa बंद होने पर जब कोई कंट्रोलर इस कंप्यूटर से कोई स्ट्रीम कनेक्ट करता है, तो plaa उसे चलाने के लिए खुलता है: “जो चल रहा है, उसे भेजें” चालू होने पर ध्वनि, और “यहाँ भेजा गया वीडियो दिखाएँ” चालू होने पर वीडियो।
-settings-avb-video-output = कैमरा भेजें
-settings-avb-video-output-note = इस कंप्यूटर को नेटवर्क पर एक वीडियो आउटपुट मिलता है। जब तक कोई कंट्रोलर इसे किसी Listener से जोड़े रखता है, plaa इसके ज़रिए सामान्य में चुना गया कैमरा भेजता है।
-settings-avb-calls = वीडियो कॉल
-settings-avb-calls-note = इस नेटवर्क के उन दूसरे कंप्यूटरों को कॉल करें जिन पर plaa में कॉल चालू हैं, और उनकी कॉल लें। कॉल की घंटी बजने पर plaa खुल जाता है। कॉल दोनों ओर का कैमरा और आवाज़ ले जाती हैं। हेडफ़ोन के बिना दूसरी ओर अपनी ही आवाज़ सुन सकती है।
-settings-avb-calls-note-mac = इस नेटवर्क के उन दूसरे कंप्यूटरों को कॉल करें जिन पर plaa में कॉल चालू हैं, और उनकी कॉल लें। जब तक कॉल चालू हैं, plaa लॉग इन करते समय शुरू होता है और बिना किसी विंडो के खुला रहता है, ताकि कॉल आने पर घंटी बजे। कॉल दोनों ओर का कैमरा और आवाज़ ले जाती हैं। हेडफ़ोन के बिना दूसरी ओर अपनी ही आवाज़ सुन सकती है।
-# $stream is the stream's name, as "Call"; $error as for
-# call-microphone-error.
+# $stream is the stream's name, as "Call"; $error is the sound
+# device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } ख़ामोशी भेज रहा है: { $error }
 settings-avb-audio-error-input = { $stream } कहीं नहीं चल रहा: { $error }
-settings-avb-call-name = कॉल में नाम
-settings-avb-call-name-note = दूसरे कंप्यूटर इस कंप्यूटर को इसी नाम से देखते हैं। खाली छोड़ने पर यह इस कंप्यूटर का नाम है, { $name }।
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface } इस्तेमाल नहीं किया जा सका: { $error }
 network-title = नेटवर्क ऑडियो
@@ -312,35 +304,7 @@ network-clock-capable = यह कंप्यूटर नेटवर्क �
 network-clock-never = यह कंप्यूटर कभी भी नेटवर्क का समय नहीं रखता (priority1 255, { $config } में सेट)।
 network-no-listeners = नेटवर्क पर कोई भी Listener plaa की ध्वनि नहीं चला सकता।
 network-no-video-listeners = नेटवर्क पर कोई वीडियो Listener plaa का कैमरा नहीं दिखा सकता।
-# Calls with the other plaa computers on the AVB network: the
-# Call menu's note, and a call's window, under the other side's
-# name.
-call-none = यहाँ कोई कंप्यूटर कॉल नहीं लेता
-call-calling = कॉल की जा रही है…
-call-ringing = घंटी बज रही है…
-call-incoming = आपको कॉल कर रहा है
-call-in-call = कॉल पर
-call-accept = स्वीकार करें
-call-decline = अस्वीकार करें
-call-hang-up = कॉल काटें
-call-camera = कैमरा
-call-camera-off = कैमरा बंद है
-call-interrupted = कनेक्शन में रुकावट…
-# $error is the sound device's own words, as avb-endpointd gives them,
-# often in English.
-call-microphone-error = आपके माइक्रोफ़ोन की आवाज़ कॉल तक नहीं पहुँच रही: { $error }
-call-speakers-error = कॉल की आवाज़ आपके स्पीकर तक नहीं पहुँच रही: { $error }
-call-microphone-silent = आपका माइक्रोफ़ोन चुप है। जाँचें कि वह चालू है और उसकी आवाज़ बढ़ी हुई है।
 avb-pipewire-alsa = pipewire-alsa इंस्टॉल करें, ताकि AVB स्ट्रीम साउंड सर्वर के माइक्रोफ़ोन और स्पीकर इस्तेमाल कर सकें।
-call-ended = कॉल समाप्त
-call-declined = अस्वीकार किया
-call-busy = व्यस्त, बाद में फिर कोशिश करें
-call-no-answer = कोई जवाब नहीं
-call-unreachable = संपर्क नहीं हो सका
-call-unavailable = कॉल नहीं लेता
-call-missed = छूटी हुई कॉल
-call-hung-up = कॉल काट दी
-call-lost = कनेक्शन टूट गया
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = { $listener } पर चलाएँ

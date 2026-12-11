@@ -9,25 +9,26 @@
 //! own entity, which macOS runs (`host`). On Linux plaa also watches the
 //! talkers' video, IEEE 1722's compressed video, H.264 and MJPEG, which
 //! it reserves and takes itself (`video`, `watch`), through avb-stream's
-//! `cvf` and `reservation`. With calls on, plaa also finds the other plaa
-//! computers that take calls and rings them, or is rung (`call`).
+//! `cvf` and `reservation`. This computer's call streams follow the call
+//! an app's extension says is under way (`extension`), as calls do from
+//! tslan-av-calling: on Linux avb-endpointd's, and on a Mac those of the
+//! entity this crate runs (`own`), which answers rings for the computer.
 //!
 //! One thread runs the controller on the interface: frames from a raw
 //! socket, and the controller's state machine from atdecc.
 
-pub mod call;
 #[cfg(target_os = "macos")]
 mod call_sound;
-#[cfg(any(target_os = "linux", target_os = "macos"))]
-mod call_sync;
 #[cfg(target_os = "linux")]
 mod daemon;
+pub mod extension;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod feed;
 #[cfg(target_os = "macos")]
 mod host;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod mic_check;
+mod models;
 // The entity is a Mac's; its tests run on Linux too, which has avb-mrp.
 #[cfg(any(target_os = "macos", all(test, target_os = "linux")))]
 mod own;
@@ -47,6 +48,8 @@ pub use daemon::{
 
 use std::io;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+
+pub use models::{may_take_calls, video_in_calls_only};
 use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::JoinHandle;
@@ -54,7 +57,6 @@ use std::thread::JoinHandle;
 pub use atdecc::aem::{StreamInfo, StreamInfoFlags, StreamInputCounters};
 pub use atdecc::stream_format::StreamFormat;
 pub use atdecc::{EntityId, MacAddress};
-pub use call::{Call, Callable, Ended, Media, Phase, Rung};
 pub use sound::Sound;
 pub use video::{Codec, Coded, Counts, VideoFormat, WatchState, Watching, video_format};
 
@@ -64,6 +66,10 @@ use runtime::Input;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Config {
     pub interface: String,
+    /// The middle of the controller's ID, after the interface address's
+    /// first half, which tells apart the controllers on one computer:
+    /// plaa's has 0xfc there, and triib's 0xfd.
+    pub controller_instance: u8,
     /// Send what plaa plays, from this computer's entity.
     pub talker: bool,
     /// On Linux, count this computer's entity in avb-endpointd as plaa's
@@ -74,8 +80,9 @@ pub struct Config {
     /// entity, which plaa sends a camera on, and count the entity as
     /// plaa's own while not sending.
     pub video_output: bool,
-    /// Take and make calls, as this name: other plaa computers list this
-    /// one by it, and see it when it rings them.
+    /// This computer takes calls, as this name: its call streams follow
+    /// the extension's call, and on a Mac its entity, which this crate
+    /// runs, answers rings by it.
     pub call_name: Option<String>,
     /// On Linux, whether plaa holds the name on the session bus that
     /// avb-endpointd wakes it by for calls. The daemon silences a call's
@@ -97,9 +104,9 @@ pub enum VideoOutput {
     Off,
 }
 
-/// Whether plaa asks avb-endpointd to take calls for it on this
-/// computer's entity, on Linux: to say it takes them, and to wake plaa,
-/// by its name on the session bus, as one rings.
+/// Whether an app asks avb-endpointd to take calls for it on this
+/// computer's entity, on Linux: to say it takes them, and to wake the
+/// app, by its name on the session bus, as one rings.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CallOffer {
     /// What the daemon's settings say already.
@@ -108,6 +115,9 @@ pub enum CallOffer {
     Offer { name: String, wake: String },
     /// None.
     Off,
+    /// None, where a ring wakes `wake` now: an app giving up the calls it
+    /// took, which another app may take by now.
+    Withdraw { wake: String },
 }
 
 /// A stream output or input of an entity on the network.
@@ -229,10 +239,6 @@ pub struct Snapshot {
     /// This computer's video output, as avb-endpointd advertises it,
     /// where plaa follows it: what plaa sends a camera on.
     pub video_output: Option<video::send::Talker>,
-    /// The computers that take calls, while a list of them shows.
-    pub callable: Vec<Callable>,
-    /// The call under way, or the last until it is let go.
-    pub call: Option<Call>,
     /// The streams of this computer's entity kept from their sound
     /// devices, on Linux.
     pub audio_errors: Vec<AudioError>,
@@ -243,6 +249,9 @@ pub struct Snapshot {
     /// In a call, not muted, the microphone has sent only silence a
     /// while, as one turned all the way down or muted by the system does.
     pub call_mic_silent: bool,
+    /// This computer's Call input is bound, as only a call binds it: the
+    /// video input carries the call's pictures meanwhile.
+    pub call_bound: bool,
 }
 
 /// plaa on one interface. Dropping it says goodbye to the network: the
@@ -253,9 +262,6 @@ pub struct Network {
     snapshot: Arc<Mutex<Snapshot>>,
     sound: Arc<Sound>,
     stop: Arc<AtomicBool>,
-    /// How much later than due a call's pictures show, in nanoseconds,
-    /// as the call lines up with its sound.
-    call_hold: Arc<AtomicU64>,
     thread: Option<JoinHandle<()>>,
 }
 
@@ -265,19 +271,28 @@ impl Network {
     /// reach, as when the helper lacks CAP_NET_RAW, saying how to grant
     /// it.
     pub fn start(config: Config, changed: impl Fn() + Send + 'static) -> io::Result<Self> {
+        Self::start_with(config, None, changed)
+    }
+
+    /// Starts as [`Network::start`] does, with `extension` running on the
+    /// network's thread.
+    pub fn start_with(
+        config: Config,
+        extension: Option<Box<dyn extension::Extension>>,
+        changed: impl Fn() + Send + 'static,
+    ) -> io::Result<Self> {
         #[cfg(target_os = "linux")]
         use_helper()?;
         let snapshot = Arc::new(Mutex::new(Snapshot::default()));
         let sound = Arc::new(Sound::new());
         let stop = Arc::new(AtomicBool::new(false));
         let interface = config.interface.clone();
-        let call_hold = Arc::new(AtomicU64::new(0));
         let (inputs, thread) = runtime::start(
             config,
             snapshot.clone(),
             sound.clone(),
             stop.clone(),
-            call_hold.clone(),
+            extension,
             Box::new(changed),
         )?;
         Ok(Self {
@@ -286,9 +301,20 @@ impl Network {
             snapshot,
             sound,
             stop,
-            call_hold,
             thread: Some(thread),
         })
+    }
+
+    /// The interface it runs on.
+    pub fn interface(&self) -> &str {
+        &self.interface
+    }
+
+    /// What sends the extension what the app asks.
+    pub fn extension(&self) -> extension::Sender {
+        extension::Sender {
+            inputs: self.inputs.clone(),
+        }
     }
 
     pub fn snapshot(&self) -> Snapshot {
@@ -335,51 +361,6 @@ impl Network {
         let _ = self.inputs.send(Input::Disconnect(listener));
     }
 
-    /// Asks which computers take calls while `listing`, for the snapshot
-    /// to list them.
-    pub fn list_callable(&self, listing: bool) {
-        let _ = self.inputs.send(Input::CallList(listing));
-    }
-
-    /// Rings the computer of this entity, as the snapshot lists it.
-    pub fn ring(&self, entity: EntityId) {
-        let _ = self.inputs.send(Input::Ring(entity));
-    }
-
-    /// avb-endpointd woke plaa for a ring: it rings here, where it came on
-    /// this interface.
-    pub fn rung(&self, rung: Rung) {
-        if rung.interface == self.interface {
-            let _ = self.inputs.send(Input::Rung(rung));
-        }
-    }
-
-    /// Accepts or declines the call ringing here.
-    pub fn answer(&self, accept: bool) {
-        let _ = self.inputs.send(Input::Answer(accept));
-    }
-
-    /// Ends the call from this side.
-    pub fn leave_call(&self) {
-        let _ = self.inputs.send(Input::LeaveCall);
-    }
-
-    /// Lets the ended call go.
-    pub fn dismiss_call(&self) {
-        let _ = self.inputs.send(Input::DismissCall);
-    }
-
-    /// Mutes this computer's side of the call, or lets it be heard again:
-    /// the Call output sends silence meanwhile, avb-endpointd's on Linux
-    /// and plaa's own entity's on a Mac. Outside a call it is silent all
-    /// the same.
-    pub fn mute_call(&self, muted: bool) {
-        #[cfg(any(target_os = "linux", target_os = "macos"))]
-        let _ = self.inputs.send(Input::MuteCall(muted));
-        #[cfg(not(any(target_os = "linux", target_os = "macos")))]
-        let _ = muted;
-    }
-
     /// Keeps what the windows show of the network up to date by asking
     /// again, as entities that send no notifications need: while `listed`,
     /// each entity's name and the formats of its streams in turn, and
@@ -414,10 +395,11 @@ impl Network {
         self.watch_held(talker, None)
     }
 
-    /// Watches the video of a call, as [`Network::watch_video`], its
-    /// pictures held back as the call lines them up with its sound.
-    pub fn watch_call_video(&self, talker: (EntityId, u16)) -> Watching {
-        self.watch_held(talker, Some(self.call_hold.clone()))
+    /// Watches as [`Network::watch_video`] does, the pictures shown as
+    /// many nanoseconds later than due as `hold` says, as a call lines
+    /// them up with its sound.
+    pub fn watch_video_held(&self, talker: (EntityId, u16), hold: Arc<AtomicU64>) -> Watching {
+        self.watch_held(talker, Some(hold))
     }
 
     fn watch_held(&self, talker: (EntityId, u16), hold: Option<Arc<AtomicU64>>) -> Watching {
@@ -498,6 +480,51 @@ fn use_helper() -> io::Result<()> {
     let folders =
         ["/usr/lib/avb-endpointd", "/usr/libexec/avb-endpointd"].map(std::path::Path::new);
     avb_net::broker::use_helper(HELPER, &folders)
+}
+
+/// This computer's name, which a Mac's entity takes, and calls show where
+/// none is set: on a Mac, the one System Settings gives it, as an app the
+/// Finder or launchd starts has no COMPUTERNAME or HOSTNAME.
+pub fn computer_name() -> String {
+    #[cfg(target_os = "linux")]
+    {
+        avb_endpointd::config::computer_name()
+    }
+    #[cfg(target_os = "macos")]
+    {
+        mac_computer_name().unwrap_or_else(|| "This computer".into())
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+    {
+        std::env::var("COMPUTERNAME")
+            .or_else(|_| std::env::var("HOSTNAME"))
+            .unwrap_or_else(|_| "This computer".into())
+    }
+}
+
+/// The Mac's name, as Sharing in System Settings shows it.
+#[cfg(target_os = "macos")]
+#[allow(unsafe_code)]
+fn mac_computer_name() -> Option<String> {
+    use std::ptr::NonNull;
+
+    use objc2_core_foundation::{CFRetained, CFString};
+
+    #[link(name = "SystemConfiguration", kind = "framework")]
+    unsafe extern "C" {
+        fn SCDynamicStoreCopyComputerName(
+            store: *const std::ffi::c_void,
+            encoding: *mut u32,
+        ) -> *const CFString;
+    }
+    // SAFETY: with no store, the system's own is read; no encoding is
+    // asked back.
+    let name = unsafe { SCDynamicStoreCopyComputerName(std::ptr::null(), std::ptr::null_mut()) };
+    // SAFETY: the copy is handed over retained, or none.
+    let name = unsafe { CFRetained::from_raw(NonNull::new(name.cast_mut())?) };
+    let name = name.to_string();
+    let name = name.trim();
+    (!name.is_empty()).then(|| name.to_owned())
 }
 
 /// Whether plaa may send and receive raw Ethernet here, through its

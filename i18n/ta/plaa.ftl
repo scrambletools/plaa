@@ -85,7 +85,6 @@ action-visualizer = காட்சிப்படுத்தி
 action-network = நெட்வொர்க் ஆடியோ
 action-cast = அனுப்பு
 action-connect = இணை
-action-call = அழை
 action-assistant = உதவியாளர்
 
 ## What a sound file shows under its cover
@@ -232,7 +231,7 @@ settings-hardware-note = வீடியோவை அதில் குறி�
 settings-audio-device = ஒலி வெளியீடு
 settings-audio-device-system = கணினி இயல்புநிலை
 settings-microphone-note = ஒலிப் பதிவுகள் இதிலிருந்து ஒலியை எடுக்கின்றன; திரை, கேமரா பதிவுகளும் ஒலியைப் பதிவு செய்யும்போது இதிலிருந்தே எடுக்கின்றன.
-settings-camera-note = கேமரா பதிவுகள், வலையமைப்பில் அனுப்பப்படும் கேமரா, அழைப்புகள் ஆகியவை இதிலிருந்து படங்களை எடுக்கின்றன.
+settings-camera-note = கேமரா பதிவுகள் இதிலிருந்து படங்களை எடுக்கின்றன.
 settings-resume = விட்ட இடத்திலிருந்து தொடர்
 settings-resume-note = கோப்புகள் கடைசியாக மூடப்பட்டபோது இருந்த இடத்திலிருந்து தொடங்கும்.
 settings-folder-playlists = கோப்புறையின் மற்ற கோப்புகளையும் இயக்கு
@@ -285,17 +284,10 @@ settings-avb-video-input = இங்கே அனுப்பப்படும�
 settings-avb-video-input-note = இந்தக் கணினிக்கு நெட்வொர்க்கில் ஒரு வீடியோ உள்ளீடு கிடைக்கிறது. ஒரு controller அதனுடன் ஒரு கேமராவை இணைக்கும்போது, plaa அந்தக் கேமராவை ஒரு சாளரத்தில் காட்டும்; சாளரத்தை மூடினால் இணைப்பு துண்டிக்கப்படும்.
 settings-avb-wake = ஸ்ட்ரீம் இணைக்கப்படும்போது திற
 settings-avb-wake-note = plaa மூடியிருக்கும்போது ஒரு controller இந்தக் கணினியுடன் ஒரு ஸ்ட்ரீமை இணைத்தால், அதை இயக்க plaa திறக்கும்: “இயங்குவதை அனுப்பு” இயக்கத்தில் இருந்தால் ஒலி, “இங்கே அனுப்பப்படும் வீடியோவைக் காட்டு” இயக்கத்தில் இருந்தால் வீடியோ.
-settings-avb-video-output = கேமராவை அனுப்பு
-settings-avb-video-output-note = இந்தக் கணினிக்கு நெட்வொர்க்கில் ஒரு வீடியோ வெளியீடு கிடைக்கிறது. ஒரு கட்டுப்படுத்தி அதை ஒரு Listener உடன் இணைத்திருக்கும் வரை, பொது பகுதியில் தேர்ந்தெடுத்த கேமராவை plaa அதன் வழியாக அனுப்பும்.
-settings-avb-calls = வீடியோ அழைப்புகள்
-settings-avb-calls-note = இந்த வலையமைப்பில் plaa-வில் அழைப்புகள் இயக்கப்பட்ட மற்ற கணினிகளை அழைக்கவும், அவற்றின் அழைப்புகளை ஏற்கவும். அழைப்பு ஒலிக்கும்போது plaa திறக்கும். அழைப்புகள் இரு பக்கத்தின் கேமராவையும் ஒலியையும் கொண்டு செல்கின்றன. ஹெட்ஃபோன் இல்லாமல், மறுபக்கம் தன் குரலையே கேட்கக்கூடும்.
-settings-avb-calls-note-mac = இந்த வலையமைப்பில் plaa-வில் அழைப்புகள் இயக்கப்பட்ட மற்ற கணினிகளை அழைக்கவும், அவற்றின் அழைப்புகளை ஏற்கவும். அழைப்புகள் இயக்கத்தில் இருக்கும் வரை, உள்நுழையும்போது plaa தொடங்கி சாளரம் இல்லாமல் திறந்தே இருக்கும், அதனால் அழைப்பு வரும்போது ஒலிக்கும். அழைப்புகள் இரு பக்கத்தின் கேமராவையும் ஒலியையும் கொண்டு செல்கின்றன. ஹெட்ஃபோன் இல்லாமல், மறுபக்கம் தன் குரலையே கேட்கக்கூடும்.
-# $stream is the stream's name, as "Call"; $error as for
-# call-microphone-error.
+# $stream is the stream's name, as "Call"; $error is the sound
+# device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } மௌனத்தை அனுப்புகிறது: { $error }
 settings-avb-audio-error-input = { $stream } எங்கும் இயங்கவில்லை: { $error }
-settings-avb-call-name = அழைப்புகளில் பெயர்
-settings-avb-call-name-note = மற்ற கணினிகள் இதைக் காணும் பெயர். காலியாக விட்டால், இது இந்தக் கணினியின் பெயர், { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface }-ஐப் பயன்படுத்த முடியவில்லை: { $error }
 network-title = நெட்வொர்க் ஆடியோ
@@ -319,35 +311,7 @@ network-clock-capable = இந்தக் கணினி முதலிடம
 network-clock-never = இந்தக் கணினி ஒருபோதும் நெட்வொர்க்கின் நேரத்தைப் பராமரிக்காது (priority1 255, { $config } கோப்பில் அமைக்கப்பட்டது).
 network-no-listeners = நெட்வொர்க்கில் உள்ள எந்த Listener-ஆலும் plaa-வின் ஒலியை இயக்க முடியாது.
 network-no-video-listeners = நெட்வொர்க்கில் உள்ள எந்த வீடியோ Listener-ஆலும் plaa-வின் கேமராவைக் காட்ட முடியாது.
-# Calls with the other plaa computers on the AVB network: the
-# Call menu's note, and a call's window, under the other side's
-# name.
-call-none = இங்கே எந்தக் கணினியும் அழைப்புகளை ஏற்பதில்லை
-call-calling = அழைக்கிறது…
-call-ringing = ஒலிக்கிறது…
-call-incoming = உங்களை அழைக்கிறது
-call-in-call = அழைப்பில்
-call-accept = ஏற்கவும்
-call-decline = நிராகரிக்கவும்
-call-hang-up = துண்டிக்கவும்
-call-camera = கேமரா
-call-camera-off = கேமரா அணைக்கப்பட்டுள்ளது
-call-interrupted = இணைப்பில் தடங்கல்…
-# $error is the sound device's own words, as avb-endpointd gives them,
-# often in English.
-call-microphone-error = உங்கள் மைக்ரோஃபோன் ஒலி அழைப்பை அடையவில்லை: { $error }
-call-speakers-error = அழைப்பின் ஒலி உங்கள் ஸ்பீக்கர்களை அடையவில்லை: { $error }
-call-microphone-silent = உங்கள் மைக்ரோஃபோன் அமைதியாக உள்ளது. அது இயக்கத்தில் உள்ளதா, ஒலி அளவு கூட்டப்பட்டுள்ளதா எனச் சரிபார்க்கவும்.
 avb-pipewire-alsa = AVB ஸ்ட்ரீம்கள் ஒலி சேவையகத்தின் மைக்ரோஃபோனையும் ஸ்பீக்கர்களையும் பயன்படுத்த pipewire-alsa-வை நிறுவவும்.
-call-ended = அழைப்பு முடிந்தது
-call-declined = நிராகரிக்கப்பட்டது
-call-busy = பிஸி, பிறகு மீண்டும் முயலவும்
-call-no-answer = பதில் இல்லை
-call-unreachable = தொடர்பு கொள்ள முடியவில்லை
-call-unavailable = அழைப்புகளை ஏற்பதில்லை
-call-missed = தவறிய அழைப்பு
-call-hung-up = துண்டித்தது
-call-lost = இணைப்பு துண்டிக்கப்பட்டது
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = { $listener }-இல் இயக்கு

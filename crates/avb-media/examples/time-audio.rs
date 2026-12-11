@@ -1,7 +1,7 @@
 //! Times a talker's AAF stream as it comes off the port, for as long as
 //! asked, a slice at a time:
 //!
-//! `cargo run -p plaa-avb --example time-audio -- <interface> <entity> [output] [seconds] [slice seconds]`
+//! `cargo run -p avb-media --example time-audio -- <interface> <entity> [output] [seconds] [slice seconds]`
 //!
 //! The entity is the talker's ID in hex; the output defaults to 0, the
 //! run to 60 s and the slices to 30 s, which start on the clock's whole
@@ -32,11 +32,11 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::mpsc;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
+use avb_media::{Config, Network};
 use avb_net::stream::{FrameReceiver, avtp_payload};
 use avb_stream::MediaClock;
 use avb_stream::aaf;
 use avb_stream::cvf::unwrap_timestamp;
-use plaa_avb::{Config, Network};
 
 /// A wait between frames this long or longer is printed.
 const GAP: Duration = Duration::from_millis(2);
@@ -134,6 +134,7 @@ fn main() {
     let network = Network::start(
         Config {
             interface: interface.clone(),
+            controller_instance: 0xfc,
             talker: false,
             video_input: false,
             video_output: false,

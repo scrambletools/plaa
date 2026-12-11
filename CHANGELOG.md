@@ -4,9 +4,23 @@
 
 ### Changed
 
+- plaa's AVB crate, plaa-avb, is now avb-media. It and plaa's media
+  engine, plaa-media, are now licensed MIT OR Apache-2.0, so other apps
+  can use them. plaa itself stays GPL-3.0-or-later.
 - The trim tool stays open after each trim, over the part kept, until
   you press Done, which replaces Cancel. Undo, Redo and Revert while
   trimming the whole movie leave it open too.
+
+### Removed
+
+- Video calls have moved to foon, Scramble Tools' app for calls, which
+  takes over the call settings plaa had. On Linux, plaa withdraws the
+  call offer it gave avb-endpointd. On a Mac, it removes the login item
+  it added for calls, and so does the uninstaller.
+- Settings' "Send a camera" is gone: avb-endpointd sends the camera on
+  the computer's video output itself, while an app such as foon turns
+  it on. A camera plaa sent stays off until then. The Network sheet
+  still connects that output to video listeners.
 
 ### Fixed
 

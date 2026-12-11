@@ -78,7 +78,6 @@ action-visualizer = Vizualizáció
 action-network = Hálózati hang
 action-cast = Átküldés
 action-connect = Csatlakozás
-action-call = Hívás
 action-assistant = Asszisztens
 
 ## What a sound file shows under its cover
@@ -225,7 +224,7 @@ settings-hardware-note = A videó dekódolása és az exportálás kódolása a 
 settings-audio-device = Hangkimenet
 settings-audio-device-system = Rendszer alapértelmezése
 settings-microphone-note = A hangfelvételek innen veszik a hangot, és a képernyő- és kamerafelvételek is, ha hangot is rögzítenek.
-settings-camera-note = A kamerafelvételek, a hálózaton küldött kamera és a hívások innen veszik a képet.
+settings-camera-note = A kamerafelvételek innen veszik a képet.
 settings-resume = Folytatás onnan, ahol abbahagyta
 settings-resume-note = A fájlok onnan indulnak, ahol a legutóbbi bezáráskor tartottak.
 settings-folder-playlists = A mappa többi fájljának lejátszása
@@ -278,17 +277,10 @@ settings-avb-video-input = Ide küldött videó megjelenítése
 settings-avb-video-input-note = Ez a számítógép videóbemenetet kap a hálózaton. Ha egy vezérlő kamerát csatlakoztat hozzá, a plaa ablakban megjeleníti a kamerát, az ablak bezárása pedig bontja a kapcsolatot.
 settings-avb-wake = Megnyitás adatfolyam csatlakoztatásakor
 settings-avb-wake-note = Ha egy vezérlő adatfolyamot csatlakoztat ehhez a számítógéphez, miközben a plaa be van zárva, a plaa megnyílik és lejátssza: a hangot, ha a(z) „Lejátszott hang küldése” be van kapcsolva, a videót, ha a(z) „Ide küldött videó megjelenítése” be van kapcsolva.
-settings-avb-video-output = Kamera küldése
-settings-avb-video-output-note = Ez a számítógép videokimenetet kap a hálózaton. Amíg egy vezérlő egy vevőhöz kapcsolja, a plaa ezen keresztül küldi az Általános részben kiválasztott kamerát.
-settings-avb-calls = Videohívások
-settings-avb-calls-note = Hívd a hálózat többi számítógépét, amelyeken a plaa-ban be vannak kapcsolva a hívások, és fogadd a hívásaikat. A plaa megnyílik, amikor hívás érkezik. A hívások mindkét oldal kameráját és hangját viszik. Fejhallgató nélkül a másik oldal hallhatja saját magát.
-settings-avb-calls-note-mac = Hívd a hálózat többi számítógépét, amelyeken a plaa-ban be vannak kapcsolva a hívások, és fogadd a hívásaikat. Amíg a hívások be vannak kapcsolva, a plaa bejelentkezéskor elindul, és ablak nélkül nyitva marad, így megszólal, amikor hívás érkezik. A hívások mindkét oldal kameráját és hangját viszik. Fejhallgató nélkül a másik oldal hallhatja saját magát.
-# $stream is the stream's name, as "Call"; $error as for
-# call-microphone-error.
+# $stream is the stream's name, as "Call"; $error is the sound
+# device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } csendet küld: { $error }
 settings-avb-audio-error-input = { $stream } sehol sem szól: { $error }
-settings-avb-call-name = Név a hívásokban
-settings-avb-call-name-note = Ezen a néven látják ezt a gépet a többiek. Üresen a számítógép neve, { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = A(z) { $interface } csatoló nem használható: { $error }
 network-title = Hálózati hang
@@ -312,35 +304,7 @@ network-clock-capable = Ez a számítógép tarthatja a hálózat idejét, ha az
 network-clock-never = Ez a számítógép soha nem tartja a hálózat idejét (priority1 255, beállítva itt: { $config }).
 network-no-listeners = A hálózaton egyetlen vevő sem tudja lejátszani a plaa hangját.
 network-no-video-listeners = A hálózaton egyetlen videovevő sem tudja megjeleníteni a plaa kameráját.
-# Calls with the other plaa computers on the AVB network: the
-# Call menu's note, and a call's window, under the other side's
-# name.
-call-none = Itt egy számítógép sem fogad hívásokat
-call-calling = Hívás folyamatban…
-call-ringing = Kicseng…
-call-incoming = Hív téged
-call-in-call = Hívásban
-call-accept = Fogadás
-call-decline = Elutasítás
-call-hang-up = Bontás
-call-camera = Kamera
-call-camera-off = Kamera kikapcsolva
-call-interrupted = Akadozik a kapcsolat…
-# $error is the sound device's own words, as avb-endpointd gives them,
-# often in English.
-call-microphone-error = A mikrofonod hangja nem jut el a hívásba: { $error }
-call-speakers-error = A hívás hangja nem jut el a hangszóróidhoz: { $error }
-call-microphone-silent = A mikrofonod néma. Ellenőrizd, hogy be van-e kapcsolva, és fel van-e hangosítva.
 avb-pipewire-alsa = Telepítsd a pipewire-alsa csomagot, hogy az AVB-adatfolyamok használhassák a hangkiszolgáló mikrofonját és hangszóróit.
-call-ended = A hívás véget ért
-call-declined = Elutasítva
-call-busy = Foglalt, próbáld később
-call-no-answer = Nincs válasz
-call-unreachable = Nem érhető el
-call-unavailable = Nem fogad hívásokat
-call-missed = Nem fogadott hívás
-call-hung-up = Bontotta a hívást
-call-lost = Megszakadt a kapcsolat
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Lejátszás itt: { $listener }

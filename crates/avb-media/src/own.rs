@@ -675,9 +675,9 @@ mod tests {
 
     #[test]
     fn other_plaas_list_it_as_taking_calls() {
-        assert!(crate::call::may_take_calls(ENTITY_MODEL));
+        assert!(crate::models::may_take_calls(ENTITY_MODEL));
         assert!(
-            !crate::call::may_take_calls(EntityModelId(0x8c1f_6436_c020_0005)),
+            !crate::models::may_take_calls(EntityModelId(0x8c1f_6436_c020_0005)),
             "not the Linux entity's audio model of before"
         );
     }

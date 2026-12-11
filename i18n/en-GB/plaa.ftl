@@ -78,7 +78,6 @@ action-visualizer = Visualiser
 action-network = Network Audio
 action-cast = Cast
 action-connect = Connect
-action-call = Call
 action-assistant = Assistant
 
 ## What a sound file shows under its cover
@@ -225,7 +224,7 @@ settings-hardware-note = Decodes video and encodes exports on it: uses less powe
 settings-audio-device = Sound output
 settings-audio-device-system = System default
 settings-microphone-note = Sound recordings take their sound from it, and screen and camera recordings too when they record sound.
-settings-camera-note = Camera recordings, a camera sent over the network and calls take their pictures from it.
+settings-camera-note = Camera recordings take their pictures from it.
 settings-resume = Resume where you left off
 settings-resume-note = Files start where they were when last closed.
 settings-folder-playlists = Play the folder's other files
@@ -279,17 +278,10 @@ settings-avb-video-input = Show video sent here
 settings-avb-video-input-note = This computer gets a video input on the network. When a controller connects a camera to it, plaa shows the camera in a window, and closing the window disconnects it.
 settings-avb-wake = Open when a stream is connected
 settings-avb-wake-note = When a controller connects a stream to this computer while plaa is closed, plaa opens to play it: sound while “Send what plays” is on, video while “Show video sent here” is on.
-settings-avb-video-output = Send a camera
-settings-avb-video-output-note = This computer gets a video output on the network. While a controller connects it to a listener, plaa sends the camera chosen in General over it.
-settings-avb-calls = Video calls
-settings-avb-calls-note = Call the other computers on this network that have calls on in plaa, and take their calls. plaa opens when a call rings. Calls carry each side’s camera and sound. Without headphones, the other side may hear itself.
-settings-avb-calls-note-mac = Call the other computers on this network that have calls on in plaa, and take their calls. While calls are on, plaa starts at login and stays open with no window, so it rings when a call comes. Calls carry each side’s camera and sound. Without headphones, the other side may hear itself.
-# $stream is the stream's name, as "Call"; $error as for
-# call-microphone-error.
+# $stream is the stream's name, as "Call"; $error is the sound
+# device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } sends silence: { $error }
 settings-avb-audio-error-input = { $stream } plays nowhere: { $error }
-settings-avb-call-name = Name in calls
-settings-avb-call-name-note = What other computers list this one as. Left empty, it’s this computer’s name, { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Could not use { $interface }: { $error }
 network-title = Network Audio
@@ -313,35 +305,7 @@ network-clock-capable = This computer can keep the network's time, should it ran
 network-clock-never = This computer never keeps the network's time (priority1 255, set in { $config }).
 network-no-listeners = No listener on the network can play plaa's sound.
 network-no-video-listeners = No video listener on the network can show plaa's camera.
-# Calls with the other plaa computers on the AVB network: the
-# Call menu's note, and a call's window, under the other side's
-# name.
-call-none = No computers here take calls
-call-calling = Calling…
-call-ringing = Ringing…
-call-incoming = Calling you
-call-in-call = In a call
-call-accept = Accept
-call-decline = Decline
-call-hang-up = Hang up
-call-camera = Camera
-call-camera-off = Camera off
-call-interrupted = Connection interrupted…
-# $error is the sound device's own words, as avb-endpointd gives them,
-# often in English.
-call-microphone-error = Your microphone isn’t reaching the call: { $error }
-call-speakers-error = The call isn’t reaching your speakers: { $error }
-call-microphone-silent = Your microphone is silent. Check that it’s on and turned up.
 avb-pipewire-alsa = Install pipewire-alsa so AVB streams can use the sound server’s microphone and speakers.
-call-ended = Call ended
-call-declined = Declined
-call-busy = Busy, try again later
-call-no-answer = No answer
-call-unreachable = Couldn’t be reached
-call-unavailable = Doesn’t take calls
-call-missed = Missed call
-call-hung-up = Hung up
-call-lost = The connection was lost
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Play on { $listener }

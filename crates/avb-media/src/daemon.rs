@@ -98,8 +98,9 @@ pub enum Wake {
 /// Changes the default entity avb-endpointd runs on `interface`, as
 /// plaa's settings ask: a video input, where `video_input` and it has
 /// none, what it opens as a stream is connected to an input, its video
-/// output, and whether it takes calls for plaa. Done once the daemon says it runs, on a thread of its own, as
-/// it may be starting, in one edit of its settings. What the daemon does
+/// output, and whether it takes calls for an app. Done once the daemon
+/// says it runs, on a thread of its own, as it may be starting, in one
+/// edit of its settings. What the daemon does
 /// not know is left out: an older one would take a video input or output
 /// for one of sound.
 pub fn configure(
@@ -136,13 +137,19 @@ pub fn configure(
                 VideoOutput::Offer(formats) => Some(Some(formats)),
                 VideoOutput::Off => Some(None),
             };
-            let call = match call {
-                CallOffer::Keep => None,
-                _ if !knows(&status, "call") => None,
-                CallOffer::Offer { name, wake } => Some(Some((name, wake))),
-                CallOffer::Off => Some(None),
+            let (call, withdraw) = match call {
+                CallOffer::Keep => (None, None),
+                _ if !knows(&status, "call") => (None, None),
+                CallOffer::Offer { name, wake } => (Some(Some((name, wake))), None),
+                CallOffer::Off => (Some(None), None),
+                CallOffer::Withdraw { wake } => (None, Some(wake)),
             };
-            if !video_input && wake.is_none() && video_output.is_none() && call.is_none() {
+            if !video_input
+                && wake.is_none()
+                && video_output.is_none()
+                && call.is_none()
+                && withdraw.is_none()
+            {
                 eprintln!(
                     "plaa: avb-endpointd on {interface} is too old for plaa's settings; update it"
                 );
@@ -161,6 +168,14 @@ pub fn configure(
                 }
                 if let Some(formats) = &video_output {
                     entity.set_video_output(formats.as_deref());
+                }
+                if let Some(withdraw) = &withdraw
+                    && entity
+                        .call
+                        .as_ref()
+                        .is_some_and(|call| call.wake == *withdraw)
+                {
+                    entity.set_call(None);
                 }
                 if let Some(call) = &call {
                     let call = call
@@ -207,10 +222,6 @@ pub fn has_video_output(interface: &str) -> bool {
 static CALL_MUTES: Mutex<Vec<(String, bool)>> = Mutex::new(Vec::new());
 static CALL_MUTING: Mutex<()> = Mutex::new(());
 
-/// Whether each interface's Call output was last written muted, in
-/// avb-endpointd's settings.
-static CALL_WRITTEN: Mutex<Vec<(String, bool)>> = Mutex::new(Vec::new());
-
 /// Mutes this computer's Call sound output in avb-endpointd on
 /// `interface`, or lets it be heard again: muted, it sends silence and
 /// stays bound. On a thread of its own, as the settings file waits for
@@ -241,35 +252,26 @@ pub fn mute_call(interface: &str, muted: bool) {
         });
 }
 
-/// Mutes the Call output on `interface` before it returns, as plaa stops,
-/// where it was not last written muted: a mute just asked may still wait
-/// for its thread, which would not run once plaa has gone.
-pub fn mute_call_before_going(interface: &str) {
+/// Mutes the Call output on `interface` and drops its Call input's least delay as plaa stops.
+pub fn end_call_before_going(interface: &str) {
     let _turn = CALL_MUTING.lock().unwrap_or_else(PoisonError::into_inner);
-    let written = CALL_WRITTEN
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner)
-        .iter()
-        .find(|(asked, _)| asked == interface)
-        .map(|(_, muted)| *muted);
-    if written == Some(true) {
-        return;
-    }
-    mute_call_in_turn(interface, true);
-}
-
-/// Writes the Call output's mute, `CALL_MUTING` held, as what was asked
-/// last.
-fn mute_call_in_turn(interface: &str, muted: bool) {
     if let Some((_, last)) = CALL_MUTES
         .lock()
         .unwrap_or_else(PoisonError::into_inner)
         .iter_mut()
         .find(|(asked, _)| asked == interface)
     {
-        *last = muted;
+        *last = true;
     }
-    write_call_muted(interface, muted);
+    let edited = config::edit(interface, |file| {
+        if let Some(entity) = file.default_entity_mut() {
+            entity.set_call_muted(true);
+            entity.set_call_least_delay(None);
+        }
+    });
+    if let Err(error) = edited {
+        eprintln!("plaa: could not end the call on {interface}: {error}");
+    }
 }
 
 fn write_call_muted(interface: &str, muted: bool) {
@@ -280,13 +282,33 @@ fn write_call_muted(interface: &str, muted: bool) {
     });
     if let Err(error) = edited {
         eprintln!("plaa: could not mute the call on {interface}: {error}");
-        return;
     }
-    let mut written = CALL_WRITTEN.lock().unwrap_or_else(PoisonError::into_inner);
-    match written.iter_mut().find(|(asked, _)| asked == interface) {
-        Some((_, last)) => *last = muted,
-        None => written.push((interface.to_owned(), muted)),
-    }
+}
+
+/// Whether a status read a [`STATUS_LAG`] after silence was asked still says it is heard.
+pub(crate) fn still_heard(asked_at: Instant, muted_now: Option<(bool, Instant)>) -> bool {
+    muted_now.is_some_and(|(muted, read_at)| {
+        !muted
+            && read_at
+                .checked_duration_since(asked_at)
+                .is_some_and(|after| after >= STATUS_LAG)
+    })
+}
+
+/// A least delay as avb-endpointd's settings hold it, in nanoseconds.
+fn least_delay_nanos(least: Option<Duration>) -> Option<u64> {
+    least
+        .filter(|least| !least.is_zero())
+        .map(|least| u64::try_from(least.as_nanos()).unwrap_or(u64::MAX))
+}
+
+/// The default entity's Call input least delay in `file`, none where it has no Call input.
+fn call_least_delay(file: &config::Config) -> Option<Option<u64>> {
+    file.default_entity()?
+        .streams
+        .iter()
+        .find(|stream| stream.call && stream.direction == Direction::In)
+        .map(|stream| stream.least_delay)
 }
 
 /// The streams of this computer's entity avb-endpointd keeps from their
@@ -305,6 +327,8 @@ pub(crate) struct AudioErrors {
     /// Whether the Call output sends silence, as the status said when it
     /// was last read.
     call_output_muted: Option<bool>,
+    /// The Call input's least delay last asked, and when, until the file is checked for it.
+    call_delay_asked: Option<(Option<u64>, Instant)>,
 }
 
 impl AudioErrors {
@@ -317,6 +341,7 @@ impl AudioErrors {
             call_playout: None,
             call_unstamped: None,
             call_output_muted: None,
+            call_delay_asked: None,
         }
     }
 
@@ -326,6 +351,7 @@ impl AudioErrors {
             return false;
         }
         self.read_at = Some(Instant::now());
+        self.check_call_delay();
         let status = status::read(&self.interface);
         (self.call_playout, self.call_unstamped) =
             status.as_ref().map(call_timing).unwrap_or_default();
@@ -364,7 +390,12 @@ impl AudioErrors {
 
     /// Has the daemon play the Call input at least `least` after its
     /// presentation time, or as soon as it can where none.
-    pub(crate) fn set_call_least_delay(&self, least: Option<Duration>) {
+    pub(crate) fn set_call_least_delay(&mut self, least: Option<Duration>) {
+        self.call_delay_asked = Some((least_delay_nanos(least), Instant::now()));
+        self.write_call_least_delay(least);
+    }
+
+    fn write_call_least_delay(&self, least: Option<Duration>) {
         let interface = self.interface.clone();
         let _ = std::thread::Builder::new()
             .name("plaa-call-delay".into())
@@ -378,6 +409,23 @@ impl AudioErrors {
                     eprintln!("plaa: could not delay the call's sound on {interface}: {error}");
                 }
             });
+    }
+
+    /// Asks again for the last least delay where, a [`STATUS_LAG`] on, the file lacks it.
+    fn check_call_delay(&mut self) {
+        let Some((asked, asked_at)) = self.call_delay_asked else {
+            return;
+        };
+        if asked_at.elapsed() < STATUS_LAG {
+            return;
+        }
+        self.call_delay_asked = None;
+        let held = config::path(&self.interface)
+            .and_then(|path| config::load(&path).ok())
+            .and_then(|file| call_least_delay(&file));
+        if held.is_some_and(|held| held != asked) {
+            self.write_call_least_delay(asked.map(Duration::from_nanos));
+        }
     }
 }
 
@@ -890,6 +938,54 @@ mod tests {
         assert!(!unmute_again(asked, muted, false, 7, None));
         assert!(!unmute_again(asked, muted, true, 7, Some(7)));
         assert!(unmute_again(asked, muted, true, 8, Some(7)));
+    }
+
+    #[test]
+    fn a_silence_the_daemon_wrote_over_is_asked_again() {
+        let asked = Instant::now();
+        let later = |by: Duration| asked + by;
+        assert!(still_heard(asked, Some((false, later(STATUS_LAG)))));
+        // A status saved before the daemon took the ask.
+        assert!(!still_heard(
+            asked,
+            Some((false, later(Duration::from_secs(2))))
+        ));
+        assert!(!still_heard(later(STATUS_LAG), Some((false, asked))));
+        assert!(!still_heard(asked, Some((true, later(STATUS_LAG)))));
+        assert!(!still_heard(asked, None));
+    }
+
+    #[test]
+    fn the_call_inputs_least_delay_is_read_as_the_file_holds_it() {
+        assert_eq!(least_delay_nanos(None), None);
+        assert_eq!(least_delay_nanos(Some(Duration::ZERO)), None);
+        assert_eq!(
+            least_delay_nanos(Some(Duration::from_nanos(54_667_000))),
+            Some(54_667_000)
+        );
+        let call = |direction, least_delay| config::StreamConfig {
+            call: true,
+            least_delay: Some(least_delay),
+            ..config::StreamConfig::new(direction)
+        };
+        let mut entity = config::EndpointConfig::default_entity("here", 112);
+        entity.streams.push(call(Direction::Out, 1));
+        entity.streams.push(call(Direction::In, 54_667_000));
+        let mut file = config::Config::default();
+        file.endpoints.push(entity);
+        assert_eq!(call_least_delay(&file), Some(Some(54_667_000)));
+        let mut cleared = file.clone();
+        if let Some(entity) = cleared.default_entity_mut() {
+            entity.set_call_least_delay(None);
+        }
+        assert_eq!(call_least_delay(&cleared), Some(None));
+        let mut none = file;
+        if let Some(entity) = none.default_entity_mut() {
+            entity
+                .streams
+                .retain(|stream| !(stream.call && stream.direction == Direction::In));
+        }
+        assert_eq!(call_least_delay(&none), None);
     }
 
     #[test]

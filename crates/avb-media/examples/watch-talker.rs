@@ -1,7 +1,7 @@
 //! Watches the first talker of video plaa's controller finds, as plaa's
 //! Connect menu does, and counts its pictures:
 //!
-//! `cargo run -p plaa-avb --example watch-talker -- <interface> [seconds]`
+//! `cargo run -p avb-media --example watch-talker -- <interface> [seconds]`
 //!
 //! Beside plaa's own reading, a second socket times each picture's frames
 //! as they come off the port: how long before its presentation time its
@@ -11,11 +11,11 @@
 
 use std::time::{Duration, Instant};
 
+use avb_media::{Config, Network};
 use avb_net::MacAddress;
 use avb_net::stream::FrameReceiver;
 use avb_stream::MediaClock;
 use avb_stream::cvf::{self, unwrap_timestamp};
-use plaa_avb::{Config, Network};
 
 /// A picture's frames as they came off the port, in this computer's
 /// monotonic time, and when it is due, where gPTP time is kept here.
@@ -38,6 +38,7 @@ fn main() {
     let network = Network::start(
         Config {
             interface: interface.clone(),
+            controller_instance: 0xfc,
             talker: false,
             video_input: false,
             video_output: false,
@@ -55,7 +56,7 @@ fn main() {
             let output = entity
                 .outputs
                 .iter()
-                .find(|output| plaa_avb::video_format(output.format).is_some())?;
+                .find(|output| avb_media::video_format(output.format).is_some())?;
             let info = output.info.as_ref();
             Some((
                 (entity.id, output.index),

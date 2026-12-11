@@ -1,10 +1,10 @@
 [package]
-name = "plaa-avb"
-description = "plaa on an AVB network: a Milan controller, a talker sending what plays, on Linux from plaa's entity in avb-endpointd, on a Mac from the Mac's own, and a listener watching the talkers' video"
+name = "avb-media"
+description = "Media on an AVB network for apps: a Milan controller, a talker sending what plays, on Linux from this computer's entity in avb-endpointd, on a Mac from the Mac's own, video watched and sent, and this computer's call streams"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-license.workspace = true
+license = "MIT OR Apache-2.0"
 repository.workspace = true
 
 [lints]

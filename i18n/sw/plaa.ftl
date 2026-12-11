@@ -79,7 +79,6 @@ action-visualizer = Taswira ya Sauti
 action-network = Sauti ya Mtandao
 action-cast = Tuma
 action-connect = Unganisha
-action-call = Piga simu
 action-assistant = Msaidizi
 
 ## What a sound file shows under its cover
@@ -226,7 +225,7 @@ settings-hardware-note = Husimbua video na kusimba faili zinazohamishwa kwenye k
 settings-audio-device = Utoaji wa sauti
 settings-audio-device-system = Chaguomsingi la mfumo
 settings-microphone-note = Rekodi za sauti huchukua sauti yake hapa, na pia rekodi za skrini na kamera zinaporekodi sauti.
-settings-camera-note = Rekodi za kamera, kamera inayotumwa kwenye mtandao na simu huchukua picha zake hapa.
+settings-camera-note = Rekodi za kamera huchukua picha zake hapa.
 settings-resume = Endelea ulipoachia
 settings-resume-note = Faili huanza mahali zilipokuwa zilipofungwa mara ya mwisho.
 settings-folder-playlists = Cheza faili nyingine za folda
@@ -279,17 +278,10 @@ settings-avb-video-input = Onyesha video inayotumwa hapa
 settings-avb-video-input-note = Kompyuta hii inapata ingizo la video kwenye mtandao. Kidhibiti kinapounganisha kamera nalo, plaa huonyesha kamera hiyo kwenye dirisha, na kufunga dirisha huikata.
 settings-avb-wake = Fungua mtiririko unapounganishwa
 settings-avb-wake-note = Kidhibiti kinapounganisha mtiririko kwenye kompyuta hii wakati plaa imefungwa, plaa hufunguka ili kuucheza: sauti wakati “Tuma kinachocheza” imewashwa, video wakati “Onyesha video inayotumwa hapa” imewashwa.
-settings-avb-video-output = Tuma kamera
-settings-avb-video-output-note = Kompyuta hii inapata tokeo la video kwenye mtandao. Wakati kidhibiti kinaliunganisha na Listener, plaa hutuma kupitia hilo kamera iliyochaguliwa kwenye Jumla.
-settings-avb-calls = Simu za video
-settings-avb-calls-note = Piga simu kwa kompyuta nyingine kwenye mtandao huu ambazo zimewasha simu katika plaa, na upokee simu zao. plaa hufunguka simu inapoita. Simu hubeba kamera na sauti ya kila upande. Bila vipokea sauti, upande mwingine unaweza kujisikia wenyewe.
-settings-avb-calls-note-mac = Piga simu kwa kompyuta nyingine kwenye mtandao huu ambazo zimewasha simu katika plaa, na upokee simu zao. Simu zikiwa zimewashwa, plaa huanza unapoingia na hubaki wazi bila dirisha, ili ilie simu inapoingia. Simu hubeba kamera na sauti ya kila upande. Bila vipokea sauti, upande mwingine unaweza kujisikia wenyewe.
-# $stream is the stream's name, as "Call"; $error as for
-# call-microphone-error.
+# $stream is the stream's name, as "Call"; $error is the sound
+# device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } inatuma ukimya: { $error }
 settings-avb-audio-error-input = { $stream } haichezwi popote: { $error }
-settings-avb-call-name = Jina kwenye simu
-settings-avb-call-name-note = Jina ambalo kompyuta nyingine huiona hii nalo. Likiachwa tupu, ni jina la kompyuta hii, { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Haiwezi kutumia { $interface }: { $error }
 network-title = Sauti ya Mtandao
@@ -313,35 +305,7 @@ network-clock-capable = Kompyuta hii inaweza kutunza saa ya mtandao, ikiwa itash
 network-clock-never = Kompyuta hii haitunzi kamwe saa ya mtandao (priority1 255, imewekwa katika { $config }).
 network-no-listeners = Hakuna listener kwenye mtandao inayoweza kucheza sauti ya plaa.
 network-no-video-listeners = Hakuna Listener ya video kwenye mtandao inayoweza kuonyesha kamera ya plaa.
-# Calls with the other plaa computers on the AVB network: the
-# Call menu's note, and a call's window, under the other side's
-# name.
-call-none = Hakuna kompyuta hapa inayopokea simu
-call-calling = Inapiga…
-call-ringing = Inaita…
-call-incoming = Anakupigia
-call-in-call = Kwenye simu
-call-accept = Pokea
-call-decline = Kataa
-call-hang-up = Kata simu
-call-camera = Kamera
-call-camera-off = Kamera imezimwa
-call-interrupted = Muunganisho umekatizwa…
-# $error is the sound device's own words, as avb-endpointd gives them,
-# often in English.
-call-microphone-error = Sauti ya maikrofoni yako haifiki kwenye simu: { $error }
-call-speakers-error = Sauti ya simu haifiki kwenye spika zako: { $error }
-call-microphone-silent = Maikrofoni yako iko kimya. Hakikisha imewashwa na sauti yake imeongezwa.
 avb-pipewire-alsa = Sakinisha pipewire-alsa ili mitiririko ya AVB iweze kutumia maikrofoni na spika za seva ya sauti.
-call-ended = Simu imekwisha
-call-declined = Imekataliwa
-call-busy = Ana shughuli, jaribu tena baadaye
-call-no-answer = Hakuna jibu
-call-unreachable = Haikuweza kufikiwa
-call-unavailable = Haipokei simu
-call-missed = Simu ambayo haikupokelewa
-call-hung-up = Amekata simu
-call-lost = Muunganisho umepotea
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Cheza kwenye { $listener }

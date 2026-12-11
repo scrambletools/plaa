@@ -78,7 +78,6 @@ action-visualizer = การแสดงภาพเสียง
 action-network = เสียงผ่านเครือข่าย
 action-cast = แคสต์
 action-connect = เชื่อมต่อ
-action-call = โทร
 action-assistant = ผู้ช่วย
 
 ## What a sound file shows under its cover
@@ -224,7 +223,7 @@ settings-hardware-note = ถอดรหัสวิดีโอและเข�
 settings-audio-device = เอาต์พุตเสียง
 settings-audio-device-system = ค่าเริ่มต้นของระบบ
 settings-microphone-note = การบันทึกเสียงจะรับเสียงจากที่นี่ รวมถึงการบันทึกหน้าจอและกล้องเมื่อบันทึกเสียงด้วย
-settings-camera-note = การบันทึกกล้อง กล้องที่ส่งผ่านเครือข่าย และการโทร จะรับภาพจากที่นี่
+settings-camera-note = การบันทึกกล้องจะรับภาพจากที่นี่
 settings-resume = เล่นต่อจากที่ค้างไว้
 settings-resume-note = ไฟล์จะเริ่มเล่นจากจุดที่ปิดไว้ครั้งล่าสุด
 settings-folder-playlists = เล่นไฟล์อื่นในโฟลเดอร์
@@ -277,17 +276,10 @@ settings-avb-video-input = แสดงวิดีโอที่ส่งม�
 settings-avb-video-input-note = คอมพิวเตอร์เครื่องนี้จะมีอินพุตวิดีโอบนเครือข่าย เมื่อตัวควบคุมเชื่อมต่อกล้องเข้ากับอินพุตนี้ plaa จะแสดงกล้องในหน้าต่าง และการปิดหน้าต่างจะตัดการเชื่อมต่อ
 settings-avb-wake = เปิดเมื่อมีการเชื่อมต่อสตรีม
 settings-avb-wake-note = เมื่อตัวควบคุมเชื่อมต่อสตรีมกับคอมพิวเตอร์เครื่องนี้ขณะที่ plaa ปิดอยู่ plaa จะเปิดขึ้นมาเล่น: เสียงเมื่อเปิด “ส่งสิ่งที่กำลังเล่น” และวิดีโอเมื่อเปิด “แสดงวิดีโอที่ส่งมาที่นี่”
-settings-avb-video-output = ส่งกล้อง
-settings-avb-video-output-note = คอมพิวเตอร์เครื่องนี้จะได้เอาต์พุตวิดีโอบนเครือข่าย ขณะที่ตัวควบคุมเชื่อมต่อเอาต์พุตนั้นกับ Listener plaa จะส่งกล้องที่เลือกไว้ในส่วนทั่วไปผ่านเอาต์พุตนั้น
-settings-avb-calls = วิดีโอคอล
-settings-avb-calls-note = โทรหาคอมพิวเตอร์เครื่องอื่นในเครือข่ายนี้ที่เปิดการโทรใน plaa ไว้ และรับสายจากเครื่องเหล่านั้น plaa จะเปิดขึ้นเมื่อมีสายเรียกเข้า การโทรส่งกล้องและเสียงของทั้งสองฝั่ง หากไม่ใช้หูฟัง อีกฝั่งอาจได้ยินเสียงตัวเอง
-settings-avb-calls-note-mac = โทรหาคอมพิวเตอร์เครื่องอื่นในเครือข่ายนี้ที่เปิดการโทรใน plaa ไว้ และรับสายจากเครื่องเหล่านั้น ขณะที่เปิดการโทรไว้ plaa จะเริ่มทำงานเมื่อเข้าสู่ระบบและเปิดอยู่โดยไม่มีหน้าต่าง จึงดังเมื่อมีสายเข้า การโทรส่งกล้องและเสียงของทั้งสองฝั่ง หากไม่ใช้หูฟัง อีกฝั่งอาจได้ยินเสียงตัวเอง
-# $stream is the stream's name, as "Call"; $error as for
-# call-microphone-error.
+# $stream is the stream's name, as "Call"; $error is the sound
+# device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } กำลังส่งความเงียบ: { $error }
 settings-avb-audio-error-input = { $stream } ไม่ได้เล่นที่ใดเลย: { $error }
-settings-avb-call-name = ชื่อในการโทร
-settings-avb-call-name-note = ชื่อที่คอมพิวเตอร์เครื่องอื่นเห็นเครื่องนี้ หากเว้นว่างไว้ จะเป็นชื่อของคอมพิวเตอร์เครื่องนี้ { $name }
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = ใช้ { $interface } ไม่ได้: { $error }
 network-title = เสียงผ่านเครือข่าย
@@ -311,35 +303,7 @@ network-clock-capable = คอมพิวเตอร์เครื่อง�
 network-clock-never = คอมพิวเตอร์เครื่องนี้ไม่รักษาเวลาของเครือข่ายเลย (priority1 255, ตั้งค่าใน { $config })
 network-no-listeners = ไม่มี Listener บนเครือข่ายที่เล่นเสียงของ plaa ได้
 network-no-video-listeners = ไม่มี Listener วิดีโอบนเครือข่ายที่แสดงกล้องของ plaa ได้
-# Calls with the other plaa computers on the AVB network: the
-# Call menu's note, and a call's window, under the other side's
-# name.
-call-none = ไม่มีคอมพิวเตอร์ที่นี่รับสาย
-call-calling = กำลังโทร…
-call-ringing = กำลังเรียก…
-call-incoming = กำลังโทรหาคุณ
-call-in-call = อยู่ในสาย
-call-accept = รับสาย
-call-decline = ปฏิเสธ
-call-hang-up = วางสาย
-call-camera = กล้อง
-call-camera-off = ปิดกล้องอยู่
-call-interrupted = การเชื่อมต่อสะดุด…
-# $error is the sound device's own words, as avb-endpointd gives them,
-# often in English.
-call-microphone-error = เสียงจากไมโครโฟนไปไม่ถึงสายสนทนา: { $error }
-call-speakers-error = เสียงสายสนทนาไปไม่ถึงลำโพง: { $error }
-call-microphone-silent = ไมโครโฟนของคุณเงียบ ตรวจสอบว่าเปิดอยู่และเร่งระดับเสียงไว้
 avb-pipewire-alsa = ติดตั้ง pipewire-alsa เพื่อให้สตรีม AVB ใช้ไมโครโฟนและลำโพงของเซิร์ฟเวอร์เสียงได้
-call-ended = สิ้นสุดการโทร
-call-declined = ถูกปฏิเสธ
-call-busy = สายไม่ว่าง ลองใหม่ภายหลัง
-call-no-answer = ไม่มีผู้รับสาย
-call-unreachable = ติดต่อไม่ได้
-call-unavailable = ไม่รับสาย
-call-missed = สายที่ไม่ได้รับ
-call-hung-up = วางสายแล้ว
-call-lost = การเชื่อมต่อขาดหาย
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = เล่นบน { $listener }

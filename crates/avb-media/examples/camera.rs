@@ -7,7 +7,7 @@
 //! second, each picture's frames spread over its time as a talker's
 //! shaper spreads them:
 //!
-//! `cargo run -p plaa-avb --example camera -- <interface> <stream ID>
+//! `cargo run -p avb-media --example camera -- <interface> <stream ID>
 //! <destination> [seconds] [JPEG folder] [rate]`
 //!
 //! It opens its raw sockets itself, so it needs CAP_NET_RAW, as in a

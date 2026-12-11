@@ -77,7 +77,6 @@ action-visualizer = 視覺化效果
 action-network = 網路音訊
 action-cast = 投放
 action-connect = 連線
-action-call = 通話
 action-assistant = 助理
 
 ## What a sound file shows under its cover
@@ -223,7 +222,7 @@ settings-hardware-note = 以顯示卡解碼影片和編碼輸出內容：更省�
 settings-audio-device = 聲音輸出
 settings-audio-device-system = 系統預設
 settings-microphone-note = 錄音從這裡取得聲音；錄製螢幕和攝影機時如果也錄聲音，同樣從這裡取得。
-settings-camera-note = 攝影機錄製、透過網路傳送的攝影機以及通話都從這裡取得畫面。
+settings-camera-note = 攝影機錄製從這裡取得畫面。
 settings-resume = 從上次停止處繼續
 settings-resume-note = 檔案會從上次關閉時的位置開始播放。
 settings-folder-playlists = 播放資料夾中的其他檔案
@@ -276,17 +275,10 @@ settings-avb-video-input = 顯示傳送到這裡的影片
 settings-avb-video-input-note = 這台電腦會在網路上取得一個影片輸入。控制器將相機連接到它時，plaa 會在視窗中顯示該相機，關閉視窗即中斷連線。
 settings-avb-wake = 連接串流時開啟
 settings-avb-wake-note = plaa 關閉時，如果控制器將串流連接到這台電腦，plaa 會開啟並播放：「傳送正在播放的內容」開啟時播放聲音，「顯示傳送到這裡的影片」開啟時播放影片。
-settings-avb-video-output = 傳送攝影機
-settings-avb-video-output-note = 這台電腦會在網路上取得一個視訊輸出。只要控制器將它連接到接收端，plaa 就會透過它傳送「一般」中選擇的攝影機。
-settings-avb-calls = 視訊通話
-settings-avb-calls-note = 撥打給此網路中在 plaa 開啟通話的其他電腦，並接聽它們的來電。有來電時 plaa 會開啟。通話會傳送雙方的攝影機畫面和聲音。不戴耳機時，對方可能會聽到自己的聲音。
-settings-avb-calls-note-mac = 撥打給此網路中在 plaa 開啟通話的其他電腦，並接聽它們的來電。開啟通話期間，plaa 會在登入時啟動，並在沒有視窗的情況下保持開啟，以便有來電時響鈴。通話會傳送雙方的攝影機畫面和聲音。不戴耳機時，對方可能會聽到自己的聲音。
-# $stream is the stream's name, as "Call"; $error as for
-# call-microphone-error.
+# $stream is the stream's name, as "Call"; $error is the sound
+# device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } 正在傳送靜音：{ $error }
 settings-avb-audio-error-input = { $stream } 沒有在任何地方播放：{ $error }
-settings-avb-call-name = 通話中的名稱
-settings-avb-call-name-note = 其他電腦看到的這台電腦名稱。留空則使用這台電腦的名稱 { $name }。
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = 無法使用 { $interface }：{ $error }
 network-title = 網路音訊
@@ -310,35 +302,7 @@ network-clock-capable = 這台電腦在排名第一時可以維持網路時間�
 network-clock-never = 這台電腦從不維持網路時間（priority1 255，於 { $config } 中設定）。
 network-no-listeners = 網路上沒有能播放 plaa 聲音的接收端。
 network-no-video-listeners = 網路上沒有能顯示 plaa 攝影機的視訊接收端。
-# Calls with the other plaa computers on the AVB network: the
-# Call menu's note, and a call's window, under the other side's
-# name.
-call-none = 這裡沒有可接聽通話的電腦
-call-calling = 正在撥號…
-call-ringing = 正在響鈴…
-call-incoming = 來電
-call-in-call = 通話中
-call-accept = 接聽
-call-decline = 拒絕
-call-hang-up = 掛斷
-call-camera = 攝影機
-call-camera-off = 攝影機已關閉
-call-interrupted = 連線不穩定…
-# $error is the sound device's own words, as avb-endpointd gives them,
-# often in English.
-call-microphone-error = 麥克風的聲音沒有傳到通話中：{ $error }
-call-speakers-error = 通話的聲音沒有傳到喇叭：{ $error }
-call-microphone-silent = 麥克風沒有聲音。請確認它已開啟並調高音量。
 avb-pipewire-alsa = 安裝 pipewire-alsa，讓 AVB 串流可以使用音效伺服器的麥克風和喇叭。
-call-ended = 通話已結束
-call-declined = 已拒絕
-call-busy = 對方忙線中，請稍後再試
-call-no-answer = 無人接聽
-call-unreachable = 無法聯繫
-call-unavailable = 不接聽通話
-call-missed = 未接來電
-call-hung-up = 對方已掛斷
-call-lost = 連線已中斷
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }：{ $stream }
 network-play-on = 在 { $listener } 上播放

@@ -84,7 +84,6 @@ action-visualizer = Visualisering
 action-network = Nettverkslyd
 action-cast = Cast
 action-connect = Koble til
-action-call = Ring
 action-assistant = Assistent
 
 ## What a sound file shows under its cover
@@ -231,7 +230,7 @@ settings-hardware-note = Dekoder video og koder eksporter på grafikkortet: bruk
 settings-audio-device = Lydutgang
 settings-audio-device-system = Systemstandard
 settings-microphone-note = Lydopptak tar lyden sin herfra, og det gjør også skjerm- og kameraopptak når de tar opp lyd.
-settings-camera-note = Kameraopptak, et kamera sendt over nettverket og samtaler tar bildene sine herfra.
+settings-camera-note = Kameraopptak tar bildene sine herfra.
 settings-resume = Fortsett der du slapp
 settings-resume-note = Filer starter der de var da de sist ble lukket.
 settings-folder-playlists = Spill av de andre filene i mappen
@@ -284,17 +283,10 @@ settings-avb-video-input = Vis video sendt hit
 settings-avb-video-input-note = Denne datamaskinen får en videoinngang på nettverket. Når en kontroller kobler et kamera til den, viser plaa kameraet i et vindu, og når vinduet lukkes, kobles det fra.
 settings-avb-wake = Åpne når en strøm kobles til
 settings-avb-wake-note = Når en kontroller kobler en strøm til denne datamaskinen mens plaa er lukket, åpnes plaa for å spille den: lyd når «Send det som spilles» er på, video når «Vis video sendt hit» er på.
-settings-avb-video-output = Send et kamera
-settings-avb-video-output-note = Denne datamaskinen får en videoutgang på nettverket. Mens en kontroller kobler den til en mottaker, sender plaa kameraet valgt under Generelt gjennom den.
-settings-avb-calls = Videosamtaler
-settings-avb-calls-note = Ring de andre datamaskinene på dette nettverket som har anrop slått på i plaa, og ta imot anropene deres. plaa åpnes når et anrop ringer. Samtaler bærer kamera og lyd fra begge sider. Uten hodetelefoner kan den andre siden høre seg selv.
-settings-avb-calls-note-mac = Ring de andre datamaskinene på dette nettverket som har anrop slått på i plaa, og ta imot anropene deres. Så lenge anrop er slått på, starter plaa ved pålogging og holder seg åpen uten vindu, så den ringer når et anrop kommer. Samtaler bærer kamera og lyd fra begge sider. Uten hodetelefoner kan den andre siden høre seg selv.
-# $stream is the stream's name, as "Call"; $error as for
-# call-microphone-error.
+# $stream is the stream's name, as "Call"; $error is the sound
+# device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } sender stillhet: { $error }
 settings-avb-audio-error-input = { $stream } spilles ikke av noe sted: { $error }
-settings-avb-call-name = Navn i samtaler
-settings-avb-call-name-note = Navnet andre datamaskiner ser denne under. Tomt blir det datamaskinens navn, { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Kunne ikke bruke { $interface }: { $error }
 network-title = Nettverkslyd
@@ -318,35 +310,7 @@ network-clock-capable = Denne datamaskinen kan holde nettverkets tid, om den ran
 network-clock-never = Denne datamaskinen holder aldri nettverkets tid (priority1 255, angitt i { $config }).
 network-no-listeners = Ingen mottaker på nettverket kan spille av lyden fra plaa.
 network-no-video-listeners = Ingen videomottaker på nettverket kan vise kameraet til plaa.
-# Calls with the other plaa computers on the AVB network: the
-# Call menu's note, and a call's window, under the other side's
-# name.
-call-none = Ingen datamaskiner her tar imot anrop
-call-calling = Ringer…
-call-ringing = Det ringer…
-call-incoming = Ringer deg
-call-in-call = I en samtale
-call-accept = Svar
-call-decline = Avvis
-call-hang-up = Legg på
-call-camera = Kamera
-call-camera-off = Kamera av
-call-interrupted = Forbindelsen er ustabil…
-# $error is the sound device's own words, as avb-endpointd gives them,
-# often in English.
-call-microphone-error = Mikrofonen din når ikke fram til anropet: { $error }
-call-speakers-error = Anropet når ikke fram til høyttalerne dine: { $error }
-call-microphone-silent = Mikrofonen din er stille. Sjekk at den er på og skrudd opp.
 avb-pipewire-alsa = Installer pipewire-alsa, så AVB-strømmer kan bruke lydtjenerens mikrofon og høyttalere.
-call-ended = Samtalen er avsluttet
-call-declined = Avvist
-call-busy = Opptatt, prøv igjen senere
-call-no-answer = Ikke svar
-call-unreachable = Kunne ikke nås
-call-unavailable = Tar ikke imot anrop
-call-missed = Tapt anrop
-call-hung-up = La på
-call-lost = Forbindelsen ble brutt
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Spill av på { $listener }
