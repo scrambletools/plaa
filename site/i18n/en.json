@@ -107,21 +107,21 @@
   "page": "index.html",
   "text": "AI agents"
  },
- "66067483b579": {
+ "e5bbbbbd24e7": {
   "page": "index.html",
-  "text": "Agents such as Claude Code see what plays, read any part of it, and control and edit the plaa you are using over MCP, only once you allow them, and asking before the steps you choose."
+  "text": "Agents such as Claude Code see what plays, read any part of it, and control and edit the plaa you are using over MCP. plaa lets an agent in only once you allow it, and asks before the steps you choose."
  },
  "c4595dc0f71f": {
   "page": "index.html",
   "text": "Floating controls"
  },
- "823609cc4ff6": {
+ "8a570cd713df": {
   "page": "index.html",
-  "text": "Material 3 toolbars float over the picture and slide away as you watch, or stay docked, in light or dark, in your system's accent color, picture in picture and full screen."
+  "text": "Material 3 toolbars float over the picture and slide away as you watch, or stay docked. plaa comes in light or dark, in your system's accent color, and plays picture in picture or full screen."
  },
- "d75531af49e4": {
+ "61e6dcca7656": {
   "page": "index.html",
-  "text": "At home on each system"
+  "text": "On each system"
  },
  "8ec672ece138": {
   "page": "index.html",
@@ -845,10 +845,6 @@
  "0ad5714bc5f5": {
   "page": "tour.html",
   "text": "Writing the edit to a new file, as the Export dialog does"
- },
- "61e6dcca7656": {
-  "page": "tour.html",
-  "text": "On each system"
  },
  "c78b110c847d": {
   "page": "tour.html",
