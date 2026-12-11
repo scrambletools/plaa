@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added
+
+- On Linux, Settings' Network tab has Camera Sharing and Mic Sharing,
+  which let other devices on the network watch this computer's camera
+  and hear its microphone, and show who is watching or listening.
+  Camera Sharing also picks the camera that calls use. Turning the
+  camera off or muting in a call pauses sharing until the call ends.
+  avb-endpointd keeps these settings, so they hold with plaa closed.
+
 ### Changed
 
 - plaa's AVB crate, plaa-avb, is now avb-media, and lives in

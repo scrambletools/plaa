@@ -293,6 +293,27 @@ settings-avb-wake-note = Когда контроллер подключает п
 # device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } отправляет тишину: { $error }
 settings-avb-audio-error-input = { $stream } нигде не воспроизводится: { $error }
+settings-camera-sharing = Общий доступ к камере
+settings-camera-sharing-note = Пока общий доступ включён, другие устройства в сети могут подключаться к камере этого компьютера. Если выключить камеру во время звонка, общий доступ тоже приостановится до конца звонка.
+settings-camera-share = Открыть доступ к моей камере
+settings-camera-share-off = Выключено. Звонки по-прежнему могут использовать камеру.
+settings-camera-share-on = Включено. Никто не смотрит.
+settings-camera-share-watched = Включено. Смотрят: { $names }.
+settings-camera-share-held = Приостановлено, пока камера выключена в звонке.
+settings-camera-sharing-unplugged = Неподключённая камера
+settings-camera-sharing-none = Камера не подключена.
+settings-camera-sharing-old = avb-endpointd на { $interface } слишком старый, чтобы открывать доступ к камере. Обновите его.
+settings-mic-sharing = Общий доступ к микрофону
+settings-mic-sharing-note = Пока общий доступ включён, другие устройства в сети могут слушать микрофон этого компьютера. Если выключить звук во время звонка, общий доступ тоже замолкнет до конца звонка.
+settings-mic-share = Открыть доступ к моему микрофону
+settings-mic-share-off = Выключено. Звонки по-прежнему могут использовать микрофон.
+settings-mic-share-on = Включено. Никто не слушает.
+settings-mic-share-heard = Включено. Слушают: { $names }.
+settings-mic-share-held = Приостановлено, пока ваш звук выключен в звонке.
+settings-mic-sharing-unplugged = Неподключённый микрофон
+settings-mic-sharing-old = avb-endpointd на { $interface } слишком старый, чтобы открывать доступ к микрофону. Обновите его.
+settings-sharing-no-interface = Выберите выше интерфейс AVB, чтобы открыть доступ.
+settings-sharing-not-running = avb-endpointd не запущен на { $interface }. Включение «Отправлять воспроизводимый звук» запускает его.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Не удалось использовать { $interface }: { $error }
 network-title = Сетевое аудио

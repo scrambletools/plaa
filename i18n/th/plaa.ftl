@@ -280,6 +280,27 @@ settings-avb-wake-note = เมื่อตัวควบคุมเชื่�
 # device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } กำลังส่งความเงียบ: { $error }
 settings-avb-audio-error-input = { $stream } ไม่ได้เล่นที่ใดเลย: { $error }
+settings-camera-sharing = การแชร์กล้อง
+settings-camera-sharing-note = ขณะที่เปิดการแชร์ อุปกรณ์อื่นในเครือข่ายจะเชื่อมต่อกับกล้องของคอมพิวเตอร์เครื่องนี้ได้ การปิดกล้องระหว่างการโทรจะหยุดการแชร์ด้วยจนกว่าการโทรจะจบ
+settings-camera-share = แชร์กล้องของฉัน
+settings-camera-share-off = ปิด การโทรยังใช้กล้องได้
+settings-camera-share-on = เปิด ไม่มีใครดูอยู่
+settings-camera-share-watched = เปิด กำลังดูโดย { $names }
+settings-camera-share-held = หยุดชั่วคราวขณะที่การโทรปิดกล้องอยู่
+settings-camera-sharing-unplugged = กล้องที่ไม่ได้เสียบอยู่
+settings-camera-sharing-none = ไม่มีกล้องเสียบอยู่
+settings-camera-sharing-old = avb-endpointd บน { $interface } เก่าเกินกว่าจะแชร์กล้องได้ อัปเดตเพื่อแชร์กล้อง
+settings-mic-sharing = การแชร์ไมโครโฟน
+settings-mic-sharing-note = ขณะที่เปิดการแชร์ อุปกรณ์อื่นในเครือข่ายจะฟังไมโครโฟนของคอมพิวเตอร์เครื่องนี้ได้ การปิดเสียงตัวเองระหว่างการโทรจะปิดเสียงการแชร์ด้วยจนกว่าการโทรจะจบ
+settings-mic-share = แชร์ไมโครโฟนของฉัน
+settings-mic-share-off = ปิด การโทรยังใช้ไมโครโฟนได้
+settings-mic-share-on = เปิด ไม่มีใครฟังอยู่
+settings-mic-share-heard = เปิด กำลังฟังโดย { $names }
+settings-mic-share-held = หยุดชั่วคราวขณะที่คุณปิดเสียงในการโทร
+settings-mic-sharing-unplugged = ไมโครโฟนที่ไม่ได้เสียบอยู่
+settings-mic-sharing-old = avb-endpointd บน { $interface } เก่าเกินกว่าจะแชร์ไมโครโฟนได้ อัปเดตเพื่อแชร์ไมโครโฟน
+settings-sharing-no-interface = เลือกอินเทอร์เฟซ AVB ด้านบนเพื่อแชร์
+settings-sharing-not-running = avb-endpointd ไม่ได้ทำงานบน { $interface } การเปิด “ส่งสิ่งที่กำลังเล่น” จะเริ่มการทำงาน
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = ใช้ { $interface } ไม่ได้: { $error }
 network-title = เสียงผ่านเครือข่าย

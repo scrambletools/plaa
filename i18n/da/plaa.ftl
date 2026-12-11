@@ -287,6 +287,27 @@ settings-avb-wake-note = Når en controller forbinder en stream til denne comput
 # device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } sender stilhed: { $error }
 settings-avb-audio-error-input = { $stream } afspilles ingen steder: { $error }
+settings-camera-sharing = Kameradeling
+settings-camera-sharing-note = Andre enheder på netværket kan forbinde til denne computers kamera, mens deling er slået til. Slår du kameraet fra i et opkald, stopper delingen også, indtil opkaldet slutter.
+settings-camera-share = Del mit kamera
+settings-camera-share-off = Fra. Opkald kan stadig bruge kameraet.
+settings-camera-share-on = Til. Ingen ser med.
+settings-camera-share-watched = Til. Set af { $names }.
+settings-camera-share-held = Sat på pause, mens et opkald har kameraet slået fra.
+settings-camera-sharing-unplugged = Et kamera, der ikke er tilsluttet
+settings-camera-sharing-none = Intet kamera er tilsluttet.
+settings-camera-sharing-old = avb-endpointd på { $interface } er for gammel til at dele et kamera. Opdater den for at dele et.
+settings-mic-sharing = Mikrofondeling
+settings-mic-sharing-note = Andre enheder på netværket kan lytte til denne computers mikrofon, mens deling er slået til. Slår du lyden fra i et opkald, bliver delingen også stille, indtil opkaldet slutter.
+settings-mic-share = Del min mikrofon
+settings-mic-share-off = Fra. Opkald kan stadig bruge mikrofonen.
+settings-mic-share-on = Til. Ingen lytter.
+settings-mic-share-heard = Til. Hørt af { $names }.
+settings-mic-share-held = Sat på pause, mens et opkald har din lyd slået fra.
+settings-mic-sharing-unplugged = En mikrofon, der ikke er tilsluttet
+settings-mic-sharing-old = avb-endpointd på { $interface } er for gammel til at dele en mikrofon. Opdater den for at dele en.
+settings-sharing-no-interface = Vælg en AVB-grænseflade ovenfor for at dele.
+settings-sharing-not-running = avb-endpointd kører ikke på { $interface }. Den starter, når du slår “Send det, der afspilles” til.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface } kunne ikke bruges: { $error }
 network-title = Netværkslyd

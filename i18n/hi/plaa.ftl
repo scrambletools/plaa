@@ -281,6 +281,27 @@ settings-avb-wake-note = plaa बंद होने पर जब कोई क
 # device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } ख़ामोशी भेज रहा है: { $error }
 settings-avb-audio-error-input = { $stream } कहीं नहीं चल रहा: { $error }
+settings-camera-sharing = कैमरा शेयरिंग
+settings-camera-sharing-note = शेयरिंग चालू रहने पर नेटवर्क के दूसरे डिवाइस इस कंप्यूटर के कैमरे से कनेक्ट हो सकते हैं। कॉल में कैमरा बंद करने पर कॉल खत्म होने तक शेयरिंग भी रुक जाती है।
+settings-camera-share = मेरा कैमरा शेयर करें
+settings-camera-share-off = बंद। कॉल अब भी कैमरा इस्तेमाल कर सकती हैं।
+settings-camera-share-on = चालू। कोई नहीं देख रहा।
+settings-camera-share-watched = चालू। { $names } देख रहे हैं।
+settings-camera-share-held = कॉल में कैमरा बंद रहने तक रुका हुआ।
+settings-camera-sharing-unplugged = ऐसा कैमरा जो प्लग इन नहीं है
+settings-camera-sharing-none = कोई कैमरा प्लग इन नहीं है।
+settings-camera-sharing-old = { $interface } पर avb-endpointd कैमरा शेयर करने के लिए बहुत पुराना है। शेयर करने के लिए इसे अपडेट करें।
+settings-mic-sharing = माइक शेयरिंग
+settings-mic-sharing-note = शेयरिंग चालू रहने पर नेटवर्क के दूसरे डिवाइस इस कंप्यूटर का माइक्रोफ़ोन सुन सकते हैं। कॉल में खुद को म्यूट करने पर कॉल खत्म होने तक शेयरिंग भी चुप रहती है।
+settings-mic-share = मेरा माइक्रोफ़ोन शेयर करें
+settings-mic-share-off = बंद। कॉल अब भी माइक्रोफ़ोन इस्तेमाल कर सकती हैं।
+settings-mic-share-on = चालू। कोई नहीं सुन रहा।
+settings-mic-share-heard = चालू। { $names } सुन रहे हैं।
+settings-mic-share-held = कॉल में आप म्यूट रहने तक रुका हुआ।
+settings-mic-sharing-unplugged = ऐसा माइक्रोफ़ोन जो प्लग इन नहीं है
+settings-mic-sharing-old = { $interface } पर avb-endpointd माइक्रोफ़ोन शेयर करने के लिए बहुत पुराना है। शेयर करने के लिए इसे अपडेट करें।
+settings-sharing-no-interface = शेयर करने के लिए ऊपर एक AVB interface चुनें।
+settings-sharing-not-running = { $interface } पर avb-endpointd नहीं चल रहा। “जो चल रहा है, उसे भेजें” चालू करने से यह शुरू होता है।
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface } इस्तेमाल नहीं किया जा सका: { $error }
 network-title = नेटवर्क ऑडियो

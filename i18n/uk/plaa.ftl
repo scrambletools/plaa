@@ -293,6 +293,27 @@ settings-avb-wake-note = Коли контролер підключає поті
 # device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } надсилає тишу: { $error }
 settings-avb-audio-error-input = { $stream } ніде не відтворюється: { $error }
+settings-camera-sharing = Спільний доступ до камери
+settings-camera-sharing-note = Поки спільний доступ увімкнено, інші пристрої в мережі можуть підключатися до камери цього комп’ютера. Якщо вимкнути камеру під час дзвінка, спільний доступ теж призупиниться до кінця дзвінка.
+settings-camera-share = Надати доступ до моєї камери
+settings-camera-share-off = Вимкнено. Дзвінки й далі можуть використовувати камеру.
+settings-camera-share-on = Увімкнено. Ніхто не дивиться.
+settings-camera-share-watched = Увімкнено. Дивляться: { $names }.
+settings-camera-share-held = Призупинено, поки камеру вимкнено в дзвінку.
+settings-camera-sharing-unplugged = Непідключена камера
+settings-camera-sharing-none = Камеру не підключено.
+settings-camera-sharing-old = avb-endpointd на { $interface } застарий, щоб надавати доступ до камери. Оновіть його.
+settings-mic-sharing = Спільний доступ до мікрофона
+settings-mic-sharing-note = Поки спільний доступ увімкнено, інші пристрої в мережі можуть слухати мікрофон цього комп’ютера. Якщо вимкнути звук під час дзвінка, спільний доступ теж замовкне до кінця дзвінка.
+settings-mic-share = Надати доступ до мого мікрофона
+settings-mic-share-off = Вимкнено. Дзвінки й далі можуть використовувати мікрофон.
+settings-mic-share-on = Увімкнено. Ніхто не слухає.
+settings-mic-share-heard = Увімкнено. Слухають: { $names }.
+settings-mic-share-held = Призупинено, поки ваш звук вимкнено в дзвінку.
+settings-mic-sharing-unplugged = Непідключений мікрофон
+settings-mic-sharing-old = avb-endpointd на { $interface } застарий, щоб надавати доступ до мікрофона. Оновіть його.
+settings-sharing-no-interface = Виберіть вище інтерфейс AVB, щоб надати доступ.
+settings-sharing-not-running = avb-endpointd не запущено на { $interface }. Увімкнення «Надсилати те, що відтворюється» запускає його.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Не вдалося використати { $interface }: { $error }
 network-title = Мережеве аудіо

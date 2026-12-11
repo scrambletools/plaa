@@ -281,6 +281,27 @@ settings-avb-wake-note = جب plaa بند ہو اور کوئی کنٹرولر ا
 # device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } خاموشی بھیج رہا ہے: { $error }
 settings-avb-audio-error-input = { $stream } کہیں نہیں چل رہا: { $error }
+settings-camera-sharing = کیمرا شیئرنگ
+settings-camera-sharing-note = جب تک شیئرنگ آن ہے، نیٹ ورک کے دوسرے آلات اس کمپیوٹر کے کیمرے سے جڑ سکتے ہیں۔ کال میں کیمرا بند کرنے سے کال ختم ہونے تک شیئرنگ بھی رک جاتی ہے۔
+settings-camera-share = میرا کیمرا شیئر کریں
+settings-camera-share-off = آف۔ کالیں اب بھی کیمرا استعمال کر سکتی ہیں۔
+settings-camera-share-on = آن۔ کوئی نہیں دیکھ رہا۔
+settings-camera-share-watched = آن۔ دیکھ رہے ہیں: { $names }۔
+settings-camera-share-held = جب تک کال میں کیمرا بند ہے، رکا ہوا ہے۔
+settings-camera-sharing-unplugged = ایسا کیمرا جو لگا ہوا نہیں
+settings-camera-sharing-none = کوئی کیمرا لگا ہوا نہیں۔
+settings-camera-sharing-old = { $interface } پر avb-endpointd کیمرا شیئر کرنے کے لیے بہت پرانا ہے۔ شیئر کرنے کے لیے اسے اپ ڈیٹ کریں۔
+settings-mic-sharing = مائیک شیئرنگ
+settings-mic-sharing-note = جب تک شیئرنگ آن ہے، نیٹ ورک کے دوسرے آلات اس کمپیوٹر کا مائیکروفون سن سکتے ہیں۔ کال میں خود کو میوٹ کرنے سے کال ختم ہونے تک شیئرنگ بھی خاموش رہتی ہے۔
+settings-mic-share = میرا مائیکروفون شیئر کریں
+settings-mic-share-off = آف۔ کالیں اب بھی مائیکروفون استعمال کر سکتی ہیں۔
+settings-mic-share-on = آن۔ کوئی نہیں سن رہا۔
+settings-mic-share-heard = آن۔ سن رہے ہیں: { $names }۔
+settings-mic-share-held = جب تک آپ کال میں میوٹ ہیں، رکا ہوا ہے۔
+settings-mic-sharing-unplugged = ایسا مائیکروفون جو لگا ہوا نہیں
+settings-mic-sharing-old = { $interface } پر avb-endpointd مائیکروفون شیئر کرنے کے لیے بہت پرانا ہے۔ شیئر کرنے کے لیے اسے اپ ڈیٹ کریں۔
+settings-sharing-no-interface = شیئر کرنے کے لیے اوپر ایک AVB انٹرفیس چنیں۔
+settings-sharing-not-running = { $interface } پر avb-endpointd نہیں چل رہا۔ “جو چل رہا ہے وہ بھیجیں” آن کرنے سے یہ شروع ہوتا ہے۔
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface } استعمال نہیں کیا جا سکا: { $error }
 network-title = نیٹ ورک آڈیو

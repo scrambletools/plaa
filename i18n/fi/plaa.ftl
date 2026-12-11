@@ -288,6 +288,27 @@ settings-avb-wake-note = Kun ohjain yhdistää virran tähän tietokoneeseen pla
 # device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } lähettää hiljaisuutta: { $error }
 settings-avb-audio-error-input = { $stream } ei soi missään: { $error }
+settings-camera-sharing = Kameran jakaminen
+settings-camera-sharing-note = Kun jakaminen on käytössä, verkon muut laitteet voivat yhdistää tämän tietokoneen kameraan. Jos suljet kameran puhelussa, myös jakaminen keskeytyy puhelun loppuun asti.
+settings-camera-share = Jaa kamerani
+settings-camera-share-off = Pois. Puhelut voivat silti käyttää kameraa.
+settings-camera-share-on = Käytössä. Kukaan ei katso.
+settings-camera-share-watched = Käytössä. Katsojat: { $names }.
+settings-camera-share-held = Keskeytetty, kun puhelun kamera on pois.
+settings-camera-sharing-unplugged = Kamera, joka ei ole kytkettynä
+settings-camera-sharing-none = Kameraa ei ole kytketty.
+settings-camera-sharing-old = { $interface }:n avb-endpointd on liian vanha kameran jakamiseen. Päivitä se jakaaksesi kameran.
+settings-mic-sharing = Mikrofonin jakaminen
+settings-mic-sharing-note = Kun jakaminen on käytössä, verkon muut laitteet voivat kuunnella tämän tietokoneen mikrofonia. Jos mykistät itsesi puhelussa, myös jakaminen vaikenee puhelun loppuun asti.
+settings-mic-share = Jaa mikrofonini
+settings-mic-share-off = Pois. Puhelut voivat silti käyttää mikrofonia.
+settings-mic-share-on = Käytössä. Kukaan ei kuuntele.
+settings-mic-share-heard = Käytössä. Kuuntelijat: { $names }.
+settings-mic-share-held = Keskeytetty, kun olet mykistetty puhelussa.
+settings-mic-sharing-unplugged = Mikrofoni, joka ei ole kytkettynä
+settings-mic-sharing-old = { $interface }:n avb-endpointd on liian vanha mikrofonin jakamiseen. Päivitä se jakaaksesi mikrofonin.
+settings-sharing-no-interface = Valitse yltä AVB-liitäntä jakaaksesi.
+settings-sharing-not-running = avb-endpointd ei ole käynnissä liitännässä { $interface }. ”Lähetä toistettava ääni” -asetuksen ottaminen käyttöön käynnistää sen.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Liitännän { $interface } käyttäminen epäonnistui: { $error }
 network-title = Verkkoääni

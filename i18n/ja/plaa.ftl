@@ -280,6 +280,27 @@ settings-avb-wake-note = plaaを閉じているときにコントローラがこ
 # device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } は無音を送っています：{ $error }
 settings-avb-audio-error-input = { $stream } はどこでも再生されていません：{ $error }
+settings-camera-sharing = カメラの共有
+settings-camera-sharing-note = 共有がオンの間は、ネットワーク上の他のデバイスがこのコンピュータのカメラに接続できます。通話中にカメラをオフにすると、通話が終わるまで共有も止まります。
+settings-camera-share = カメラを共有
+settings-camera-share-off = オフ。通話では引き続きカメラを使えます。
+settings-camera-share-on = オン。見ている人はいません。
+settings-camera-share-watched = オン。{ $names } が見ています。
+settings-camera-share-held = 通話でカメラがオフの間は一時停止しています。
+settings-camera-sharing-unplugged = 接続されていないカメラ
+settings-camera-sharing-none = カメラが接続されていません。
+settings-camera-sharing-old = { $interface } の avb-endpointd はカメラを共有するには古すぎます。共有するにはアップデートしてください。
+settings-mic-sharing = マイクの共有
+settings-mic-sharing-note = 共有がオンの間は、ネットワーク上の他のデバイスがこのコンピュータのマイクを聞けます。通話中にミュートすると、通話が終わるまで共有も無音になります。
+settings-mic-share = マイクを共有
+settings-mic-share-off = オフ。通話では引き続きマイクを使えます。
+settings-mic-share-on = オン。聞いている人はいません。
+settings-mic-share-heard = オン。{ $names } が聞いています。
+settings-mic-share-held = 通話でミュート中は一時停止しています。
+settings-mic-sharing-unplugged = 接続されていないマイク
+settings-mic-sharing-old = { $interface } の avb-endpointd はマイクを共有するには古すぎます。共有するにはアップデートしてください。
+settings-sharing-no-interface = 共有するには上で AVB インターフェイスを選んでください。
+settings-sharing-not-running = { $interface } で avb-endpointd が動いていません。「再生中のサウンドを送信」をオンにすると起動します。
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface }を使用できませんでした：{ $error }
 network-title = ネットワークオーディオ

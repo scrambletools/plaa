@@ -299,6 +299,27 @@ settings-avb-wake-note = عندما توصل وحدة تحكم تدفقًا به
 # device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = يرسل { $stream } صمتًا: { $error }
 settings-avb-audio-error-input = لا يُشغَّل { $stream } في أي مكان: { $error }
+settings-camera-sharing = مشاركة الكاميرا
+settings-camera-sharing-note = يمكن للأجهزة الأخرى على الشبكة الاتصال بكاميرا هذا الكمبيوتر ما دامت المشاركة مفعّلة. وإيقاف الكاميرا في مكالمة يوقف المشاركة أيضًا حتى تنتهي المكالمة.
+settings-camera-share = مشاركة الكاميرا الخاصة بي
+settings-camera-share-off = متوقفة. لا يزال بإمكان المكالمات استخدام الكاميرا.
+settings-camera-share-on = مفعّلة. لا أحد يشاهد.
+settings-camera-share-watched = مفعّلة. يشاهدها { $names }.
+settings-camera-share-held = متوقفة مؤقتًا ما دامت الكاميرا متوقفة في مكالمة.
+settings-camera-sharing-unplugged = كاميرا غير موصولة
+settings-camera-sharing-none = لا توجد كاميرا موصولة.
+settings-camera-sharing-old = إصدار avb-endpointd على { $interface } قديم جدًا لمشاركة كاميرا. حدّثه لمشاركتها.
+settings-mic-sharing = مشاركة الميكروفون
+settings-mic-sharing-note = يمكن للأجهزة الأخرى على الشبكة الاستماع إلى ميكروفون هذا الكمبيوتر ما دامت المشاركة مفعّلة. وكتم صوتك في مكالمة يكتم المشاركة أيضًا حتى تنتهي المكالمة.
+settings-mic-share = مشاركة الميكروفون الخاص بي
+settings-mic-share-off = متوقفة. لا يزال بإمكان المكالمات استخدام الميكروفون.
+settings-mic-share-on = مفعّلة. لا أحد يستمع.
+settings-mic-share-heard = مفعّلة. يستمع إليها { $names }.
+settings-mic-share-held = متوقفة مؤقتًا ما دام صوتك مكتومًا في مكالمة.
+settings-mic-sharing-unplugged = ميكروفون غير موصول
+settings-mic-sharing-old = إصدار avb-endpointd على { $interface } قديم جدًا لمشاركة ميكروفون. حدّثه لمشاركته.
+settings-sharing-no-interface = اختر واجهة AVB أعلاه للمشاركة.
+settings-sharing-not-running = avb-endpointd لا يعمل على { $interface }. تشغيل “إرسال ما يُشغَّل” يبدؤه.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = تعذّر استخدام { $interface }: { $error }
 network-title = الصوت عبر الشبكة

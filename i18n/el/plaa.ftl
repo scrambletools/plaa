@@ -287,6 +287,27 @@ settings-avb-wake-note = Όταν ένας ελεγκτής συνδέσει μ�
 # device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = Το { $stream } στέλνει σιωπή: { $error }
 settings-avb-audio-error-input = Το { $stream } δεν αναπαράγεται πουθενά: { $error }
+settings-camera-sharing = Κοινή χρήση κάμερας
+settings-camera-sharing-note = Όσο η κοινή χρήση είναι ενεργή, άλλες συσκευές στο δίκτυο μπορούν να συνδεθούν στην κάμερα αυτού του υπολογιστή. Αν κλείσετε την κάμερα σε μια κλήση, σταματά και η κοινή χρήση μέχρι να τελειώσει η κλήση.
+settings-camera-share = Κοινή χρήση της κάμεράς μου
+settings-camera-share-off = Ανενεργή. Οι κλήσεις μπορούν ακόμα να χρησιμοποιούν την κάμερα.
+settings-camera-share-on = Ενεργή. Δεν παρακολουθεί κανείς.
+settings-camera-share-watched = Ενεργή. Την παρακολουθεί: { $names }.
+settings-camera-share-held = Σε παύση όσο μια κλήση έχει την κάμερα κλειστή.
+settings-camera-sharing-unplugged = Μια κάμερα που δεν είναι συνδεδεμένη
+settings-camera-sharing-none = Δεν είναι συνδεδεμένη καμία κάμερα.
+settings-camera-sharing-old = Το avb-endpointd στο { $interface } είναι πολύ παλιό για κοινή χρήση κάμερας. Ενημερώστε το για να μοιραστείτε μία.
+settings-mic-sharing = Κοινή χρήση μικροφώνου
+settings-mic-sharing-note = Όσο η κοινή χρήση είναι ενεργή, άλλες συσκευές στο δίκτυο μπορούν να ακούν το μικρόφωνο αυτού του υπολογιστή. Αν κάνετε σίγαση σε μια κλήση, σιγάζει και η κοινή χρήση μέχρι να τελειώσει η κλήση.
+settings-mic-share = Κοινή χρήση του μικροφώνου μου
+settings-mic-share-off = Ανενεργή. Οι κλήσεις μπορούν ακόμα να χρησιμοποιούν το μικρόφωνο.
+settings-mic-share-on = Ενεργή. Δεν ακούει κανείς.
+settings-mic-share-heard = Ενεργή. Το ακούει: { $names }.
+settings-mic-share-held = Σε παύση όσο είστε σε σίγαση σε μια κλήση.
+settings-mic-sharing-unplugged = Ένα μικρόφωνο που δεν είναι συνδεδεμένο
+settings-mic-sharing-old = Το avb-endpointd στο { $interface } είναι πολύ παλιό για κοινή χρήση μικροφώνου. Ενημερώστε το για να μοιραστείτε ένα.
+settings-sharing-no-interface = Επιλέξτε μια διεπαφή AVB παραπάνω για κοινή χρήση.
+settings-sharing-not-running = Το avb-endpointd δεν εκτελείται στο { $interface }. Η ενεργοποίηση του «Αποστολή του ήχου αναπαραγωγής» το ξεκινά.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Δεν ήταν δυνατή η χρήση της διεπαφής { $interface }: { $error }
 network-title = Ήχος δικτύου

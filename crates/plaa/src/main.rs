@@ -39,6 +39,8 @@ mod screen_share;
 mod screens_windows;
 mod screenshot;
 mod settings_view;
+#[cfg(target_os = "linux")]
+mod sharing;
 mod shortcuts;
 #[cfg(windows)]
 mod smtc_windows;
@@ -75,6 +77,9 @@ pub enum External {
     Thumbnail(iced::window::Id, usize, plaa_media::Thumbnail),
     /// The AVB network changed, as plaa's controller sees it.
     Avb,
+    /// avb-endpointd took a change to its sharing settings.
+    #[cfg(target_os = "linux")]
+    Sharing,
     /// The waveform of a window's sound file, as far as it is read.
     Waveform(
         iced::window::Id,

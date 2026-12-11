@@ -280,6 +280,27 @@ settings-avb-wake-note = plaa가 닫혀 있을 때 컨트롤러가 이 컴퓨터
 # device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream }에서 무음을 보내고 있습니다: { $error }
 settings-avb-audio-error-input = { $stream }이(가) 어디에서도 재생되지 않습니다: { $error }
+settings-camera-sharing = 카메라 공유
+settings-camera-sharing-note = 공유가 켜져 있는 동안 네트워크의 다른 기기가 이 컴퓨터의 카메라에 연결할 수 있습니다. 통화 중에 카메라를 끄면 통화가 끝날 때까지 공유도 멈춥니다.
+settings-camera-share = 내 카메라 공유
+settings-camera-share-off = 꺼짐. 통화에서는 계속 카메라를 쓸 수 있습니다.
+settings-camera-share-on = 켜짐. 보고 있는 사람이 없습니다.
+settings-camera-share-watched = 켜짐. { $names }에서 보고 있습니다.
+settings-camera-share-held = 통화에서 카메라가 꺼져 있는 동안 일시 중지됩니다.
+settings-camera-sharing-unplugged = 연결되지 않은 카메라
+settings-camera-sharing-none = 연결된 카메라가 없습니다.
+settings-camera-sharing-old = { $interface }의 avb-endpointd는 카메라를 공유하기에 너무 오래되었습니다. 공유하려면 업데이트하세요.
+settings-mic-sharing = 마이크 공유
+settings-mic-sharing-note = 공유가 켜져 있는 동안 네트워크의 다른 기기가 이 컴퓨터의 마이크를 들을 수 있습니다. 통화 중에 음소거하면 통화가 끝날 때까지 공유도 조용해집니다.
+settings-mic-share = 내 마이크 공유
+settings-mic-share-off = 꺼짐. 통화에서는 계속 마이크를 쓸 수 있습니다.
+settings-mic-share-on = 켜짐. 듣고 있는 사람이 없습니다.
+settings-mic-share-heard = 켜짐. { $names }에서 듣고 있습니다.
+settings-mic-share-held = 통화에서 음소거된 동안 일시 중지됩니다.
+settings-mic-sharing-unplugged = 연결되지 않은 마이크
+settings-mic-sharing-old = { $interface }의 avb-endpointd는 마이크를 공유하기에 너무 오래되었습니다. 공유하려면 업데이트하세요.
+settings-sharing-no-interface = 공유하려면 위에서 AVB 인터페이스를 선택하세요.
+settings-sharing-not-running = { $interface }에서 avb-endpointd가 실행되고 있지 않습니다. “재생 중인 사운드 보내기”를 켜면 시작됩니다.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface }을(를) 사용할 수 없습니다: { $error }
 network-title = 네트워크 오디오

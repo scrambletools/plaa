@@ -280,6 +280,27 @@ settings-avb-wake-note = Khi một bộ điều khiển kết nối một luồn
 # device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } đang gửi khoảng lặng: { $error }
 settings-avb-audio-error-input = { $stream } không phát ở đâu cả: { $error }
+settings-camera-sharing = Chia sẻ camera
+settings-camera-sharing-note = Khi bật chia sẻ, các thiết bị khác trong mạng có thể kết nối với camera của máy tính này. Tắt camera trong cuộc gọi cũng dừng chia sẻ cho đến khi cuộc gọi kết thúc.
+settings-camera-share = Chia sẻ camera của tôi
+settings-camera-share-off = Tắt. Cuộc gọi vẫn có thể dùng camera.
+settings-camera-share-on = Bật. Không ai đang xem.
+settings-camera-share-watched = Bật. Đang được xem bởi { $names }.
+settings-camera-share-held = Tạm dừng khi cuộc gọi đang tắt camera.
+settings-camera-sharing-unplugged = Một camera chưa được cắm
+settings-camera-sharing-none = Chưa cắm camera nào.
+settings-camera-sharing-old = avb-endpointd trên { $interface } quá cũ để chia sẻ camera. Hãy cập nhật để chia sẻ.
+settings-mic-sharing = Chia sẻ micrô
+settings-mic-sharing-note = Khi bật chia sẻ, các thiết bị khác trong mạng có thể nghe micrô của máy tính này. Tắt tiếng mình trong cuộc gọi cũng làm phần chia sẻ im lặng cho đến khi cuộc gọi kết thúc.
+settings-mic-share = Chia sẻ micrô của tôi
+settings-mic-share-off = Tắt. Cuộc gọi vẫn có thể dùng micrô.
+settings-mic-share-on = Bật. Không ai đang nghe.
+settings-mic-share-heard = Bật. Đang được nghe bởi { $names }.
+settings-mic-share-held = Tạm dừng khi bạn đang bị tắt tiếng trong cuộc gọi.
+settings-mic-sharing-unplugged = Một micrô chưa được cắm
+settings-mic-sharing-old = avb-endpointd trên { $interface } quá cũ để chia sẻ micrô. Hãy cập nhật để chia sẻ.
+settings-sharing-no-interface = Chọn một giao diện AVB ở trên để chia sẻ.
+settings-sharing-not-running = avb-endpointd không chạy trên { $interface }. Bật “Gửi nội dung đang phát” sẽ khởi động nó.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Không thể dùng { $interface }: { $error }
 network-title = Âm thanh qua mạng

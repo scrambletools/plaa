@@ -288,6 +288,27 @@ settings-avb-wake-note = Als een controller een stream met deze computer verbind
 # device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } stuurt stilte: { $error }
 settings-avb-audio-error-input = { $stream } speelt nergens af: { $error }
+settings-camera-sharing = Camera delen
+settings-camera-sharing-note = Zolang delen aan staat, kunnen andere apparaten op het netwerk verbinding maken met de camera van deze computer. Zet je de camera uit in een gesprek, dan stopt het delen ook tot het gesprek voorbij is.
+settings-camera-share = Mijn camera delen
+settings-camera-share-off = Uit. Gesprekken kunnen de camera nog gebruiken.
+settings-camera-share-on = Aan. Niemand kijkt.
+settings-camera-share-watched = Aan. Bekeken door { $names }.
+settings-camera-share-held = Gepauzeerd zolang een gesprek de camera uit heeft.
+settings-camera-sharing-unplugged = Een camera die niet is aangesloten
+settings-camera-sharing-none = Er is geen camera aangesloten.
+settings-camera-sharing-old = avb-endpointd op { $interface } is te oud om een camera te delen. Werk het bij om er een te delen.
+settings-mic-sharing = Microfoon delen
+settings-mic-sharing-note = Zolang delen aan staat, kunnen andere apparaten op het netwerk naar de microfoon van deze computer luisteren. Demp je jezelf in een gesprek, dan wordt het delen ook stil tot het gesprek voorbij is.
+settings-mic-share = Mijn microfoon delen
+settings-mic-share-off = Uit. Gesprekken kunnen de microfoon nog gebruiken.
+settings-mic-share-on = Aan. Niemand luistert.
+settings-mic-share-heard = Aan. Gehoord door { $names }.
+settings-mic-share-held = Gepauzeerd zolang je in een gesprek gedempt bent.
+settings-mic-sharing-unplugged = Een microfoon die niet is aangesloten
+settings-mic-sharing-old = avb-endpointd op { $interface } is te oud om een microfoon te delen. Werk het bij om er een te delen.
+settings-sharing-no-interface = Kies hierboven een AVB-interface om te delen.
+settings-sharing-not-running = avb-endpointd draait niet op { $interface }. ‘Versturen wat er speelt’ aanzetten start het.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Kan { $interface } niet gebruiken: { $error }
 network-title = Netwerkaudio

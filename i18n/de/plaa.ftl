@@ -288,6 +288,27 @@ settings-avb-wake-note = Verbindet ein Controller einen Stream mit diesem Comput
 # device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } sendet Stille: { $error }
 settings-avb-audio-error-input = { $stream } wird nirgends wiedergegeben: { $error }
+settings-camera-sharing = Kamerafreigabe
+settings-camera-sharing-note = Solange die Freigabe an ist, können sich andere Geräte im Netzwerk mit der Kamera dieses Computers verbinden. Schaltest du die Kamera in einem Anruf aus, endet auch die Freigabe, bis der Anruf vorbei ist.
+settings-camera-share = Meine Kamera freigeben
+settings-camera-share-off = Aus. Anrufe können die Kamera weiter nutzen.
+settings-camera-share-on = An. Niemand sieht zu.
+settings-camera-share-watched = An. Gesehen von { $names }.
+settings-camera-share-held = Pausiert, solange ein Anruf die Kamera aus hat.
+settings-camera-sharing-unplugged = Eine nicht angeschlossene Kamera
+settings-camera-sharing-none = Keine Kamera angeschlossen.
+settings-camera-sharing-old = avb-endpointd auf { $interface } ist zu alt, um eine Kamera freizugeben. Aktualisiere es, um eine freizugeben.
+settings-mic-sharing = Mikrofonfreigabe
+settings-mic-sharing-note = Solange die Freigabe an ist, können andere Geräte im Netzwerk das Mikrofon dieses Computers hören. Schaltest du dich in einem Anruf stumm, verstummt auch die Freigabe, bis der Anruf vorbei ist.
+settings-mic-share = Mein Mikrofon freigeben
+settings-mic-share-off = Aus. Anrufe können das Mikrofon weiter nutzen.
+settings-mic-share-on = An. Niemand hört zu.
+settings-mic-share-heard = An. Gehört von { $names }.
+settings-mic-share-held = Pausiert, solange du in einem Anruf stummgeschaltet bist.
+settings-mic-sharing-unplugged = Ein nicht angeschlossenes Mikrofon
+settings-mic-sharing-old = avb-endpointd auf { $interface } ist zu alt, um ein Mikrofon freizugeben. Aktualisiere es, um eines freizugeben.
+settings-sharing-no-interface = Wähle oben eine AVB-Schnittstelle, um freizugeben.
+settings-sharing-not-running = avb-endpointd läuft nicht auf { $interface }. „Wiedergabe senden“ einzuschalten startet es.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface } konnte nicht verwendet werden: { $error }
 network-title = Netzwerk-Audio

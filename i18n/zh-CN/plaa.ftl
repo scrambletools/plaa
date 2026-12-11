@@ -279,6 +279,27 @@ settings-avb-wake-note = plaa 关闭时，如果控制器将流连接到这台�
 # device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } 正在发送静音：{ $error }
 settings-avb-audio-error-input = { $stream } 没有在任何地方播放：{ $error }
+settings-camera-sharing = 摄像头共享
+settings-camera-sharing-note = 共享开启时，网络上的其他设备可以连接到这台电脑的摄像头。在通话中关闭摄像头也会暂停共享，直到通话结束。
+settings-camera-share = 共享我的摄像头
+settings-camera-share-off = 关闭。通话仍可使用摄像头。
+settings-camera-share-on = 开启。没有人在看。
+settings-camera-share-watched = 开启。正在观看：{ $names }。
+settings-camera-share-held = 通话中摄像头关闭时暂停。
+settings-camera-sharing-unplugged = 未接入的摄像头
+settings-camera-sharing-none = 没有接入摄像头。
+settings-camera-sharing-old = { $interface } 上的 avb-endpointd 太旧，无法共享摄像头。请更新后再共享。
+settings-mic-sharing = 麦克风共享
+settings-mic-sharing-note = 共享开启时，网络上的其他设备可以收听这台电脑的麦克风。在通话中将自己静音也会让共享静音，直到通话结束。
+settings-mic-share = 共享我的麦克风
+settings-mic-share-off = 关闭。通话仍可使用麦克风。
+settings-mic-share-on = 开启。没有人在听。
+settings-mic-share-heard = 开启。正在收听：{ $names }。
+settings-mic-share-held = 你在通话中静音时暂停。
+settings-mic-sharing-unplugged = 未接入的麦克风
+settings-mic-sharing-old = { $interface } 上的 avb-endpointd 太旧，无法共享麦克风。请更新后再共享。
+settings-sharing-no-interface = 请在上方选择一个 AVB 接口以进行共享。
+settings-sharing-not-running = avb-endpointd 未在 { $interface } 上运行。打开“发送正在播放的内容”即可启动它。
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = 无法使用 { $interface }：{ $error }
 network-title = 网络音频

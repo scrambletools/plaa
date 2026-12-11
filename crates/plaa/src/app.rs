@@ -91,6 +91,12 @@ pub struct Plaa {
     /// Whether the system allows animations (its reduced motion setting).
     pub(crate) system_animations: bool,
     pub(crate) settings_tab: SettingsTab,
+    /// How sharing the camera stands in avb-endpointd, as Settings last looked.
+    #[cfg(target_os = "linux")]
+    pub(crate) sharing: crate::sharing::Sharing,
+    /// The microphone picked for Mic Sharing before the daemon has a Mic output to take it.
+    #[cfg(target_os = "linux")]
+    pub(crate) mic_picked: Option<String>,
     /// Language lists as typed in Settings, applied as they change.
     pub(crate) language_drafts: [String; 2],
     /// The sound output devices, as they were when Settings last opened.
@@ -405,6 +411,10 @@ impl Plaa {
             theme: Theme::Dark,
             system_animations: true,
             settings_tab: SettingsTab::default(),
+            #[cfg(target_os = "linux")]
+            sharing: crate::sharing::Sharing::default(),
+            #[cfg(target_os = "linux")]
+            mic_picked: None,
             language_drafts,
             audio_devices: Vec::new(),
             yt_dlp_found: false,
@@ -1432,6 +1442,11 @@ impl Plaa {
                 let listening = self.follow_listening();
                 Task::batch([listening, self.follow_watching()])
             }
+            #[cfg(target_os = "linux")]
+            Message::External(External::Sharing) => {
+                self.look_at_sharing();
+                Task::none()
+            }
             #[cfg(unix)]
             Message::External(External::Terminate) => self.quit(),
             #[cfg(target_os = "linux")]
@@ -1899,6 +1914,8 @@ impl Plaa {
                 if let Some(window) = self.windows.get_mut(&id) {
                     window.settings_open = true;
                 }
+                #[cfg(target_os = "linux")]
+                self.look_at_sharing();
                 return Task::batch([
                     crate::settings_view::refresh_default_app_status(),
                     crate::settings_view::refresh_audio_devices(),
@@ -2467,9 +2484,22 @@ impl Plaa {
         } else {
             Subscription::none()
         };
+        // Sharing shows how the daemon stands while Network settings show.
+        #[cfg(target_os = "linux")]
+        let sharing_looks = if self.settings_tab == SettingsTab::Network
+            && self.windows.values().any(|window| window.settings_open)
+        {
+            Subscription::run(sharing_looks)
+                .map(|_| Message::Settings(crate::settings_view::SettingsMessage::SharingLook))
+        } else {
+            Subscription::none()
+        };
+        #[cfg(not(target_os = "linux"))]
+        let sharing_looks = Subscription::none();
         Subscription::batch([
             ticks,
             meter_ticks,
+            sharing_looks,
             iced::system::theme_changes().map(Message::SystemTheme),
             Subscription::run(scramble_ui::desktop::accent_changes).map(Message::SystemAccent),
             Subscription::run(crate::external_events).map(Message::External),
@@ -2861,6 +2891,26 @@ fn read_waveform(id: window::Id, player: &mut PlayerWindow, visualizer: settings
 
 /// A tick every `TICK` from a thread of its own, as iced's executor has
 /// no timers; it stops once the subscription goes.
+/// How often Network settings look at the daemon's sharing, which saves its status every 2 s.
+#[cfg(target_os = "linux")]
+const SHARING_LOOK: Duration = Duration::from_secs(2);
+
+#[cfg(target_os = "linux")]
+fn sharing_looks() -> impl iced::futures::Stream<Item = ()> {
+    let (sender, receiver) = iced::futures::channel::mpsc::unbounded();
+    let _ = std::thread::Builder::new()
+        .name("plaa-sharing-look".into())
+        .spawn(move || {
+            loop {
+                std::thread::sleep(SHARING_LOOK);
+                if sender.unbounded_send(()).is_err() {
+                    return;
+                }
+            }
+        });
+    receiver
+}
+
 fn ticks() -> impl iced::futures::Stream<Item = ()> {
     let (sender, receiver) = iced::futures::channel::mpsc::unbounded();
     let _ = std::thread::Builder::new()

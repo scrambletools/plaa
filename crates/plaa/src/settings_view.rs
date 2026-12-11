@@ -68,6 +68,21 @@ pub enum SettingsMessage {
     AvbTalker(bool),
     AvbVideoInput(bool),
     AvbWake(bool),
+    /// Network settings look again at how sharing stands.
+    #[cfg(target_os = "linux")]
+    SharingLook,
+    /// Shares the camera with everyone on the network, or stops.
+    #[cfg(target_os = "linux")]
+    ShareCamera(bool),
+    /// The camera sharing and calls send, by its by-id path.
+    #[cfg(target_os = "linux")]
+    SharingCamera(String),
+    /// Shares a microphone with everyone on the network, or stops.
+    #[cfg(target_os = "linux")]
+    ShareMic(bool),
+    /// The microphone sharing sends, by the name the daemon takes.
+    #[cfg(target_os = "linux")]
+    SharingMicrophone(String),
     /// The sound input recordings come from, by id; the system's default
     /// when none.
     Microphone(Option<String>),
@@ -151,6 +166,36 @@ fn switch_row<'a>(
     ]
     .spacing(16)
     .align_y(Center)
+    .into()
+}
+
+/// A menu of the cameras or microphones the daemon can share, showing
+/// `chosen` by its id, or `missing` where it isn't plugged in.
+#[cfg(target_os = "linux")]
+fn device_pick<'a>(
+    devices: &[crate::sharing::Device],
+    chosen: Option<&str>,
+    missing: String,
+    picked: fn(String) -> SettingsMessage,
+) -> Element<'a, SettingsMessage> {
+    let names: Vec<String> = devices.iter().map(|device| device.name.clone()).collect();
+    let selected = chosen.map(|id| {
+        devices
+            .iter()
+            .find(|device| device.id == id)
+            .map_or(missing, |device| device.name.clone())
+    });
+    let devices = devices.to_vec();
+    dropdown::pick(names, selected, move |name| {
+        picked(
+            devices
+                .iter()
+                .find(|device| device.name == name)
+                .map(|device| device.id.clone())
+                .unwrap_or_default(),
+        )
+    })
+    .width(Fill)
     .into()
 }
 
@@ -809,9 +854,164 @@ impl Plaa {
                 SettingsMessage::AvbWake,
             ));
         }
+        #[cfg(target_os = "linux")]
+        {
+            content = content.push(self.sharing_sections());
+        }
         // The entity's name is its own: macOS's on a Mac, the computer's on
         // Linux, which controllers can change.
         content
+    }
+
+    /// Camera Sharing and Mic Sharing: whether everyone on the network
+    /// may watch this computer's camera and hear its microphone, and which
+    /// ones sharing and calls send, as avb-endpointd keeps them.
+    #[cfg(target_os = "linux")]
+    fn sharing_sections(&self) -> iced::widget::Column<'_, SettingsMessage> {
+        let sharing = &self.sharing;
+        let camera_head = [
+            component::section(crate::fl!("settings-camera-sharing")),
+            note(crate::fl!("settings-camera-sharing-note")),
+        ];
+        let mic_head = [
+            component::section(crate::fl!("settings-mic-sharing")),
+            note(crate::fl!("settings-mic-sharing-note")),
+        ];
+        let unable = match &self.settings.avb_interface {
+            None => Some(crate::fl!("settings-sharing-no-interface")),
+            Some(interface) if !sharing.running => Some(crate::fl!(
+                "settings-sharing-not-running",
+                interface = interface.clone()
+            )),
+            Some(_) => None,
+        };
+        let sections = iced::widget::Column::new().spacing(12);
+        if let Some(unable) = unable {
+            return sections
+                .extend(camera_head)
+                .extend(mic_head)
+                .push(note(unable));
+        }
+        sections
+            .extend(camera_head)
+            .extend(self.camera_sharing())
+            .extend(mic_head)
+            .extend(self.mic_sharing())
+    }
+
+    /// Camera Sharing's switch and camera, under its heading.
+    #[cfg(target_os = "linux")]
+    fn camera_sharing(&self) -> Vec<Element<'_, SettingsMessage>> {
+        let sharing = &self.sharing;
+        let interface = self.settings.avb_interface.clone().unwrap_or_default();
+        if !sharing.cameras_able {
+            return vec![note(crate::fl!(
+                "settings-camera-sharing-old",
+                interface = interface
+            ))];
+        }
+        if sharing.cameras.is_empty() && sharing.camera.is_none() {
+            return vec![note(crate::fl!("settings-camera-sharing-none"))];
+        }
+        let watchers = self.camera_watchers();
+        let state = if !sharing.camera_on {
+            crate::fl!("settings-camera-share-off")
+        } else if sharing.camera_held {
+            crate::fl!("settings-camera-share-held")
+        } else if watchers.is_empty() {
+            crate::fl!("settings-camera-share-on")
+        } else {
+            crate::fl!("settings-camera-share-watched", names = watchers.join(", "))
+        };
+        let chosen = sharing
+            .camera
+            .clone()
+            .or_else(|| sharing.cameras.first().map(|camera| camera.id.clone()));
+        let mut rows = vec![
+            switch_row(
+                crate::fl!("settings-camera-share"),
+                state,
+                sharing.camera_on,
+                SettingsMessage::ShareCamera,
+            ),
+            device_pick(
+                &sharing.cameras,
+                chosen.as_deref(),
+                crate::fl!("settings-camera-sharing-unplugged"),
+                SettingsMessage::SharingCamera,
+            ),
+        ];
+        if let Some(error) = &sharing.camera_error {
+            rows.push(scramble_ui::aligned(
+                scramble_ui::styled(error, Type::BodyMedium).style(style::error_text),
+            ));
+        }
+        rows
+    }
+
+    /// Mic Sharing's switch and microphone, under its heading.
+    #[cfg(target_os = "linux")]
+    fn mic_sharing(&self) -> Vec<Element<'_, SettingsMessage>> {
+        let sharing = &self.sharing;
+        if !sharing.mics_able {
+            let interface = self.settings.avb_interface.clone().unwrap_or_default();
+            return vec![note(crate::fl!(
+                "settings-mic-sharing-old",
+                interface = interface
+            ))];
+        }
+        let listeners = self.mic_listeners();
+        let state = if !sharing.mic_on {
+            crate::fl!("settings-mic-share-off")
+        } else if sharing.mic_held {
+            crate::fl!("settings-mic-share-held")
+        } else if listeners.is_empty() {
+            crate::fl!("settings-mic-share-on")
+        } else {
+            crate::fl!("settings-mic-share-heard", names = listeners.join(", "))
+        };
+        // The system's microphone reads as plaa names it elsewhere.
+        let system = crate::fl!("settings-audio-device-system");
+        let microphones: Vec<crate::sharing::Device> = sharing
+            .microphones
+            .iter()
+            .map(|microphone| crate::sharing::Device {
+                id: microphone.id.clone(),
+                name: if microphone.id == crate::sharing::DEFAULT {
+                    system.clone()
+                } else {
+                    microphone.name.clone()
+                },
+            })
+            .collect();
+        let chosen = sharing
+            .microphone
+            .clone()
+            .or_else(|| self.mic_picked.clone())
+            .unwrap_or_else(|| crate::sharing::DEFAULT.into());
+        vec![
+            switch_row(
+                crate::fl!("settings-mic-share"),
+                state,
+                sharing.mic_on,
+                SettingsMessage::ShareMic,
+            ),
+            device_pick(
+                &microphones,
+                Some(&chosen),
+                crate::fl!("settings-mic-sharing-unplugged"),
+                SettingsMessage::SharingMicrophone,
+            ),
+        ]
+    }
+
+    /// Looks at how sharing stands in the daemon on plaa's interface.
+    #[cfg(target_os = "linux")]
+    pub(crate) fn look_at_sharing(&mut self) {
+        self.sharing = match &self.settings.avb_interface {
+            Some(interface) => crate::sharing::read(interface),
+            None => crate::sharing::Sharing::default(),
+        };
     }
 
     /// The sound input recordings come from: the system's default, or
@@ -1499,6 +1699,10 @@ impl Plaa {
             }
             SettingsMessage::Tab(tab) => {
                 self.settings_tab = tab;
+                #[cfg(target_os = "linux")]
+                if tab == SettingsTab::Network {
+                    self.look_at_sharing();
+                }
                 return self.assistant_tab_shown();
             }
             SettingsMessage::Model(message) => return self.model_settings(message),
@@ -1627,6 +1831,82 @@ impl Plaa {
             SettingsMessage::AvbInterface(interface) => {
                 self.settings.avb_interface = interface;
                 self.apply_avb();
+                #[cfg(target_os = "linux")]
+                self.look_at_sharing();
+            }
+            #[cfg(target_os = "linux")]
+            SettingsMessage::SharingLook => {
+                self.look_at_sharing();
+                return Task::none();
+            }
+            #[cfg(target_os = "linux")]
+            SettingsMessage::ShareCamera(on) => {
+                if let Some(interface) = &self.settings.avb_interface {
+                    let camera =
+                        self.sharing.camera.clone().or_else(|| {
+                            self.sharing.cameras.first().map(|camera| camera.id.clone())
+                        });
+                    self.sharing.camera_on = on;
+                    if on {
+                        self.sharing.camera.clone_from(&camera);
+                    }
+                    crate::sharing::change(
+                        interface,
+                        crate::sharing::Change::ShareCamera { on, camera },
+                    );
+                }
+                return Task::none();
+            }
+            #[cfg(target_os = "linux")]
+            SettingsMessage::SharingCamera(camera) => {
+                if let Some(interface) = &self.settings.avb_interface
+                    && !camera.is_empty()
+                {
+                    self.sharing.camera = Some(camera.clone());
+                    crate::sharing::change(interface, crate::sharing::Change::Camera(camera));
+                }
+                return Task::none();
+            }
+            #[cfg(target_os = "linux")]
+            SettingsMessage::ShareMic(on) => {
+                if let Some(interface) = &self.settings.avb_interface {
+                    let microphone = self
+                        .sharing
+                        .microphone
+                        .clone()
+                        .or_else(|| self.mic_picked.clone());
+                    self.sharing.mic_on = on;
+                    if on && self.sharing.microphone.is_none() {
+                        self.sharing.microphone = Some(
+                            microphone
+                                .clone()
+                                .unwrap_or_else(|| crate::sharing::DEFAULT.into()),
+                        );
+                    }
+                    crate::sharing::change(
+                        interface,
+                        crate::sharing::Change::ShareMic { on, microphone },
+                    );
+                }
+                return Task::none();
+            }
+            // With no Mic output yet, the pick waits for sharing to add one.
+            #[cfg(target_os = "linux")]
+            SettingsMessage::SharingMicrophone(microphone) => {
+                if microphone.is_empty() {
+                    return Task::none();
+                }
+                match &self.settings.avb_interface {
+                    Some(interface) if self.sharing.microphone.is_some() => {
+                        self.sharing.microphone = Some(microphone.clone());
+                        crate::sharing::change(
+                            interface,
+                            crate::sharing::Change::Microphone(microphone),
+                        );
+                    }
+                    _ => self.mic_picked = Some(microphone),
+                }
+                return Task::none();
             }
             SettingsMessage::AvbTalker(on) => {
                 self.settings.avb_talker = on;

@@ -281,6 +281,27 @@ settings-avb-wake-note = Saat controller menghubungkan stream ke komputer ini ke
 # device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } mengirim keheningan: { $error }
 settings-avb-audio-error-input = { $stream } tidak diputar di mana pun: { $error }
+settings-camera-sharing = Berbagi Kamera
+settings-camera-sharing-note = Selama berbagi aktif, perangkat lain di jaringan dapat terhubung ke kamera komputer ini. Mematikan kamera dalam panggilan juga menghentikan berbagi sampai panggilan selesai.
+settings-camera-share = Bagikan kamera saya
+settings-camera-share-off = Mati. Panggilan masih dapat memakai kamera.
+settings-camera-share-on = Aktif. Tidak ada yang menonton.
+settings-camera-share-watched = Aktif. Ditonton oleh { $names }.
+settings-camera-share-held = Dijeda selama panggilan mematikan kameranya.
+settings-camera-sharing-unplugged = Kamera yang tidak tersambung
+settings-camera-sharing-none = Tidak ada kamera yang tersambung.
+settings-camera-sharing-old = avb-endpointd di { $interface } terlalu lama untuk berbagi kamera. Perbarui agar dapat berbagi kamera.
+settings-mic-sharing = Berbagi Mikrofon
+settings-mic-sharing-note = Selama berbagi aktif, perangkat lain di jaringan dapat mendengarkan mikrofon komputer ini. Membisukan diri dalam panggilan juga membisukan berbagi sampai panggilan selesai.
+settings-mic-share = Bagikan mikrofon saya
+settings-mic-share-off = Mati. Panggilan masih dapat memakai mikrofon.
+settings-mic-share-on = Aktif. Tidak ada yang mendengarkan.
+settings-mic-share-heard = Aktif. Didengarkan oleh { $names }.
+settings-mic-share-held = Dijeda selama Anda dibisukan dalam panggilan.
+settings-mic-sharing-unplugged = Mikrofon yang tidak tersambung
+settings-mic-sharing-old = avb-endpointd di { $interface } terlalu lama untuk berbagi mikrofon. Perbarui agar dapat berbagi mikrofon.
+settings-sharing-no-interface = Pilih antarmuka AVB di atas untuk berbagi.
+settings-sharing-not-running = avb-endpointd tidak berjalan di { $interface }. Mengaktifkan “Kirim yang sedang diputar” akan menjalankannya.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Tidak dapat memakai { $interface }: { $error }
 network-title = Audio Jaringan

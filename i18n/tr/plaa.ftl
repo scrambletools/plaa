@@ -281,6 +281,27 @@ settings-avb-wake-note = plaa kapalıyken bir denetleyici bu bilgisayara bir ak�
 # device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } sessizlik gönderiyor: { $error }
 settings-avb-audio-error-input = { $stream } hiçbir yerde çalınmıyor: { $error }
+settings-camera-sharing = Kamera Paylaşımı
+settings-camera-sharing-note = Paylaşım açıkken ağdaki diğer cihazlar bu bilgisayarın kamerasına bağlanabilir. Bir aramada kamerayı kapatmak, arama bitene kadar paylaşımı da durdurur.
+settings-camera-share = Kameramı paylaş
+settings-camera-share-off = Kapalı. Aramalar kamerayı yine de kullanabilir.
+settings-camera-share-on = Açık. İzleyen yok.
+settings-camera-share-watched = Açık. İzleyen: { $names }.
+settings-camera-share-held = Bir aramada kamera kapalıyken duraklatıldı.
+settings-camera-sharing-unplugged = Takılı olmayan bir kamera
+settings-camera-sharing-none = Takılı kamera yok.
+settings-camera-sharing-old = { $interface } üzerindeki avb-endpointd kamera paylaşmak için çok eski. Paylaşmak için güncelleyin.
+settings-mic-sharing = Mikrofon Paylaşımı
+settings-mic-sharing-note = Paylaşım açıkken ağdaki diğer cihazlar bu bilgisayarın mikrofonunu dinleyebilir. Bir aramada sesinizi kapatmak, arama bitene kadar paylaşımı da sessize alır.
+settings-mic-share = Mikrofonumu paylaş
+settings-mic-share-off = Kapalı. Aramalar mikrofonu yine de kullanabilir.
+settings-mic-share-on = Açık. Dinleyen yok.
+settings-mic-share-heard = Açık. Dinleyen: { $names }.
+settings-mic-share-held = Bir aramada sesiniz kapalıyken duraklatıldı.
+settings-mic-sharing-unplugged = Takılı olmayan bir mikrofon
+settings-mic-sharing-old = { $interface } üzerindeki avb-endpointd mikrofon paylaşmak için çok eski. Paylaşmak için güncelleyin.
+settings-sharing-no-interface = Paylaşmak için yukarıdan bir AVB arabirimi seçin.
+settings-sharing-not-running = avb-endpointd { $interface } üzerinde çalışmıyor. “Oynatılanı gönder”i açmak onu başlatır.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface } kullanılamadı: { $error }
 network-title = Ağ Sesi

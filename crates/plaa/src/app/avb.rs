@@ -273,6 +273,52 @@ impl Plaa {
         Some(((own.id, input.index), input.bound))
     }
 
+    /// The entities watching this computer's camera, by name.
+    #[cfg(target_os = "linux")]
+    pub(crate) fn camera_watchers(&self) -> Vec<String> {
+        self.listeners_of(takes_video)
+    }
+
+    /// The entities listening to this computer's Mic output, by name.
+    #[cfg(target_os = "linux")]
+    pub(crate) fn mic_listeners(&self) -> Vec<String> {
+        let Some(name) = self.sharing.mic_output.clone() else {
+            return Vec::new();
+        };
+        self.listeners_of(|output| output.name == name && !takes_video(output))
+    }
+
+    /// The entities with an input bound to the first of this computer's
+    /// outputs that is `wanted`, by name, this computer's own included.
+    /// This computer's entity is the daemon's, as plaa needn't send.
+    #[cfg(target_os = "linux")]
+    fn listeners_of(&self, wanted: impl Fn(&avb_media::Stream) -> bool) -> Vec<String> {
+        let snapshot = &self.avb_snapshot;
+        let Some(own) = snapshot
+            .entities
+            .iter()
+            .find(|entity| Some(entity.id) == self.sharing.entity)
+        else {
+            return Vec::new();
+        };
+        let Some(output) = own.outputs.iter().find(|output| wanted(output)) else {
+            return Vec::new();
+        };
+        let mut names: Vec<String> = snapshot
+            .entities
+            .iter()
+            .filter(|entity| {
+                entity
+                    .inputs
+                    .iter()
+                    .any(|input| input.bound == Some((own.id, output.index)))
+            })
+            .map(|entity| entity.name.clone())
+            .collect();
+        names.dedup();
+        names
+    }
+
     /// Watches `talker`'s video in a window as a file plays: the one
     /// watching it already comes forward; else it plays in the start
     /// window it was asked from, or a new one.

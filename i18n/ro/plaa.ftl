@@ -290,6 +290,27 @@ settings-avb-wake-note = Când un controler conectează un flux la acest compute
 # device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } trimite liniște: { $error }
 settings-avb-audio-error-input = { $stream } nu se redă nicăieri: { $error }
+settings-camera-sharing = Partajarea camerei
+settings-camera-sharing-note = Cât timp partajarea este activată, alte dispozitive din rețea se pot conecta la camera acestui computer. Dacă oprești camera într-un apel, se oprește și partajarea până la sfârșitul apelului.
+settings-camera-share = Partajează camera mea
+settings-camera-share-off = Dezactivată. Apelurile pot folosi în continuare camera.
+settings-camera-share-on = Activată. Nu se uită nimeni.
+settings-camera-share-watched = Activată. Văzută de { $names }.
+settings-camera-share-held = Pe pauză cât timp un apel are camera oprită.
+settings-camera-sharing-unplugged = O cameră care nu este conectată
+settings-camera-sharing-none = Nicio cameră conectată.
+settings-camera-sharing-old = avb-endpointd de pe { $interface } este prea vechi pentru a partaja o cameră. Actualizează-l ca să partajezi una.
+settings-mic-sharing = Partajarea microfonului
+settings-mic-sharing-note = Cât timp partajarea este activată, alte dispozitive din rețea pot asculta microfonul acestui computer. Dacă îți dezactivezi sunetul într-un apel, și partajarea tace până la sfârșitul apelului.
+settings-mic-share = Partajează microfonul meu
+settings-mic-share-off = Dezactivată. Apelurile pot folosi în continuare microfonul.
+settings-mic-share-on = Activată. Nu ascultă nimeni.
+settings-mic-share-heard = Activată. Ascultat de { $names }.
+settings-mic-share-held = Pe pauză cât timp ai sunetul dezactivat într-un apel.
+settings-mic-sharing-unplugged = Un microfon care nu este conectat
+settings-mic-sharing-old = avb-endpointd de pe { $interface } este prea vechi pentru a partaja un microfon. Actualizează-l ca să partajezi unul.
+settings-sharing-no-interface = Alege mai sus o interfață AVB pentru a partaja.
+settings-sharing-not-running = avb-endpointd nu rulează pe { $interface }. Activarea „Trimite ce se redă” îl pornește.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Nu s-a putut folosi { $interface }: { $error }
 network-title = Audio în rețea

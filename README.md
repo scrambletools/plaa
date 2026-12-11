@@ -162,10 +162,20 @@ Download it from [plaa.run](https://plaa.run#download) or the
   Closing the window disconnects the input, and the window closes when
   a controller disconnects it. A call's pictures, which come on the
   same input, are left to foon.
-- **Sending a camera** has moved to avb-endpointd, which sends the
-  computer's camera on its entity's video output itself while an app
-  such as foon turns it on. plaa's Network sheet still connects that
-  output to the video listeners that can show it.
+- **Camera Sharing** (Linux, Settings' Network tab, off by default):
+  avb-endpointd sends the computer's camera on its entity's video
+  output, and while sharing is on, any video listener on the network
+  can watch it. The section picks the camera that sharing and calls
+  use, and shows who is watching. Turning the camera off in a call, as
+  in foon, pauses sharing until the call ends. The daemon keeps the
+  setting, so it holds while plaa is closed. plaa's Network sheet
+  connects that output to the video listeners that can show it.
+- **Mic Sharing** (Linux, Settings' Network tab, off by default): the
+  entity gets a Mic output that sends a microphone, the system's or
+  one picked, to any listener connected to it while sharing is on, and
+  the section shows who is listening. The daemon opens the microphone
+  only while sharing is on and a listener is ready. Muting in a call
+  pauses it until the call ends. The Call output stays the call's own.
 - **Video calls** have moved to their own app,
   [foon](https://github.com/scrambletools/foon), which takes over the
   call settings plaa had.

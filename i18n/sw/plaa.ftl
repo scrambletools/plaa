@@ -282,6 +282,27 @@ settings-avb-wake-note = Kidhibiti kinapounganisha mtiririko kwenye kompyuta hii
 # device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } inatuma ukimya: { $error }
 settings-avb-audio-error-input = { $stream } haichezwi popote: { $error }
+settings-camera-sharing = Kushiriki Kamera
+settings-camera-sharing-note = Wakati kushiriki kumewashwa, vifaa vingine kwenye mtandao vinaweza kuunganishwa na kamera ya kompyuta hii. Ukizima kamera wakati wa simu, kushiriki pia kunasimama hadi simu iishe.
+settings-camera-share = Shiriki kamera yangu
+settings-camera-share-off = Imezimwa. Simu bado zinaweza kutumia kamera.
+settings-camera-share-on = Imewashwa. Hakuna anayetazama.
+settings-camera-share-watched = Imewashwa. Inatazamwa na { $names }.
+settings-camera-share-held = Imesitishwa wakati simu imezima kamera yake.
+settings-camera-sharing-unplugged = Kamera ambayo haijachomekwa
+settings-camera-sharing-none = Hakuna kamera iliyochomekwa.
+settings-camera-sharing-old = avb-endpointd kwenye { $interface } ni ya zamani mno kushiriki kamera. Isasishe ili kushiriki kamera.
+settings-mic-sharing = Kushiriki Maikrofoni
+settings-mic-sharing-note = Wakati kushiriki kumewashwa, vifaa vingine kwenye mtandao vinaweza kusikiliza maikrofoni ya kompyuta hii. Ukijinyamazisha wakati wa simu, kushiriki pia kunanyamaza hadi simu iishe.
+settings-mic-share = Shiriki maikrofoni yangu
+settings-mic-share-off = Imezimwa. Simu bado zinaweza kutumia maikrofoni.
+settings-mic-share-on = Imewashwa. Hakuna anayesikiliza.
+settings-mic-share-heard = Imewashwa. Inasikilizwa na { $names }.
+settings-mic-share-held = Imesitishwa wakati umenyamazishwa kwenye simu.
+settings-mic-sharing-unplugged = Maikrofoni ambayo haijachomekwa
+settings-mic-sharing-old = avb-endpointd kwenye { $interface } ni ya zamani mno kushiriki maikrofoni. Isasishe ili kushiriki maikrofoni.
+settings-sharing-no-interface = Chagua kiolesura cha AVB hapo juu ili kushiriki.
+settings-sharing-not-running = avb-endpointd haiendeshwi kwenye { $interface }. Kuwasha “Tuma kinachocheza” huianzisha.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Haiwezi kutumia { $interface }: { $error }
 network-title = Sauti ya Mtandao

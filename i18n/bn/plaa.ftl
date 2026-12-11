@@ -281,6 +281,27 @@ settings-avb-wake-note = plaa বন্ধ থাকা অবস্থায়
 # device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } নীরবতা পাঠাচ্ছে: { $error }
 settings-avb-audio-error-input = { $stream } কোথাও বাজছে না: { $error }
+settings-camera-sharing = ক্যামেরা শেয়ারিং
+settings-camera-sharing-note = শেয়ারিং চালু থাকলে নেটওয়ার্কের অন্য ডিভাইস এই কম্পিউটারের ক্যামেরায় সংযুক্ত হতে পারে। কলে ক্যামেরা বন্ধ করলে কল শেষ না হওয়া পর্যন্ত শেয়ারিংও বন্ধ থাকে।
+settings-camera-share = আমার ক্যামেরা শেয়ার করুন
+settings-camera-share-off = বন্ধ। কল তবুও ক্যামেরা ব্যবহার করতে পারে।
+settings-camera-share-on = চালু। কেউ দেখছে না।
+settings-camera-share-watched = চালু। দেখছে { $names }।
+settings-camera-share-held = কলে ক্যামেরা বন্ধ থাকা পর্যন্ত থামানো।
+settings-camera-sharing-unplugged = সংযুক্ত নয় এমন একটি ক্যামেরা
+settings-camera-sharing-none = কোনো ক্যামেরা সংযুক্ত নেই।
+settings-camera-sharing-old = { $interface }-এ avb-endpointd ক্যামেরা শেয়ার করার জন্য খুব পুরোনো। শেয়ার করতে এটি আপডেট করুন।
+settings-mic-sharing = মাইক শেয়ারিং
+settings-mic-sharing-note = শেয়ারিং চালু থাকলে নেটওয়ার্কের অন্য ডিভাইস এই কম্পিউটারের মাইক্রোফোন শুনতে পারে। কলে নিজেকে মিউট করলে কল শেষ না হওয়া পর্যন্ত শেয়ারিংও নীরব থাকে।
+settings-mic-share = আমার মাইক্রোফোন শেয়ার করুন
+settings-mic-share-off = বন্ধ। কল তবুও মাইক্রোফোন ব্যবহার করতে পারে।
+settings-mic-share-on = চালু। কেউ শুনছে না।
+settings-mic-share-heard = চালু। শুনছে { $names }।
+settings-mic-share-held = কলে আপনি মিউট থাকা পর্যন্ত থামানো।
+settings-mic-sharing-unplugged = সংযুক্ত নয় এমন একটি মাইক্রোফোন
+settings-mic-sharing-old = { $interface }-এ avb-endpointd মাইক্রোফোন শেয়ার করার জন্য খুব পুরোনো। শেয়ার করতে এটি আপডেট করুন।
+settings-sharing-no-interface = শেয়ার করতে ওপরে একটি AVB interface বেছে নিন।
+settings-sharing-not-running = { $interface }-এ avb-endpointd চলছে না। “যা চলছে তা পাঠান” চালু করলে এটি শুরু হয়।
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface } ব্যবহার করা যায়নি: { $error }
 network-title = নেটওয়ার্ক অডিও

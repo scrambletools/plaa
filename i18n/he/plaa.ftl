@@ -290,6 +290,27 @@ settings-avb-wake-note = כשבקר מחבר זרם למחשב הזה בזמן �
 # device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } שולח שקט: { $error }
 settings-avb-audio-error-input = { $stream } לא מתנגן בשום מקום: { $error }
+settings-camera-sharing = שיתוף מצלמה
+settings-camera-sharing-note = כל עוד השיתוף מופעל, מכשירים אחרים ברשת יכולים להתחבר למצלמה של המחשב הזה. כיבוי המצלמה בשיחה עוצר גם את השיתוף עד סוף השיחה.
+settings-camera-share = שיתוף המצלמה שלי
+settings-camera-share-off = כבוי. שיחות עדיין יכולות להשתמש במצלמה.
+settings-camera-share-on = מופעל. אף אחד לא צופה.
+settings-camera-share-watched = מופעל. צופים: { $names }.
+settings-camera-share-held = מושהה כל עוד המצלמה כבויה בשיחה.
+settings-camera-sharing-unplugged = מצלמה שאינה מחוברת
+settings-camera-sharing-none = אין מצלמה מחוברת.
+settings-camera-sharing-old = avb-endpointd ב-{ $interface } ישן מדי לשיתוף מצלמה. יש לעדכן אותו כדי לשתף.
+settings-mic-sharing = שיתוף מיקרופון
+settings-mic-sharing-note = כל עוד השיתוף מופעל, מכשירים אחרים ברשת יכולים להאזין למיקרופון של המחשב הזה. השתקה עצמית בשיחה משתיקה גם את השיתוף עד סוף השיחה.
+settings-mic-share = שיתוף המיקרופון שלי
+settings-mic-share-off = כבוי. שיחות עדיין יכולות להשתמש במיקרופון.
+settings-mic-share-on = מופעל. אף אחד לא מאזין.
+settings-mic-share-heard = מופעל. מאזינים: { $names }.
+settings-mic-share-held = מושהה כל עוד את/ה מושתק/ת בשיחה.
+settings-mic-sharing-unplugged = מיקרופון שאינו מחובר
+settings-mic-sharing-old = avb-endpointd ב-{ $interface } ישן מדי לשיתוף מיקרופון. יש לעדכן אותו כדי לשתף.
+settings-sharing-no-interface = יש לבחור ממשק AVB למעלה כדי לשתף.
+settings-sharing-not-running = avb-endpointd לא פועל ב-{ $interface }. הפעלת "שליחת מה שמתנגן" מפעילה אותו.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = לא ניתן להשתמש ב-{ $interface }: { $error }
 network-title = שמע ברשת

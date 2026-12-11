@@ -282,6 +282,27 @@ settings-avb-wake-note = When a controller connects a stream to this computer wh
 # device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } sends silence: { $error }
 settings-avb-audio-error-input = { $stream } plays nowhere: { $error }
+settings-camera-sharing = Camera Sharing
+settings-camera-sharing-note = Other devices on the network can connect to this computer’s camera while sharing is on. Turning your camera off in a call stops sharing too, until the call ends.
+settings-camera-share = Share my camera
+settings-camera-share-off = Off. Calls can still use the camera.
+settings-camera-share-on = On. No one is watching.
+settings-camera-share-watched = On. Watched by { $names }.
+settings-camera-share-held = Paused while a call has its camera off.
+settings-camera-sharing-unplugged = A camera that isn’t plugged in
+settings-camera-sharing-none = No camera is plugged in.
+settings-camera-sharing-old = avb-endpointd on { $interface } is too old to share a camera. Update it to share one.
+settings-mic-sharing = Mic Sharing
+settings-mic-sharing-note = Other devices on the network can listen to this computer’s microphone while sharing is on. Muting yourself in a call silences sharing too, until the call ends.
+settings-mic-share = Share my microphone
+settings-mic-share-off = Off. Calls can still use the microphone.
+settings-mic-share-on = On. No one is listening.
+settings-mic-share-heard = On. Heard by { $names }.
+settings-mic-share-held = Paused while a call has you muted.
+settings-mic-sharing-unplugged = A microphone that isn’t plugged in
+settings-mic-sharing-old = avb-endpointd on { $interface } is too old to share a microphone. Update it to share one.
+settings-sharing-no-interface = Choose an AVB interface above to share.
+settings-sharing-not-running = avb-endpointd isn’t running on { $interface }. Turning on “Send what plays” starts it.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Could not use { $interface }: { $error }
 network-title = Network Audio

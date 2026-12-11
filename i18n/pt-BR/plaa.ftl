@@ -287,6 +287,27 @@ settings-avb-wake-note = Quando um controlador conecta um stream a este computad
 # device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } envia silêncio: { $error }
 settings-avb-audio-error-input = { $stream } não toca em lugar nenhum: { $error }
+settings-camera-sharing = Compartilhamento da câmera
+settings-camera-sharing-note = Enquanto o compartilhamento está ativado, outros dispositivos da rede podem se conectar à câmera deste computador. Desligar a câmera em uma chamada também interrompe o compartilhamento até a chamada terminar.
+settings-camera-share = Compartilhar minha câmera
+settings-camera-share-off = Desativado. As chamadas ainda podem usar a câmera.
+settings-camera-share-on = Ativado. Ninguém está assistindo.
+settings-camera-share-watched = Ativado. Assistido por { $names }.
+settings-camera-share-held = Em pausa enquanto uma chamada está com a câmera desligada.
+settings-camera-sharing-unplugged = Uma câmera que não está conectada
+settings-camera-sharing-none = Nenhuma câmera conectada.
+settings-camera-sharing-old = O avb-endpointd em { $interface } é antigo demais para compartilhar uma câmera. Atualize-o para compartilhar.
+settings-mic-sharing = Compartilhamento do microfone
+settings-mic-sharing-note = Enquanto o compartilhamento está ativado, outros dispositivos da rede podem ouvir o microfone deste computador. Silenciar-se em uma chamada também silencia o compartilhamento até a chamada terminar.
+settings-mic-share = Compartilhar meu microfone
+settings-mic-share-off = Desativado. As chamadas ainda podem usar o microfone.
+settings-mic-share-on = Ativado. Ninguém está ouvindo.
+settings-mic-share-heard = Ativado. Ouvido por { $names }.
+settings-mic-share-held = Em pausa enquanto você está silenciado em uma chamada.
+settings-mic-sharing-unplugged = Um microfone que não está conectado
+settings-mic-sharing-old = O avb-endpointd em { $interface } é antigo demais para compartilhar um microfone. Atualize-o para compartilhar.
+settings-sharing-no-interface = Escolha uma interface AVB acima para compartilhar.
+settings-sharing-not-running = O avb-endpointd não está rodando em { $interface }. Ativar “Enviar o que está tocando” o inicia.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Não foi possível usar { $interface }: { $error }
 network-title = Áudio em rede

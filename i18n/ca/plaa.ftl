@@ -287,6 +287,27 @@ settings-avb-wake-note = Quan un controlador connecta un flux a aquest ordinador
 # device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } envia silenci: { $error }
 settings-avb-audio-error-input = { $stream } no sona enlloc: { $error }
+settings-camera-sharing = Compartició de la càmera
+settings-camera-sharing-note = Altres dispositius de la xarxa es poden connectar a la càmera d'aquest ordinador mentre la compartició està activada. Si apagues la càmera en una trucada, la compartició també s'atura fins que s'acaba la trucada.
+settings-camera-share = Comparteix la meva càmera
+settings-camera-share-off = Desactivada. Les trucades encara poden fer servir la càmera.
+settings-camera-share-on = Activada. Ningú no mira.
+settings-camera-share-watched = Activada. La miren { $names }.
+settings-camera-share-held = En pausa mentre una trucada té la càmera apagada.
+settings-camera-sharing-unplugged = Una càmera que no està connectada
+settings-camera-sharing-none = No hi ha cap càmera connectada.
+settings-camera-sharing-old = L'avb-endpointd de { $interface } és massa antic per compartir una càmera. Actualitza'l per compartir-ne una.
+settings-mic-sharing = Compartició del micròfon
+settings-mic-sharing-note = Altres dispositius de la xarxa poden escoltar el micròfon d'aquest ordinador mentre la compartició està activada. Si et silencies en una trucada, la compartició també queda en silenci fins que s'acaba la trucada.
+settings-mic-share = Comparteix el meu micròfon
+settings-mic-share-off = Desactivada. Les trucades encara poden fer servir el micròfon.
+settings-mic-share-on = Activada. Ningú no escolta.
+settings-mic-share-heard = Activada. L'escolten { $names }.
+settings-mic-share-held = En pausa mentre una trucada et té silenciat.
+settings-mic-sharing-unplugged = Un micròfon que no està connectat
+settings-mic-sharing-old = L'avb-endpointd de { $interface } és massa antic per compartir un micròfon. Actualitza'l per compartir-ne un.
+settings-sharing-no-interface = Tria una interfície AVB a dalt per compartir.
+settings-sharing-not-running = L'avb-endpointd no s'està executant a { $interface }. Activar «Envia el que es reprodueix» l'inicia.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = No s'ha pogut utilitzar { $interface }: { $error }
 network-title = Àudio en xarxa

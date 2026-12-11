@@ -293,6 +293,27 @@ settings-avb-wake-note = Když ovladač připojí k tomuto počítači stream, z
 # device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } posílá ticho: { $error }
 settings-avb-audio-error-input = { $stream } nehraje nikde: { $error }
+settings-camera-sharing = Sdílení kamery
+settings-camera-sharing-note = Když je sdílení zapnuté, mohou se ke kameře tohoto počítače připojit jiná zařízení v síti. Vypnutí kamery během hovoru zastaví i sdílení, dokud hovor neskončí.
+settings-camera-share = Sdílet moji kameru
+settings-camera-share-off = Vypnuto. Hovory kameru používat mohou.
+settings-camera-share-on = Zapnuto. Nikdo se nedívá.
+settings-camera-share-watched = Zapnuto. Dívá se { $names }.
+settings-camera-share-held = Pozastaveno, dokud má hovor vypnutou kameru.
+settings-camera-sharing-unplugged = Kamera, která není připojená
+settings-camera-sharing-none = Není připojená žádná kamera.
+settings-camera-sharing-old = avb-endpointd na { $interface } je příliš starý na sdílení kamery. Pro sdílení ho aktualizujte.
+settings-mic-sharing = Sdílení mikrofonu
+settings-mic-sharing-note = Když je sdílení zapnuté, mohou jiná zařízení v síti poslouchat mikrofon tohoto počítače. Ztlumení během hovoru ztiší i sdílení, dokud hovor neskončí.
+settings-mic-share = Sdílet můj mikrofon
+settings-mic-share-off = Vypnuto. Hovory mikrofon používat mohou.
+settings-mic-share-on = Zapnuto. Nikdo neposlouchá.
+settings-mic-share-heard = Zapnuto. Poslouchá { $names }.
+settings-mic-share-held = Pozastaveno, dokud jste v hovoru ztlumeni.
+settings-mic-sharing-unplugged = Mikrofon, který není připojený
+settings-mic-sharing-old = avb-endpointd na { $interface } je příliš starý na sdílení mikrofonu. Pro sdílení ho aktualizujte.
+settings-sharing-no-interface = Pro sdílení vyberte výše rozhraní AVB.
+settings-sharing-not-running = avb-endpointd na { $interface } neběží. Zapnutím „Odesílat přehrávaný zvuk“ se spustí.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Rozhraní { $interface } se nepodařilo použít: { $error }
 network-title = Síťový zvuk

@@ -287,6 +287,27 @@ settings-avb-wake-note = När en kontroller ansluter en ström till den här dat
 # device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } skickar tystnad: { $error }
 settings-avb-audio-error-input = { $stream } spelas inte upp någonstans: { $error }
+settings-camera-sharing = Kameradelning
+settings-camera-sharing-note = Medan delning är på kan andra enheter i nätverket ansluta till den här datorns kamera. Stänger du av kameran i ett samtal stoppas även delningen tills samtalet är slut.
+settings-camera-share = Dela min kamera
+settings-camera-share-off = Av. Samtal kan fortfarande använda kameran.
+settings-camera-share-on = På. Ingen tittar.
+settings-camera-share-watched = På. Visas för { $names }.
+settings-camera-share-held = Pausad medan ett samtal har kameran av.
+settings-camera-sharing-unplugged = En kamera som inte är ansluten
+settings-camera-sharing-none = Ingen kamera är ansluten.
+settings-camera-sharing-old = avb-endpointd på { $interface } är för gammal för att dela en kamera. Uppdatera den för att dela en.
+settings-mic-sharing = Mikrofondelning
+settings-mic-sharing-note = Medan delning är på kan andra enheter i nätverket lyssna på den här datorns mikrofon. Stänger du av ljudet i ett samtal tystnar även delningen tills samtalet är slut.
+settings-mic-share = Dela min mikrofon
+settings-mic-share-off = Av. Samtal kan fortfarande använda mikrofonen.
+settings-mic-share-on = På. Ingen lyssnar.
+settings-mic-share-heard = På. Hörs av { $names }.
+settings-mic-share-held = Pausad medan du har ljudet av i ett samtal.
+settings-mic-sharing-unplugged = En mikrofon som inte är ansluten
+settings-mic-sharing-old = avb-endpointd på { $interface } är för gammal för att dela en mikrofon. Uppdatera den för att dela en.
+settings-sharing-no-interface = Välj ett AVB-gränssnitt ovan för att dela.
+settings-sharing-not-running = avb-endpointd körs inte på { $interface }. Den startar när du slår på ”Skicka det som spelas”.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Det gick inte att använda { $interface }: { $error }
 network-title = Nätverksljud

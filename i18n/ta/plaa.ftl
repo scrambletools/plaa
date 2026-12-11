@@ -288,6 +288,27 @@ settings-avb-wake-note = plaa மூடியிருக்கும்போ�
 # device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } மௌனத்தை அனுப்புகிறது: { $error }
 settings-avb-audio-error-input = { $stream } எங்கும் இயங்கவில்லை: { $error }
+settings-camera-sharing = கேமரா பகிர்வு
+settings-camera-sharing-note = பகிர்வு இயக்கத்தில் இருக்கும்வரை, நெட்வொர்க்கில் உள்ள பிற சாதனங்கள் இந்தக் கணினியின் கேமராவுடன் இணையலாம். அழைப்பில் கேமராவை அணைத்தால், அழைப்பு முடியும்வரை பகிர்வும் நிற்கும்.
+settings-camera-share = என் கேமராவைப் பகிர்
+settings-camera-share-off = அணைக்கப்பட்டது. அழைப்புகள் இன்னும் கேமராவைப் பயன்படுத்தலாம்.
+settings-camera-share-on = இயக்கத்தில். யாரும் பார்க்கவில்லை.
+settings-camera-share-watched = இயக்கத்தில். பார்ப்பவர்கள்: { $names }.
+settings-camera-share-held = அழைப்பில் கேமரா அணைக்கப்பட்டிருக்கும்வரை இடைநிறுத்தப்பட்டது.
+settings-camera-sharing-unplugged = இணைக்கப்படாத ஒரு கேமரா
+settings-camera-sharing-none = எந்தக் கேமராவும் இணைக்கப்படவில்லை.
+settings-camera-sharing-old = { $interface } இல் உள்ள avb-endpointd கேமராவைப் பகிர மிகவும் பழையது. பகிர அதைப் புதுப்பிக்கவும்.
+settings-mic-sharing = மைக் பகிர்வு
+settings-mic-sharing-note = பகிர்வு இயக்கத்தில் இருக்கும்வரை, நெட்வொர்க்கில் உள்ள பிற சாதனங்கள் இந்தக் கணினியின் மைக்ரோஃபோனைக் கேட்கலாம். அழைப்பில் உங்களை முடக்கினால், அழைப்பு முடியும்வரை பகிர்வும் அமைதியாகும்.
+settings-mic-share = என் மைக்ரோஃபோனைப் பகிர்
+settings-mic-share-off = அணைக்கப்பட்டது. அழைப்புகள் இன்னும் மைக்ரோஃபோனைப் பயன்படுத்தலாம்.
+settings-mic-share-on = இயக்கத்தில். யாரும் கேட்கவில்லை.
+settings-mic-share-heard = இயக்கத்தில். கேட்பவர்கள்: { $names }.
+settings-mic-share-held = அழைப்பில் நீங்கள் முடக்கப்பட்டிருக்கும்வரை இடைநிறுத்தப்பட்டது.
+settings-mic-sharing-unplugged = இணைக்கப்படாத ஒரு மைக்ரோஃபோன்
+settings-mic-sharing-old = { $interface } இல் உள்ள avb-endpointd மைக்ரோஃபோனைப் பகிர மிகவும் பழையது. பகிர அதைப் புதுப்பிக்கவும்.
+settings-sharing-no-interface = பகிர மேலே ஒரு AVB interface ஐத் தேர்ந்தெடுக்கவும்.
+settings-sharing-not-running = { $interface } இல் avb-endpointd இயங்கவில்லை. “இயங்குவதை அனுப்பு” ஐ இயக்கினால் அது தொடங்கும்.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface }-ஐப் பயன்படுத்த முடியவில்லை: { $error }
 network-title = நெட்வொர்க் ஆடியோ

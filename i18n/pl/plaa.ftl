@@ -293,6 +293,27 @@ settings-avb-wake-note = Gdy kontroler podłączy strumień do tego komputera, k
 # device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } wysyła ciszę: { $error }
 settings-avb-audio-error-input = { $stream } nie jest nigdzie odtwarzany: { $error }
+settings-camera-sharing = Udostępnianie kamery
+settings-camera-sharing-note = Gdy udostępnianie jest włączone, inne urządzenia w sieci mogą łączyć się z kamerą tego komputera. Wyłączenie kamery podczas rozmowy wstrzymuje też udostępnianie do końca rozmowy.
+settings-camera-share = Udostępniaj moją kamerę
+settings-camera-share-off = Wyłączone. Rozmowy nadal mogą używać kamery.
+settings-camera-share-on = Włączone. Nikt nie ogląda.
+settings-camera-share-watched = Włączone. Ogląda: { $names }.
+settings-camera-share-held = Wstrzymane, dopóki rozmowa ma wyłączoną kamerę.
+settings-camera-sharing-unplugged = Kamera, która nie jest podłączona
+settings-camera-sharing-none = Nie podłączono żadnej kamery.
+settings-camera-sharing-old = avb-endpointd na { $interface } jest zbyt stary, aby udostępniać kamerę. Zaktualizuj go, aby ją udostępnić.
+settings-mic-sharing = Udostępnianie mikrofonu
+settings-mic-sharing-note = Gdy udostępnianie jest włączone, inne urządzenia w sieci mogą słuchać mikrofonu tego komputera. Wyciszenie się podczas rozmowy wycisza też udostępnianie do końca rozmowy.
+settings-mic-share = Udostępniaj mój mikrofon
+settings-mic-share-off = Wyłączone. Rozmowy nadal mogą używać mikrofonu.
+settings-mic-share-on = Włączone. Nikt nie słucha.
+settings-mic-share-heard = Włączone. Słucha: { $names }.
+settings-mic-share-held = Wstrzymane, dopóki jesteś wyciszony w rozmowie.
+settings-mic-sharing-unplugged = Mikrofon, który nie jest podłączony
+settings-mic-sharing-old = avb-endpointd na { $interface } jest zbyt stary, aby udostępniać mikrofon. Zaktualizuj go, aby go udostępnić.
+settings-sharing-no-interface = Wybierz powyżej interfejs AVB, aby udostępniać.
+settings-sharing-not-running = avb-endpointd nie działa na { $interface }. Włączenie „Wysyłaj odtwarzany dźwięk” go uruchamia.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Nie można użyć interfejsu { $interface }: { $error }
 network-title = Dźwięk sieciowy

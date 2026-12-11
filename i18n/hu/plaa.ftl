@@ -281,6 +281,27 @@ settings-avb-wake-note = Ha egy vezérlő adatfolyamot csatlakoztat ehhez a szá
 # device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } csendet küld: { $error }
 settings-avb-audio-error-input = { $stream } sehol sem szól: { $error }
+settings-camera-sharing = Kamera megosztása
+settings-camera-sharing-note = Amíg a megosztás be van kapcsolva, a hálózat más eszközei csatlakozhatnak ennek a számítógépnek a kamerájához. Ha egy hívásban kikapcsolod a kamerát, a megosztás is szünetel a hívás végéig.
+settings-camera-share = Kamerám megosztása
+settings-camera-share-off = Ki. A hívások továbbra is használhatják a kamerát.
+settings-camera-share-on = Be. Senki sem nézi.
+settings-camera-share-watched = Be. Nézi: { $names }.
+settings-camera-share-held = Szünetel, amíg egy hívásban ki van kapcsolva a kamera.
+settings-camera-sharing-unplugged = Nem csatlakoztatott kamera
+settings-camera-sharing-none = Nincs csatlakoztatott kamera.
+settings-camera-sharing-old = A(z) { $interface } avb-endpointd túl régi a kamera megosztásához. Frissítsd a megosztáshoz.
+settings-mic-sharing = Mikrofon megosztása
+settings-mic-sharing-note = Amíg a megosztás be van kapcsolva, a hálózat más eszközei hallhatják ennek a számítógépnek a mikrofonját. Ha egy hívásban lenémítod magad, a megosztás is elnémul a hívás végéig.
+settings-mic-share = Mikrofonom megosztása
+settings-mic-share-off = Ki. A hívások továbbra is használhatják a mikrofont.
+settings-mic-share-on = Be. Senki sem hallgatja.
+settings-mic-share-heard = Be. Hallgatja: { $names }.
+settings-mic-share-held = Szünetel, amíg egy hívásban le vagy némítva.
+settings-mic-sharing-unplugged = Nem csatlakoztatott mikrofon
+settings-mic-sharing-old = A(z) { $interface } avb-endpointd túl régi a mikrofon megosztásához. Frissítsd a megosztáshoz.
+settings-sharing-no-interface = A megosztáshoz válassz fent egy AVB-csatolót.
+settings-sharing-not-running = Az avb-endpointd nem fut a(z) { $interface } csatolón. A(z) „Lejátszott hang küldése” bekapcsolása elindítja.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = A(z) { $interface } csatoló nem használható: { $error }
 network-title = Hálózati hang

@@ -281,6 +281,27 @@ settings-avb-wake-note = Apabila controller menyambungkan strim kepada komputer 
 # device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } menghantar senyap: { $error }
 settings-avb-audio-error-input = { $stream } tidak dimainkan di mana-mana: { $error }
+settings-camera-sharing = Perkongsian Kamera
+settings-camera-sharing-note = Semasa perkongsian dihidupkan, peranti lain dalam rangkaian boleh bersambung ke kamera komputer ini. Mematikan kamera dalam panggilan juga menghentikan perkongsian sehingga panggilan tamat.
+settings-camera-share = Kongsi kamera saya
+settings-camera-share-off = Mati. Panggilan masih boleh menggunakan kamera.
+settings-camera-share-on = Hidup. Tiada sesiapa menonton.
+settings-camera-share-watched = Hidup. Ditonton oleh { $names }.
+settings-camera-share-held = Dijeda semasa panggilan mematikan kameranya.
+settings-camera-sharing-unplugged = Kamera yang tidak disambungkan
+settings-camera-sharing-none = Tiada kamera disambungkan.
+settings-camera-sharing-old = avb-endpointd pada { $interface } terlalu lama untuk berkongsi kamera. Kemas kininya untuk berkongsi kamera.
+settings-mic-sharing = Perkongsian Mikrofon
+settings-mic-sharing-note = Semasa perkongsian dihidupkan, peranti lain dalam rangkaian boleh mendengar mikrofon komputer ini. Meredamkan diri dalam panggilan turut meredamkan perkongsian sehingga panggilan tamat.
+settings-mic-share = Kongsi mikrofon saya
+settings-mic-share-off = Mati. Panggilan masih boleh menggunakan mikrofon.
+settings-mic-share-on = Hidup. Tiada sesiapa mendengar.
+settings-mic-share-heard = Hidup. Didengar oleh { $names }.
+settings-mic-share-held = Dijeda semasa anda diredamkan dalam panggilan.
+settings-mic-sharing-unplugged = Mikrofon yang tidak disambungkan
+settings-mic-sharing-old = avb-endpointd pada { $interface } terlalu lama untuk berkongsi mikrofon. Kemas kininya untuk berkongsi mikrofon.
+settings-sharing-no-interface = Pilih antara muka AVB di atas untuk berkongsi.
+settings-sharing-not-running = avb-endpointd tidak berjalan pada { $interface }. Menghidupkan “Hantar apa yang dimainkan” memulakannya.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Tidak dapat menggunakan { $interface }: { $error }
 network-title = Audio Rangkaian
