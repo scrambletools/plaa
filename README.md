@@ -79,7 +79,7 @@ Download it from [plaa.run](https://plaa.run#download) or the
 - **The system's media controls**: media keys, and what plays with its
   cover in the system's panels, through MPRIS on Linux (and
   `playerctl`), the media flyout on Windows and Now Playing on macOS.
-- **At home on each system**: the menu bar on macOS, title bars in
+- **On each system**: the menu bar on macOS, title bars in
   plaa's colors on macOS and Windows, and files dropped on windows on
   Wayland as elsewhere.
 - **The screen stays on** while video plays, and the computer awake
@@ -220,9 +220,9 @@ Download it from [plaa.run](https://plaa.run#download) or the
   Code or a local model in an MCP client can see what plays in the plaa
   you are using and read any part of it, and play, pause, seek, loop,
   change the volume and tracks, open files and close windows, edit and
-  export, asking you first. plaa bundles
-  no model and listens on no network. See
-  [Using plaa with AI agents](#using-plaa-with-ai-agents).
+  export. plaa asks you before it lets an agent in, and before the kinds
+  of call you choose. plaa bundles no model and listens on no network.
+  See [Using plaa with AI agents](#using-plaa-with-ai-agents).
 
 ### Planned
 
@@ -288,9 +288,9 @@ copy. Packages are built with `PLAA_PRODUCTION=1`.
 `plaa --interfaces` says whether plaa may use raw Ethernet and which
 wired interfaces could send an AVB stream.
 
-`PLAA_FFMPEG_LOG=1` shows FFmpeg's own messages, `PLAA_TEST_CAMERA=1`
-offers FFmpeg's test picture as a camera, first, for trying camera
-recording without one,
+`PLAA_FFMPEG_LOG=1` shows FFmpeg's own messages, and `PLAA_TEST_CAMERA=1`
+offers FFmpeg's test picture as the first camera, for trying camera
+recording without one.
 `cargo run --release -p plaa-media --example play -- <file>` plays a file
 without a window and says what it showed, and the `export` example
 exports one as the Export dialog does. Both take `--insert`, `--sound`
