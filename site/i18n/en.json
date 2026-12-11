@@ -854,9 +854,9 @@
   "page": "tour.html",
   "text": "Settings"
  },
- "97e1e1d5e67d": {
+ "ec1c16f18d02": {
   "page": "tour.html",
-  "text": "Settings (Ctrl+,) has seven tabs, six on Windows, which has no Network tab. Appearance chooses light or dark, the system's accent color or one of plaa's, animations, and how the floating controls look and when they hide. Playback has hardware decoding, the sound output, resuming, folder playlists, the streams' quality, yt-dlp, and Make Default, which makes plaa the system's default app for video and sound files. Storage chooses the folders recordings and saved frames go to; Network, the AVB interface, Send what plays, Video calls and the name in calls, and on Linux the switches for video sent here, opening when a stream is connected and sending a camera; General, plaa's language, the microphone and camera that recordings and calls take, and the languages tracks are chosen by; Agents and Assistant, what the previous sections describe."
+  "text": "Settings (Ctrl+,) has seven tabs, six on Windows, which has no Network tab. Appearance chooses light or dark, the system's accent color or one of plaa's, animations, and how the floating controls look and when they hide. Playback has hardware decoding, the sound output, resuming, folder playlists, the streams' quality, yt-dlp, and Make Default, which makes plaa the system's default app for video and sound files. Storage chooses the folders recordings and saved frames go to; Network, the AVB interface and Send what plays, and on Linux the switches for video sent here and for opening when a stream is connected, Camera Sharing and Mic Sharing; General, plaa's language, the microphone and camera that recordings take, and the languages tracks are chosen by; Agents and Assistant, what the previous sections describe."
  },
  "48f0478f282a": {
   "page": "tour.html",
