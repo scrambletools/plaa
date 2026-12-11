@@ -1,1 +1,2 @@
 BUILD export-subst
+i18n/** linguist-detectable=false
