@@ -78,8 +78,7 @@ impl Plaa {
     /// daemon's own. Turned off, the video input stays, as other apps may
     /// take video through it; the daemon stops opening plaa only as that
     /// switch turns off (`wake_changed`), as another app may have asked
-    /// for its own. Calls, which plaa took before foon, are given up
-    /// where a ring still wakes plaa.
+    /// for its own. The call settings are left as they are, for foon.
     pub(crate) fn offer_daemon(&self, wake_changed: bool) {
         #[cfg(target_os = "linux")]
         if let Some(interface) = &self.settings.avb_interface {
@@ -87,9 +86,6 @@ impl Plaa {
                 (true, _) => avb_media::Wake::Open(format!("dbus:{}", crate::activation::NAME)),
                 (false, true) => avb_media::Wake::Off,
                 (false, false) => avb_media::Wake::Keep,
-            };
-            let call = avb_media::CallOffer::Withdraw {
-                wake: format!("dbus:{}", crate::activation::NAME),
             };
             if self.settings.avb_video_input || self.settings.avb_wake {
                 avb_media::enable_daemon(interface);
@@ -99,7 +95,7 @@ impl Plaa {
                 self.settings.avb_video_input,
                 wake,
                 avb_media::VideoOutput::Keep,
-                call,
+                avb_media::CallOffer::Keep,
             );
         }
         #[cfg(not(target_os = "linux"))]

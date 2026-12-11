@@ -15,9 +15,10 @@
 ### Removed
 
 - Video calls have moved to foon, Scramble Tools' app for calls, which
-  takes over the call settings plaa had. On Linux, plaa withdraws the
-  call offer it gave avb-endpointd. On a Mac, it removes the login item
-  it added for calls, and so does the uninstaller.
+  takes over the call settings plaa had. On Linux, plaa leaves the call
+  offer it gave avb-endpointd for foon to take over. On a Mac, it
+  removes the login item it added for calls, and so does the
+  uninstaller.
 - Settings' "Send a camera" is gone: avb-endpointd sends the camera on
   the computer's video output itself, while an app such as foon turns
   it on. A camera plaa sent stays off until then. The Network sheet
