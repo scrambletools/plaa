@@ -380,7 +380,7 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 [[package]]
 name = "avb-endpointd"
 version = "0.5.0"
-source = "git+https://github.com/scrambletools/Linux-AVB-Endpoint?rev=43a6dc9a1f213e4214748a9ea400b513b6eea7da#43a6dc9a1f213e4214748a9ea400b513b6eea7da"
+source = "git+https://github.com/scrambletools/Linux-AVB-Endpoint?rev=7d099b9f1ebbbf40526aafbd83a089c859acdc1d#7d099b9f1ebbbf40526aafbd83a089c859acdc1d"
 dependencies = [
  "atdecc",
  "avb-net",
@@ -391,7 +391,7 @@ dependencies = [
 [[package]]
 name = "avb-media"
 version = "0.7.1"
-source = "git+https://github.com/scrambletools/Linux-AVB-Endpoint?rev=43a6dc9a1f213e4214748a9ea400b513b6eea7da#43a6dc9a1f213e4214748a9ea400b513b6eea7da"
+source = "git+https://github.com/scrambletools/Linux-AVB-Endpoint?rev=7d099b9f1ebbbf40526aafbd83a089c859acdc1d#7d099b9f1ebbbf40526aafbd83a089c859acdc1d"
 dependencies = [
  "atdecc",
  "avb-endpointd",
@@ -4006,6 +4006,7 @@ name = "plaa"
 version = "0.7.1"
 dependencies = [
  "ashpd",
+ "avb-endpointd",
  "avb-media",
  "base64 0.22.1",
  "block2 0.6.2",

@@ -52,6 +52,8 @@ zbus = "5"
 # and the window's surface they name it by.
 smithay-clipboard = "0.7"
 raw-window-handle = "0.6"
+# avb-endpointd's settings and status, for sharing the camera through it.
+avb-endpointd.workspace = true
 
 [target.'cfg(not(target_os = "linux"))'.dependencies]
 rfd = { version = "0.15", default-features = false }
