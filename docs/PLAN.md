@@ -124,12 +124,13 @@ crates/
   plaa-store/    settings, where files were left off, atomic writes
 ```
 
-Then `avb-media` (AVB and Milan, MIT OR Apache-2.0 for other apps, foon
-among them), `plaa-cast` (casting: SSDP and mDNS to
+Then `plaa-cast` (casting: SSDP and mDNS to
 find DLNA renderers and Chromecasts, a small HTTP server for the file,
 AVTransport and RenderingControl over SOAP for DLNA, CASTV2 over TLS
 for Chromecasts) and `plaa-assist` (the
 assistant's chats with a language model, through rig, as prev's).
+plaa's AVB and Milan code, `avb-media`, MIT OR Apache-2.0 and shared
+with foon, comes from Linux-AVB-Endpoint, beside avb-endpointd.
 
 ### Engine
 
@@ -595,7 +596,7 @@ controller's ID is whatever its frames say.
 | `atdecc::call` | The messages' wire form, shared by the daemon and plaa | endpointd | 1 | Built |
 | atdecc's entity answering Probe and Ring | Answers within AECP's time and tells the daemon a call rings (`CallEvent`) | endpointd | 1 | Built |
 | avb-endpointd's `call` setting and `avb-call` wake | Says the computer takes calls, by which name, and wakes the app named, with the limits above; the status lists `call` | endpointd | 1 | Built |
-| avb-media's calls (`call.rs`) | The state machine on plaa's controller: Probe, ringing, answering, Alive, retries and timeouts, and the snapshot the windows show | plaa | 1 | Built |
+| tslan-av-calling's calls (`call.rs`, now in foon) | The state machine on the controller: Probe, ringing, answering, Alive, retries and timeouts, and the snapshot the windows show | plaa | 1 | Built |
 | The call's window, the Call menu and Settings | The list, ringing, Accept and Decline, Cancel, Hang up and how a call ended; the switch and the name; plaa's `avb-call` action on the bus | plaa | 1 | Built |
 | The ring (plaa-media `ring.rs`) | Two soft notes, twice, then a rest, made by plaa | plaa | 1 | Built |
 | Streams in Ring and Accept | Each side's entity, its video and Call outputs and their formats (`CallStreams`, protocol version 2), in the caller's answer to Ringing and in Accept, for the other to bind | endpointd (wire form), plaa | 2 | Built |
@@ -656,7 +657,7 @@ on Cloudflare Workers, introduces them; it never carries the call.
 | Echo, noise and level | WebRTC's audio processing (AEC3, noise suppression, AGC2) through sonora, with what the speakers play as the echo's reference |
 | Where calls live | foon, an app of their own in its own public repository, scrambletools/foon, MIT OR Apache-2.0, with plaa-media relicensed the same so foon can use it, and an FFmpeg without x264 or other GPL parts in foon's packages. Calls move out of plaa before any WebRTC work lands (stage 0) |
 | The app's name | foon |
-| The crates | AVB calls in tslan-av-calling, in foon's repository for now, running as an extension on avb-media's network thread. avb-media stays in this repository, MIT OR Apache-2.0, and may move under avb-endpointd, tslan-av-calling following it there |
+| The crates | AVB calls in tslan-av-calling, in foon's repository for now, running as an extension on avb-media's network thread. avb-media, MIT OR Apache-2.0, lives in Linux-AVB-Endpoint beside avb-endpointd, and tslan-av-calling may follow it there |
 | Media in avb-endpointd | The daemon codes and decodes nothing compressed except MJPEG: it always offers 720p MJPEG, which every call endpoint takes, and codes it where the camera's own does not come at that size or cannot go out as it is, as for a camera that gives only raw pictures. The apps convert other formats where they need to |
 | The camera on Linux | avb-endpointd owns it, the only program that opens it through V4L2, and sends it on the computer's video output: its capture settings, muted until an app turns the camera on, and the cameras and any capture error in its status. A camera plaa sent before starts muted too. Send a camera leaves plaa for the daemon, and foon's calls send their picture through it as one more listener on the same stream; neither app opens the camera on Linux. On a Mac, avb-media's own entity sends as before |
 | Releases | plaa and foon ship together: plaa's release that drops calls goes out with foon's first, so nobody loses calls in between. foon takes over plaa's call settings |

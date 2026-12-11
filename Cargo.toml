@@ -11,20 +11,12 @@ license = "GPL-3.0-or-later"
 repository = "https://github.com/scrambletools/plaa"
 
 [workspace.dependencies]
-avb-media = { path = "crates/avb-media", version = "0.7.1" }
 plaa-assist = { path = "crates/plaa-assist", version = "0.7.1" }
 plaa-cast = { path = "crates/plaa-cast", version = "0.7.1" }
 plaa-media = { path = "crates/plaa-media", version = "0.7.1" }
 plaa-store = { path = "crates/plaa-store", version = "0.7.1" }
-# The AVB crates, shared with triib, from crates.io. A git-ignored
-# .cargo/avb-local.toml can point them at a local checkout while changing
-# both (see the README). avb-endpointd without its daemon is the files
-# plaa shares with the daemon that runs its entity on Linux.
-atdecc = "0.3.0"
-avb-endpointd = "0.4.1"
-avb-mrp = "0.1.7"
-avb-net = "0.1.6"
-avb-stream = "0.5.0"
+# Shared with foon, from Linux-AVB-Endpoint; .cargo/avb-local.toml can point it at a checkout (see the README).
+avb-media = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "9152ac4e083265ccc62b67ae081edd76597f97b4", version = "0.7.1" }
 # Material Design 3 for iced, shared by Scramble Tools apps. A git-ignored
 # .cargo/scramble-ui-local.toml can point it at a local checkout while
 # changing both (see the README).
@@ -50,11 +42,3 @@ winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "8882e28c7
 # Drag and drop on Wayland, on the data device iced's clipboard makes; see
 # vendor/PATCHES.md.
 smithay-clipboard = { path = "vendor/smithay-clipboard" }
-# avb-endpointd's video input, wake and calls, and atdecc 0.3.1 with its
-# calls, pinned by commit until they are released, with the avb crates
-# beside atdecc at the same commit so there is one of each.
-atdecc = { git = "https://github.com/scrambletools/avb", rev = "898308854f5fc01784ffb2504338937b07482f54" }
-avb-mrp = { git = "https://github.com/scrambletools/avb", rev = "898308854f5fc01784ffb2504338937b07482f54" }
-avb-net = { git = "https://github.com/scrambletools/avb", rev = "898308854f5fc01784ffb2504338937b07482f54" }
-avb-stream = { git = "https://github.com/scrambletools/avb", rev = "898308854f5fc01784ffb2504338937b07482f54" }
-avb-endpointd = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "a9705acf90cd2abe1f00feb3ea711b6d363000d4" }

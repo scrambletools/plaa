@@ -341,12 +341,16 @@ Leave, as one starts. Pictures show at their
 presentation times through gptpd's time for the interface, and as they
 come where gptpd keeps none.
 
-The AVB crates come from [scrambletools/avb](https://github.com/scrambletools/avb),
-and the daemon's library, `avb-endpointd`, from Linux-AVB-Endpoint, by
-their versions on crates.io. To change them alongside, `cargo --config
-.cargo/avb-local.toml build` builds against checkouts beside this one,
-from a git-ignored file with `[patch.crates-io]` path entries for
-`atdecc`, `avb-endpointd`, `avb-net` and `avb-stream`.
+plaa's AVB code, `avb-media`, which foon uses too, comes from
+[Linux-AVB-Endpoint](https://github.com/scrambletools/Linux-AVB-Endpoint)
+by commit, beside the daemon's library, `avb-endpointd`. It builds on
+the AVB crates from [scrambletools/avb](https://github.com/scrambletools/avb),
+by their versions on crates.io. To change them alongside, `cargo
+--config .cargo/avb-local.toml build` builds against checkouts beside
+this one, from a git-ignored file with path entries for `avb-media`
+and `avb-endpointd` under
+`[patch."https://github.com/scrambletools/Linux-AVB-Endpoint"]`, and
+for `atdecc`, `avb-net` and `avb-stream` under `[patch.crates-io]`.
 
 ### AVB on a Mac
 
@@ -496,10 +500,10 @@ things play. The filters play at once, export, and show in what
 ## License
 
 plaa is licensed under the [GNU General Public License v3.0 or
-later](LICENSE). Its media engine, plaa-media, and its AVB media crate,
-avb-media, are licensed under either the MIT License or the Apache
-License 2.0, at your option, so other apps can use them; both licenses
-are in each crate's folder, [plaa-media](crates/plaa-media) and
-[avb-media](crates/avb-media). The fonts plaa uses come with scramble-ui
+later](LICENSE). Its media engine, plaa-media, is licensed under either
+the MIT License or the Apache License 2.0, at your option, so other apps
+can use it; both licenses are in [its folder](crates/plaa-media). The
+AVB media crate plaa uses, avb-media, in Linux-AVB-Endpoint, has the
+same two licenses. The fonts plaa uses come with scramble-ui
 under their own licenses: Roboto Flex under the SIL Open Font License
 1.1 and Material Symbols under the Apache License 2.0.

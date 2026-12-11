@@ -4,9 +4,10 @@
 
 ### Changed
 
-- plaa's AVB crate, plaa-avb, is now avb-media. It and plaa's media
-  engine, plaa-media, are now licensed MIT OR Apache-2.0, so other apps
-  can use them. plaa itself stays GPL-3.0-or-later.
+- plaa's AVB crate, plaa-avb, is now avb-media, and lives in
+  Linux-AVB-Endpoint beside avb-endpointd, as foon uses it too. It and
+  plaa's media engine, plaa-media, are now licensed MIT OR Apache-2.0,
+  so other apps can use them. plaa itself stays GPL-3.0-or-later.
 - The trim tool stays open after each trim, over the part kept, until
   you press Done, which replaces Cancel. Undo, Redo and Revert while
   trimming the whole movie leave it open too.
