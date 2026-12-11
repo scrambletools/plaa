@@ -32,7 +32,7 @@ BUNDLED = [
     ("winit", "Apache-2.0", "with patches from scramble-ui's vendor/", "https://github.com/rust-windowing/winit"),
 ]
 
-OWN = {"plaa", "plaa-assist", "plaa-avb", "plaa-cast", "plaa-media", "plaa-store"}
+OWN = {"plaa", "plaa-assist", "plaa-cast", "plaa-media", "plaa-store"}
 
 
 def dependencies():

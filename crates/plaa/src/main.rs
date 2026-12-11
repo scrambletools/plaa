@@ -5,7 +5,6 @@
 mod activation;
 
 mod app;
-mod call_view;
 mod control;
 mod default_app;
 mod dialog;
@@ -18,7 +17,7 @@ mod instance;
 #[cfg(windows)]
 #[path = "instance_windows.rs"]
 mod instance;
-#[cfg(any(target_os = "macos", test))]
+#[cfg(target_os = "macos")]
 mod login_macos;
 mod mcp;
 mod media;
@@ -113,13 +112,6 @@ pub enum External {
     /// The bus started plaa a while ago, to show a stream connected to
     /// this computer: it quits if none came.
     WokenIdle,
-    /// avb-endpointd woke plaa for a call ringing here, as its parameter
-    /// says it.
-    Call(String),
-    /// The ended call of this number has shown long enough.
-    CallEndedShown(u64),
-    /// What a player in the call's window says.
-    CallPlayer(plaa_media::Event),
     /// An item of the macOS menu bar was chosen.
     #[cfg(target_os = "macos")]
     Menu(shortcuts::Action),
@@ -239,11 +231,11 @@ fn version() -> String {
 /// could send an AVB stream on, as packages are checked and for anyone
 /// setting AVB up.
 fn print_interfaces() {
-    match plaa_avb::check_access() {
+    match avb_media::check_access() {
         Ok(()) => println!("raw Ethernet: ready"),
         Err(error) => println!("raw Ethernet: {error}"),
     }
-    let interfaces = plaa_avb::interfaces();
+    let interfaces = avb_media::interfaces();
     if interfaces.is_empty() {
         println!("no wired interfaces found");
     }
@@ -284,8 +276,8 @@ fn main() -> iced::Result {
     // Started by the session bus, from plaa's D-Bus service file: no
     // window of its own until it is asked for one or a stream comes.
     let mut woken = false;
-    // Started at login on a Mac while calls are on: no window of its own
-    // until it is asked for one or a call rings.
+    // Started at login on a Mac by the agent plaa wrote while it took
+    // calls, before foon: it goes at once.
     #[cfg(target_os = "macos")]
     let mut background = false;
     #[cfg(not(target_os = "macos"))]
@@ -414,7 +406,6 @@ fn main() -> iced::Result {
             activation::Asked::Open(sources) => External::OpenSources(sources),
             // plaa follows what is connected to it as it runs.
             activation::Asked::Connected => External::Avb,
-            activation::Asked::Call(parameter) => External::Call(parameter),
         });
     }));
     if woken {
@@ -423,7 +414,8 @@ fn main() -> iced::Result {
             post(External::WokenIdle);
         });
     }
-    // Started at login with calls turned off since, plaa goes at once.
+    #[cfg(target_os = "macos")]
+    login_macos::remove();
     if background {
         post(External::WokenIdle);
     }

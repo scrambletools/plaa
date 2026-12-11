@@ -78,7 +78,6 @@ action-visualizer = 비주얼라이저
 action-network = 네트워크 오디오
 action-cast = 전송
 action-connect = 연결
-action-call = 통화
 action-assistant = 어시스턴트
 
 ## What a sound file shows under its cover
@@ -224,7 +223,7 @@ settings-hardware-note = 비디오 디코딩과 내보내기 인코딩을 그래
 settings-audio-device = 사운드 출력
 settings-audio-device-system = 시스템 기본값
 settings-microphone-note = 녹음은 여기에서 소리를 받으며, 화면 녹화와 카메라 녹화도 소리를 함께 녹음할 때 여기에서 받습니다.
-settings-camera-note = 카메라 녹화, 네트워크로 보내는 카메라, 통화는 여기에서 영상을 받습니다.
+settings-camera-note = 카메라 녹화는 여기에서 영상을 받습니다.
 settings-resume = 마지막 위치부터 이어서 재생
 settings-resume-note = 파일을 마지막으로 닫았던 위치부터 시작합니다.
 settings-folder-playlists = 폴더의 다른 파일도 재생
@@ -277,17 +276,10 @@ settings-avb-video-input = 여기로 보낸 비디오 표시
 settings-avb-video-input-note = 이 컴퓨터가 네트워크에서 비디오 입력을 갖게 됩니다. 컨트롤러가 여기에 카메라를 연결하면 plaa가 카메라를 창에 표시하고, 창을 닫으면 연결이 해제됩니다.
 settings-avb-wake = 스트림이 연결되면 열기
 settings-avb-wake-note = plaa가 닫혀 있을 때 컨트롤러가 이 컴퓨터에 스트림을 연결하면 plaa가 열려 재생합니다: “재생 중인 사운드 보내기”이(가) 켜져 있으면 사운드를, “여기로 보낸 비디오 표시”이(가) 켜져 있으면 비디오를 재생합니다.
-settings-avb-video-output = 카메라 보내기
-settings-avb-video-output-note = 이 컴퓨터는 네트워크에 비디오 출력을 갖게 됩니다. 컨트롤러가 이를 리스너에 연결하는 동안 plaa는 '일반'에서 고른 카메라를 이 출력으로 보냅니다.
-settings-avb-calls = 영상 통화
-settings-avb-calls-note = 이 네트워크에서 plaa의 통화를 켠 다른 컴퓨터에 전화를 걸고, 그 컴퓨터의 전화를 받습니다. 전화가 오면 plaa가 열립니다. 통화는 양쪽의 카메라와 소리를 전합니다. 헤드폰 없이 쓰면 상대가 자기 목소리를 들을 수 있습니다.
-settings-avb-calls-note-mac = 이 네트워크에서 plaa의 통화를 켠 다른 컴퓨터에 전화를 걸고, 그 컴퓨터의 전화를 받습니다. 통화가 켜져 있는 동안 plaa는 로그인할 때 시작되어 창 없이 열려 있으므로, 전화가 오면 울립니다. 통화는 양쪽의 카메라와 소리를 전합니다. 헤드폰 없이 쓰면 상대가 자기 목소리를 들을 수 있습니다.
-# $stream is the stream's name, as "Call"; $error as for
-# call-microphone-error.
+# $stream is the stream's name, as "Call"; $error is the sound
+# device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream }에서 무음을 보내고 있습니다: { $error }
 settings-avb-audio-error-input = { $stream }이(가) 어디에서도 재생되지 않습니다: { $error }
-settings-avb-call-name = 통화에서 쓸 이름
-settings-avb-call-name-note = 다른 컴퓨터에 이 컴퓨터가 표시되는 이름입니다. 비워 두면 이 컴퓨터의 이름인 { $name }입니다.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface }을(를) 사용할 수 없습니다: { $error }
 network-title = 네트워크 오디오
@@ -311,35 +303,7 @@ network-clock-capable = 이 컴퓨터는 1순위가 되면 네트워크 시간�
 network-clock-never = 이 컴퓨터는 네트워크 시간을 유지하는 일이 없습니다(priority1 255, { $config }에서 설정).
 network-no-listeners = 네트워크에 plaa의 사운드를 재생할 수 있는 리스너가 없습니다.
 network-no-video-listeners = 네트워크에 plaa의 카메라를 보여 줄 수 있는 비디오 리스너가 없습니다.
-# Calls with the other plaa computers on the AVB network: the
-# Call menu's note, and a call's window, under the other side's
-# name.
-call-none = 여기에는 통화를 받는 컴퓨터가 없습니다
-call-calling = 거는 중…
-call-ringing = 신호 가는 중…
-call-incoming = 전화가 왔습니다
-call-in-call = 통화 중
-call-accept = 받기
-call-decline = 거절
-call-hang-up = 끊기
-call-camera = 카메라
-call-camera-off = 카메라 꺼짐
-call-interrupted = 연결이 불안정합니다…
-# $error is the sound device's own words, as avb-endpointd gives them,
-# often in English.
-call-microphone-error = 마이크 소리가 통화에 전달되지 않습니다: { $error }
-call-speakers-error = 통화 소리가 스피커에 전달되지 않습니다: { $error }
-call-microphone-silent = 마이크에서 소리가 들어오지 않습니다. 마이크가 켜져 있고 볼륨이 올라가 있는지 확인하세요.
 avb-pipewire-alsa = pipewire-alsa를 설치하면 AVB 스트림이 사운드 서버의 마이크와 스피커를 쓸 수 있습니다.
-call-ended = 통화가 끝났습니다
-call-declined = 거절됨
-call-busy = 통화 중입니다. 나중에 다시 시도하세요
-call-no-answer = 응답 없음
-call-unreachable = 연결할 수 없음
-call-unavailable = 통화를 받지 않음
-call-missed = 부재중 통화
-call-hung-up = 상대가 끊음
-call-lost = 연결이 끊어졌습니다
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = { $listener }에서 재생

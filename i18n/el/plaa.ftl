@@ -84,7 +84,6 @@ action-visualizer = Οπτικοποίηση
 action-network = Ήχος δικτύου
 action-cast = Μετάδοση
 action-connect = Σύνδεση
-action-call = Κλήση
 action-assistant = Βοηθός
 
 ## What a sound file shows under its cover
@@ -231,7 +230,7 @@ settings-hardware-note = Η αποκωδικοποίηση των βίντεο �
 settings-audio-device = Έξοδος ήχου
 settings-audio-device-system = Προεπιλογή συστήματος
 settings-microphone-note = Οι ηχογραφήσεις παίρνουν τον ήχο τους από εδώ, όπως και οι εγγραφές οθόνης και κάμερας όταν γράφουν ήχο.
-settings-camera-note = Οι εγγραφές κάμερας, η κάμερα που στέλνεται στο δίκτυο και οι κλήσεις παίρνουν την εικόνα τους από εδώ.
+settings-camera-note = Οι εγγραφές κάμερας παίρνουν την εικόνα τους από εδώ.
 settings-resume = Συνέχιση από εκεί που σταματήσατε
 settings-resume-note = Τα αρχεία ξεκινούν από το σημείο όπου βρίσκονταν όταν έκλεισαν την τελευταία φορά.
 settings-folder-playlists = Αναπαραγωγή των υπόλοιπων αρχείων του φακέλου
@@ -284,17 +283,10 @@ settings-avb-video-input = Εμφάνιση βίντεο που στέλνετα
 settings-avb-video-input-note = Αυτός ο υπολογιστής αποκτά μια είσοδο βίντεο στο δίκτυο. Όταν ένας ελεγκτής συνδέσει μια κάμερα σε αυτήν, το plaa δείχνει την κάμερα σε ένα παράθυρο, και το κλείσιμο του παραθύρου την αποσυνδέει.
 settings-avb-wake = Άνοιγμα όταν συνδέεται μια ροή
 settings-avb-wake-note = Όταν ένας ελεγκτής συνδέσει μια ροή σε αυτόν τον υπολογιστή ενώ το plaa είναι κλειστό, το plaa ανοίγει για να την αναπαράγει: τον ήχο όταν είναι ενεργό το «Αποστολή του ήχου αναπαραγωγής», το βίντεο όταν είναι ενεργό το «Εμφάνιση βίντεο που στέλνεται εδώ».
-settings-avb-video-output = Αποστολή κάμερας
-settings-avb-video-output-note = Αυτός ο υπολογιστής αποκτά μια έξοδο βίντεο στο δίκτυο. Όσο ένας ελεγκτής τη συνδέει με έναν δέκτη, το plaa στέλνει μέσω αυτής την κάμερα που επιλέγεται στα Γενικά.
-settings-avb-calls = Βιντεοκλήσεις
-settings-avb-calls-note = Καλέστε τους άλλους υπολογιστές αυτού του δικτύου που έχουν ενεργές τις κλήσεις στο plaa και δεχτείτε τις κλήσεις τους. Το plaa ανοίγει όταν χτυπά μια κλήση. Οι κλήσεις μεταφέρουν την κάμερα και τον ήχο κάθε πλευράς. Χωρίς ακουστικά, η άλλη πλευρά μπορεί να ακούει τον εαυτό της.
-settings-avb-calls-note-mac = Καλέστε τους άλλους υπολογιστές αυτού του δικτύου που έχουν ενεργές τις κλήσεις στο plaa και δεχτείτε τις κλήσεις τους. Όσο οι κλήσεις είναι ενεργές, το plaa ξεκινά κατά τη σύνδεση και μένει ανοιχτό χωρίς παράθυρο, ώστε να χτυπά όταν έρχεται μια κλήση. Οι κλήσεις μεταφέρουν την κάμερα και τον ήχο κάθε πλευράς. Χωρίς ακουστικά, η άλλη πλευρά μπορεί να ακούει τον εαυτό της.
-# $stream is the stream's name, as "Call"; $error as for
-# call-microphone-error.
+# $stream is the stream's name, as "Call"; $error is the sound
+# device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = Το { $stream } στέλνει σιωπή: { $error }
 settings-avb-audio-error-input = Το { $stream } δεν αναπαράγεται πουθενά: { $error }
-settings-avb-call-name = Όνομα στις κλήσεις
-settings-avb-call-name-note = Το όνομα με το οποίο βλέπουν αυτόν τον υπολογιστή οι άλλοι. Κενό, είναι το όνομα αυτού του υπολογιστή, { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Δεν ήταν δυνατή η χρήση της διεπαφής { $interface }: { $error }
 network-title = Ήχος δικτύου
@@ -318,35 +310,7 @@ network-clock-capable = Αυτός ο υπολογιστής μπορεί να �
 network-clock-never = Αυτός ο υπολογιστής δεν διατηρεί ποτέ τον χρόνο του δικτύου (priority1 255, ορίζεται στο { $config }).
 network-no-listeners = Κανένας δέκτης στο δίκτυο δεν μπορεί να αναπαράγει τον ήχο του plaa.
 network-no-video-listeners = Κανένας δέκτης βίντεο στο δίκτυο δεν μπορεί να δείξει την κάμερα του plaa.
-# Calls with the other plaa computers on the AVB network: the
-# Call menu's note, and a call's window, under the other side's
-# name.
-call-none = Κανένας υπολογιστής εδώ δεν δέχεται κλήσεις
-call-calling = Γίνεται κλήση…
-call-ringing = Χτυπάει…
-call-incoming = Σας καλεί
-call-in-call = Σε κλήση
-call-accept = Αποδοχή
-call-decline = Απόρριψη
-call-hang-up = Τερματισμός
-call-camera = Κάμερα
-call-camera-off = Η κάμερα είναι απενεργοποιημένη
-call-interrupted = Η σύνδεση διακόπτεται…
-# $error is the sound device's own words, as avb-endpointd gives them,
-# often in English.
-call-microphone-error = Το μικρόφωνό σας δεν φτάνει στην κλήση: { $error }
-call-speakers-error = Η κλήση δεν φτάνει στα ηχεία σας: { $error }
-call-microphone-silent = Το μικρόφωνό σας είναι σιωπηλό. Ελέγξτε ότι είναι ενεργό και ότι η ένταση είναι ανεβασμένη.
 avb-pipewire-alsa = Εγκαταστήστε το pipewire-alsa, ώστε οι ροές AVB να μπορούν να χρησιμοποιούν το μικρόφωνο και τα ηχεία του διακομιστή ήχου.
-call-ended = Η κλήση τερματίστηκε
-call-declined = Απορρίφθηκε
-call-busy = Κατειλημμένο, δοκιμάστε αργότερα
-call-no-answer = Καμία απάντηση
-call-unreachable = Δεν ήταν δυνατή η επικοινωνία
-call-unavailable = Δεν δέχεται κλήσεις
-call-missed = Αναπάντητη κλήση
-call-hung-up = Έκλεισε
-call-lost = Η σύνδεση χάθηκε
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Αναπαραγωγή στο { $listener }

@@ -1474,7 +1474,6 @@ impl Plaa {
                 let (kind, source, state) = match &window.content {
                     Content::Start => ("start", None, None),
                     Content::Recorder(_) => ("recorder", None, None),
-                    Content::Call(_) => ("call", None, None),
                     Content::Player(player) => {
                         let state = status(*id, player, window.fullscreen)["state"].clone();
                         ("player", Some(source_text(player.source())), Some(state))

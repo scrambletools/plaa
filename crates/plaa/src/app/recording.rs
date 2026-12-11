@@ -188,7 +188,7 @@ impl Plaa {
         if let Some(window) = self.windows.get_mut(&id)
             && match &window.content {
                 Content::Recorder(shown) => !shown.is_recording() && !shown.saving,
-                Content::Start | Content::Player(_) | Content::Call(_) => false,
+                Content::Start | Content::Player(_) => false,
             }
         {
             window.content = Content::Recorder(recorder);

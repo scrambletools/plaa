@@ -88,7 +88,6 @@ action-visualizer = Vizualizace
 action-network = Síťový zvuk
 action-cast = Odeslat
 action-connect = Připojit
-action-call = Zavolat
 action-assistant = Asistent
 
 ## What a sound file shows under its cover
@@ -237,7 +236,7 @@ settings-hardware-note = Video se dekóduje a exporty kódují na grafické kart
 settings-audio-device = Zvukový výstup
 settings-audio-device-system = Výchozí systémové zařízení
 settings-microphone-note = Zvukové nahrávky z něj berou zvuk, stejně jako nahrávky obrazovky a kamery, když nahrávají zvuk.
-settings-camera-note = Nahrávky z kamery, kamera posílaná po síti a hovory z ní berou obraz.
+settings-camera-note = Nahrávky z kamery z ní berou obraz.
 settings-resume = Pokračovat tam, kde jste skončili
 settings-resume-note = Soubory se spustí od místa, kde byly naposledy zavřeny.
 settings-folder-playlists = Přehrát ostatní soubory ve složce
@@ -290,17 +289,10 @@ settings-avb-video-input = Zobrazovat video odeslané sem
 settings-avb-video-input-note = Tento počítač získá v síti video vstup. Když k němu ovladač připojí kameru, plaa ji zobrazí v okně a zavřením okna se odpojí.
 settings-avb-wake = Otevřít při připojení streamu
 settings-avb-wake-note = Když ovladač připojí k tomuto počítači stream, zatímco je plaa zavřené, plaa se otevře a přehraje ho: zvuk, když je zapnuto „Odesílat přehrávaný zvuk“, video, když je zapnuto „Zobrazovat video odeslané sem“.
-settings-avb-video-output = Odesílat kameru
-settings-avb-video-output-note = Tento počítač získá v síti video výstup. Dokud ho ovladač připojuje k přijímači, plaa přes něj odesílá kameru vybranou v části Obecné.
-settings-avb-calls = Videohovory
-settings-avb-calls-note = Volejte ostatním počítačům v této síti, které mají v plaa zapnuté hovory, a přijímejte jejich hovory. plaa se otevře, když hovor vyzvání. Hovory přenášejí kameru a zvuk obou stran. Bez sluchátek může druhá strana slyšet sama sebe.
-settings-avb-calls-note-mac = Volejte ostatním počítačům v této síti, které mají v plaa zapnuté hovory, a přijímejte jejich hovory. Dokud jsou hovory zapnuté, plaa se spustí při přihlášení a zůstane otevřený bez okna, takže zazvoní, když přijde hovor. Hovory přenášejí kameru a zvuk obou stran. Bez sluchátek může druhá strana slyšet sama sebe.
-# $stream is the stream's name, as "Call"; $error as for
-# call-microphone-error.
+# $stream is the stream's name, as "Call"; $error is the sound
+# device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } posílá ticho: { $error }
 settings-avb-audio-error-input = { $stream } nehraje nikde: { $error }
-settings-avb-call-name = Jméno v hovorech
-settings-avb-call-name-note = Pod tímto jménem vidí tento počítač ostatní. Prázdné znamená jméno tohoto počítače, { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Rozhraní { $interface } se nepodařilo použít: { $error }
 network-title = Síťový zvuk
@@ -324,35 +316,7 @@ network-clock-capable = Tento počítač může udržovat čas sítě, pokud bud
 network-clock-never = Tento počítač nikdy neudržuje čas sítě (priority1 255, nastaveno v { $config }).
 network-no-listeners = Žádný přijímač v síti nemůže přehrát zvuk z plaa.
 network-no-video-listeners = Žádný video přijímač v síti nedokáže zobrazit kameru z plaa.
-# Calls with the other plaa computers on the AVB network: the
-# Call menu's note, and a call's window, under the other side's
-# name.
-call-none = Žádný počítač tady nepřijímá hovory
-call-calling = Volá se…
-call-ringing = Vyzvání…
-call-incoming = Volá vám
-call-in-call = V hovoru
-call-accept = Přijmout
-call-decline = Odmítnout
-call-hang-up = Zavěsit
-call-camera = Kamera
-call-camera-off = Kamera vypnutá
-call-interrupted = Spojení vypadává…
-# $error is the sound device's own words, as avb-endpointd gives them,
-# often in English.
-call-microphone-error = Váš mikrofon se do hovoru nedostane: { $error }
-call-speakers-error = Hovor se do vašich reproduktorů nedostane: { $error }
-call-microphone-silent = Mikrofon je potichu. Zkontrolujte, že je zapnutý a zesílený.
 avb-pipewire-alsa = Nainstalujte pipewire-alsa, aby proudy AVB mohly používat mikrofon a reproduktory zvukového serveru.
-call-ended = Hovor skončil
-call-declined = Odmítnuto
-call-busy = Obsazeno, zkuste to později
-call-no-answer = Bez odpovědi
-call-unreachable = Nepodařilo se spojit
-call-unavailable = Nepřijímá hovory
-call-missed = Zmeškaný hovor
-call-hung-up = Zavěsil(a)
-call-lost = Spojení se přerušilo
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Přehrát na přijímači { $listener }

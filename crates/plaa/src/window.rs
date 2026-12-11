@@ -61,11 +61,9 @@ pub enum Menu {
     Edit,
     Visualizer,
     /// The formats a listener and plaa share, to play there in.
-    AvbFormats((plaa_avb::EntityId, u16)),
+    AvbFormats((avb_media::EntityId, u16)),
     /// The talkers on the AVB network to listen to.
     Connect,
-    /// The plaa computers on the AVB network to call.
-    Call,
     /// The renderers to cast to.
     Cast,
 }
@@ -166,7 +164,7 @@ pub struct PlayerWindow {
     /// drive and its timeline shows while it does.
     pub casting: Option<Casting>,
     /// The listener chosen in the Network Audio sheet, which it details.
-    pub listener: Option<(plaa_avb::EntityId, u16)>,
+    pub listener: Option<(avb_media::EntityId, u16)>,
     pub looping: bool,
     /// What the window plays, the player's source being the current item.
     pub playlist: Playlist,
@@ -505,21 +503,19 @@ pub enum Control {
     /// Binds a listener's input to a talker's output on the AVB network,
     /// in a format chosen or the talker's.
     AvbConnect(
-        (plaa_avb::EntityId, u16),
-        (plaa_avb::EntityId, u16),
-        Option<plaa_avb::StreamFormat>,
+        (avb_media::EntityId, u16),
+        (avb_media::EntityId, u16),
+        Option<avb_media::StreamFormat>,
     ),
     /// Unbinds a listener's input.
-    AvbDisconnect((plaa_avb::EntityId, u16)),
+    AvbDisconnect((avb_media::EntityId, u16)),
     /// Chooses a listener in the Network Audio sheet, to see its details.
-    AvbChoose((plaa_avb::EntityId, u16)),
+    AvbChoose((avb_media::EntityId, u16)),
     /// Watches a talker's video stream on the AVB network, by its output.
-    AvbWatch((plaa_avb::EntityId, u16)),
+    AvbWatch((avb_media::EntityId, u16)),
     /// Watches a talker's video in another format it offers, its output
     /// set to that first.
-    AvbWatchIn((plaa_avb::EntityId, u16), plaa_avb::StreamFormat),
-    /// Rings the plaa computer of this entity.
-    Call(plaa_avb::EntityId),
+    AvbWatchIn((avb_media::EntityId, u16), avb_media::StreamFormat),
     /// Opens or closes the assistant's panel.
     ToggleAssistant,
     /// Casts to the renderer with this id.
@@ -573,13 +569,11 @@ pub struct Context {
     /// close button.
     pub close_button: bool,
     /// The AVB network, while plaa is on one.
-    pub avb: Option<Arc<plaa_avb::Snapshot>>,
+    pub avb: Option<Arc<avb_media::Snapshot>>,
     /// The renderers on the network, once looked for.
     pub renderers: Option<Arc<Vec<plaa_cast::Renderer>>>,
     /// The assistant's panel is open beside the window.
     pub assistant_open: bool,
-    /// Calls are on, so the toolbar has a Call menu.
-    pub calls: bool,
 }
 
 /// The window: the picture with bars over it or around it, or for sound,
@@ -644,9 +638,6 @@ fn toolbar<'a>(window: &'a PlayerWindow, context: &Context) -> Element<'a, Contr
     let mut left = vec![open_menu(window.menu == Some(Menu::Open))];
     if let Some(snapshot) = &context.avb {
         left.push(connect_menu(snapshot, window.menu == Some(Menu::Connect)));
-        if context.calls {
-            left.push(call_menu(snapshot, window.menu == Some(Menu::Call)));
-        }
     }
     // The tools on the right, each with its group, which dividers set
     // apart, and its place in the order they move into More as the window
@@ -1231,31 +1222,7 @@ pub fn open_menu<'a>(open: bool) -> Element<'a, Control> {
 
 /// The talkers on the AVB network plaa can listen to, the one it listens
 /// to checked, and stopping, the menu `open` or not.
-/// The plaa computers that take calls, each to ring, found as the menu
-/// opens.
-pub fn call_menu<'a>(snapshot: &plaa_avb::Snapshot, open: bool) -> Element<'a, Control> {
-    dropdown::icon_menu(Icon::Videocam, call_entries(snapshot))
-        .size(button::Size::Small)
-        .tip(crate::fl!("action-call"))
-        .selected(snapshot.call.is_some())
-        .open(open, |open| Control::Menu(Menu::Call, open))
-        .into()
-}
-
-/// The Call menu's entries: each computer that takes calls, or why there
-/// are none yet.
-pub fn call_entries(snapshot: &plaa_avb::Snapshot) -> Vec<Entry<Control>> {
-    if snapshot.callable.is_empty() {
-        return vec![Entry::note(crate::fl!("call-none"))];
-    }
-    snapshot
-        .callable
-        .iter()
-        .map(|computer| Entry::item(computer.name.clone(), Control::Call(computer.entity)))
-        .collect()
-}
-
-pub fn connect_menu<'a>(snapshot: &plaa_avb::Snapshot, open: bool) -> Element<'a, Control> {
+pub fn connect_menu<'a>(snapshot: &avb_media::Snapshot, open: bool) -> Element<'a, Control> {
     dropdown::icon_menu(Icon::Cable, crate::network::connect_entries(snapshot))
         .size(button::Size::Small)
         .tip(crate::fl!("action-connect"))

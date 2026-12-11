@@ -78,7 +78,6 @@ action-visualizer = ভিজ্যুয়ালাইজার
 action-network = নেটওয়ার্ক অডিও
 action-cast = কাস্ট করুন
 action-connect = সংযোগ করুন
-action-call = কল করুন
 action-assistant = সহকারী
 
 ## What a sound file shows under its cover
@@ -225,7 +224,7 @@ settings-hardware-note = ভিডিও ডিকোড ও রপ্তান�
 settings-audio-device = শব্দের আউটপুট
 settings-audio-device-system = সিস্টেম ডিফল্ট
 settings-microphone-note = শব্দ রেকর্ডিং এখান থেকে শব্দ নেয়, আর স্ক্রিন ও ক্যামেরা রেকর্ডিংও যখন শব্দ রেকর্ড করে।
-settings-camera-note = ক্যামেরা রেকর্ডিং, নেটওয়ার্কে পাঠানো ক্যামেরা আর কল এখান থেকেই ছবি নেয়।
+settings-camera-note = ক্যামেরা রেকর্ডিং এখান থেকেই ছবি নেয়।
 settings-resume = যেখানে থেমেছিলেন সেখান থেকে চালান
 settings-resume-note = ফাইল শেষবার বন্ধ করার সময় যেখানে ছিল, সেখান থেকে শুরু হয়।
 settings-folder-playlists = ফোল্ডারের অন্য ফাইলগুলোও চালান
@@ -278,17 +277,10 @@ settings-avb-video-input = এখানে পাঠানো ভিডিও �
 settings-avb-video-input-note = এই কম্পিউটার নেটওয়ার্কে একটি ভিডিও ইনপুট পায়। কোনো কন্ট্রোলার এতে একটি ক্যামেরা সংযুক্ত করলে plaa ক্যামেরাটি একটি উইন্ডোতে দেখায়, আর উইন্ডোটি বন্ধ করলে সংযোগ বিচ্ছিন্ন হয়।
 settings-avb-wake = স্ট্রিম সংযুক্ত হলে খুলুন
 settings-avb-wake-note = plaa বন্ধ থাকা অবস্থায় কোনো কন্ট্রোলার এই কম্পিউটারে একটি স্ট্রিম সংযুক্ত করলে plaa সেটি চালাতে খোলে: “যা চলছে তা পাঠান” চালু থাকলে শব্দ, “এখানে পাঠানো ভিডিও দেখান” চালু থাকলে ভিডিও।
-settings-avb-video-output = ক্যামেরা পাঠান
-settings-avb-video-output-note = এই কম্পিউটার নেটওয়ার্কে একটি ভিডিও আউটপুট পায়। কোনো কন্ট্রোলার এটিকে কোনো Listener-এর সাথে যুক্ত রাখলে, plaa এর মাধ্যমে সাধারণ-এ বেছে নেওয়া ক্যামেরাটি পাঠায়।
-settings-avb-calls = ভিডিও কল
-settings-avb-calls-note = এই নেটওয়ার্কের যেসব কম্পিউটারে plaa-তে কল চালু আছে, তাদের কল করুন এবং তাদের কল নিন। কল এলে plaa খুলে যায়। কলে দুই পাশের ক্যামেরা ও শব্দ যায়। হেডফোন ছাড়া অন্য পাশ নিজের শব্দ শুনতে পারে।
-settings-avb-calls-note-mac = এই নেটওয়ার্কের যেসব কম্পিউটারে plaa-তে কল চালু আছে, তাদের কল করুন এবং তাদের কল নিন। কল চালু থাকলে plaa লগ ইন করার সময় শুরু হয় এবং কোনো উইন্ডো ছাড়াই খোলা থাকে, তাই কল এলে রিং হয়। কলে দুই পাশের ক্যামেরা ও শব্দ যায়। হেডফোন ছাড়া অন্য পাশ নিজের শব্দ শুনতে পারে।
-# $stream is the stream's name, as "Call"; $error as for
-# call-microphone-error.
+# $stream is the stream's name, as "Call"; $error is the sound
+# device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } নীরবতা পাঠাচ্ছে: { $error }
 settings-avb-audio-error-input = { $stream } কোথাও বাজছে না: { $error }
-settings-avb-call-name = কলে নাম
-settings-avb-call-name-note = অন্য কম্পিউটারগুলো এটিকে এই নামে দেখে। খালি রাখলে এটি এই কম্পিউটারের নাম, { $name }।
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface } ব্যবহার করা যায়নি: { $error }
 network-title = নেটওয়ার্ক অডিও
@@ -312,35 +304,7 @@ network-clock-capable = এই কম্পিউটার নেটওয়া
 network-clock-never = এই কম্পিউটার কখনো নেটওয়ার্কের সময় রাখে না (priority1 255, { $config } ফাইলে নির্ধারিত)।
 network-no-listeners = নেটওয়ার্কের কোনো Listener plaa-এর শব্দ চালাতে পারে না।
 network-no-video-listeners = নেটওয়ার্কে কোনো ভিডিও Listener plaa-র ক্যামেরা দেখাতে পারে না।
-# Calls with the other plaa computers on the AVB network: the
-# Call menu's note, and a call's window, under the other side's
-# name.
-call-none = এখানে কোনো কম্পিউটার কল নেয় না
-call-calling = কল করা হচ্ছে…
-call-ringing = রিং হচ্ছে…
-call-incoming = আপনাকে কল করছে
-call-in-call = কলে আছেন
-call-accept = গ্রহণ করুন
-call-decline = প্রত্যাখ্যান করুন
-call-hang-up = কল কাটুন
-call-camera = ক্যামেরা
-call-camera-off = ক্যামেরা বন্ধ
-call-interrupted = সংযোগে বিঘ্ন ঘটছে…
-# $error is the sound device's own words, as avb-endpointd gives them,
-# often in English.
-call-microphone-error = আপনার মাইক্রোফোনের শব্দ কলে পৌঁছাচ্ছে না: { $error }
-call-speakers-error = কলের শব্দ আপনার স্পিকারে পৌঁছাচ্ছে না: { $error }
-call-microphone-silent = আপনার মাইক্রোফোন নীরব। এটি চালু আছে এবং ভলিউম বাড়ানো আছে কিনা দেখুন।
 avb-pipewire-alsa = pipewire-alsa ইনস্টল করুন, যাতে AVB স্ট্রিমগুলো সাউন্ড সার্ভারের মাইক্রোফোন ও স্পিকার ব্যবহার করতে পারে।
-call-ended = কল শেষ হয়েছে
-call-declined = প্রত্যাখ্যাত
-call-busy = ব্যস্ত, পরে আবার চেষ্টা করুন
-call-no-answer = কোনো উত্তর নেই
-call-unreachable = যোগাযোগ করা যায়নি
-call-unavailable = কল নেয় না
-call-missed = মিস করা কল
-call-hung-up = কল কেটে দিয়েছে
-call-lost = সংযোগ বিচ্ছিন্ন হয়েছে
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = { $listener }-এ চালান

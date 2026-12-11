@@ -5,8 +5,8 @@
 
 use std::sync::Arc;
 
+use avb_media::{EntityId, Network, Snapshot};
 use iced::{Task, window};
-use plaa_avb::{EntityId, Network, Snapshot};
 use plaa_media::Source;
 
 use super::{Content, Message, Plaa};
@@ -17,48 +17,44 @@ use crate::window::{Menu, Sheet};
 /// An entity's stream: the entity, and its output's or input's index.
 type End = (EntityId, u16);
 
+/// The middle of plaa's controller's ID, after the interface address's
+/// first half; triib's controller has 0xfd there.
+const CONTROLLER_INSTANCE: u8 = 0xfc;
+
 impl Plaa {
     /// Starts plaa on the interface Settings name, or stops it where they
     /// name none, as at start and whenever they change.
     pub(crate) fn apply_avb(&mut self) {
         // The old one says goodbye before the new one says hello.
         self.stop_feeding();
-        self.video_sending = None;
         self.avb = None;
         self.avb_error = None;
         self.avb_snapshot = Arc::new(Snapshot::default());
         self.avb_watched = (false, Vec::new());
-        self.call_listing = false;
-        self.ringer = None;
         // Windows has no AVB yet, whatever the settings file says.
         if cfg!(target_os = "windows") {
             return;
         }
-        // A Mac starts plaa at login while calls are on, so that one rings.
-        #[cfg(target_os = "macos")]
-        crate::login_macos::follow(self.settings.avb_calls);
         // On Linux, this computer's entity runs in avb-endpointd, which
         // sending starts and enables on the interface; it stays on when
         // sending goes off, as other apps may use it too.
         #[cfg(target_os = "linux")]
         if let Some(interface) = &self.settings.avb_interface
-            && (self.settings.avb_talker || self.settings.avb_calls)
+            && self.settings.avb_talker
         {
-            plaa_avb::enable_daemon(interface);
+            avb_media::enable_daemon(interface);
         }
-        self.offer_daemon(false, plaa_avb::VideoOutput::Keep);
+        self.offer_daemon(false);
         let Some(interface) = self.settings.avb_interface.clone() else {
             return;
         };
-        let call_name = self.settings.avb_calls.then(|| self.call_name());
-        self.call_name_applied = call_name.clone();
-        let config = plaa_avb::Config {
+        let config = avb_media::Config {
             interface: interface.clone(),
+            controller_instance: CONTROLLER_INSTANCE,
             talker: self.settings.avb_talker,
             video_input: self.settings.avb_video_input,
-            // A call sends the camera on the video output too.
-            video_output: self.settings.avb_video_output || self.settings.avb_calls,
-            call_name,
+            video_output: false,
+            call_name: None,
             holds_wake_name: crate::holds_bus_name(),
         };
         match Network::start(config, || crate::post(External::Avb)) {
@@ -77,61 +73,37 @@ impl Plaa {
     /// Asks avb-endpointd, which runs this computer's entity, for what
     /// Settings turn on, on Linux: a video input, opening plaa when a
     /// controller connects a stream to the entity while plaa is closed,
-    /// by plaa's name on the bus, and the video output plaa sends a camera
-    /// on, as `video_output` says. The daemon starts too, as sending
-    /// starts it. Turned off, the video input stays, as other apps may
+    /// by plaa's name on the bus. The daemon starts too, as sending
+    /// starts it. Its video output, which sends the camera, is the
+    /// daemon's own. Turned off, the video input stays, as other apps may
     /// take video through it; the daemon stops opening plaa only as that
     /// switch turns off (`wake_changed`), as another app may have asked
-    /// for its own. With calls on, the entity says this computer takes
-    /// them, as the name calls show, and wakes plaa as one rings; once
-    /// they turn off, it no longer does.
-    pub(crate) fn offer_daemon(&self, wake_changed: bool, video_output: plaa_avb::VideoOutput) {
+    /// for its own. Calls, which plaa took before foon, are given up
+    /// where a ring still wakes plaa.
+    pub(crate) fn offer_daemon(&self, wake_changed: bool) {
         #[cfg(target_os = "linux")]
         if let Some(interface) = &self.settings.avb_interface {
             let wake = match (self.settings.avb_wake, wake_changed) {
-                (true, _) => plaa_avb::Wake::Open(format!("dbus:{}", crate::activation::NAME)),
-                (false, true) => plaa_avb::Wake::Off,
-                (false, false) => plaa_avb::Wake::Keep,
+                (true, _) => avb_media::Wake::Open(format!("dbus:{}", crate::activation::NAME)),
+                (false, true) => avb_media::Wake::Off,
+                (false, false) => avb_media::Wake::Keep,
             };
-            let call = if self.settings.avb_calls {
-                self.calls_offered.set(true);
-                plaa_avb::CallOffer::Offer {
-                    name: self.call_name(),
-                    wake: format!("dbus:{}", crate::activation::NAME),
-                }
-            } else if self.calls_offered.replace(false) {
-                plaa_avb::CallOffer::Off
-            } else {
-                plaa_avb::CallOffer::Keep
+            let call = avb_media::CallOffer::Withdraw {
+                wake: format!("dbus:{}", crate::activation::NAME),
             };
-            if self.settings.avb_video_input
-                || self.settings.avb_wake
-                || self.settings.avb_video_output
-                || self.settings.avb_calls
-            {
-                plaa_avb::enable_daemon(interface);
+            if self.settings.avb_video_input || self.settings.avb_wake {
+                avb_media::enable_daemon(interface);
             }
-            // A call shows the other side's camera through the video input.
-            plaa_avb::configure_daemon(
+            avb_media::configure_daemon(
                 interface,
-                self.settings.avb_video_input || self.settings.avb_calls,
+                self.settings.avb_video_input,
                 wake,
-                video_output,
+                avb_media::VideoOutput::Keep,
                 call,
             );
         }
         #[cfg(not(target_os = "linux"))]
-        let _ = (wake_changed, video_output);
-    }
-
-    /// The name calls show changed in Settings: plaa takes calls by it
-    /// from now on, where they are on.
-    pub(crate) fn apply_call_name(&mut self) {
-        if self.settings.avb_calls
-            && self.call_name_applied.as_deref() != Some(self.call_name().as_str())
-        {
-            self.apply_avb();
-        }
+        let _ = wake_changed;
     }
 
     /// The network changed: the windows show it anew.
@@ -145,7 +117,7 @@ impl Plaa {
         &self,
         talker: (EntityId, u16),
         listener: (EntityId, u16),
-        format: Option<plaa_avb::StreamFormat>,
+        format: Option<avb_media::StreamFormat>,
     ) {
         if let Some(network) = &self.avb {
             network.connect(talker, listener, format);
@@ -279,7 +251,7 @@ impl Plaa {
     }
 
     /// The entity this computer's Call input is bound to, where it is.
-    fn call_input_talker(&self) -> Option<plaa_avb::EntityId> {
+    fn call_input_talker(&self) -> Option<avb_media::EntityId> {
         let own = self
             .avb_snapshot
             .entities
@@ -288,7 +260,7 @@ impl Plaa {
         let input = own
             .inputs
             .iter()
-            .find(|input| input.name == plaa_avb::CALL_STREAM)?;
+            .find(|input| input.name == avb_media::CALL_STREAM)?;
         input.bound.map(|(talker, _)| talker)
     }
 
@@ -367,19 +339,12 @@ impl Plaa {
         let Some((_, bound)) = self.own_video_input() else {
             return Task::none();
         };
-        // A call shows the other side's camera in its own window, also
-        // once it is over, until its binding is undone. So it does one a
-        // call left bound as plaa stopped in it: the Call input, which
-        // only calls bind, takes the same side. Either is kept as the
-        // call's until the video input's own unbinding is seen, as the
-        // Call input may be let go first. A window that followed such a
-        // binding first lets it go.
-        if calls_own(
-            bound,
-            self.call_peer_video(),
-            self.call_video_bound,
-            self.call_input_talker(),
-        ) {
+        // A call, which foon shows, binds the video input to the other
+        // side as it binds the Call input, which only calls bind, to the
+        // same side. The binding is kept as the call's until the video
+        // input's own unbinding is seen, as the Call input may be let go
+        // first. A window that followed such a binding first lets it go.
+        if calls_own(bound, self.call_video_bound, self.call_input_talker()) {
             self.call_video_bound = bound;
             if self.video_followed == bound {
                 self.video_followed = None;
@@ -527,7 +492,7 @@ impl Plaa {
 /// The pictures of a talker's video plaa watches, for a player, calling
 /// `seen` as each comes: watching stops as the player goes.
 pub(super) fn live_pictures(
-    watching: plaa_avb::Watching,
+    watching: avb_media::Watching,
     seen: impl Fn() + Send + 'static,
 ) -> plaa_media::LiveVideo {
     let mut next = watching.open();
@@ -536,8 +501,8 @@ pub(super) fn live_pictures(
         seen();
         Some(plaa_media::LiveItem::Coded(plaa_media::LivePicture {
             codec: match coded.codec {
-                plaa_avb::Codec::H264 => plaa_media::LiveCodec::H264,
-                plaa_avb::Codec::Mjpeg => plaa_media::LiveCodec::Mjpeg,
+                avb_media::Codec::H264 => plaa_media::LiveCodec::H264,
+                avb_media::Codec::Mjpeg => plaa_media::LiveCodec::Mjpeg,
             },
             data: coded.data,
             key: coded.key,
@@ -548,30 +513,27 @@ pub(super) fn live_pictures(
 
 /// Whether a stream input takes video: its current format, or one it
 /// lists, is IEEE 1722's compressed video.
-fn takes_video(input: &plaa_avb::Stream) -> bool {
+fn takes_video(input: &avb_media::Stream) -> bool {
     std::iter::once(input.format)
         .chain(input.formats.iter().copied())
-        .any(|format| plaa_avb::video_format(format).is_some())
+        .any(|format| avb_media::video_format(format).is_some())
 }
 
 /// Whether the talker this computer's video input is `bound` to is a
-/// call's: the other side's in the call under way, `in_call`; one a call
-/// took, `kept` until its binding is undone; or that of the side the Call
-/// input is bound to, `call_input`, as only calls bind that.
+/// call's: one a call took, `kept` until its binding is undone, or that
+/// of the side the Call input is bound to, `call_input`, as only calls
+/// bind that.
 fn calls_own(
     bound: Option<End>,
-    in_call: Option<End>,
     kept: Option<End>,
-    call_input: Option<plaa_avb::EntityId>,
+    call_input: Option<avb_media::EntityId>,
 ) -> bool {
-    bound.is_some_and(|bound| {
-        in_call == Some(bound) || kept == Some(bound) || call_input == Some(bound.0)
-    })
+    bound.is_some_and(|bound| kept == Some(bound) || call_input == Some(bound.0))
 }
 
 #[cfg(test)]
 mod tests {
-    use plaa_avb::{EntityId, Stream, StreamFormat};
+    use avb_media::{EntityId, Stream, StreamFormat};
 
     use super::{calls_own, takes_video};
 
@@ -600,19 +562,18 @@ mod tests {
         assert!(takes_video(&input(STEREO, &[STEREO, MJPEG_1080])));
     }
 
-    /// The video a call binds stays out of the main window: in the call,
-    /// after it until undone, and as one a call left when plaa stopped in
-    /// it, told by the Call input's binding. Connect's to others is shown.
+    /// The video a call binds stays out of plaa's windows: while the Call
+    /// input is bound to the same side, and after until undone. Connect's
+    /// to others is shown.
     #[test]
     fn a_calls_video_is_told_apart() {
         let mac = EntityId(0xd011_e5ff_7097_f544);
         let esp = EntityId(0x8c1f_6436_c170_0000);
         let video = Some((mac, 0));
-        assert!(calls_own(video, video, None, Some(mac)));
-        assert!(calls_own(video, None, video, None));
-        assert!(calls_own(video, None, None, Some(mac)));
-        assert!(!calls_own(video, None, None, None));
-        assert!(!calls_own(Some((esp, 0)), None, None, Some(mac)));
-        assert!(!calls_own(None, None, None, Some(mac)));
+        assert!(calls_own(video, video, None));
+        assert!(calls_own(video, None, Some(mac)));
+        assert!(!calls_own(video, None, None));
+        assert!(!calls_own(Some((esp, 0)), None, Some(mac)));
+        assert!(!calls_own(None, None, Some(mac)));
     }
 }

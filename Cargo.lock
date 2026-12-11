@@ -355,7 +355,8 @@ dependencies = [
 [[package]]
 name = "atdecc"
 version = "0.3.1"
-source = "git+https://github.com/scrambletools/avb?rev=898308854f5fc01784ffb2504338937b07482f54#898308854f5fc01784ffb2504338937b07482f54"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5316ec153d6c2c683d458f1eaaba81e9ef758a6c8f4cbec0f2fe0c7b6024b5c9"
 dependencies = [
  "avb-mrp",
  "avb-net",
@@ -378,8 +379,8 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 
 [[package]]
 name = "avb-endpointd"
-version = "0.4.1"
-source = "git+https://github.com/scrambletools/Linux-AVB-Endpoint?rev=a9705acf90cd2abe1f00feb3ea711b6d363000d4#a9705acf90cd2abe1f00feb3ea711b6d363000d4"
+version = "0.5.0"
+source = "git+https://github.com/scrambletools/Linux-AVB-Endpoint?rev=9152ac4e083265ccc62b67ae081edd76597f97b4#9152ac4e083265ccc62b67ae081edd76597f97b4"
 dependencies = [
  "atdecc",
  "avb-net",
@@ -388,17 +389,35 @@ dependencies = [
 ]
 
 [[package]]
+name = "avb-media"
+version = "0.7.1"
+source = "git+https://github.com/scrambletools/Linux-AVB-Endpoint?rev=9152ac4e083265ccc62b67ae081edd76597f97b4#9152ac4e083265ccc62b67ae081edd76597f97b4"
+dependencies = [
+ "atdecc",
+ "avb-endpointd",
+ "avb-mrp",
+ "avb-net",
+ "avb-stream",
+ "cpal",
+ "objc2 0.6.5",
+ "objc2-core-audio",
+ "objc2-core-foundation",
+]
+
+[[package]]
 name = "avb-mrp"
 version = "0.1.8"
-source = "git+https://github.com/scrambletools/avb?rev=898308854f5fc01784ffb2504338937b07482f54#898308854f5fc01784ffb2504338937b07482f54"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2888bdad021a30a5d6b4456ada8128520fc68112b5ff57868ab64bd1087c67e6"
 dependencies = [
  "avb-net",
 ]
 
 [[package]]
 name = "avb-net"
-version = "0.1.6"
-source = "git+https://github.com/scrambletools/avb?rev=898308854f5fc01784ffb2504338937b07482f54#898308854f5fc01784ffb2504338937b07482f54"
+version = "0.1.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8ebdf8cab45b586d99b1c02d925112bb635382117efca87323505810c6208749"
 dependencies = [
  "libc",
  "raw-ether",
@@ -406,8 +425,9 @@ dependencies = [
 
 [[package]]
 name = "avb-stream"
-version = "0.5.0"
-source = "git+https://github.com/scrambletools/avb?rev=898308854f5fc01784ffb2504338937b07482f54#898308854f5fc01784ffb2504338937b07482f54"
+version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a7e30bb1f080566a38a43f787834e18c69be7a33fb8ee8b5d42a013c83ab6e71"
 dependencies = [
  "atdecc",
  "avb-mrp",
@@ -3986,6 +4006,7 @@ name = "plaa"
 version = "0.7.1"
 dependencies = [
  "ashpd",
+ "avb-media",
  "base64 0.22.1",
  "block2 0.6.2",
  "i18n-embed",
@@ -4003,7 +4024,6 @@ dependencies = [
  "objc2-foundation 0.3.2",
  "objc2-media-player",
  "plaa-assist",
- "plaa-avb",
  "plaa-cast",
  "plaa-media",
  "plaa-store",
@@ -4039,22 +4059,6 @@ dependencies = [
  "serde",
  "serde_json",
  "tokio",
-]
-
-[[package]]
-name = "plaa-avb"
-version = "0.7.1"
-dependencies = [
- "atdecc",
- "avb-endpointd",
- "avb-mrp",
- "avb-net",
- "avb-stream",
- "cpal",
- "ffmpeg-next",
- "objc2 0.6.5",
- "objc2-core-audio",
- "objc2-core-foundation",
 ]
 
 [[package]]

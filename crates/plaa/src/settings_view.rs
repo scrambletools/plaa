@@ -68,30 +68,16 @@ pub enum SettingsMessage {
     AvbTalker(bool),
     AvbVideoInput(bool),
     AvbWake(bool),
-    AvbVideoOutput(bool),
-    AvbCalls(bool),
-    /// The name in calls, as typed.
-    AvbCallName(String),
-    /// The name in calls is typed.
-    AvbCallNameDone,
-    /// The camera to send, by its id.
     /// The sound input recordings come from, by id; the system's default
     /// when none.
     Microphone(Option<String>),
-    /// The camera recordings, Send a camera and calls take pictures from,
-    /// by id.
+    /// The camera recordings take pictures from, by id.
     Camera(String),
     /// The sound inputs and cameras there are, as listed off the window's
     /// thread.
     CaptureDevices(
         Vec<plaa_media::record::InputDevice>,
         Vec<plaa_media::capture::Camera>,
-    ),
-    /// The formats the camera to send was found to code, and what of its
-    /// own coding may go out as it is.
-    CameraFormats(
-        Vec<plaa_avb::StreamFormat>,
-        crate::app::video_send::CameraOwn,
     ),
     /// The entity's name as typed, and Enter.
     OutsideControl(bool),
@@ -717,7 +703,7 @@ impl Plaa {
     /// The AVB network: the interface plaa goes on, and plaa's own talker.
     fn network_settings(&self) -> iced::widget::Column<'_, SettingsMessage> {
         let off = crate::fl!("settings-avb-off");
-        let label = |interface: &plaa_avb::Interface| {
+        let label = |interface: &avb_media::Interface| {
             if interface.can_send {
                 interface.name.clone()
             } else if cfg!(target_os = "macos") {
@@ -752,12 +738,12 @@ impl Plaa {
         };
         let talker_note = match &self.avb_snapshot.talker {
             _ if self.settings.avb_interface.is_none() => idle_note,
-            plaa_avb::TalkerState::Blocked(why) => {
+            avb_media::TalkerState::Blocked(why) => {
                 crate::fl!("network-blocked", reason = why.clone())
             }
-            plaa_avb::TalkerState::Waiting => crate::fl!("network-waiting"),
-            plaa_avb::TalkerState::Streaming => crate::fl!("network-sending"),
-            plaa_avb::TalkerState::Off => idle_note,
+            avb_media::TalkerState::Waiting => crate::fl!("network-waiting"),
+            avb_media::TalkerState::Streaming => crate::fl!("network-sending"),
+            avb_media::TalkerState::Off => idle_note,
         };
         let mut content = column![
             column![
@@ -822,58 +808,10 @@ impl Plaa {
                 self.settings.avb_wake,
                 SettingsMessage::AvbWake,
             ));
-            content = content.push(switch_row(
-                crate::fl!("settings-avb-video-output"),
-                crate::fl!("settings-avb-video-output-note"),
-                self.settings.avb_video_output,
-                SettingsMessage::AvbVideoOutput,
-            ));
-        }
-        // Calls on Linux and a Mac, where plaa runs a video entity of its
-        // own and starts at login to take them.
-        if cfg!(any(target_os = "linux", target_os = "macos")) {
-            let calls_note = if cfg!(target_os = "macos") {
-                crate::fl!("settings-avb-calls-note-mac")
-            } else {
-                crate::fl!("settings-avb-calls-note")
-            };
-            content = content.push(switch_row(
-                crate::fl!("settings-avb-calls"),
-                calls_note,
-                self.settings.avb_calls,
-                SettingsMessage::AvbCalls,
-            ));
-            if self.settings.avb_calls {
-                content = content.push(self.call_name_row());
-            }
         }
         // The entity's name is its own: macOS's on a Mac, the computer's on
         // Linux, which controllers can change.
         content
-    }
-
-    /// The name other computers see this one by in calls, the computer's
-    /// own where none is typed.
-    fn call_name_row(&self) -> Element<'_, SettingsMessage> {
-        let field = component::text_field(
-            crate::fl!("settings-avb-call-name"),
-            &self.settings.avb_call_name,
-            Backdrop::ContainerHigh,
-            |input| {
-                input
-                    .on_input(SettingsMessage::AvbCallName)
-                    .on_submit(SettingsMessage::AvbCallNameDone)
-            },
-        );
-        column![
-            note(crate::fl!(
-                "settings-avb-call-name-note",
-                name = plaa_avb::call::computer_name()
-            )),
-            field,
-        ]
-        .spacing(8)
-        .into()
     }
 
     /// The sound input recordings come from: the system's default, or
@@ -907,7 +845,7 @@ impl Plaa {
         .into()
     }
 
-    /// The camera recordings, Send a camera and calls take pictures from:
+    /// The camera recordings take pictures from:
     /// the one chosen, or the first there is.
     fn camera_row(&self) -> Element<'_, SettingsMessage> {
         let names: Vec<String> = self
@@ -1557,7 +1495,6 @@ impl Plaa {
                 if let Some(window) = self.windows.get_mut(&id) {
                     window.settings_open = false;
                 }
-                self.apply_call_name();
                 return Task::none();
             }
             SettingsMessage::Tab(tab) => {
@@ -1697,47 +1634,19 @@ impl Plaa {
             }
             SettingsMessage::AvbVideoInput(on) => {
                 self.settings.avb_video_input = on;
-                self.offer_daemon(false, plaa_avb::VideoOutput::Keep);
+                self.offer_daemon(false);
                 self.save_settings();
                 return self.follow_watching();
             }
             SettingsMessage::AvbWake(on) => {
                 self.settings.avb_wake = on;
-                self.offer_daemon(true, plaa_avb::VideoOutput::Keep);
-            }
-            SettingsMessage::AvbVideoOutput(on) => {
-                self.settings.avb_video_output = on;
-                self.save_settings();
-                self.apply_avb();
-                return self.offer_camera();
-            }
-            SettingsMessage::AvbCalls(on) => {
-                self.settings.avb_calls = on;
-                self.save_settings();
-                self.apply_avb();
-                // A call sends the camera on the video output.
-                return self.offer_camera();
-            }
-            SettingsMessage::AvbCallName(name) => self.settings.avb_call_name = name,
-            SettingsMessage::AvbCallNameDone => {
-                self.save_settings();
-                self.apply_call_name();
-                return Task::none();
+                self.offer_daemon(true);
             }
             SettingsMessage::Microphone(id) => self.settings.microphone = id,
-            SettingsMessage::Camera(id) => {
-                self.settings.camera = Some(id);
-                self.save_settings();
-                // Sending a camera, or calls, offer what the new one codes.
-                return self.offer_camera();
-            }
+            SettingsMessage::Camera(id) => self.settings.camera = Some(id),
             SettingsMessage::CaptureDevices(inputs, cameras) => {
                 self.input_devices = inputs;
                 self.cameras = cameras;
-                return Task::none();
-            }
-            SettingsMessage::CameraFormats(formats, own) => {
-                self.camera_formats_found(formats, own);
                 return Task::none();
             }
             SettingsMessage::OutsideControl(on) => {

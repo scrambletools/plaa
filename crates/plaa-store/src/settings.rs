@@ -120,17 +120,10 @@ pub struct Settings {
     /// Whether avb-endpointd opens plaa, where it is closed, when a
     /// controller connects a stream to this computer, on Linux.
     pub avb_wake: bool,
-    /// Whether plaa sends a camera from this computer's entity, on
-    /// Linux: avb-endpointd gives the entity a video output, and plaa
-    /// sends the camera on it, as the camera codes it, while a controller
-    /// connects it to a listener.
-    pub avb_video_output: bool,
-    /// Whether plaa takes and makes calls with the other plaa computers
-    /// on the AVB network, on Linux: avb-endpointd says this computer
-    /// takes them, and opens plaa as one rings.
+    /// Whether calls were on, and the name other computers saw this one
+    /// by in them, the computer's own when empty, from when plaa took
+    /// calls. Kept for foon, which takes calls now, to start from.
     pub avb_calls: bool,
-    /// The name other computers see this one by in calls; the computer's
-    /// own when empty.
     pub avb_call_name: String,
     /// Where frames saved as pictures go.
     #[serde(with = "home_path")]
@@ -200,7 +193,6 @@ impl Default for Settings {
             avb_talker: false,
             avb_video_input: false,
             avb_wake: false,
-            avb_video_output: false,
             avb_calls: false,
             avb_call_name: String::new(),
             screenshots: paths::default_screenshots(),

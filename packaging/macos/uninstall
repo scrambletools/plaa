@@ -8,4 +8,7 @@ launchctl bootout system "$daemon" 2>/dev/null
 rm -f "$daemon"
 rm -rf /Applications/plaa.app "/Library/Application Support/plaa"
 pkgutil --forget run.plaa >/dev/null 2>&1
+# The login item plaa wrote while it took calls, before foon did.
+home=$(dscl . -read "/Users/${SUDO_USER:-}" NFSHomeDirectory 2>/dev/null | awk '{print $2}')
+[ -n "$home" ] && rm -f "$home/Library/LaunchAgents/run.plaa.calls.plist"
 exit 0

@@ -36,10 +36,6 @@ const PATH: &str = if plaa_store::paths::PRODUCTION {
 /// computer.
 pub const CONNECTED: &str = "avb-connected";
 
-/// The action avb-endpointd asks for as a call rings this computer, with
-/// who rings as its parameter.
-pub const CALL: &str = "avb-call";
-
 /// What is asked of plaa through the bus.
 pub enum Asked {
     /// Show plaa, as a launcher starting it does.
@@ -48,8 +44,6 @@ pub enum Asked {
     Open(Vec<Source>),
     /// A controller connected a stream to this computer.
     Connected,
-    /// A call rings this computer, as avb-endpointd says who rings.
-    Call(String),
 }
 
 /// plaa's name on the bus. Dropping it leaves the bus.
@@ -94,17 +88,11 @@ impl Application {
     fn activate_action(
         &self,
         action_name: String,
-        parameter: Vec<OwnedValue>,
+        _parameter: Vec<OwnedValue>,
         _platform_data: HashMap<String, OwnedValue>,
     ) {
         if action_name == CONNECTED {
             (self.asked)(Asked::Connected);
-        } else if action_name == CALL
-            && let Some(text) = parameter
-                .first()
-                .and_then(|value| String::try_from(value.clone()).ok())
-        {
-            (self.asked)(Asked::Call(text));
         }
     }
 }

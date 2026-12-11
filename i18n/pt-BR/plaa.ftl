@@ -84,7 +84,6 @@ action-visualizer = Visualizador
 action-network = Áudio em rede
 action-cast = Transmitir
 action-connect = Conectar
-action-call = Ligar
 action-assistant = Assistente
 
 ## What a sound file shows under its cover
@@ -231,7 +230,7 @@ settings-hardware-note = Decodifica vídeos e codifica exportações na placa de
 settings-audio-device = Saída de som
 settings-audio-device-system = Padrão do sistema
 settings-microphone-note = As gravações de som usam o som dele, e também as de tela e de câmera quando gravam som.
-settings-camera-note = As gravações de câmera, a câmera enviada pela rede e as chamadas usam as imagens dela.
+settings-camera-note = As gravações de câmera usam as imagens dela.
 settings-resume = Continuar de onde parou
 settings-resume-note = Os arquivos começam onde estavam quando foram fechados pela última vez.
 settings-folder-playlists = Reproduzir os outros arquivos da pasta
@@ -284,17 +283,10 @@ settings-avb-video-input = Mostrar o vídeo enviado para cá
 settings-avb-video-input-note = Este computador ganha uma entrada de vídeo na rede. Quando um controlador conecta uma câmera a ela, o plaa mostra a câmera em uma janela, e fechar a janela a desconecta.
 settings-avb-wake = Abrir quando um stream for conectado
 settings-avb-wake-note = Quando um controlador conecta um stream a este computador com o plaa fechado, o plaa abre para reproduzi-lo: o som se “Enviar o que está tocando” estiver ativado, o vídeo se “Mostrar o vídeo enviado para cá” estiver ativado.
-settings-avb-video-output = Enviar uma câmera
-settings-avb-video-output-note = Este computador recebe uma saída de vídeo na rede. Enquanto um controlador a conecta a um listener, o plaa envia por ela a câmera escolhida em Geral.
-settings-avb-calls = Chamadas de vídeo
-settings-avb-calls-note = Ligue para os outros computadores desta rede que têm as chamadas ativadas no plaa e atenda as chamadas deles. O plaa abre quando uma chamada toca. As chamadas levam a câmera e o som de cada lado. Sem fones de ouvido, o outro lado pode ouvir a si mesmo.
-settings-avb-calls-note-mac = Ligue para os outros computadores desta rede que têm as chamadas ativadas no plaa e atenda as chamadas deles. Enquanto as chamadas estão ativadas, o plaa abre ao iniciar a sessão e fica aberto sem janela, para tocar quando chega uma chamada. As chamadas levam a câmera e o som de cada lado. Sem fones de ouvido, o outro lado pode ouvir a si mesmo.
-# $stream is the stream's name, as "Call"; $error as for
-# call-microphone-error.
+# $stream is the stream's name, as "Call"; $error is the sound
+# device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } envia silêncio: { $error }
 settings-avb-audio-error-input = { $stream } não toca em lugar nenhum: { $error }
-settings-avb-call-name = Nome nas chamadas
-settings-avb-call-name-note = Como os outros computadores veem este. Se ficar vazio, é o nome deste computador, { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Não foi possível usar { $interface }: { $error }
 network-title = Áudio em rede
@@ -318,35 +310,7 @@ network-clock-capable = Este computador pode manter o horário da rede, caso fiq
 network-clock-never = Este computador nunca mantém o horário da rede (priority1 255, definido em { $config }).
 network-no-listeners = Nenhum listener na rede pode reproduzir o som do plaa.
 network-no-video-listeners = Nenhum listener de vídeo na rede pode mostrar a câmera do plaa.
-# Calls with the other plaa computers on the AVB network: the
-# Call menu's note, and a call's window, under the other side's
-# name.
-call-none = Nenhum computador aqui aceita chamadas
-call-calling = Chamando…
-call-ringing = Tocando…
-call-incoming = Está ligando para você
-call-in-call = Em chamada
-call-accept = Atender
-call-decline = Recusar
-call-hang-up = Desligar
-call-camera = Câmera
-call-camera-off = Câmera desligada
-call-interrupted = Conexão instável…
-# $error is the sound device's own words, as avb-endpointd gives them,
-# often in English.
-call-microphone-error = Seu microfone não está chegando à chamada: { $error }
-call-speakers-error = A chamada não está chegando aos seus alto-falantes: { $error }
-call-microphone-silent = Seu microfone está mudo. Verifique se ele está ligado e com o volume alto.
 avb-pipewire-alsa = Instale o pipewire-alsa para que os fluxos AVB possam usar o microfone e os alto-falantes do servidor de som.
-call-ended = Chamada encerrada
-call-declined = Recusada
-call-busy = Ocupado, tente mais tarde
-call-no-answer = Sem resposta
-call-unreachable = Não foi possível contatar
-call-unavailable = Não aceita chamadas
-call-missed = Chamada perdida
-call-hung-up = Desligou
-call-lost = A conexão caiu
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Reproduzir em { $listener }

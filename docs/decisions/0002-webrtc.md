@@ -32,7 +32,7 @@ to Rust.
 
 ## Reasons
 
-- str0m leaves threads and sockets to plaa, as plaa-avb's runtime keeps
+- str0m leaves threads and sockets to plaa, as avb-media's runtime keeps
   its own, and takes coded pictures and sound, so the encoders and
   decoders the AVB calls use serve here too.
 - Its bandwidth estimate follows libwebrtc's (transport-wide feedback,

@@ -2,20 +2,20 @@
 //! what plaa plays, by name, each with one button: play there, where it
 //! takes plaa's stream as it is; stop, where it plays it; or, where it is
 //! in another format, a menu of the formats both share, to connect in.
-//! Under them, how the one chosen takes its stream. On Linux, where plaa
-//! sends a camera, the video listeners that can show it follow, under a
-//! Video heading, each as the sound's. The talkers plaa listens to are
+//! Under them, how the one chosen takes its stream. On Linux, where
+//! avb-endpointd sends this computer's camera, the video listeners that
+//! can show it follow, under a Video heading, each as the sound's. The talkers plaa listens to are
 //! the Connect menu's, and under them the talkers of video plaa can
 //! watch.
 
 use std::sync::Arc;
 
-use iced::widget::{container, text};
-use iced::{Center, Element, Fill, Length};
-use plaa_avb::{
-    Codec, EntityId, Found, ListenBlocked, Phase, Ptp, Snapshot, Stream, StreamFormat, StreamInfo,
+use avb_media::{
+    Codec, EntityId, Found, ListenBlocked, Ptp, Snapshot, Stream, StreamFormat, StreamInfo,
     StreamInfoFlags, TalkerState, VideoFormat, WatchState,
 };
+use iced::widget::{container, text};
+use iced::{Center, Element, Fill, Length};
 use scramble_ui::dropdown::{self, Entry};
 use scramble_ui::{Icon, Type, button, column, component, row, style};
 
@@ -173,12 +173,12 @@ pub fn sheet<'a>(
             }
         }
     }
-    // The camera plaa sends goes out on the entity's video output.
+    // The camera avb-endpointd sends goes out on the entity's video output.
     let video = own.and_then(|own| {
         let output = own
             .outputs
             .iter()
-            .find(|output| plaa_avb::video_format(output.format).is_some())?;
+            .find(|output| avb_media::video_format(output.format).is_some())?;
         Some(((own.id, output.index), output))
     });
     if let Some((plaa, output)) = video {
@@ -384,10 +384,7 @@ pub fn connect_entries(snapshot: &Snapshot) -> Vec<Entry<Control>> {
 /// send only in a call, are left out.
 fn video_entries(snapshot: &Snapshot) -> Vec<Entry<Control>> {
     // A call's pictures come from a talker whose format must stay.
-    let in_call = snapshot
-        .call
-        .as_ref()
-        .is_some_and(|call| call.phase == Phase::InCall);
+    let in_call = snapshot.call_bound;
     let mut entries = Vec::new();
     for entity in snapshot
         .entities
@@ -397,7 +394,7 @@ fn video_entries(snapshot: &Snapshot) -> Vec<Entry<Control>> {
         let videos: Vec<&Stream> = entity
             .outputs
             .iter()
-            .filter(|output| plaa_avb::video_format(output.format).is_some())
+            .filter(|output| avb_media::video_format(output.format).is_some())
             .collect();
         for &output in &videos {
             let end = (entity.id, output.index);
@@ -426,7 +423,7 @@ fn video_entries(snapshot: &Snapshot) -> Vec<Entry<Control>> {
             }
             let others = listening(snapshot, end);
             for format in output.formats.iter().copied().filter(|format| {
-                *format != output.format && plaa_avb::video_format(*format).is_some()
+                *format != output.format && avb_media::video_format(*format).is_some()
             }) {
                 let label = change_words(&talker, format, others);
                 entries.push(Entry::item(label, Control::AvbWatchIn(end, format)));
@@ -439,7 +436,7 @@ fn video_entries(snapshot: &Snapshot) -> Vec<Entry<Control>> {
 /// A stream format in words: video by its coding, and MJPEG's size too;
 /// any other as the format says itself.
 pub fn format_words(format: StreamFormat) -> String {
-    match plaa_avb::video_format(format) {
+    match avb_media::video_format(format) {
         Some(video) => video_words(video),
         None => format.to_string(),
     }
@@ -846,7 +843,7 @@ fn reservation_failure(info: &StreamInfo) -> String {
         crate::fl!(
             "msrp-failure-at",
             reason = reason,
-            bridge = plaa_avb::MacAddress(mac).to_string()
+            bridge = avb_media::MacAddress(mac).to_string()
         )
     }
 }
@@ -1172,8 +1169,8 @@ mod tests {
     /// sends or not, each watched one checked with how it stands.
     #[test]
     fn connect_menu_offers_video_to_watch() {
-        let h264 = plaa_avb::video::cvf::h264_format();
-        let mjpeg = plaa_avb::video::cvf::mjpeg_format(1, 1920, 1080);
+        let h264 = avb_media::video::cvf::h264_format();
+        let mjpeg = avb_media::video::cvf::mjpeg_format(1, 1920, 1080);
         let camera = EntityId(0x8c1f_6436_c180_0000);
         let mut snapshot = Snapshot {
             entities: vec![
@@ -1242,8 +1239,8 @@ mod tests {
     /// computer's own cameras are not offered.
     #[test]
     fn connect_menu_offers_a_cameras_other_formats() {
-        let h264 = plaa_avb::video::cvf::h264_format();
-        let mjpeg = plaa_avb::video::cvf::mjpeg_format(1, 1280, 720);
+        let h264 = avb_media::video::cvf::h264_format();
+        let mjpeg = avb_media::video::cvf::mjpeg_format(1, 1280, 720);
         let desk = EntityId(0xa010_a3ff_70a8_1140);
         let camera = |id: EntityId, name: &str, here: bool, video_in_calls: bool| Found {
             id,
@@ -1275,14 +1272,7 @@ mod tests {
             message,
             Control::AvbWatchIn((id, 4), format) if *id == desk && *format == mjpeg
         ));
-        snapshot.call = Some(plaa_avb::Call {
-            id: 1,
-            name: "Mac mini".into(),
-            outgoing: true,
-            phase: Phase::InCall,
-            peer: None,
-            quiet: false,
-        });
+        snapshot.call_bound = true;
         assert_eq!(
             shown(&connect_entries(&snapshot))[3..],
             ["linux-desktop (H.264)"]
@@ -1328,9 +1318,9 @@ mod tests {
         assert_eq!(status(&snapshot, &input), "From plaa, receiving");
         // Locked to the stream and hearing its reservation, as an entity
         // that leaves the stream's ID unmarked.
-        input.counters = Some(plaa_avb::StreamInputCounters {
+        input.counters = Some(avb_media::StreamInputCounters {
             media_locked: Some(1),
-            ..plaa_avb::StreamInputCounters::default()
+            ..avb_media::StreamInputCounters::default()
         });
         input.info = Some(info(
             StreamInfoFlags::CONNECTED.union(StreamInfoFlags::MSRP_ACC_LAT_VALID),
@@ -1363,10 +1353,10 @@ mod tests {
     fn media_clock_is_locked_while_locks_outnumber_losses() {
         let mut input = stream(0, "In", STEREO, &[STEREO]);
         assert_eq!(media_locked(&input), None);
-        let counters = |locked, unlocked| plaa_avb::StreamInputCounters {
+        let counters = |locked, unlocked| avb_media::StreamInputCounters {
             media_locked: locked,
             media_unlocked: unlocked,
-            ..plaa_avb::StreamInputCounters::default()
+            ..avb_media::StreamInputCounters::default()
         };
         input.counters = Some(counters(None, Some(1)));
         assert_eq!(media_locked(&input), None);
@@ -1379,7 +1369,7 @@ mod tests {
     }
 
     fn running(priority1: u8, grandmaster: bool) -> Ptp {
-        Ptp::Running(plaa_avb::Clock {
+        Ptp::Running(avb_media::Clock {
             priority1,
             grandmaster,
             config: "/etc/gptpd/enp2s0.conf".into(),

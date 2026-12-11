@@ -85,7 +85,6 @@ action-visualizer = Visualisierung
 action-network = Netzwerk-Audio
 action-cast = Streamen
 action-connect = Verbinden
-action-call = Anrufen
 action-assistant = Assistent
 
 ## What a sound file shows under its cover
@@ -232,7 +231,7 @@ settings-hardware-note = Decodiert Videos und codiert Exporte auf der Grafikkart
 settings-audio-device = Tonausgabe
 settings-audio-device-system = Systemstandard
 settings-microphone-note = Tonaufnahmen nehmen ihren Ton davon auf, ebenso Bildschirm- und Kameraaufnahmen, wenn sie Ton aufnehmen.
-settings-camera-note = Kameraaufnahmen, eine über das Netzwerk gesendete Kamera und Anrufe nehmen ihre Bilder davon.
+settings-camera-note = Kameraaufnahmen nehmen ihre Bilder davon.
 settings-resume = Dort fortsetzen, wo Sie aufgehört haben
 settings-resume-note = Dateien beginnen dort, wo sie zuletzt geschlossen wurden.
 settings-folder-playlists = Weitere Dateien im Ordner abspielen
@@ -285,17 +284,10 @@ settings-avb-video-input = Hierher gesendetes Video zeigen
 settings-avb-video-input-note = Dieser Computer erhält einen Videoeingang im Netzwerk. Verbindet ein Controller eine Kamera damit, zeigt plaa sie in einem Fenster, und das Schließen des Fensters trennt die Verbindung.
 settings-avb-wake = Öffnen, wenn ein Stream verbunden wird
 settings-avb-wake-note = Verbindet ein Controller einen Stream mit diesem Computer, während plaa geschlossen ist, öffnet sich plaa und spielt ihn ab: Ton, wenn „Wiedergabe senden“ an ist, Video, wenn „Hierher gesendetes Video zeigen“ an ist.
-settings-avb-video-output = Eine Kamera senden
-settings-avb-video-output-note = Dieser Computer erhält einen Videoausgang im Netzwerk. Solange ein Controller ihn mit einem Listener verbindet, sendet plaa darüber die unter „Allgemein“ gewählte Kamera.
-settings-avb-calls = Videoanrufe
-settings-avb-calls-note = Ruf die anderen Computer in diesem Netzwerk an, auf denen Anrufe in plaa eingeschaltet sind, und nimm ihre Anrufe an. plaa öffnet sich, wenn ein Anruf klingelt. Anrufe übertragen Kamera und Ton beider Seiten. Ohne Kopfhörer hört sich die andere Seite womöglich selbst.
-settings-avb-calls-note-mac = Ruf die anderen Computer in diesem Netzwerk an, auf denen Anrufe in plaa eingeschaltet sind, und nimm ihre Anrufe an. Solange Anrufe eingeschaltet sind, startet plaa bei der Anmeldung und bleibt ohne Fenster geöffnet, damit es klingelt, wenn ein Anruf kommt. Anrufe übertragen Kamera und Ton beider Seiten. Ohne Kopfhörer hört sich die andere Seite womöglich selbst.
-# $stream is the stream's name, as "Call"; $error as for
-# call-microphone-error.
+# $stream is the stream's name, as "Call"; $error is the sound
+# device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } sendet Stille: { $error }
 settings-avb-audio-error-input = { $stream } wird nirgends wiedergegeben: { $error }
-settings-avb-call-name = Name bei Anrufen
-settings-avb-call-name-note = So listen andere Computer diesen hier. Leer bleibt es der Name dieses Computers, { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = { $interface } konnte nicht verwendet werden: { $error }
 network-title = Netzwerk-Audio
@@ -319,35 +311,7 @@ network-clock-capable = Dieser Computer kann die Zeit des Netzwerks bereitstelle
 network-clock-never = Dieser Computer stellt die Zeit des Netzwerks nie bereit (priority1 255, festgelegt in { $config }).
 network-no-listeners = Kein Listener im Netzwerk kann den Ton von plaa abspielen.
 network-no-video-listeners = Kein Video-Listener im Netzwerk kann die Kamera von plaa zeigen.
-# Calls with the other plaa computers on the AVB network: the
-# Call menu's note, and a call's window, under the other side's
-# name.
-call-none = Hier nimmt kein Computer Anrufe an
-call-calling = Anruf läuft…
-call-ringing = Klingelt…
-call-incoming = Ruft dich an
-call-in-call = Im Gespräch
-call-accept = Annehmen
-call-decline = Ablehnen
-call-hang-up = Auflegen
-call-camera = Kamera
-call-camera-off = Kamera aus
-call-interrupted = Verbindung unterbrochen…
-# $error is the sound device's own words, as avb-endpointd gives them,
-# often in English.
-call-microphone-error = Dein Mikrofon erreicht den Anruf nicht: { $error }
-call-speakers-error = Der Anruf erreicht deine Lautsprecher nicht: { $error }
-call-microphone-silent = Dein Mikrofon ist stumm. Prüfe, ob es eingeschaltet und aufgedreht ist.
 avb-pipewire-alsa = Installiere pipewire-alsa, damit AVB-Streams Mikrofon und Lautsprecher des Soundservers nutzen können.
-call-ended = Anruf beendet
-call-declined = Abgelehnt
-call-busy = Besetzt, versuch es später noch einmal
-call-no-answer = Keine Antwort
-call-unreachable = Nicht erreichbar
-call-unavailable = Nimmt keine Anrufe an
-call-missed = Verpasster Anruf
-call-hung-up = Aufgelegt
-call-lost = Die Verbindung ist abgebrochen
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Auf { $listener } abspielen

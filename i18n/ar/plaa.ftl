@@ -92,7 +92,6 @@ action-visualizer = المؤثرات المرئية
 action-network = الصوت عبر الشبكة
 action-cast = إرسال
 action-connect = اتصال
-action-call = اتصال مرئي
 action-assistant = المساعد
 
 ## What a sound file shows under its cover
@@ -243,7 +242,7 @@ settings-hardware-note = يُفك عليها ترميز الفيديو وتُر�
 settings-audio-device = إخراج الصوت
 settings-audio-device-system = الافتراضي للنظام
 settings-microphone-note = تأخذ تسجيلات الصوت صوتها منه، وكذلك تسجيلات الشاشة والكاميرا عندما تسجّل الصوت.
-settings-camera-note = تأخذ تسجيلات الكاميرا والكاميرا المرسلة عبر الشبكة والمكالمات صورها منها.
+settings-camera-note = تأخذ تسجيلات الكاميرا صورها منها.
 settings-resume = الاستئناف من حيث توقفت
 settings-resume-note = تبدأ الملفات من حيث كانت عند إغلاقها آخر مرة.
 settings-folder-playlists = تشغيل الملفات الأخرى في المجلد
@@ -296,17 +295,10 @@ settings-avb-video-input = عرض الفيديو المُرسَل إلى هنا
 settings-avb-video-input-note = يحصل هذا الكمبيوتر على مدخل فيديو على الشبكة. عندما توصل وحدة تحكم كاميرا به، يعرض plaa الكاميرا في نافذة، وإغلاق النافذة يقطع الاتصال.
 settings-avb-wake = الفتح عند توصيل تدفق
 settings-avb-wake-note = عندما توصل وحدة تحكم تدفقًا بهذا الكمبيوتر وplaa مغلق، يُفتح plaa لتشغيله: الصوت عندما يكون “إرسال ما يُشغَّل” مفعّلًا، والفيديو عندما يكون “عرض الفيديو المُرسَل إلى هنا” مفعّلًا.
-settings-avb-video-output = إرسال كاميرا
-settings-avb-video-output-note = يحصل هذا الحاسوب على مخرج فيديو على الشبكة. ما دامت وحدة تحكم توصله بمستقبِل، يرسل plaa عبره الكاميرا المختارة في «عام».
-settings-avb-calls = مكالمات الفيديو
-settings-avb-calls-note = اتصل بالحواسيب الأخرى على هذه الشبكة التي فعّلت المكالمات في plaa، واستقبل مكالماتها. يفتح plaa عندما ترنّ مكالمة. تحمل المكالمات كاميرا كل طرف وصوته. بدون سماعات رأس قد يسمع الطرف الآخر صوته.
-settings-avb-calls-note-mac = اتصل بالحواسيب الأخرى على هذه الشبكة التي فعّلت المكالمات في plaa، واستقبل مكالماتها. ما دامت المكالمات مفعّلة، يبدأ plaa عند تسجيل الدخول ويبقى مفتوحًا بلا نافذة، فيرنّ عندما تأتي مكالمة. تحمل المكالمات كاميرا كل طرف وصوته. بدون سماعات رأس قد يسمع الطرف الآخر صوته.
-# $stream is the stream's name, as "Call"; $error as for
-# call-microphone-error.
+# $stream is the stream's name, as "Call"; $error is the sound
+# device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = يرسل { $stream } صمتًا: { $error }
 settings-avb-audio-error-input = لا يُشغَّل { $stream } في أي مكان: { $error }
-settings-avb-call-name = الاسم في المكالمات
-settings-avb-call-name-note = الاسم الذي ترى به الحواسيب الأخرى هذا الحاسوب. إذا تُرك فارغًا فهو اسم هذا الحاسوب، { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = تعذّر استخدام { $interface }: { $error }
 network-title = الصوت عبر الشبكة
@@ -330,35 +322,7 @@ network-clock-capable = يمكن لهذا الكمبيوتر أن يحافظ ع�
 network-clock-never = لا يحافظ هذا الكمبيوتر على وقت الشبكة أبدًا (priority1 255، المحدد في { $config }).
 network-no-listeners = لا يوجد على الشبكة مستقبِل يمكنه تشغيل صوت plaa.
 network-no-video-listeners = لا يوجد مستقبِل فيديو على الشبكة يمكنه عرض كاميرا plaa.
-# Calls with the other plaa computers on the AVB network: the
-# Call menu's note, and a call's window, under the other side's
-# name.
-call-none = لا يوجد هنا حاسوب يستقبل المكالمات
-call-calling = جارٍ الاتصال…
-call-ringing = يرنّ…
-call-incoming = يتصل بك
-call-in-call = في مكالمة
-call-accept = قبول
-call-decline = رفض
-call-hang-up = إنهاء المكالمة
-call-camera = الكاميرا
-call-camera-off = الكاميرا متوقفة
-call-interrupted = الاتصال متقطع…
-# $error is the sound device's own words, as avb-endpointd gives them,
-# often in English.
-call-microphone-error = لا يصل صوت ميكروفونك إلى المكالمة: { $error }
-call-speakers-error = لا يصل صوت المكالمة إلى مكبرات الصوت لديك: { $error }
-call-microphone-silent = الميكروفون صامت. تحقق من أنه مشغّل وأن مستواه مرتفع.
 avb-pipewire-alsa = ثبّت pipewire-alsa لتتمكن تدفقات AVB من استخدام ميكروفون خادم الصوت ومكبرات الصوت فيه.
-call-ended = انتهت المكالمة
-call-declined = رُفضت
-call-busy = مشغول، حاول لاحقًا
-call-no-answer = لا رد
-call-unreachable = تعذّر الوصول إليه
-call-unavailable = لا يستقبل المكالمات
-call-missed = مكالمة فائتة
-call-hung-up = أنهى المكالمة
-call-lost = انقطع الاتصال
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = تشغيل على { $listener }

@@ -84,7 +84,6 @@ action-visualizer = Visualisering
 action-network = Nätverksljud
 action-cast = Casta
 action-connect = Anslut
-action-call = Ring
 action-assistant = Assistent
 
 ## What a sound file shows under its cover
@@ -231,7 +230,7 @@ settings-hardware-note = Avkodar video och kodar exporter på grafikkortet: drar
 settings-audio-device = Ljudutgång
 settings-audio-device-system = Systemstandard
 settings-microphone-note = Ljudinspelningar tar sitt ljud härifrån, liksom skärm- och kamerainspelningar när de spelar in ljud.
-settings-camera-note = Kamerainspelningar, en kamera som skickas över nätverket och samtal tar sina bilder härifrån.
+settings-camera-note = Kamerainspelningar tar sina bilder härifrån.
 settings-resume = Fortsätt där du slutade
 settings-resume-note = Filer börjar där de var när de senast stängdes.
 settings-folder-playlists = Spela upp mappens övriga filer
@@ -284,17 +283,10 @@ settings-avb-video-input = Visa video som skickas hit
 settings-avb-video-input-note = Den här datorn får en videoingång i nätverket. När en kontroller ansluter en kamera till den visar plaa kameran i ett fönster, och när fönstret stängs kopplas den från.
 settings-avb-wake = Öppna när en ström ansluts
 settings-avb-wake-note = När en kontroller ansluter en ström till den här datorn medan plaa är stängt öppnas plaa för att spela den: ljud när ”Skicka det som spelas” är på, video när ”Visa video som skickas hit” är på.
-settings-avb-video-output = Skicka en kamera
-settings-avb-video-output-note = Den här datorn får en videoutgång i nätverket. Medan en styrenhet ansluter den till en mottagare skickar plaa kameran som valts under Allmänt genom den.
-settings-avb-calls = Videosamtal
-settings-avb-calls-note = Ring de andra datorerna i det här nätverket som har samtal påslagna i plaa, och ta emot deras samtal. plaa öppnas när ett samtal ringer. Samtal bär båda sidors kamera och ljud. Utan hörlurar kan den andra sidan höra sig själv.
-settings-avb-calls-note-mac = Ring de andra datorerna i det här nätverket som har samtal påslagna i plaa, och ta emot deras samtal. Så länge samtal är påslagna startar plaa vid inloggning och förblir öppet utan fönster, så att det ringer när ett samtal kommer. Samtal bär båda sidors kamera och ljud. Utan hörlurar kan den andra sidan höra sig själv.
-# $stream is the stream's name, as "Call"; $error as for
-# call-microphone-error.
+# $stream is the stream's name, as "Call"; $error is the sound
+# device's own words, as avb-endpointd gives them, often in English.
 settings-avb-audio-error-output = { $stream } skickar tystnad: { $error }
 settings-avb-audio-error-input = { $stream } spelas inte upp någonstans: { $error }
-settings-avb-call-name = Namn i samtal
-settings-avb-call-name-note = Namnet andra datorer ser den här under. Tomt blir det datorns namn, { $name }.
 # plaa's name as a Milan entity, by default.
 avb-could-not-start = Det gick inte att använda { $interface }: { $error }
 network-title = Nätverksljud
@@ -318,35 +310,7 @@ network-clock-capable = Den här datorn kan hålla nätverkets tid, om den ranka
 network-clock-never = Den här datorn håller aldrig nätverkets tid (priority1 255, angivet i { $config }).
 network-no-listeners = Ingen mottagare på nätverket kan spela upp ljudet från plaa.
 network-no-video-listeners = Ingen videomottagare i nätverket kan visa plaas kamera.
-# Calls with the other plaa computers on the AVB network: the
-# Call menu's note, and a call's window, under the other side's
-# name.
-call-none = Inga datorer här tar emot samtal
-call-calling = Ringer…
-call-ringing = Det ringer…
-call-incoming = Ringer dig
-call-in-call = I ett samtal
-call-accept = Svara
-call-decline = Avvisa
-call-hang-up = Lägg på
-call-camera = Kamera
-call-camera-off = Kameran är av
-call-interrupted = Anslutningen är instabil…
-# $error is the sound device's own words, as avb-endpointd gives them,
-# often in English.
-call-microphone-error = Din mikrofon når inte fram till samtalet: { $error }
-call-speakers-error = Samtalet når inte fram till dina högtalare: { $error }
-call-microphone-silent = Din mikrofon är tyst. Kontrollera att den är på och uppskruvad.
 avb-pipewire-alsa = Installera pipewire-alsa så att AVB-strömmar kan använda ljudserverns mikrofon och högtalare.
-call-ended = Samtalet avslutat
-call-declined = Avvisat
-call-busy = Upptaget, försök igen senare
-call-no-answer = Inget svar
-call-unreachable = Gick inte att nå
-call-unavailable = Tar inte emot samtal
-call-missed = Missat samtal
-call-hung-up = Lade på
-call-lost = Anslutningen bröts
 # A listener with several inputs: its name and the input's.
 network-stream = { $entity }: { $stream }
 network-play-on = Spela upp på { $listener }
