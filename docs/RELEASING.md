@@ -211,13 +211,14 @@ provides it.
 
 ## Windows code signing
 
-Until releases are signed, Windows shows SmartScreen's warning for the
-MSI and the programs. The workflow signs plaa.exe, the DLLs and the MSI
-with Microsoft's Azure Artifact Signing once the repository variables
+Unsigned, the MSI and the programs get SmartScreen's warning on
+Windows, so the workflow signs plaa.exe, the DLLs and the MSI with
+Microsoft's Azure Artifact Signing, through the repository variables
 `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`,
 `AZURE_SIGNING_ENDPOINT`, `AZURE_SIGNING_ACCOUNT` and
-`AZURE_CERTIFICATE_PROFILE` are set, signing in with GitHub's OpenID
-Connect token as the environment `release`, as triib's does
+`AZURE_CERTIFICATE_PROFILE`; where `AZURE_SIGNING_ACCOUNT` is empty, it
+builds them unsigned. It signs in with GitHub's OpenID Connect token as
+the environment `release`, as triib's does
 (`docs/RELEASING.md` there): the signing account, identity validation
 and certificate profile are shared, and plaa has an app registration of
 its own, whose ID is `AZURE_CLIENT_ID`, with plaa.run as its publisher
