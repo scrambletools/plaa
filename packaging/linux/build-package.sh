@@ -180,7 +180,8 @@ mkdir -p "$work/packaging/linux"
 cp "$root/packaging/linux/postinstall.sh" "$work/packaging/linux/"
 programs=("$work/stage/usr/bin/plaa")
 # The daemon at least as new as the library plaa is built with.
-endpointd=$(sed -n 's/^avb-endpointd = "\(.*\)"/\1/p' "$root/Cargo.toml")
+endpointd=$(sed -n -e 's/^avb-endpointd = "\([^"]*\)".*/\1/p' \
+    -e 's/^avb-endpointd = {.*version = "\([^"]*\)".*/\1/p' "$root/Cargo.toml")
 [ -n "$endpointd" ] || { echo "build-package.sh: no avb-endpointd version in Cargo.toml" >&2; exit 2; }
 
 # What the program links, as package names or as the libraries' names,
