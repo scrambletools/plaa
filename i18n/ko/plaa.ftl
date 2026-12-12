@@ -259,6 +259,7 @@ settings-track-languages = 트랙 언어
 settings-track-languages-note = en이나 fra 같은 언어 코드를 선호하는 순서대로 쉼표로 구분하여 입력합니다. 파일에 이 언어의 오디오와 자막이 있으면 plaa가 선택합니다.
 settings-audio-languages = 오디오
 settings-subtitle-languages = 자막
+settings-update-held = 기록이 끝날 때까지 업데이트를 기다립니다.
 
 ## The AVB network, in Settings and the Network Audio sheet
 

@@ -269,6 +269,7 @@ settings-track-languages = שפות הרצועות
 settings-track-languages-note = קודי שפה כמו en או fra, מופרדים בפסיקים, המועדפת ראשונה. plaa בוחר שמע וכתוביות בשפות האלה כשהן קיימות בקובץ.
 settings-audio-languages = שמע
 settings-subtitle-languages = כתוביות
+settings-update-held = העדכון ימתין עד שההקלטה תסתיים.
 
 ## The AVB network, in Settings and the Network Audio sheet
 

@@ -259,6 +259,7 @@ settings-track-languages = ภาษาของแทร็ก
 settings-track-languages-note = รหัสภาษา เช่น en หรือ fra เรียงจากที่ต้องการมากที่สุดก่อน คั่นด้วยจุลภาค plaa จะเลือกเสียงและคำบรรยายในภาษาเหล่านี้เมื่อไฟล์มีให้
 settings-audio-languages = เสียง
 settings-subtitle-languages = คำบรรยาย
+settings-update-held = การอัปเดตจะรอจนกว่าการบันทึกจะเสร็จ
 
 ## The AVB network, in Settings and the Network Audio sheet
 

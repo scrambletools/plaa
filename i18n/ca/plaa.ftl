@@ -266,6 +266,7 @@ settings-track-languages = Llengües de les pistes
 settings-track-languages-note = Codis de llengua com ara en o fra, primer els més preferits, separats per comes. El plaa tria l'àudio i els subtítols en aquestes llengües quan un fitxer en té.
 settings-audio-languages = Àudio
 settings-subtitle-languages = Subtítols
+settings-update-held = L'actualització espera que acabi l'enregistrament.
 
 ## The AVB network, in Settings and the Network Audio sheet
 

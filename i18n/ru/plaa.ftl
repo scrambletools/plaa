@@ -272,6 +272,7 @@ settings-track-languages = Языки дорожек
 settings-track-languages-note = Коды языков, например en или fra, через запятую в порядке предпочтения. plaa выбирает аудио и субтитры на этих языках, если они есть в файле.
 settings-audio-languages = Аудио
 settings-subtitle-languages = Субтитры
+settings-update-held = Обновление подождёт, пока не закончится запись.
 
 ## The AVB network, in Settings and the Network Audio sheet
 

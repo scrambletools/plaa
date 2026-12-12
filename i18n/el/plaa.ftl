@@ -266,6 +266,7 @@ settings-track-languages = Γλώσσες κομματιών
 settings-track-languages-note = Κωδικοί γλωσσών όπως en ή fra, με σειρά προτίμησης, χωρισμένοι με κόμματα. Το plaa επιλέγει ήχο και υπότιτλους σε αυτές τις γλώσσες όταν τους έχει το αρχείο.
 settings-audio-languages = Ήχος
 settings-subtitle-languages = Υπότιτλοι
+settings-update-held = Η ενημέρωση περιμένει να τελειώσει η εγγραφή.
 
 ## The AVB network, in Settings and the Network Audio sheet
 

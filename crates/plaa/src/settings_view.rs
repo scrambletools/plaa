@@ -40,6 +40,8 @@ pub enum Folder {
 #[derive(Debug, Clone)]
 pub enum SettingsMessage {
     Close(window::Id),
+    /// The Updates row's buttons and the work they started.
+    Update(scramble_ui::update::Event),
     Tab(SettingsTab),
     Appearance(Appearance),
     SystemAccent(bool),
@@ -1147,7 +1149,17 @@ impl Plaa {
         if !self.cameras.is_empty() {
             general = general.push(self.camera_row());
         }
-        general.push(self.language_settings())
+        general = general.push(self.language_settings());
+        if self.updater.shown() {
+            general = general.push(
+                column![
+                    component::section(self.updater.title()),
+                    self.updater.view(SettingsMessage::Update),
+                ]
+                .spacing(12),
+            );
+        }
+        general
     }
 
     /// The interface's language, and the languages of tracks to pick.
@@ -1706,6 +1718,14 @@ impl Plaa {
                 return self.assistant_tab_shown();
             }
             SettingsMessage::Model(message) => return self.model_settings(message),
+            SettingsMessage::Update(event) => {
+                return match self.updater.update(event) {
+                    scramble_ui::update::Effect::Task(task) => {
+                        task.map(|event| Message::Settings(SettingsMessage::Update(event)))
+                    }
+                    scramble_ui::update::Effect::Quit => self.quit(),
+                };
+            }
             SettingsMessage::MakeDefaultApp => {
                 self.default_app = None;
                 return Task::perform(default_app::make_default(), |result| {

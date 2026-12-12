@@ -278,6 +278,7 @@ settings-track-languages = لغات المسارات
 settings-track-languages-note = رموز لغات مثل en أو fra، الأكثر تفضيلًا أولًا، مفصولة بفواصل. يختار plaa الصوت والترجمة بهذه اللغات عندما تتوفر في الملف.
 settings-audio-languages = الصوت
 settings-subtitle-languages = الترجمة
+settings-update-held = ينتظر التحديث حتى ينتهي التسجيل.
 
 ## The AVB network, in Settings and the Network Audio sheet
 

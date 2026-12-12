@@ -259,6 +259,7 @@ settings-track-languages = Ngôn ngữ của rãnh
 settings-track-languages-note = Mã ngôn ngữ như en hoặc fra, ưu tiên cao nhất đứng trước, phân tách bằng dấu phẩy. plaa chọn âm thanh và phụ đề bằng các ngôn ngữ này khi tệp có.
 settings-audio-languages = Âm thanh
 settings-subtitle-languages = Phụ đề
+settings-update-held = Bản cập nhật sẽ chờ đến khi ghi xong.
 
 ## The AVB network, in Settings and the Network Audio sheet
 

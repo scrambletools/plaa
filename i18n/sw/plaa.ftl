@@ -261,6 +261,7 @@ settings-track-languages = Lugha za mikondo
 settings-track-languages-note = Misimbo ya lugha kama en au fra, inayotakiwa zaidi kwanza, ikitenganishwa kwa koma. plaa huchagua sauti na manukuu katika lugha hizi faili inapokuwa nazo.
 settings-audio-languages = Sauti
 settings-subtitle-languages = Manukuu
+settings-update-held = Sasisho litasubiri hadi kurekodi kuishe.
 
 ## The AVB network, in Settings and the Network Audio sheet
 

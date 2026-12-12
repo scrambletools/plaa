@@ -15,7 +15,7 @@ iced = { version = "0.14", features = ["advanced", "image-without-codecs", "mark
 # Redraws asked from other threads, which iced itself does not offer.
 iced_runtime = "0.14"
 png = "0.18"
-scramble-ui.workspace = true
+scramble-ui = { workspace = true, features = ["update"] }
 plaa-assist.workspace = true
 avb-media.workspace = true
 plaa-cast.workspace = true

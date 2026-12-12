@@ -269,6 +269,7 @@ settings-track-languages = Limbile pistelor
 settings-track-languages-note = Coduri de limbă precum en sau fra, în ordinea preferinței, separate prin virgule. plaa alege pistele audio și subtitrările în aceste limbi când un fișier le are.
 settings-audio-languages = Audio
 settings-subtitle-languages = Subtitrări
+settings-update-held = Actualizarea așteaptă până se termină înregistrarea.
 
 ## The AVB network, in Settings and the Network Audio sheet
 

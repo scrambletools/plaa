@@ -267,6 +267,7 @@ settings-track-languages = Raitojen kielet
 settings-track-languages-note = Kielikoodit, kuten en tai fra, halutuin ensin, pilkuilla erotettuina. plaa valitsee äänen ja tekstitykset näillä kielillä, kun tiedostossa on niitä.
 settings-audio-languages = Ääni
 settings-subtitle-languages = Tekstitykset
+settings-update-held = Päivitys odottaa, kunnes tallennus päättyy.
 
 ## The AVB network, in Settings and the Network Audio sheet
 

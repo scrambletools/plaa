@@ -266,6 +266,7 @@ settings-track-languages = Lingue delle tracce
 settings-track-languages-note = Codici di lingua come en o fra, in ordine di preferenza, separati da virgole. plaa sceglie audio e sottotitoli in queste lingue quando un file li ha.
 settings-audio-languages = Audio
 settings-subtitle-languages = Sottotitoli
+settings-update-held = L'aggiornamento attende la fine della registrazione.
 
 ## The AVB network, in Settings and the Network Audio sheet
 

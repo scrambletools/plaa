@@ -50,6 +50,7 @@ mod timeline;
 mod title_bar_macos;
 #[cfg(target_os = "linux")]
 mod tray;
+mod update;
 mod video;
 mod visualizer;
 mod watch;
@@ -273,6 +274,9 @@ fn print_interfaces() {
 }
 
 fn main() -> iced::Result {
+    if let Some(code) = scramble_ui::update::run_helper(&update::APP) {
+        std::process::exit(code);
+    }
     #[cfg(windows)]
     attach_console();
     scramble_ui::input::remember_interface_thread();

@@ -266,6 +266,7 @@ settings-track-languages = Språk for spor
 settings-track-languages-note = Språkkoder som en eller fra, de mest ønskede først, atskilt med komma. plaa velger lyd og undertekster på disse språkene når en fil har dem.
 settings-audio-languages = Lyd
 settings-subtitle-languages = Undertekster
+settings-update-held = Oppdateringen venter til opptaket er ferdig.
 
 ## The AVB network, in Settings and the Network Audio sheet
 

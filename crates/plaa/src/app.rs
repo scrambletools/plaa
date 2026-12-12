@@ -99,6 +99,10 @@ pub struct Plaa {
     pub(crate) mic_picked: Option<String>,
     /// Language lists as typed in Settings, applied as they change.
     pub(crate) language_drafts: [String; 2],
+    /// Settings' Updates row and the check, download or install it runs.
+    pub(crate) updater: scramble_ui::update::Updater,
+    /// Whether Update and Restart waits for a recording, as last told to the updater.
+    updates_held: bool,
     /// The sound output devices, as they were when Settings last opened.
     pub(crate) audio_devices: Vec<plaa_media::OutputDevice>,
     /// Whether yt-dlp was installed when Settings last opened.
@@ -416,6 +420,8 @@ impl Plaa {
             #[cfg(target_os = "linux")]
             mic_picked: None,
             language_drafts,
+            updater: scramble_ui::update::Updater::new(crate::update::APP),
+            updates_held: false,
             audio_devices: Vec::new(),
             yt_dlp_found: false,
             default_app: None,
@@ -981,9 +987,29 @@ impl Plaa {
     pub fn update(&mut self, message: Message) -> Task<Message> {
         let task = self.handle(message);
         self.keep_awake();
+        self.hold_updates();
         self.tell_desktop();
         self.watch_avb();
         task
+    }
+
+    /// Whether a recording runs, in a window or hidden; with `saving`, also one still saving.
+    fn recording(&self, saving: bool) -> bool {
+        self.hidden.is_some()
+            || self.windows.values().any(|window| {
+                matches!(&window.content, Content::Recorder(recorder)
+                    if recorder.is_recording() || (saving && recorder.saving))
+            })
+    }
+
+    /// Keeps Update and Restart from quitting plaa while a recording runs or saves.
+    fn hold_updates(&mut self) {
+        let held = self.recording(true);
+        if held != self.updates_held {
+            self.updates_held = held;
+            self.updater
+                .hold(held.then(|| crate::fl!("settings-update-held")));
+        }
     }
 
     /// The window media keys act on: the one last played or used, or any
@@ -1107,10 +1133,7 @@ impl Plaa {
                 })
             })
         };
-        let recording = self.hidden.is_some()
-            || self.windows.values().any(|window| {
-                matches!(&window.content, Content::Recorder(recorder) if recorder.is_recording())
-            });
+        let recording = self.recording(false);
         let wanted = if playing(true) {
             Some(Awake::Screen)
         } else if playing(false) || recording {
@@ -2108,7 +2131,7 @@ impl Plaa {
     }
 
     /// Keeps where each file was left, and lets plaa go.
-    fn quit(&mut self) -> Task<Message> {
+    pub(crate) fn quit(&mut self) -> Task<Message> {
         self.save_positions();
         exit()
     }

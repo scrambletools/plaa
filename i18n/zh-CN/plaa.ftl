@@ -258,6 +258,7 @@ settings-track-languages = 轨道语言
 settings-track-languages-note = 语言代码（例如 en 或 fra），最想要的排在最前，以逗号分隔。文件中有这些语言的音频和字幕时，plaa 会选择它们。
 settings-audio-languages = 音频
 settings-subtitle-languages = 字幕
+settings-update-held = 更新会等到录制结束。
 
 ## The AVB network, in Settings and the Network Audio sheet
 

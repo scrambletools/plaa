@@ -260,6 +260,7 @@ settings-track-languages = Parça dilleri
 settings-track-languages-note = en veya fra gibi dil kodları, en çok istenen önce olmak üzere virgülle ayrılmış. Bir dosyada bu dillerde ses ve altyazı varsa plaa onları seçer.
 settings-audio-languages = Ses
 settings-subtitle-languages = Altyazılar
+settings-update-held = Güncelleme, kayıt bitene kadar bekler.
 
 ## The AVB network, in Settings and the Network Audio sheet
 

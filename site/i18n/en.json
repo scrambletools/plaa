@@ -307,9 +307,9 @@
   "page": "index.html",
   "text": "Privacy"
  },
- "6b895236caae": {
+ "8b5dacbbe277": {
   "page": "index.html",
-  "text": "This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. plaa goes online only to play the addresses and web pages you open, through yt-dlp for web pages, and to open links you click. On your local network it finds TVs and speakers when you open the Cast menu, serves the file you cast to the one you choose while it plays, and, when you choose a network interface for AVB, takes part in that network. Setting up the assistant, plaa looks for model servers on your computer and asks a provider you add for its models. When you use the assistant, plaa sends the model your messages and what it asks to see of what plays: to the provider you chose for a cloud model, or to the server you gave for a local model. API keys stay in your system's keychain. Agents reach plaa only through <code>plaa --mcp</code> on your own computer, once you allow them. plaa has no accounts and sends no telemetry. This website sets no cookies and loads nothing from other sites."
+  "text": "This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. plaa goes online only to play the addresses and web pages you open, through yt-dlp for web pages, to open links you click, and to update itself when you ask. Check for Updates in Settings asks GitHub for plaa's latest release, sending nothing about you or your computer, and Update and Restart downloads it from there. On your local network it finds TVs and speakers when you open the Cast menu, serves the file you cast to the one you choose while it plays, and, when you choose a network interface for AVB, takes part in that network. Setting up the assistant, plaa looks for model servers on your computer and asks a provider you add for its models. When you use the assistant, plaa sends the model your messages and what it asks to see of what plays: to the provider you chose for a cloud model, or to the server you gave for a local model. API keys stay in your system's keychain. Agents reach plaa only through <code>plaa --mcp</code> on your own computer, once you allow them. plaa has no accounts and sends no telemetry. This website sets no cookies and loads nothing from other sites."
  },
  "cb6517210def": {
   "page": "index.html",
@@ -1833,9 +1833,9 @@
   "page": "specs.html",
   "text": "Network"
  },
- "2d1b9732fc3c": {
+ "fe3748cbd808": {
   "page": "specs.html",
-  "text": "None of its own: plaa goes online only to play the addresses and web pages you open and to open links you click; on your local network it finds TVs and speakers as the Cast menu opens, and takes part in the AVB network you choose. No accounts, no telemetry"
+  "text": "None of its own: plaa goes online only to play the addresses and web pages you open, to open links you click, and to check GitHub for updates when you ask; on your local network it finds TVs and speakers as the Cast menu opens, and takes part in the AVB network you choose. No accounts, no telemetry"
  },
  "816fb5946fd6": {
   "page": "specs.html",

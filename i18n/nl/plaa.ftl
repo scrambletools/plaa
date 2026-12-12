@@ -267,6 +267,7 @@ settings-track-languages = Talen van sporen
 settings-track-languages-note = Taalcodes zoals en of fra, de meest gewenste eerst, gescheiden door komma's. plaa kiest audio en ondertiteling in deze talen als een bestand ze heeft.
 settings-audio-languages = Audio
 settings-subtitle-languages = Ondertiteling
+settings-update-held = De update wacht tot de opname klaar is.
 
 ## The AVB network, in Settings and the Network Audio sheet
 

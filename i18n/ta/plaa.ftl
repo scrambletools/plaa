@@ -267,6 +267,7 @@ settings-track-languages = டிராக் மொழிகள்
 settings-track-languages-note = en அல்லது fra போன்ற மொழிக் குறியீடுகள், அதிகம் விரும்புவது முதலில், காற்புள்ளிகளால் பிரிக்கப்பட்டவை. கோப்பில் இந்த மொழிகளில் ஆடியோவும் வசனங்களும் இருந்தால் plaa அவற்றைத் தேர்ந்தெடுக்கும்.
 settings-audio-languages = ஆடியோ
 settings-subtitle-languages = வசனங்கள்
+settings-update-held = பதிவு முடியும் வரை புதுப்பிப்பு காத்திருக்கும்.
 
 ## The AVB network, in Settings and the Network Audio sheet
 

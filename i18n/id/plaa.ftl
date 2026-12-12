@@ -260,6 +260,7 @@ settings-track-languages = Bahasa trek
 settings-track-languages-note = Kode bahasa seperti en atau fra, yang paling diinginkan lebih dulu, dipisahkan koma. plaa memilih audio dan subtitel dalam bahasa ini jika berkas memilikinya.
 settings-audio-languages = Audio
 settings-subtitle-languages = Subtitel
+settings-update-held = Pembaruan menunggu hingga perekaman selesai.
 
 ## The AVB network, in Settings and the Network Audio sheet
 

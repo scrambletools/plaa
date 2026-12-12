@@ -37,6 +37,7 @@ fn select(loader: &FluentLanguageLoader) {
     let right_to_left = loader.current_language().character_direction() == CharacterDirection::RTL;
     loader.set_use_isolating(right_to_left);
     scramble_ui::dir::set_right_to_left(right_to_left);
+    scramble_ui::update::set_language(&loader.current_language().to_string());
 }
 
 /// The languages the user asks for, most wanted first: `PLAA_LANG` (a

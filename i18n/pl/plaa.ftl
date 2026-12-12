@@ -272,6 +272,7 @@ settings-track-languages = Języki ścieżek
 settings-track-languages-note = Kody języków, np. pl lub eng, od najbardziej pożądanego, oddzielone przecinkami. plaa wybiera dźwięk i napisy w tych językach, jeśli plik je zawiera.
 settings-audio-languages = Dźwięk
 settings-subtitle-languages = Napisy
+settings-update-held = Aktualizacja poczeka, aż nagrywanie się skończy.
 
 ## The AVB network, in Settings and the Network Audio sheet
 

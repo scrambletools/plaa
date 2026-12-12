@@ -272,6 +272,7 @@ settings-track-languages = Jazyky stop
 settings-track-languages-note = Kódy jazyků, například en nebo fra, seřazené od nejžádanějšího a oddělené čárkami. plaa vybere zvuk a titulky v těchto jazycích, pokud je soubor obsahuje.
 settings-audio-languages = Zvuk
 settings-subtitle-languages = Titulky
+settings-update-held = Aktualizace počká, až nahrávání skončí.
 
 ## The AVB network, in Settings and the Network Audio sheet
 

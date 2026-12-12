@@ -260,6 +260,7 @@ settings-track-languages = زبان ترک‌ها
 settings-track-languages-note = کدهای زبان مانند en یا fra، به ترتیب اولویت و جداشده با ویرگول. وقتی پرونده‌ای صدا و زیرنویس به این زبان‌ها داشته باشد، plaa همان‌ها را انتخاب می‌کند.
 settings-audio-languages = صدا
 settings-subtitle-languages = زیرنویس‌ها
+settings-update-held = به‌روزرسانی تا پایان ضبط صبر می‌کند.
 
 ## The AVB network, in Settings and the Network Audio sheet
 

@@ -267,6 +267,7 @@ settings-track-languages = Sprachen der Spuren
 settings-track-languages-note = Sprachcodes wie en oder fra, die bevorzugte zuerst, durch Kommas getrennt. plaa wählt Audio und Untertitel in diesen Sprachen, wenn eine Datei sie enthält.
 settings-audio-languages = Audio
 settings-subtitle-languages = Untertitel
+settings-update-held = Das Update wartet, bis die Aufnahme beendet ist.
 
 ## The AVB network, in Settings and the Network Audio sheet
 

@@ -260,6 +260,7 @@ settings-track-languages = Sávok nyelve
 settings-track-languages-note = Nyelvkódok, például en vagy fra, fontossági sorrendben, vesszővel elválasztva. A plaa ezeken a nyelveken választ hangot és feliratot, ha a fájlban vannak ilyenek.
 settings-audio-languages = Hang
 settings-subtitle-languages = Feliratok
+settings-update-held = A frissítés megvárja a felvétel végét.
 
 ## The AVB network, in Settings and the Network Audio sheet
 

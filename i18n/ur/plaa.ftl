@@ -260,6 +260,7 @@ settings-track-languages = ٹریکس کی زبانیں
 settings-track-languages-note = زبانوں کے کوڈ جیسے en یا fra، سب سے زیادہ پسندیدہ پہلے، کوما سے الگ کیے ہوئے۔ جب فائل میں یہ زبانیں ہوں تو plaa آڈیو اور سب ٹائٹلز انہی زبانوں میں چنتا ہے۔
 settings-audio-languages = آڈیو
 settings-subtitle-languages = سب ٹائٹلز
+settings-update-held = اپ ڈیٹ ریکارڈنگ ختم ہونے تک انتظار کرے گا۔
 
 ## The AVB network, in Settings and the Network Audio sheet
 

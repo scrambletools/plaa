@@ -10,6 +10,17 @@
   Camera Sharing also picks the camera that calls use. Turning the
   camera off or muting in a call pauses sharing until the call ends.
   avb-endpointd keeps these settings, so they hold with plaa closed.
+- Settings' General tab has Check for Updates, which asks GitHub for
+  plaa's latest release only when you click it. Update and Restart
+  installs a newer one in place of the Windows installer or zip, the
+  macOS package, or the Linux .deb or .rpm, with the avb-endpointd and
+  gptpd packages it needs. On a Mac, the package opens in Apple's
+  Installer. While a recording runs or saves, Update and Restart waits
+  for it to finish. A copy from Homebrew, from an Arch package or from
+  outside any package shows how to update it instead. Each release
+  carries a manifest signed with plaa's own key, and plaa installs
+  nothing that doesn't match it. 0.8.0 is the first plaa that can
+  update itself, so updates start with the release after it.
 
 ### Changed
 

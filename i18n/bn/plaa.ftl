@@ -260,6 +260,7 @@ settings-track-languages = ট্র্যাকের ভাষা
 settings-track-languages-note = en বা fra-এর মতো ভাষার কোড, সবচেয়ে পছন্দেরটি আগে, কমা দিয়ে আলাদা করা। কোনো ফাইলে এসব ভাষার অডিও ও সাবটাইটেল থাকলে plaa সেগুলো বেছে নেয়।
 settings-audio-languages = অডিও
 settings-subtitle-languages = সাবটাইটেল
+settings-update-held = রেকর্ডিং শেষ না হওয়া পর্যন্ত আপডেট অপেক্ষা করবে।
 
 ## The AVB network, in Settings and the Network Audio sheet
 

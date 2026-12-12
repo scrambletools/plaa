@@ -259,6 +259,7 @@ settings-track-languages = トラックの言語
 settings-track-languages-note = enやfraなどの言語コードを、優先するものから順にカンマで区切って入力します。ファイルにこれらの言語のオーディオや字幕があれば、plaaがそれを選びます。
 settings-audio-languages = オーディオ
 settings-subtitle-languages = 字幕
+settings-update-held = 収録が終わるまで、アップデートは待機します。
 
 ## The AVB network, in Settings and the Network Audio sheet
 
