@@ -20,6 +20,9 @@
 - The trim tool stays open after each trim, over the part kept, until
   you press Done, which replaces Cancel. Undo, Redo and Revert while
   trimming the whole movie leave it open too.
+- Releases carry avb-endpointd 0.6.0's packages, and the Linux packages
+  need avb-endpointd 0.6.0 or later, which shares the camera and
+  microphone.
 
 ### Removed
 
