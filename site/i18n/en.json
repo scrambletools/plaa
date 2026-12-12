@@ -414,10 +414,6 @@
   "page": "tour.html",
   "text": "<a1>Network audio</a1>"
  },
- "28edf43c34fa": {
-  "page": "tour.html",
-  "text": "<a1>Video calls</a1>"
- },
  "f45e0a5be3ce": {
   "page": "tour.html",
   "text": "<a1>The assistant</a1>"
@@ -629,22 +625,6 @@
  "289b53d1de2c": {
   "page": "tour.html",
   "text": "On Linux, where the switch has no AVB, plaa falls back to AVB Lite and sends each listener, up to five, a copy of its own. plaa keeps network time with gptpd, starting it where nothing else has, and shares it and the network's reservations with triib's entity service where that runs. The <a1>README</a1> says what each system needs."
- },
- "c51b261a350a": {
-  "page": "tour.html",
-  "text": "Video calls"
- },
- "e9bcdd706d5b": {
-  "page": "tour.html",
-  "text": "On Linux and on a Mac, plaa calls the other computers on the same AVB network that run plaa, with each side's camera and sound. Turn on Video calls in Settings, Network, where Name in calls sets the name the others list this computer by, the computer's own if left empty. The Call menu, in the toolbar and the start window, then lists the computers that take calls; choose one to ring it."
- },
- "4011b897ff4a": {
-  "page": "tour.html",
-  "text": "A call has a window of its own. On the computer rung, plaa rings and shows who is calling, with Accept and Decline, and the one calling can cancel while it rings. Once answered, the other side's camera fills the window, or its name while that camera is off, and your own shows small and mirrored in a corner you can drag it to, with Mute, Camera and Hang up. plaa lines up each side's sound with its pictures, and the window says when your microphone sends only silence or the other side can't be heard. There is no echo cancelling: without headphones, the other side may hear itself."
- },
- "da385395b315": {
-  "page": "tour.html",
-  "text": "plaa need not be open for a call to ring. On Linux, the computer's AVB entity, which avb-endpointd runs, answers the network for it and opens plaa as a call comes; calls need the release of avb-endpointd that plaa's packages depend on, or a later one. On a Mac, plaa runs an AVB entity of its own for calls, beside the Mac's, and while calls are on it starts at login and stays open with no window, so that a call rings; macOS asks once to let plaa use the camera and the microphone. Linux computers and Macs call each other alike. On Windows, which has no AVB in plaa, there are no calls."
  },
  "882f80e586dd": {
   "page": "tour.html",
@@ -1090,9 +1070,9 @@
   "page": "tour.html",
   "text": "plaa is free software under the <a1>GNU GPL-3.0</a1>. Made by <a2>Scramble Tools</a2>. <a3>Code signing policy</a3> · <a4>Privacy</a4>"
  },
- "1c88c205c1bc": {
+ "f196cede9d23": {
   "page": "tour.html",
-  "text": "A tour of plaa: opening files, streams and web videos, playing, subtitles, sound files, editing, mixing, filters and exporting, recording, casting, network audio, video calls, the assistant and AI agents.",
+  "text": "A tour of plaa: opening files, streams and web videos, playing, subtitles, sound files, editing, mixing, filters and exporting, recording, casting, network audio, the assistant and AI agents.",
   "attribute": true
  },
  "f5cbdf6bfb51": {
@@ -1133,11 +1113,6 @@
  "a62c5e759eca": {
   "page": "tour.html",
   "text": "plaa's start window with the Connect menu open beside Open, listing the talkers on the network: Condenser Mic, Power Amp, Synthia and Wireless ESP3",
-  "attribute": true
- },
- "feb004a8bddb": {
-  "page": "tour.html",
-  "text": "A video call: the other computer's camera, a smiling woman in a striped top, fills the window, and this computer's own, a woman with earphones, shows small and mirrored in a corner, above Mute, Camera and Hang up",
   "attribute": true
  },
  "5152c09a531c": {
