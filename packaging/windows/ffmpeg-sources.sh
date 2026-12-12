@@ -16,6 +16,7 @@ set -euo pipefail
 shopt -s globstar
 
 out=$(mkdir -p "${1:?usage: ffmpeg-sources.sh OUT}" && cd "$1" && pwd)
+here=$(cd "$(dirname "$0")" && pwd)
 : "${FFMPEG_COMMIT:?}" "${FFMPEG_BUILDS_COMMIT:?}"
 targets=${FFMPEG_TARGETS:-win64 winarm64}
 variant=${FFMPEG_VARIANT:-gpl-shared}
@@ -48,6 +49,20 @@ commands() {
         ffbuild_dockerdl
     ) 2>/dev/null || true
 }
+# Xvid's server blocks svn's burst of requests, so Xvid comes file by file and must match the list beside this script.
+xvid() {
+    local rev list path
+    rev=$(sed -n 's/^SCRIPT_REV="\(.*\)"/\1/p' "$2")
+    list="$here/xvid-$rev.sha256"
+    [ -f "$list" ] || { echo "ffmpeg-sources.sh: no list of Xvid's files for revision $rev" >&2; exit 1; }
+    while read -r _ path; do
+        mkdir -p "$1/xvid/$(dirname "$path")"
+        curl -sSf -u anonymous: --retry 20 --retry-delay 60 --retry-all-errors -o "$1/xvid/$path" \
+            "https://svn.xvid.org/!svn/bc/$rev/trunk/xvidcore/$path"
+        sleep 1
+    done <"$list"
+    (cd "$1/xvid" && sha256sum --quiet -c "$list")
+}
 declare -A fetched
 for script in scripts.d/**/*.sh; do
     name=$(basename "$script" .sh)
@@ -62,7 +77,9 @@ for script in scripts.d/**/*.sh; do
         # Some scripts prepare their sources after fetching them, as with
         # autoreconf; where that fails, what was fetched is still the
         # source.
-        if ! (cd "$dir" && bash -e -c "$lines") >"$work/fetch.log" 2>&1; then
+        if [ "$name" = 50-xvid ]; then
+            xvid "$dir" "$script"
+        elif ! (cd "$dir" && bash -e -c "$lines") >"$work/fetch.log" 2>&1; then
             if [ -z "$(ls -A "$dir")" ]; then
                 cat "$work/fetch.log" >&2
                 echo "ffmpeg-sources.sh: could not fetch $name" >&2
