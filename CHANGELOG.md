@@ -34,6 +34,7 @@
 - Releases carry avb-endpointd 0.6.0's packages, and the Linux packages
   need avb-endpointd 0.6.0 or later, which shares the camera and
   microphone.
+- The Mac installer's first page is shorter.
 
 ### Removed
 
