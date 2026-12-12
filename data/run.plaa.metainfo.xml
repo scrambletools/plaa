@@ -77,6 +77,12 @@
   </provides>
 
   <releases>
+    <release version="0.8.0" date="2026-12-12">
+      <description>
+        <p>plaa updates itself from Settings when you ask. On Linux, Camera Sharing and Mic Sharing, with avb-endpointd 0.6.0 or later. Video calls have moved to foon. The trim tool stays open until Done, and on a Mac the menu bar works with no window open.</p>
+      </description>
+      <url type="details">https://github.com/scrambletools/plaa/releases/tag/v0.8.0</url>
+    </release>
     <release version="0.7.1" date="2026-12-10">
       <description>
         <p>On a Mac, a call no longer freezes as it is answered.</p>
