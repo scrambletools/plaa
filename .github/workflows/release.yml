@@ -459,10 +459,12 @@ jobs:
         run: |
           mkdir -p sources
           cp dist/plaa.app/Contents/Resources/licenses/libraries.txt sources/
-          # Retrying any error, as some addresses lead to a mirror picked at
-          # random, which once had an expired certificate.
+          # GNU's addresses lead to a mirror picked at random, so if one fails, take GNU's own copy.
           awk '$1 ~ /^https?:/ {print $1}' sources/libraries.txt | sort -u | while read -r url; do
-            curl -sSLf --retry 3 --retry-all-errors -o "sources/$(basename "$url")" "$url"
+            file="sources/$(basename "$url")"
+            path=${url#*://ftpmirror.gnu.org/}
+            curl -sSLf --retry 3 --retry-all-errors -o "$file" "$url" ||
+              { [ "$path" != "$url" ] && curl -sSLf --retry 3 --retry-all-errors -o "$file" "https://ftp.gnu.org/gnu/${path#gnu/}"; }
           done
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
           tar -cf "dist/plaa-$version-macos-${{ matrix.arch }}-library-sources.tar" -C sources .
