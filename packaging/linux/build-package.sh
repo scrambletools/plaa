@@ -50,7 +50,17 @@ debian | ubuntu)
         tools+=("crossbuild-essential-$cross")
     fi
     apt-get update -q
-    apt-get install -y --no-install-recommends "${tools[@]}" "${libraries[@]}"
+    if [ -n "$cross" ]; then
+        # gcc's libraries must be one version on both architectures, and ports can lag behind, so take the version ports has.
+        version=$(apt-cache policy "libgcc-s1:$cross" | sed -n 's/^  Candidate: //p')
+        source=$(apt-cache show "libgcc-s1:$cross=$version" | sed -n 's/^Source: \([^ ]*\).*/\1/p')
+        source=${source%%$'\n'*}
+        if [ -n "$source" ]; then
+            printf 'Package: src:%s\nPin: version %s\nPin-Priority: 1001\n' "$source" "$version" \
+                >/etc/apt/preferences.d/cross-gcc
+        fi
+    fi
+    apt-get install -y --allow-downgrades --no-install-recommends "${tools[@]}" "${libraries[@]}"
     ;;
 fedora)
     kind=rpm
