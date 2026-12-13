@@ -63,4 +63,6 @@ allow-git = [
     # releases.
     "https://github.com/scrambletools/avb",
     "https://github.com/scrambletools/Linux-AVB-Endpoint",
+    # The media engine, shared with foon, pinned by commit.
+    "https://github.com/scrambletools/scramble-media",
 ]
