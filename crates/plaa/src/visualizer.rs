@@ -10,9 +10,9 @@ use iced::advanced::renderer::{self, Renderer as _};
 use iced::advanced::widget::{Tree, Widget, tree};
 use iced::advanced::{Clipboard, Shell};
 use iced::{Color, Element, Event, Length, Rectangle, Size, Theme, mouse, touch, window};
-use plaa_media::Player;
-use plaa_media::spectrum::{self, FRAMES};
-use plaa_media::waveform::Shape;
+use scramble_media::Player;
+use scramble_media::spectrum::{self, FRAMES};
+use scramble_media::waveform::Shape;
 use scramble_ui::Scheme;
 
 /// A bar's width and the gap between bars, as near as the width allows.

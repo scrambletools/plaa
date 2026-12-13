@@ -8,8 +8,8 @@ use std::path::PathBuf;
 
 use iced::widget::{container, progress_bar, space, text};
 use iced::{Center, Element, Fill, Task, Theme, window};
-use plaa_media::export::{Encoder, Export, ExportError, ExportEvent, Format, Job, Sound};
-use plaa_media::{Edit, Source};
+use scramble_media::export::{Encoder, Export, ExportError, ExportEvent, Format, Job, Sound};
+use scramble_media::{Edit, Source};
 use scramble_ui::button::Kind;
 use scramble_ui::component;
 use scramble_ui::{Icon, Scheme, Type, button, column, icon, row, style};
@@ -132,7 +132,7 @@ impl Plaa {
         let hardware = self.settings.hardware_decoding;
         std::thread::spawn(move || {
             let (format, size, hdr) = encoding;
-            let found = plaa_media::export::encoder(format, size, hdr, hardware);
+            let found = scramble_media::export::encoder(format, size, hdr, hardware);
             crate::post(External::Encoder(encoding, found));
         });
     }
@@ -404,7 +404,7 @@ fn usual_quality(player: &PlayerWindow, sound: Sound) -> u32 {
 }
 
 /// The sound track playing, which is the one exported.
-fn sound_track(player: &PlayerWindow) -> Option<&plaa_media::info::AudioTrack> {
+fn sound_track(player: &PlayerWindow) -> Option<&scramble_media::info::AudioTrack> {
     player
         .info
         .as_ref()?
@@ -421,7 +421,7 @@ fn encoding(player: &PlayerWindow, choice: Choice) -> Option<Encoding> {
     }
     let track = player.picture()?;
     let shown = player.transform().after_turns(track.quarter_turns);
-    let size = plaa_media::export::output_size(
+    let size = scramble_media::export::output_size(
         (track.width, track.height),
         track.aspect,
         shown,

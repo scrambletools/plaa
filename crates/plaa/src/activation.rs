@@ -12,7 +12,7 @@
 
 use std::collections::HashMap;
 
-use plaa_media::Source;
+use scramble_media::Source;
 use zbus::blocking::Connection;
 use zbus::interface;
 use zbus::zvariant::OwnedValue;

@@ -19,8 +19,8 @@ use iced::{
     Border, Element, Event, Length, Pixels, Point, Rectangle, Size, Theme, Vector, mouse, touch,
     window,
 };
-use plaa_media::Player;
-use plaa_media::info::Chapter;
+use scramble_media::Player;
+use scramble_media::info::Chapter;
 use scramble_ui::Scheme;
 use scramble_ui::font::Type;
 
@@ -720,7 +720,7 @@ impl<'a, Message: Clone + 'a> From<Timeline<'a, Message>> for Element<'a, Messag
 #[cfg(test)]
 mod tests {
     use super::{chapter_at, chapter_step, until_next_pixel};
-    use plaa_media::info::Chapter;
+    use scramble_media::info::Chapter;
     use std::time::Duration;
 
     fn chapters() -> Vec<Chapter> {

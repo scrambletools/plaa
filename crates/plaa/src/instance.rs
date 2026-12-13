@@ -14,7 +14,7 @@ use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::Path;
 use std::time::Duration;
 
-use plaa_media::Source;
+use scramble_media::Source;
 
 const ACK: &[u8] = b"ok";
 const FORWARD_TIMEOUT: Duration = Duration::from_secs(2);

@@ -9,9 +9,9 @@ use std::time::Duration;
 
 use base64::Engine;
 use iced::{Element, Task, window};
-use plaa_media::Source;
 use plaa_store::settings::AskBefore;
 use schemars::JsonSchema;
+use scramble_media::Source;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
@@ -435,7 +435,7 @@ static TOOLS: LazyLock<Vec<Tool>> = LazyLock::new(|| {
                         )
                     })?;
                     let own = player.picture().map_or(0, |track| track.quarter_turns);
-                    let shown = plaa_media::Picture {
+                    let shown = scramble_media::Picture {
                         width,
                         height,
                         rgba,
@@ -1060,7 +1060,7 @@ fn info(id: window::Id, player: &PlayerWindow) -> Result<Value, Error> {
             },
         ));
     };
-    let track = |track: &plaa_media::info::Track| {
+    let track = |track: &scramble_media::info::Track| {
         json!({
             "stream": track.index,
             "codec": track.codec,
@@ -1171,7 +1171,7 @@ fn source_text(source: &Source) -> String {
 
 /// `picture` as a PNG, shrunk to at most `side` pixels wide and tall, on a
 /// thread of its own.
-async fn encode(picture: plaa_media::Picture, side: u32) -> Result<Vec<u8>, Error> {
+async fn encode(picture: scramble_media::Picture, side: u32) -> Result<Vec<u8>, Error> {
     let (sender, receiver) = iced::futures::channel::oneshot::channel();
     std::thread::Builder::new()
         .name("plaa-frame".into())
@@ -1185,7 +1185,7 @@ async fn encode(picture: plaa_media::Picture, side: u32) -> Result<Vec<u8>, Erro
 }
 
 /// `picture`, averaged down to fit `side` pixels each way.
-pub(super) fn shrunk(picture: plaa_media::Picture, side: u32) -> plaa_media::Picture {
+pub(super) fn shrunk(picture: scramble_media::Picture, side: u32) -> scramble_media::Picture {
     let longest = picture.width.max(picture.height);
     if longest <= side || picture.width == 0 || picture.height == 0 {
         return picture;
@@ -1216,14 +1216,14 @@ pub(super) fn shrunk(picture: plaa_media::Picture, side: u32) -> plaa_media::Pic
             }
         }
     }
-    plaa_media::Picture {
+    scramble_media::Picture {
         width,
         height,
         rgba,
     }
 }
 
-fn png(picture: &plaa_media::Picture) -> Result<Vec<u8>, Error> {
+fn png(picture: &scramble_media::Picture) -> Result<Vec<u8>, Error> {
     let failed = |error: png::EncodingError| Error::new(code::INTERNAL_ERROR, error.to_string());
     let mut bytes = Vec::new();
     let mut encoder = png::Encoder::new(&mut bytes, picture.width, picture.height);
@@ -1599,7 +1599,7 @@ mod tests {
 
     #[test]
     fn pictures_shrink_to_fit() {
-        let picture = plaa_media::Picture {
+        let picture = scramble_media::Picture {
             width: 4,
             height: 2,
             rgba: [[255, 0, 0, 255], [0, 0, 255, 255]]

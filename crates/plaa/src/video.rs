@@ -17,8 +17,8 @@ mod video_metal;
 use iced::widget::shader::{self, Action};
 use iced::{Element, Fill, Rectangle};
 use iced::{keyboard, mouse};
-use plaa_media::frame::{Layout, Matrix, Transfer};
-use plaa_media::{Player, SubtitlePicture, Transform, VideoFrame};
+use scramble_media::frame::{Layout, Matrix, Transfer};
+use scramble_media::{Player, SubtitlePicture, Transform, VideoFrame};
 
 use crate::window::Activity;
 

@@ -11,7 +11,7 @@ use std::time::Duration;
 
 use iced::{Task, window};
 use plaa_cast::{Event, Media, Session, State};
-use plaa_media::Source;
+use scramble_media::Source;
 
 use super::{Message, Plaa};
 use crate::External;

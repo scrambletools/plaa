@@ -294,9 +294,10 @@ wired interfaces could send an AVB stream.
 `PLAA_FFMPEG_LOG=1` shows FFmpeg's own messages, and `PLAA_TEST_CAMERA=1`
 offers FFmpeg's test picture as the first camera, for trying camera
 recording without one.
-`cargo run --release -p plaa-media --example play -- <file>` plays a file
-without a window and says what it showed, and the `export` example
-exports one as the Export dialog does. Both take `--insert`, `--sound`
+In [scramble-media](https://github.com/scrambletools/scramble-media),
+plaa's media engine, `cargo run --release --example play -- <file>`
+plays a file without a window and says what it showed, and the `export`
+example exports one as the Export dialog does. Both take `--insert`, `--sound`
 and `--picture` to try edits that mix files, and `--picture-filter` and
 `--sound-filter` to try filters.
 
@@ -510,9 +511,10 @@ things play. The filters play at once, export, and show in what
 ## License
 
 plaa is licensed under the [GNU General Public License v3.0 or
-later](LICENSE). Its media engine, plaa-media, is licensed under either
-the MIT License or the Apache License 2.0, at your option, so other apps
-can use it; both licenses are in [its folder](crates/plaa-media). The
+later](LICENSE). Its media engine,
+[scramble-media](https://github.com/scrambletools/scramble-media), is
+licensed under either the MIT License or the Apache License 2.0, at your
+option, so other apps can use it. The
 AVB media crate plaa uses, avb-media, in Linux-AVB-Endpoint, has the
 same two licenses. The fonts plaa uses come with scramble-ui
 under their own licenses: Roboto Flex under the SIL Open Font License

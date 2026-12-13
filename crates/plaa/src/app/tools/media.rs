@@ -8,11 +8,11 @@
 use std::path::{Path, PathBuf};
 
 use iced::{Task, window};
-use plaa_media::edit::Filters;
-use plaa_media::filter::{self, PictureInput};
-use plaa_media::read::{self, Edited};
-use plaa_media::{Clip, Edit, Feed, MediaInfo, OWN, Other, Source, Track};
 use schemars::JsonSchema;
+use scramble_media::edit::Filters;
+use scramble_media::filter::{self, PictureInput};
+use scramble_media::read::{self, Edited};
+use scramble_media::{Clip, Edit, Feed, MediaInfo, OWN, Other, Source, Track};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -1365,7 +1365,7 @@ impl Plaa {
                 }
                 let from = from.unwrap_or(0.0).max(0.0);
                 let to = to.unwrap_or(length).min(length);
-                if to - from < plaa_media::edit::SHORTEST {
+                if to - from < scramble_media::edit::SHORTEST {
                     return reply(
                         &answer,
                         Err(invalid(format!(
@@ -1399,7 +1399,7 @@ impl Plaa {
                 }
                 let from = from.unwrap_or(0.0).max(0.0);
                 let to = to.unwrap_or(length).min(length);
-                if to - from < plaa_media::edit::SHORTEST {
+                if to - from < scramble_media::edit::SHORTEST {
                     return reply(
                         &answer,
                         Err(invalid(format!(
@@ -1410,7 +1410,7 @@ impl Plaa {
                 }
                 edit(self, Some(number(window)), &answer, |edit| {
                     let source = if own { OWN } else { edit.add_other(other) };
-                    let layer = plaa_media::edit::Layer {
+                    let layer = scramble_media::edit::Layer {
                         source,
                         at: at.unwrap_or(0.0),
                         from,
@@ -1616,7 +1616,7 @@ fn start_export(app: &mut Plaa, export: ExportTo, answer: &Answer) -> Task<Messa
         return reply(answer, Err(invalid("export: there is no such folder")));
     }
     let format = match export.format.as_deref() {
-        Some(key) => match plaa_media::export::Format::from_key(key) {
+        Some(key) => match scramble_media::export::Format::from_key(key) {
             Some(format) => format,
             None => {
                 return reply(
@@ -1625,7 +1625,7 @@ fn start_export(app: &mut Plaa, export: ExportTo, answer: &Answer) -> Task<Messa
                 );
             }
         },
-        None => plaa_media::export::Format::H264,
+        None => scramble_media::export::Format::H264,
     };
     match app.export_for_agent(
         id,

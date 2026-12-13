@@ -8,12 +8,12 @@ use std::time::{Duration, Instant};
 
 use iced::widget::{container, image, mouse_area, slider, space, stack, text};
 use iced::{Center, Element, Fill, Length, Theme};
-use plaa_media::info::Chapter;
-use plaa_media::subtitle::Cue;
-use plaa_media::waveform::{Shape, Waveform};
-use plaa_media::web::Page;
-use plaa_media::{MediaInfo, Picture, Player, Quality, Source, Status, Thumbnails, Transform};
 use plaa_store::settings::Visualizer;
+use scramble_media::info::Chapter;
+use scramble_media::subtitle::Cue;
+use scramble_media::waveform::{Shape, Waveform};
+use scramble_media::web::Page;
+use scramble_media::{MediaInfo, Picture, Player, Quality, Source, Status, Thumbnails, Transform};
 use scramble_ui::component::{self, Backdrop};
 use scramble_ui::dir::row;
 use scramble_ui::dropdown::{self, Entry};
@@ -272,7 +272,7 @@ impl PlayerWindow {
     }
 
     /// The picture's track that shows.
-    pub fn picture(&self) -> Option<&plaa_media::info::VideoTrack> {
+    pub fn picture(&self) -> Option<&scramble_media::info::VideoTrack> {
         self.info.as_ref()?.picture(self.status.video)
     }
 
@@ -339,7 +339,7 @@ impl PlayerWindow {
     /// The number the stills know file `source` of the edit by, 0 for the
     /// window's own, opening its thumbnails the first time.
     pub fn still_file(&mut self, source: usize) -> Option<usize> {
-        if source == plaa_media::OWN {
+        if source == scramble_media::OWN {
             return Some(0);
         }
         let path = self.editor.edit()?.other(source)?.path.clone();
@@ -1971,7 +1971,7 @@ fn still(file: usize, seconds: f64, picture: &Picture, transform: Transform) -> 
     }
 }
 
-fn codec_label(track: &plaa_media::info::Track) -> String {
+fn codec_label(track: &scramble_media::info::Track) -> String {
     if track.codec_name.is_empty() {
         track.codec.clone()
     } else {

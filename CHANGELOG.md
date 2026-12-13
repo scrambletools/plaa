@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- plaa's media engine, plaa-media, is now scramble-media, in a
+  repository of its own, as foon uses it too.
+
 ## [0.8.0] - 2026-12-12
 
 ### Added

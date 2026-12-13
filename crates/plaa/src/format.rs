@@ -1,6 +1,6 @@
 //! Times, sizes and rates as the interface shows them.
 
-use plaa_media::info::Track;
+use scramble_media::info::Track;
 
 /// `seconds` as "1:02", or "1:01:02" when `long`.
 pub fn time(seconds: f64, long: bool) -> String {
@@ -34,8 +34,8 @@ pub fn kilohertz(rate: u32) -> String {
 }
 
 /// A sound format's name, such as "FLAC".
-pub fn sound_name(sound: plaa_media::export::Sound) -> String {
-    use plaa_media::export::Sound;
+pub fn sound_name(sound: scramble_media::export::Sound) -> String {
+    use scramble_media::export::Sound;
     match sound {
         Sound::Aac => crate::fl!("export-aac"),
         Sound::Mp3 => crate::fl!("export-mp3"),

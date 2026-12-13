@@ -5,7 +5,7 @@
 use std::time::Duration;
 
 use iced::{Size, Task, window};
-use plaa_media::Edit;
+use scramble_media::Edit;
 
 use super::{Message, Plaa, WINDOW_ROOM, fitted_window};
 use crate::editing::Mode;

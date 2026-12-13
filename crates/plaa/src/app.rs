@@ -9,12 +9,12 @@ use iced::keyboard::{self, Key, Modifiers};
 use iced::widget::{container, image, space, stack};
 use iced::window::{self, settings::PlatformSpecific};
 use iced::{Center, Color, Element, Event, Fill, Size, Subscription, Task, Theme, event};
-use plaa_media::waveform::Waveform;
-use plaa_media::web::Page;
-use plaa_media::{Event as PlayerEvent, Options, Player, Quality, Source, Thumbnails};
 use plaa_store::positions::{self, Positions};
 use plaa_store::recent::{self, Recent};
 use plaa_store::settings::{self, Appearance, Settings, StreamQuality};
+use scramble_media::waveform::Waveform;
+use scramble_media::web::Page;
+use scramble_media::{Event as PlayerEvent, Options, Player, Quality, Source, Thumbnails};
 use scramble_ui::component::{self, Backdrop};
 use scramble_ui::{Icon, Type, button, column, icon, omarchy, row, style};
 
@@ -104,7 +104,7 @@ pub struct Plaa {
     /// Whether Update and Restart waits for a recording, as last told to the updater.
     updates_held: bool,
     /// The sound output devices, as they were when Settings last opened.
-    pub(crate) audio_devices: Vec<plaa_media::OutputDevice>,
+    pub(crate) audio_devices: Vec<scramble_media::OutputDevice>,
     /// Whether yt-dlp was installed when Settings last opened.
     pub(crate) yt_dlp_found: bool,
     /// How the last try at making plaa the system's default app went. Not
@@ -115,19 +115,19 @@ pub struct Plaa {
     pub(crate) default_app_status: Option<crate::default_app::Status>,
     /// The encoder each format and size of export would use, once found,
     /// and those being looked for.
-    encoders: HashMap<export::Encoding, Option<plaa_media::export::Encoder>>,
+    encoders: HashMap<export::Encoding, Option<scramble_media::export::Encoder>>,
     probing: HashSet<export::Encoding>,
     /// What the Export dialog chose last, which it starts with next.
     export_choice: Option<export::Choice>,
     /// The sound input devices, as they were when last looked at.
-    pub(crate) input_devices: Vec<plaa_media::record::InputDevice>,
+    pub(crate) input_devices: Vec<scramble_media::record::InputDevice>,
     /// A screen recording whose window closed so as not to be in it.
     hidden: Option<recording::Hidden>,
     /// The screens and windows plaa offers to record, where it lists them,
     /// as when last looked at.
     offers: Vec<crate::recorder::Offered>,
     /// The cameras, as when last looked at.
-    pub(crate) cameras: Vec<plaa_media::capture::Camera>,
+    pub(crate) cameras: Vec<scramble_media::capture::Camera>,
     /// plaa on the AVB network, while Settings name an interface.
     avb: Option<avb_media::Network>,
     /// Why it could not start there.
@@ -299,11 +299,11 @@ pub enum Message {
     Recorder(window::Id, crate::recorder::RecorderControl),
     /// Time for the recording windows' meters to move.
     MeterTick,
-    ExportFormat(window::Id, plaa_media::export::Format),
+    ExportFormat(window::Id, scramble_media::export::Format),
     /// The Export dialog's size: the picture's shorter side, or its own.
     ExportSize(window::Id, Option<u32>),
     /// The Export dialog's format for the sound alone.
-    ExportSound(window::Id, plaa_media::export::Sound),
+    ExportSound(window::Id, scramble_media::export::Sound),
     /// The sound's quality: kb/s, or bits for lossless sound.
     ExportQuality(window::Id, u32),
     ExportDismissed(window::Id),
@@ -342,7 +342,7 @@ pub enum Message {
         tools::Answer,
         tools::FileChange,
         std::path::PathBuf,
-        Box<Result<plaa_media::MediaInfo, String>>,
+        Box<Result<scramble_media::MediaInfo, String>>,
     ),
     /// What a window's assistant panel asks for.
     Assistant(window::Id, assistant::PanelMessage),
@@ -908,7 +908,7 @@ impl Plaa {
         // A stream plaa listens to plays from the network's side, and the
         // video of one it watches comes from there.
         let watched = match list.source() {
-            plaa_media::Source::Live { id, .. } => crate::network::video_talker_of(id),
+            scramble_media::Source::Live { id, .. } => crate::network::video_talker_of(id),
             _ => None,
         };
         let live = list
@@ -918,7 +918,7 @@ impl Plaa {
             .filter(|()| watched.is_none())
             .and_then(|()| self.avb.as_ref().map(avb_media::Network::listened))
             .map(|listened| {
-                plaa_media::LiveSound(std::sync::Arc::new(move |rate| listened.open(rate)))
+                scramble_media::LiveSound(std::sync::Arc::new(move |rate| listened.open(rate)))
             });
         let live_video = watched
             .zip(self.avb.as_ref())
@@ -1933,7 +1933,7 @@ impl Plaa {
             }
             Action::Settings => {
                 self.avb_interfaces = avb_media::interfaces();
-                self.yt_dlp_found = plaa_media::web::program().is_some();
+                self.yt_dlp_found = scramble_media::web::program().is_some();
                 if let Some(window) = self.windows.get_mut(&id) {
                     window.settings_open = true;
                 }
@@ -2357,7 +2357,7 @@ impl Plaa {
                 };
                 // As it shows: upright, and as edited.
                 let own = player.picture().map_or(0, |track| track.quarter_turns);
-                let shown = plaa_media::Picture {
+                let shown = scramble_media::Picture {
                     width,
                     height,
                     rgba,
@@ -2702,7 +2702,7 @@ impl Plaa {
 
 /// Saves a file's cover as a picture in the cache folder, for the system
 /// to show with what plays. Returns where.
-fn save_cover(source: &Source, cover: &plaa_media::Picture) -> Option<PathBuf> {
+fn save_cover(source: &Source, cover: &scramble_media::Picture) -> Option<PathBuf> {
     use std::hash::{Hash, Hasher};
     let folder = plaa_store::paths::cache_dir()?.join("covers");
     std::fs::create_dir_all(&folder).ok()?;

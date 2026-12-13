@@ -11,13 +11,13 @@ use iced::advanced::renderer::{self, Renderer as _};
 use iced::advanced::widget::{Tree, Widget, tree};
 use iced::advanced::{Clipboard, Shell};
 use iced::{Color, Element, Event, Length, Point, Rectangle, Size, Theme, mouse, touch, window};
-use plaa_media::Player;
-use plaa_media::edit::SHORTEST;
+use scramble_media::Player;
+use scramble_media::edit::SHORTEST;
 use scramble_ui::Scheme;
 
 use crate::editing::Editor;
 use crate::window::OtherFile;
-use plaa_media::OWN;
+use scramble_media::OWN;
 
 /// A picture of the movie for a filmstrip: the file it is of, 0 for the
 /// window's own, the file's time it was asked for, and the picture as it

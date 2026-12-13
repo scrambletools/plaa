@@ -4,8 +4,8 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use plaa_media::info::Chapter;
-use plaa_media::{Clip, Edit, Transform};
+use scramble_media::info::Chapter;
+use scramble_media::{Clip, Edit, Transform};
 
 /// What the bottom bar edits in place of the playback controls.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -134,8 +134,8 @@ impl Editor {
     /// the edit numbers it, and its time there; none where it is black.
     pub fn picture_at(&self, seconds: f64) -> Option<(usize, f64)> {
         match &self.edit {
-            Some(edit) => edit.fed_at(plaa_media::Track::Picture, seconds),
-            None => Some((plaa_media::OWN, seconds)),
+            Some(edit) => edit.fed_at(scramble_media::Track::Picture, seconds),
+            None => Some((scramble_media::OWN, seconds)),
         }
     }
 

@@ -6,7 +6,7 @@
 //! UTF-8; an empty request asks for a new window. The owner acknowledges
 //! with `ok`.
 
-use plaa_media::Source;
+use scramble_media::Source;
 use std::io::{self, Read, Write};
 
 use interprocess::local_socket::{GenericNamespaced, ListenerOptions, Stream, prelude::*};

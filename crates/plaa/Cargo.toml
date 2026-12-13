@@ -19,7 +19,7 @@ scramble-ui = { workspace = true, features = ["update"] }
 plaa-assist.workspace = true
 avb-media.workspace = true
 plaa-cast.workspace = true
-plaa-media.workspace = true
+scramble-media.workspace = true
 plaa-store.workspace = true
 # The interface's text, from i18n/<language>/plaa.ftl (Project Fluent).
 i18n-embed = { version = "0.16", features = ["desktop-requester", "fluent-system"] }

@@ -60,7 +60,7 @@ use std::sync::{Mutex, OnceLock, PoisonError};
 
 use iced::futures::StreamExt;
 use iced::futures::channel::mpsc::{self, UnboundedReceiver, UnboundedSender};
-use plaa_media::Source;
+use scramble_media::Source;
 use scramble_ui::{font, omarchy};
 
 /// Events from other threads, delivered through a subscription.
@@ -70,12 +70,12 @@ pub enum External {
     OpenSources(Vec<Source>),
     OmarchyThemeChanged,
     /// What a window's player says.
-    Player(iced::window::Id, plaa_media::Event),
+    Player(iced::window::Id, scramble_media::Event),
     /// The files dropped on a window have all arrived.
     DropsGathered(iced::window::Id),
     /// A picture for a window's timeline.
     /// A picture of window's file, 0, or of another its edit takes from.
-    Thumbnail(iced::window::Id, usize, plaa_media::Thumbnail),
+    Thumbnail(iced::window::Id, usize, scramble_media::Thumbnail),
     /// The AVB network changed, as plaa's controller sees it.
     Avb,
     /// avb-endpointd took a change to its sharing settings.
@@ -84,24 +84,24 @@ pub enum External {
     /// The waveform of a window's sound file, as far as it is read.
     Waveform(
         iced::window::Id,
-        std::sync::Arc<plaa_media::waveform::Shape>,
+        std::sync::Arc<scramble_media::waveform::Shape>,
     ),
     /// Media keys or the desktop asked something of what plays.
     Media(media::Command),
     /// What a window's recording says.
-    Recorded(iced::window::Id, plaa_media::record::RecordEvent),
+    Recorded(iced::window::Id, scramble_media::record::RecordEvent),
     /// The dot in the tray was clicked: the recording that hides stops.
     StopHidden,
     /// What a window's export says.
-    Export(iced::window::Id, plaa_media::export::ExportEvent),
+    Export(iced::window::Id, scramble_media::export::ExportEvent),
     /// How far an agent's call working in a window has come, from 0 to 1;
     /// none once it is done.
     Work(iced::window::Id, Option<f64>),
     /// The encoder an export of this format, size and depth would use,
     /// once found.
     Encoder(
-        (plaa_media::export::Format, (u32, u32), bool),
-        Option<plaa_media::export::Encoder>,
+        (scramble_media::export::Format, (u32, u32), bool),
+        Option<scramble_media::export::Encoder>,
     ),
     /// Something dragged over or dropped on a window, on Wayland.
     #[cfg(target_os = "linux")]
@@ -223,13 +223,13 @@ fn version() -> String {
             " UTC)"
         )
     };
-    let libass = plaa_media::libass_version()
+    let libass = scramble_media::libass_version()
         .map(|version| format!(", libass {version}"))
         .unwrap_or_default();
     format!(
         "plaa {}{build}, FFmpeg {}{libass}",
         env!("CARGO_PKG_VERSION"),
-        plaa_media::ffmpeg_version()
+        scramble_media::ffmpeg_version()
     )
 }
 
@@ -346,7 +346,7 @@ fn main() -> iced::Result {
     // Before anything looks for a sound device, so cpal reaches the sound
     // server and not ALSA behind it.
     #[cfg(target_os = "linux")]
-    plaa_media::pulse_cookie::ensure();
+    scramble_media::pulse_cookie::ensure();
 
     let (sender, receiver) = mpsc::unbounded();
     let _ = EXTERNAL_SENDER.set(sender);

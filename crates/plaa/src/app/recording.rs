@@ -6,10 +6,10 @@ use std::time::Duration;
 
 use iced::widget::operation;
 use iced::{Element, Size, Task, window};
-use plaa_media::capture::{Capture, VideoEncoding};
-use plaa_media::export::{Format, Sound};
-use plaa_media::record::{Microphone, RecordEvent};
-use plaa_media::{Quality, Source};
+use scramble_media::capture::{Capture, VideoEncoding};
+use scramble_media::export::{Format, Sound};
+use scramble_media::record::{Microphone, RecordEvent};
+use scramble_media::{Quality, Source};
 
 use super::{Content, Message, Opening, Plaa};
 use crate::External;
@@ -47,8 +47,8 @@ fn offered_list() -> Result<Vec<recorder::Offered>, String> {
     return Ok(crate::screens_windows::offered());
     #[cfg(target_os = "macos")]
     {
-        use plaa_media::capture::Target;
-        let shareable = plaa_media::capture::shareable()?;
+        use scramble_media::capture::Target;
+        let shareable = scramble_media::capture::shareable()?;
         let screens = shareable
             .iter()
             .filter(|shareable| matches!(shareable.target, Target::Screen(_)))
@@ -81,7 +81,7 @@ fn offered_list() -> Result<Vec<recorder::Offered>, String> {
 /// What recording `offered` takes: its capture, or why it would not open.
 #[cfg(any(windows, target_os = "macos"))]
 fn offered_screen(offered: recorder::Offered) -> recorder::Screen {
-    use plaa_media::capture::Target;
+    use scramble_media::capture::Target;
     let target = if offered.window {
         Target::Window(offered.id)
     } else {
@@ -97,7 +97,7 @@ fn offered_screen(offered: recorder::Offered) -> recorder::Screen {
 
 /// What recording `camera` takes: its pictures, or why they would not
 /// come.
-fn camera_screen(camera: plaa_media::capture::Camera) -> recorder::Screen {
+fn camera_screen(camera: scramble_media::capture::Camera) -> recorder::Screen {
     recorder::Screen {
         capture: Capture::camera(&camera),
         window: false,
@@ -184,7 +184,7 @@ impl Plaa {
             microphone.set_leveled(self.settings.level_automatically);
         }
         let recorder = Box::new(recorder);
-        self.input_devices = plaa_media::record::input_devices();
+        self.input_devices = scramble_media::record::input_devices();
         if let Some(window) = self.windows.get_mut(&id)
             && match &window.content {
                 Content::Recorder(shown) => !shown.is_recording() && !shown.saving,
@@ -262,7 +262,7 @@ impl Plaa {
             return Task::none();
         };
         let capture = match sharing.stream() {
-            Some((fd, node)) => plaa_media::capture::Capture::open(fd, node),
+            Some((fd, node)) => scramble_media::capture::Capture::open(fd, node),
             None => Err(String::new()),
         };
         let screen = recorder::Screen {
@@ -283,7 +283,7 @@ impl Plaa {
     /// Opens a camera recording window: the camera Settings chose, or the
     /// first there is, showing its picture.
     pub(super) fn open_camera_recorder(&mut self, id: window::Id) -> Task<Message> {
-        self.cameras = plaa_media::capture::cameras();
+        self.cameras = scramble_media::capture::cameras();
         let chosen = self
             .settings
             .camera
@@ -455,7 +455,7 @@ impl Plaa {
                         if recorder.screen.as_ref().is_some_and(|screen| screen.camera.is_some()))
                 });
                 if camera {
-                    self.cameras = plaa_media::capture::cameras();
+                    self.cameras = scramble_media::capture::cameras();
                 }
                 #[cfg(any(windows, target_os = "macos"))]
                 if !camera && let Ok(offers) = offered_list() {

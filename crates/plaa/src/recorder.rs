@@ -9,9 +9,9 @@ use std::time::Duration;
 
 use iced::widget::{container, image, opaque, progress_bar, slider, space, stack, toggler};
 use iced::{Center, Element, Fill, Theme};
-use plaa_media::capture::{Camera, Capture, Preview};
-use plaa_media::export::{Format, Sound};
-use plaa_media::record::{InputDevice, Microphone};
+use scramble_media::capture::{Camera, Capture, Preview};
+use scramble_media::export::{Format, Sound};
+use scramble_media::record::{InputDevice, Microphone};
 use scramble_ui::button;
 use scramble_ui::component::Backdrop;
 use scramble_ui::dropdown::{self, Entry};

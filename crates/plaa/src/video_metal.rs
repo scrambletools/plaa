@@ -14,7 +14,7 @@ use std::sync::Arc;
 use iced::wgpu;
 use iced::wgpu::hal::api::Metal;
 use metal::foreign_types::{ForeignType, ForeignTypeRef};
-use plaa_media::frame::VideoFrame;
+use scramble_media::frame::VideoFrame;
 
 #[link(name = "CoreVideo", kind = "framework")]
 unsafe extern "C" {

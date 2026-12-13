@@ -585,7 +585,7 @@ impl Plaa {
         let picture = result.content.iter().find_map(|part| match part {
             Content::Png(png) => picture(png),
             Content::Jpeg(jpeg) => {
-                let decoded = plaa_media::read::jpeg_picture(jpeg)?;
+                let decoded = scramble_media::read::jpeg_picture(jpeg)?;
                 let shown = tools::shrunk(decoded, PICTURE_WIDTH as u32);
                 Some(image::Handle::from_rgba(
                     shown.width,
@@ -1086,7 +1086,7 @@ fn picture(png: &[u8]) -> Option<image::Handle> {
         return None;
     }
     pixels.truncate(frame.buffer_size());
-    let decoded = plaa_media::Picture {
+    let decoded = scramble_media::Picture {
         width: frame.width,
         height: frame.height,
         rgba: pixels,

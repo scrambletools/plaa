@@ -13,8 +13,8 @@ use iced::advanced::graphics::Viewport;
 use iced::wgpu;
 use iced::widget::shader::{self, Action};
 use iced::{Element, Fill, Rectangle, mouse};
-use plaa_media::Player;
-use plaa_media::spectrum::{FRAMES, Spectrum};
+use scramble_media::Player;
+use scramble_media::spectrum::{FRAMES, Spectrum};
 
 use crate::window::Activity;
 

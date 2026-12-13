@@ -24,11 +24,11 @@ look follows Material Design 3, as in prev.
 
 | Area | Decision |
 |---|---|
-| License | GPL-3.0-or-later, so packages can bundle a full FFmpeg build, GPL parts included; avb-media and plaa-media are MIT OR Apache-2.0, as other apps use them |
+| License | GPL-3.0-or-later, so packages can bundle a full FFmpeg build, GPL parts included; avb-media and scramble-media are MIT OR Apache-2.0, as other apps use them |
 | Platforms | Linux (Wayland first, X11 supported), Windows 10 and 11, macOS 15 and later on Apple Silicon and Intel, the oldest the FFmpeg it carries there is built for |
 | Language | Rust, stable toolchain, edition 2024, minimum Rust 1.95 |
 | GUI | iced 0.14 with scramble-ui's Material 3 components; the picture through a wgpu shader widget of plaa's own |
-| Media engine | FFmpeg's libraries (libavformat, libavcodec, libavfilter, libswresample, libswscale) through `ffmpeg-next`, all inside `plaa-media` ([ADR 0001](decisions/0001-media-engine.md)) |
+| Media engine | FFmpeg's libraries (libavformat, libavcodec, libavfilter, libswresample, libswscale) through `ffmpeg-next`, all inside `scramble-media` ([ADR 0001](decisions/0001-media-engine.md)) |
 | Hardware decoding | Through FFmpeg: VAAPI, then CUDA, then Vulkan on Linux, where NVIDIA's VAAPI driver waits until last, as it copies pictures out several times slower than CUDA; D3D11VA, CUDA, then DXVA2 on Windows; VideoToolbox on macOS. AV1 through FFmpeg's own decoder on graphics cards, dav1d on the processor. Pictures are copied to reused memory and converted on the graphics card; the processor takes over when no device opens |
 | Sound out | cpal: the sound server on Linux through the PulseAudio protocol, which PipeWire speaks too, asked for 50 ms of buffering, and ALSA without a server; WASAPI on Windows, Core Audio on macOS. The device's clock drives playback; Settings picks the device |
 | Color | Y'CbCr to RGB in the shader, BT.601, BT.709 and BT.2020, limited and full range, 8 to 16 bits. PQ and HLG are tone mapped for standard screens, BT.2020 mapped to BT.709 |
@@ -118,9 +118,6 @@ beyond trimming and splitting.
 crates/
   plaa/          the app: iced windows, the picture's shader, controls,
                  Settings, dialogs, single instance
-  plaa-media/    the engine: FFmpeg reading and decoding, sound out, the
-                 clock, pictures and subtitles for the interface; MIT OR
-                 Apache-2.0, as foon uses it too
   plaa-store/    settings, where files were left off, atomic writes
 ```
 
@@ -130,7 +127,10 @@ AVTransport and RenderingControl over SOAP for DLNA, CASTV2 over TLS
 for Chromecasts) and `plaa-assist` (the
 assistant's chats with a language model, through rig, as prev's).
 plaa's AVB and Milan code, `avb-media`, MIT OR Apache-2.0 and shared
-with foon, comes from Linux-AVB-Endpoint, beside avb-endpointd.
+with foon, comes from Linux-AVB-Endpoint, beside avb-endpointd. The
+engine, `scramble-media` (FFmpeg reading and decoding, sound out, the
+clock, pictures and subtitles for the interface), MIT OR Apache-2.0 and
+also shared with foon, has a repository of its own.
 
 ### Engine
 
@@ -598,7 +598,7 @@ controller's ID is whatever its frames say.
 | avb-endpointd's `call` setting and `avb-call` wake | Says the computer takes calls, by which name, and wakes the app named, with the limits above; the status lists `call` | endpointd | 1 | Built |
 | tslan-av-calling's calls (`call.rs`, now in foon) | The state machine on the controller: Probe, ringing, answering, Alive, retries and timeouts, and the snapshot the windows show | plaa | 1 | Built |
 | The call's window, the Call menu and Settings | The list, ringing, Accept and Decline, Cancel, Hang up and how a call ended; the switch and the name; plaa's `avb-call` action on the bus | plaa | 1 | Built |
-| The ring (plaa-media `ring.rs`) | Two soft notes, twice, then a rest, made by plaa | plaa | 1 | Built |
+| The ring (scramble-media `ring.rs`) | Two soft notes, twice, then a rest, made by plaa | plaa | 1 | Built |
 | Streams in Ring and Accept | Each side's entity, its video and Call outputs and their formats (`CallStreams`, protocol version 2), in the caller's answer to Ringing and in Accept, for the other to bind | endpointd (wire form), plaa | 2 | Built |
 | The Call audio streams | An output and an input named "Call" on the computer's entity, apart from "Playback" and "Listen", whose output may feed speakers: the daemon runs them on the default microphone and speakers, opening each only while it streams, and a `muted` setting has the output send silence | endpointd | 2 | Built |
 | plaa's call sound | Binding the Call input to the other side's Call output, and Mute through the daemon's setting; the daemon carries the sound | plaa | 2 | Built |
@@ -833,7 +833,7 @@ Targets, to be measured as prev's are.
 
 - Unit tests in each crate; the shader is parsed and validated with naga,
   and its uniforms' layout checked against what the app writes.
-- `crates/plaa-media/examples/play.rs` plays a file without a window and
+- scramble-media's `examples/play.rs` plays a file without a window and
   reports what it showed, for checking the engine by itself.
 - Every push and pull request: `cargo fmt`, clippy with warnings as
   errors and the tests on Linux, Windows and macOS (FFmpeg from Ubuntu,

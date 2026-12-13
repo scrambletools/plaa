@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use avb_media::{EntityId, Network, Snapshot};
 use iced::{Task, window};
-use plaa_media::Source;
+use scramble_media::Source;
 
 use super::{Content, Message, Plaa};
 use crate::External;
@@ -536,20 +536,22 @@ impl Plaa {
 pub(super) fn live_pictures(
     watching: avb_media::Watching,
     seen: impl Fn() + Send + 'static,
-) -> plaa_media::LiveVideo {
+) -> scramble_media::LiveVideo {
     let mut next = watching.open();
-    plaa_media::LiveVideo::new(Box::new(move |timeout| {
+    scramble_media::LiveVideo::new(Box::new(move |timeout| {
         let coded = next(timeout)?;
         seen();
-        Some(plaa_media::LiveItem::Coded(plaa_media::LivePicture {
-            codec: match coded.codec {
-                avb_media::Codec::H264 => plaa_media::LiveCodec::H264,
-                avb_media::Codec::Mjpeg => plaa_media::LiveCodec::Mjpeg,
+        Some(scramble_media::LiveItem::Coded(
+            scramble_media::LivePicture {
+                codec: match coded.codec {
+                    avb_media::Codec::H264 => scramble_media::LiveCodec::H264,
+                    avb_media::Codec::Mjpeg => scramble_media::LiveCodec::Mjpeg,
+                },
+                data: coded.data,
+                key: coded.key,
+                at: coded.at,
             },
-            data: coded.data,
-            key: coded.key,
-            at: coded.at,
-        }))
+        ))
     }))
 }
 

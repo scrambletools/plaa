@@ -93,8 +93,8 @@ pub enum SettingsMessage {
     /// The sound inputs and cameras there are, as listed off the window's
     /// thread.
     CaptureDevices(
-        Vec<plaa_media::record::InputDevice>,
-        Vec<plaa_media::capture::Camera>,
+        Vec<scramble_media::record::InputDevice>,
+        Vec<scramble_media::capture::Camera>,
     ),
     /// The entity's name as typed, and Enter.
     OutsideControl(bool),
@@ -109,7 +109,7 @@ pub enum SettingsMessage {
     /// How many file types plaa opens, read again.
     DefaultAppStatus(Option<default_app::Status>),
     /// The system's sound output devices, listed again.
-    AudioDevices(Vec<plaa_media::OutputDevice>),
+    AudioDevices(Vec<scramble_media::OutputDevice>),
 }
 
 /// The colors offered when the system's accent is not used.
@@ -291,7 +291,7 @@ pub(crate) fn refresh_audio_devices() -> Task<Message> {
     let started = std::thread::Builder::new()
         .name("plaa-sound-devices".into())
         .spawn(move || {
-            let devices = plaa_media::output_devices();
+            let devices = scramble_media::output_devices();
             drop(listing);
             let _ = sender.send(devices);
         });
@@ -310,8 +310,8 @@ pub(crate) fn refresh_capture_devices() -> Task<Message> {
     let started = std::thread::Builder::new()
         .name("plaa-capture-devices".into())
         .spawn(move || {
-            let inputs = plaa_media::record::input_devices();
-            let cameras = plaa_media::capture::cameras();
+            let inputs = scramble_media::record::input_devices();
+            let cameras = scramble_media::capture::cameras();
             let _ = sender.send((inputs, cameras));
         });
     if started.is_err() {
@@ -443,7 +443,7 @@ impl Plaa {
         };
         let footer = container(
             scramble_ui::styled(
-                format!("{build} · FFmpeg {}", plaa_media::ffmpeg_version()),
+                format!("{build} · FFmpeg {}", scramble_media::ffmpeg_version()),
                 Type::BodySmall,
             )
             .style(style::on_surface_variant),
