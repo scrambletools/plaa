@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A tour of plaa</title>
-<meta name="description" content="A tour of plaa: opening files, streams and web videos, playing, subtitles, sound files, editing, mixing, filters and exporting, recording, casting, network audio, the assistant and AI agents.">
+<meta name="description" content="A tour of plaa: opening files, streams and web videos, playing, subtitles, sound files, editing, mixing, filters and exporting, recording, casting, network audio and video, the assistant, AI agents and updates.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -39,11 +39,12 @@
 <li><a href="#exporting">Exporting</a></li>
 <li><a href="#recording">Recording</a></li>
 <li><a href="#casting">Casting</a></li>
-<li><a href="#network-audio">Network audio</a></li>
+<li><a href="#network-audio">Network audio and video</a></li>
 <li><a href="#assistant">The assistant</a></li>
 <li><a href="#agents">AI agents</a></li>
 <li><a href="#system">On each system</a></li>
 <li><a href="#settings">Settings</a></li>
+<li><a href="#updates">Updates</a></li>
 <li><a href="#shortcuts">Keyboard shortcuts</a></li>
 </ul>
   </nav>
@@ -146,7 +147,8 @@ decoded, and the sound's codec, rate, channels and language.</p>
 <figure><img class="shot" src="screenshots/edit.webp" alt="Editing Big Buck Bunny: the film as a strip of pictures below a flying squirrel, cut into three clips with the middle one chosen, beside the cut and delete buttons and Done" width="2048" height="1280" loading="lazy"></figure>
 <p>Trim (Ctrl+T) shows the file as a strip of pictures with a handle at
 each end, and plays the part kept over and over while you move them; I
-and O set them to where it plays. Split (Ctrl+Y) cuts the file into clips
+and O set them to where it plays. After each trim it stays open over
+the part kept until you press Done. Split (Ctrl+Y) cuts the file into clips
 at the playhead, which you can drag into another order, trim one by one,
 or remove with Delete. Rotate and flip (Ctrl+Shift+L, R, H and V) turn the
 picture, and undo and redo cover every step.</p>
@@ -232,7 +234,7 @@ address; plaa's own controls and timeline then play, pause and seek it
 there, and the volume sets its volume. When casting stops, the window
 goes on from where it got to.</p>
 
-<h2 id="network-audio">Network audio</h2>
+<h2 id="network-audio">Network audio and video</h2>
 <figure><img class="shot" src="screenshots/tour-network.webp" alt="The Network Audio panel beside Big Buck Bunny's meadow as the film plays: of four listeners, Condenser Mic takes plaa's stream, receiving it with its media clock locked to it, above its format and the formats it can take from plaa" width="2048" height="1280" loading="lazy"></figure>
 <p>plaa takes part in AVB and Milan networks, the kind that links
 professional speakers, amplifiers and audio interfaces. In Settings,
@@ -256,6 +258,21 @@ with gptpd, starting it where nothing else has, and shares it and the
 network's reservations with triib's entity service where that runs.
 The <a href="https://github.com/scrambletools/plaa#avb-on-linux">README</a>
 says what each system needs.</p>
+<p>On Linux, plaa plays video from the network too. Under Video, the
+Connect menu lists the cameras and other talkers sending H.264 or MJPEG
+over IEEE 1722, and the one you choose plays in a window of its own,
+each picture shown at its time on the network's clock. With Show video
+sent here on, in Settings, Network, a controller can connect a camera
+to this computer and plaa shows it; closing the window disconnects it.
+With Open when a stream is connected on as well, avb-endpointd starts
+plaa when a stream arrives while plaa is closed, and plaa quits again
+once its window closes.</p>
+<p>Camera Sharing and Mic Sharing, on the same tab, let other devices on
+the network watch this computer's camera and hear its microphone, and
+show who is watching or listening. Camera Sharing also chooses the
+camera for calls, and turning the camera off or muting in a call
+pauses sharing until the call ends. avb-endpointd keeps both settings,
+so sharing goes on while plaa is closed.</p>
 
 <h2 id="assistant">The assistant</h2>
 <figure><img class="shot" src="screenshots/tour-assistant.webp" alt="The assistant panel beside Big Buck Bunny in a meadow: asked to make the colors warmer and richer and cut the first 20 seconds, it got pictures, applied filters, got pictures again and cut out the start, its two pictures showing the colors before and after, and says what it changed" width="2048" height="1280" loading="lazy"></figure>
@@ -351,6 +368,23 @@ to one action is taken from any other that had it:</p>
 <pre><code>[keys]
 play-pause = ["Space", "K", "MediaPlayPause"]
 screenshot = "Ctrl+Shift+S"</code></pre>
+
+<h2 id="updates">Updates</h2>
+<figure><img class="shot" src="screenshots/tour-updates.webp" alt="Settings' General tab, where Check for Updates has found a newer plaa and shows the Release Notes and Update and Restart buttons" width="2048" height="1280" loading="lazy"></figure>
+<p>plaa looks for a new release only when you ask. Check for Updates, at
+the end of Settings' General tab, asks GitHub for plaa's latest release
+and sends nothing about you or your computer. If there is a newer one,
+Release Notes shows what changed, and Update and Restart downloads it,
+installs it and starts plaa again.</p>
+<p>plaa installs the update the same way it was installed: from the
+Windows installer or portable zip, the Mac package, which opens in Apple's Installer, or the
+Linux .deb or .rpm, with the avb-endpointd and gptpd packages it needs.
+On a Mac and on Linux it asks for your password. Each release carries a
+list of its files signed with plaa's own key, and plaa installs nothing
+that doesn't match it. While a recording runs or saves, Update and
+Restart waits for it to finish. A copy from Homebrew or an Arch package
+shows the command that updates it instead, with a button that copies
+it.</p>
 
 <h2 id="shortcuts">Keyboard shortcuts</h2>
 <div class="table"><table>

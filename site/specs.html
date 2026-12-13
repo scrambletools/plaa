@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>plaa specifications</title>
-<meta name="description" content="plaa's specifications: the systems and processors it runs on, the formats it plays, records and exports, casting and network audio, its languages and input, the assistant and agents, and the software it is built on.">
+<meta name="description" content="plaa's specifications: the systems and processors it runs on, the formats it plays, records and exports, casting, network audio and video, its languages and input, the assistant and agents, and the software it is built on.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -32,7 +32,7 @@
 <li><a href="#editing">Editing and export</a></li>
 <li><a href="#recording">Recording</a></li>
 <li><a href="#casting">Casting</a></li>
-<li><a href="#network-audio">Network audio</a></li>
+<li><a href="#network-audio">Network audio and video</a></li>
 <li><a href="#languages">Languages</a></li>
 <li><a href="#input">Input</a></li>
 <li><a href="#ai">Assistant and agents</a></li>
@@ -56,6 +56,7 @@
 <tr><th>FFmpeg</th><td>The system's on Linux, each package built for its release's; FFmpeg 9 with its encoders inside the Windows and macOS packages</td></tr>
 <tr><th>Instances</th><td>One running plaa per user; opening more files adds windows to it</td></tr>
 <tr><th>Look</th><td>Material Design 3, light or dark, and the accent color from the system or one chosen</td></tr>
+<tr><th>Updates</th><td>Only when you ask, from GitHub: the Windows installer and .zip, the macOS package and the Linux .deb and .rpm update in place, each file checked against a list the release signs with Ed25519; copies from Homebrew or an Arch package show the command that updates them</td></tr>
 </tbody></table>
 
 <h2 id="formats">Formats</h2>
@@ -110,7 +111,7 @@
 <tr><th>Control</th><td>Play, pause, seek and volume from plaa's own controls and timeline</td></tr>
 </tbody></table>
 
-<h2 id="network-audio">Network audio</h2>
+<h2 id="network-audio">Network audio and video</h2>
 <table class="spec"><tbody>
 <tr><th>Role</th><td>A Milan talker and listener through the computer's own AVB entity, which avb-endpointd runs on Linux and macOS runs on a Mac; on Windows, neither</td></tr>
 <tr><th>Stream formats</th><td>On Linux, AAF as the AVB community's Basic and Extended Audio profiles set them, in SR class A or B, and AM824 in class A, of 2 or 8 channels at 48, 96 or 192 kHz, where a frame holds them (2 channels only in class B at 192 kHz); on macOS, the Mac's entity's: AAF of 8 channels at 44.1 to 192 kHz, and AM824 of 8 channels at 48, 96 or 192 kHz</td></tr>
@@ -118,6 +119,8 @@
 <tr><th>Without AVB switches</th><td>On Linux, AVB Lite: a copy of the stream for each listener, up to five</td></tr>
 <tr><th>Time</th><td>On Linux, gPTP from gptpd, on an interface with a PTP hardware clock, such as Intel's I210; on macOS, the Mac's own</td></tr>
 <tr><th>Beside triib</th><td>On Linux, shares the network's reservations with triib's entity service where it runs</td></tr>
+<tr><th>Video</th><td>On Linux, IEEE 1722 compressed video from talkers on the network, H.264 and MJPEG, each picture shown at its presentation time on gPTP; with Show video sent here on, a camera a controller connects to this computer, and with Open when a stream is connected on, avb-endpointd starting plaa for it</td></tr>
+<tr><th>Sharing</th><td>On Linux, Camera Sharing and Mic Sharing let other devices on the network watch this computer's camera and hear its microphone; avb-endpointd keeps them on while plaa is closed</td></tr>
 </tbody></table>
 
 <h2 id="languages">Languages</h2>
@@ -156,7 +159,7 @@
 <tr><th>Language</th><td>Rust, edition 2024, Rust 1.95 or newer to build</td></tr>
 <tr><th>Interface</th><td>iced 0.14 with wgpu, and scramble-ui, shared with prev and triib</td></tr>
 <tr><th>Media</th><td>FFmpeg through ffmpeg-next: the system's on Linux, FFmpeg 9 in the Windows and macOS packages; libass for styled subtitles; cpal for sound</td></tr>
-<tr><th>Network audio</th><td>The atdecc, avb-lite, avb-mrp, avb-net and avb-stream crates; raw sockets through a small helper holding <code>CAP_NET_RAW</code> on Linux; on macOS, the BPF devices, which the installer opens, and Apple's AudioVideoBridging framework for the Mac's own entity</td></tr>
+<tr><th>Network audio</th><td>The atdecc, avb-lite, avb-media, avb-mrp, avb-net and avb-stream crates; raw sockets through a small helper holding <code>CAP_NET_RAW</code> on Linux; on macOS, the BPF devices, which the installer opens, and Apple's AudioVideoBridging framework for the Mac's own entity</td></tr>
 <tr><th>Translations</th><td>Project Fluent</td></tr>
 <tr><th>AI agents</th><td>An MCP server through rmcp, relaying to the running plaa over a private local socket (a named pipe on Windows)</td></tr>
 <tr><th>Assistant</th><td>rig-core for Anthropic, OpenAI, Google Gemini, Ollama and OpenAI-compatible servers; API keys through keyring (the Secret Service on Linux, the Credential Manager on Windows, the Keychain on macOS)</td></tr>
