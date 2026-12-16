@@ -6,6 +6,9 @@
 
 - plaa's media engine, plaa-media, is now scramble-media, in a
   repository of its own, as foon uses it too.
+- The Connect menu lists a camera that sends a format plaa can't show,
+  such as raw video, and offers to watch it in an H.264 or MJPEG format
+  it has, which the camera switches to first.
 
 ## [0.8.0] - 2026-12-12
 

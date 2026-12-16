@@ -379,9 +379,11 @@ pub fn connect_entries(snapshot: &Snapshot) -> Vec<Entry<Control>> {
 /// The talkers of video on the network under plaa's grandmaster, each to
 /// watch, the ones watched checked, and how each that is not yet seen
 /// stands; then, outside a call, the other formats each offers, to watch
-/// it in, saying which listeners the change cuts off. This computer's own
-/// cameras, which never come back to it over its port, and those that
-/// send only in a call, are left out.
+/// it in, saying which listeners the change cuts off. A talker sending in
+/// a format plaa does not show, such as raw video, is offered only in the
+/// formats it has that plaa shows. This computer's own cameras, which never
+/// come back to it over its port, and those that send only in a call, are
+/// left out.
 fn video_entries(snapshot: &Snapshot) -> Vec<Entry<Control>> {
     // A call's pictures come from a talker whose format must stay.
     let in_call = snapshot.call_bound;
@@ -394,7 +396,11 @@ fn video_entries(snapshot: &Snapshot) -> Vec<Entry<Control>> {
         let videos: Vec<&Stream> = entity
             .outputs
             .iter()
-            .filter(|output| avb_media::video_format(output.format).is_some())
+            .filter(|output| {
+                std::iter::once(output.format)
+                    .chain(output.formats.iter().copied())
+                    .any(|format| avb_media::video_format(format).is_some())
+            })
             .collect();
         for &output in &videos {
             let end = (entity.id, output.index);
@@ -404,17 +410,19 @@ fn video_entries(snapshot: &Snapshot) -> Vec<Entry<Control>> {
                 .iter()
                 .find(|(watched, _)| *watched == end)
                 .map(|(_, state)| state);
-            entries.push(
-                Entry::item(
-                    crate::fl!(
-                        "connect-watch",
-                        talker = talker.clone(),
-                        codec = format_words(output.format)
-                    ),
-                    Control::AvbWatch(end),
-                )
-                .checked(state.is_some()),
-            );
+            if avb_media::video_format(output.format).is_some() || state.is_some() {
+                entries.push(
+                    Entry::item(
+                        crate::fl!(
+                            "connect-watch",
+                            talker = talker.clone(),
+                            codec = format_words(output.format)
+                        ),
+                        Control::AvbWatch(end),
+                    )
+                    .checked(state.is_some()),
+                );
+            }
             if let Some(note) = state.and_then(|state| watch_note(state, &talker)) {
                 entries.push(Entry::note(note));
             }
@@ -1276,6 +1284,49 @@ mod tests {
         assert_eq!(
             shown(&connect_entries(&snapshot))[3..],
             ["linux-desktop (H.264)"]
+        );
+    }
+
+    /// A camera sending raw video, which plaa does not show, is offered
+    /// in the formats it has that plaa shows, and not in a call.
+    #[test]
+    fn connect_menu_offers_a_raw_cameras_other_formats() {
+        let raw = StreamFormat(0x0700_0000_0000_0000);
+        let mjpeg = avb_media::video::cvf::mjpeg_format(1, 1280, 720);
+        let lectern = EntityId(0x0001_f2ff_fe00_0001);
+        let mut snapshot = Snapshot {
+            entities: vec![Found {
+                id: lectern,
+                name: "Lectern".into(),
+                own: false,
+                here: false,
+                video_in_calls: false,
+                apart: false,
+                outputs: vec![
+                    stream(0, "Camera", raw, &[raw, mjpeg]),
+                    stream(1, "Raw only", raw, &[raw]),
+                ],
+                inputs: Vec::new(),
+            }],
+            ..Snapshot::default()
+        };
+        let entries = connect_entries(&snapshot);
+        assert_eq!(shown(&entries)[3..], ["Lectern, in MJPEG 1280×720"]);
+        let Some(Entry::Item { message, .. }) = entries.get(3) else {
+            panic!("no item");
+        };
+        assert!(matches!(
+            message,
+            Control::AvbWatchIn((id, 0), format) if *id == lectern && *format == mjpeg
+        ));
+        snapshot.watching = vec![((lectern, 0), WatchState::Receiving)];
+        assert!(shown(&connect_entries(&snapshot))[3].starts_with("* Lectern ("));
+        snapshot.watching.clear();
+        snapshot.call_bound = true;
+        assert!(
+            shown(&connect_entries(&snapshot))
+                .iter()
+                .all(|line| line != "[Video]")
         );
     }
 
