@@ -477,5 +477,6 @@
  "445973854213": "Signature du code",
  "5da22d0f1ae0": "Les versions Windows sont signées par Scramble Tools LLC, et les versions macOS avec le Developer ID de Scramble Tools et notariées par Apple ; voir la <a1>politique de signature du code</a1>",
  "ad12d91074ff": "Caractéristiques de plaa : les systèmes et processeurs sur lesquels il fonctionne, les formats qu’il lit, enregistre et exporte, le cast, l’audio et la vidéo en réseau, ses langues et ses modes de saisie, l’assistant et les agents, et les logiciels sur lesquels il repose.",
- "extra:policy-note": "Cette traduction est fournie pour plus de commodité ; c’est la version anglaise de cette politique qui fait foi."
+ "extra:policy-note": "Cette traduction est fournie pour plus de commodité ; c’est la version anglaise de cette politique qui fait foi.",
+ "extra:shot-note": "Cette capture d’écran est en anglais. plaa est aussi disponible dans de nombreuses autres langues."
 }

@@ -209,8 +209,22 @@ html:not([lang="en"]) .lede-rest { width: auto; min-width: 0; margin-inline-star
 /* A button after a section's gallery, such as the way to the tour. */
 .more { text-align: center; margin: 32px 0 0; }
 .shot.plain { border-radius: 8px; }
-.shot-link { display: block; border-radius: 16px; cursor: zoom-in; }
+.shot-link { position: relative; display: block; border-radius: 16px; cursor: zoom-in; }
 .shot-link:focus-visible { outline: 3px solid var(--primary); outline-offset: 4px; }
+/* Says a screenshot is of the English app, on hover or keyboard focus. */
+.shot-note {
+  position: absolute; inset-inline-start: 12px; bottom: 12px; max-width: calc(100% - 24px);
+  box-sizing: border-box; padding: 6px 12px; border-radius: 999px;
+  background: rgb(0 0 0 / 0.72); color: #ffffff; font-size: 13px; font-weight: 500; line-height: 18px;
+  opacity: 0; transition: opacity 150ms ease; pointer-events: none;
+}
+.shot-link:focus-visible .shot-note { opacity: 1; }
+@media (hover: hover) {
+  .shot-link:hover .shot-note { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shot-note { transition: none; }
+}
 
 /* A screenshot opened over the page, as large as the window allows but no larger than its own size. */
 .viewer {

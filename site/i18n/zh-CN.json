@@ -477,5 +477,6 @@
  "445973854213": "代码签名",
  "5da22d0f1ae0": "Windows 版本由 Scramble Tools LLC 签名，macOS 版本使用 Scramble Tools 的 Developer ID 签名并经过 Apple 公证；请参阅<a1>代码签名政策</a1>",
  "ad12d91074ff": "plaa 规格：它运行的系统和处理器，它能播放、录制和导出的格式，投放，网络音频和视频，语言和输入，助手和智能体，以及构建它的软件。",
- "extra:policy-note": "本译文仅为方便阅读而提供；适用的是本政策的英文版本。"
+ "extra:policy-note": "本译文仅为方便阅读而提供；适用的是本政策的英文版本。",
+ "extra:shot-note": "此截图为英文界面。plaa 还支持许多其他语言。"
 }

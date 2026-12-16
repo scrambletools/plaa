@@ -477,5 +477,6 @@
  "445973854213": "Codesignierung",
  "5da22d0f1ae0": "Windows-Releases sind von Scramble Tools LLC signiert, macOS-Releases mit der Developer ID von Scramble Tools und von Apple notarisiert; siehe die <a1>Richtlinie zur Codesignierung</a1>",
  "ad12d91074ff": "Technische Daten von plaa: die Systeme und Prozessoren, auf denen es läuft, die Formate, die es abspielt, aufnimmt und exportiert, Streamen, Netzwerk-Audio und -Video, Sprachen und Eingabe, der Assistent und die Agenten und die Software, auf der es aufbaut.",
- "extra:policy-note": "Diese Übersetzung wird der Einfachheit halber bereitgestellt; maßgeblich ist die englische Fassung dieser Richtlinie."
+ "extra:policy-note": "Diese Übersetzung wird der Einfachheit halber bereitgestellt; maßgeblich ist die englische Fassung dieser Richtlinie.",
+ "extra:shot-note": "Dieser Screenshot ist auf Englisch. plaa gibt es auch in vielen anderen Sprachen."
 }
