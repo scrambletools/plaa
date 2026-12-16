@@ -539,28 +539,59 @@ pub(super) fn live_pictures(
 ) -> scramble_media::LiveVideo {
     let mut next = watching.open();
     scramble_media::LiveVideo::new(Box::new(move |timeout| {
-        let coded = next(timeout)?;
+        let watched = next(timeout)?;
         seen();
-        Some(scramble_media::LiveItem::Coded(
-            scramble_media::LivePicture {
-                codec: match coded.codec {
-                    avb_media::Codec::H264 => scramble_media::LiveCodec::H264,
-                    avb_media::Codec::Mjpeg => scramble_media::LiveCodec::Mjpeg,
-                },
-                data: coded.data,
-                key: coded.key,
-                at: coded.at,
-            },
-        ))
+        Some(match watched {
+            avb_media::Watched::Coded(coded) => {
+                scramble_media::LiveItem::Coded(scramble_media::LivePicture {
+                    codec: match coded.codec {
+                        avb_media::Codec::H264 => scramble_media::LiveCodec::H264,
+                        avb_media::Codec::Mjpeg => scramble_media::LiveCodec::Mjpeg,
+                    },
+                    data: coded.data,
+                    key: coded.key,
+                    at: coded.at,
+                })
+            }
+            avb_media::Watched::Raw(picture) => scramble_media::LiveItem::Raw(live_raw(&picture)),
+        })
     }))
 }
 
+/// The `colorspace` of raw video in BT.709 (IEEE 1722 Table 43).
+const RAW_BT709: u8 = 0x8;
+
+/// A raw picture for a player: shown whole once its last line is due, in
+/// BT.709 where its format says so and BT.601 where it says only YCbCr,
+/// at video range.
+fn live_raw(picture: &avb_media::rvf::Picture) -> scramble_media::LiveRaw {
+    let planes = picture.planes();
+    scramble_media::LiveRaw {
+        width: u32::from(picture.format.width),
+        height: u32::from(picture.format.height),
+        sampling: match picture.packing {
+            avb_media::Packing::Uyvy => scramble_media::Sampling::Yuv422,
+            avb_media::Packing::Yuv420Pairs => scramble_media::Sampling::Yuv420,
+        },
+        y: planes.y,
+        cb: planes.cb,
+        cr: planes.cr,
+        matrix: if picture.format.colorspace == RAW_BT709 {
+            scramble_media::Matrix::Bt709
+        } else {
+            scramble_media::Matrix::Bt601
+        },
+        full_range: false,
+        at: picture.last_at,
+    }
+}
+
 /// Whether a stream input takes video: its current format, or one it
-/// lists, is IEEE 1722's compressed video.
+/// lists, is video plaa shows.
 fn takes_video(input: &avb_media::Stream) -> bool {
     std::iter::once(input.format)
         .chain(input.formats.iter().copied())
-        .any(|format| avb_media::video_format(format).is_some())
+        .any(crate::network::shows_video)
 }
 
 /// Whether the talker this computer's video input is `bound` to is a
@@ -579,7 +610,7 @@ fn calls_own(
 mod tests {
     use avb_media::{EntityId, Stream, StreamFormat};
 
-    use super::{calls_own, takes_video};
+    use super::{calls_own, live_raw, takes_video};
 
     const STEREO: StreamFormat = StreamFormat(0x0205_0220_0080_6000);
     const H264: StreamFormat = StreamFormat(0x0302_0100_0000_0000);
@@ -604,6 +635,41 @@ mod tests {
         assert!(!takes_video(&input(STEREO, &[STEREO])));
         assert!(takes_video(&input(H264, &[H264, MJPEG_1080])));
         assert!(takes_video(&input(STEREO, &[STEREO, MJPEG_1080])));
+        let raw = avb_media::rvf::basic_format(320, 240, avb_media::rvf::rate_code(30).unwrap());
+        assert!(takes_video(&input(raw, &[raw])));
+    }
+
+    /// A raw picture shows whole once its last line is due, its samples in
+    /// planes, BT.709 where its format says so and BT.601 otherwise, at
+    /// video range.
+    #[test]
+    fn a_raw_picture_shows_at_its_last_line() {
+        let format = avb_media::raw_format(avb_media::rvf::basic_format(
+            2,
+            2,
+            avb_media::rvf::rate_code(30).unwrap(),
+        ))
+        .unwrap();
+        let first = std::time::Instant::now();
+        let last = first + std::time::Duration::from_millis(33);
+        let mut picture = avb_media::rvf::Picture {
+            format,
+            packing: avb_media::Packing::Uyvy,
+            data: vec![90, 16, 240, 235, 100, 50, 150, 60],
+            at: Some(first),
+            last_at: Some(last),
+            missing: 0,
+        };
+        let raw = live_raw(&picture);
+        assert_eq!((raw.width, raw.height), (2, 2));
+        assert_eq!(raw.sampling, scramble_media::Sampling::Yuv422);
+        assert_eq!(raw.y, [16, 235, 50, 60]);
+        assert_eq!((raw.cb, raw.cr), (vec![90, 100], vec![240, 150]));
+        assert_eq!(raw.matrix, scramble_media::Matrix::Bt709);
+        assert!(!raw.full_range);
+        assert_eq!(raw.at, Some(last));
+        picture.format.colorspace = 0x1;
+        assert_eq!(live_raw(&picture).matrix, scramble_media::Matrix::Bt601);
     }
 
     /// The video a call binds stays out of plaa's windows: while the Call

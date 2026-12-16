@@ -11,8 +11,8 @@
 use std::sync::Arc;
 
 use avb_media::{
-    Codec, EntityId, Found, ListenBlocked, Ptp, Snapshot, Stream, StreamFormat, StreamInfo,
-    StreamInfoFlags, TalkerState, VideoFormat, WatchState,
+    Codec, EntityId, Found, ListenBlocked, Packing, Ptp, RawFormat, Snapshot, Stream, StreamFormat,
+    StreamInfo, StreamInfoFlags, TalkerState, VideoFormat, WatchState,
 };
 use iced::widget::{container, text};
 use iced::{Center, Element, Fill, Length};
@@ -178,7 +178,7 @@ pub fn sheet<'a>(
         let output = own
             .outputs
             .iter()
-            .find(|output| avb_media::video_format(output.format).is_some())?;
+            .find(|output| shows_video(output.format))?;
         Some(((own.id, output.index), output))
     });
     if let Some((plaa, output)) = video {
@@ -380,8 +380,8 @@ pub fn connect_entries(snapshot: &Snapshot) -> Vec<Entry<Control>> {
 /// watch, the ones watched checked, and how each that is not yet seen
 /// stands; then, outside a call, the other formats each offers, to watch
 /// it in, saying which listeners the change cuts off. A talker sending in
-/// a format plaa does not show, such as raw video, is offered only in the
-/// formats it has that plaa shows. This computer's own cameras, which never
+/// a format plaa does not show is offered only in the formats it has that
+/// plaa shows. This computer's own cameras, which never
 /// come back to it over its port, and those that send only in a call, are
 /// left out.
 fn video_entries(snapshot: &Snapshot) -> Vec<Entry<Control>> {
@@ -399,7 +399,7 @@ fn video_entries(snapshot: &Snapshot) -> Vec<Entry<Control>> {
             .filter(|output| {
                 std::iter::once(output.format)
                     .chain(output.formats.iter().copied())
-                    .any(|format| avb_media::video_format(format).is_some())
+                    .any(shows_video)
             })
             .collect();
         for &output in &videos {
@@ -410,7 +410,7 @@ fn video_entries(snapshot: &Snapshot) -> Vec<Entry<Control>> {
                 .iter()
                 .find(|(watched, _)| *watched == end)
                 .map(|(_, state)| state);
-            if avb_media::video_format(output.format).is_some() || state.is_some() {
+            if shows_video(output.format) || state.is_some() {
                 entries.push(
                     Entry::item(
                         crate::fl!(
@@ -430,9 +430,12 @@ fn video_entries(snapshot: &Snapshot) -> Vec<Entry<Control>> {
                 continue;
             }
             let others = listening(snapshot, end);
-            for format in output.formats.iter().copied().filter(|format| {
-                *format != output.format && avb_media::video_format(*format).is_some()
-            }) {
+            for format in output
+                .formats
+                .iter()
+                .copied()
+                .filter(|format| *format != output.format && shows_video(*format))
+            {
                 let label = change_words(&talker, format, others);
                 entries.push(Entry::item(label, Control::AvbWatchIn(end, format)));
             }
@@ -441,12 +444,39 @@ fn video_entries(snapshot: &Snapshot) -> Vec<Entry<Control>> {
     entries
 }
 
+/// Whether plaa shows video in `format`: IEEE 1722's compressed video,
+/// H.264 or MJPEG, or progressive raw video in a packing it reads.
+pub fn shows_video(format: StreamFormat) -> bool {
+    avb_media::video_format(format).is_some()
+        || avb_media::raw_format(format)
+            .is_some_and(|raw| raw.packing().is_some() && !raw.interlaced)
+}
+
 /// A stream format in words: video by its coding, and MJPEG's size too;
-/// any other as the format says itself.
+/// raw video by its sampling, size and rate; any other as the format says
+/// itself.
 pub fn format_words(format: StreamFormat) -> String {
-    match avb_media::video_format(format) {
-        Some(video) => video_words(video),
-        None => format.to_string(),
+    if let Some(video) = avb_media::video_format(format) {
+        return video_words(video);
+    }
+    match avb_media::raw_format(format) {
+        Some(raw) if raw.packing().is_some() => raw_words(raw),
+        _ => format.to_string(),
+    }
+}
+
+/// Raw video as its sampling, size and rate: "YUV 4:2:2 1280×720p30".
+fn raw_words(raw: RawFormat) -> String {
+    let sampling = match raw.packing() {
+        Some(Packing::Yuv420Pairs) => "YUV 4:2:0",
+        _ => "YUV 4:2:2",
+    };
+    let scan = if raw.interlaced { "i" } else { "p" };
+    let size = format!("{sampling} {}×{}", raw.width, raw.height);
+    match raw.frames_per_second() {
+        Some(rate) if rate.fract() == 0.0 => format!("{size}{scan}{rate}"),
+        Some(rate) => format!("{size}{scan}{rate:.2}"),
+        None => size,
     }
 }
 
@@ -1287,11 +1317,14 @@ mod tests {
         );
     }
 
-    /// A camera sending raw video, which plaa does not show, is offered
-    /// in the formats it has that plaa shows, and not in a call.
+    /// A camera sending a format plaa does not show, here interlaced raw
+    /// video, is offered in the formats it has that plaa shows, and not in
+    /// a call.
     #[test]
-    fn connect_menu_offers_a_raw_cameras_other_formats() {
-        let raw = StreamFormat(0x0700_0000_0000_0000);
+    fn connect_menu_offers_an_unshown_cameras_other_formats() {
+        let mut interlaced = avb_media::raw_format(basic(1920, 1080, 30)).unwrap();
+        interlaced.interlaced = true;
+        let raw = interlaced.stream_format();
         let mjpeg = avb_media::video::cvf::mjpeg_format(1, 1280, 720);
         let lectern = EntityId(0x0001_f2ff_fe00_0001);
         let mut snapshot = Snapshot {
@@ -1327,6 +1360,76 @@ mod tests {
             shown(&connect_entries(&snapshot))
                 .iter()
                 .all(|line| line != "[Video]")
+        );
+    }
+
+    /// Basic Video's raw video at `width` by `height` and `rate` a second.
+    fn basic(width: u16, height: u16, rate: u16) -> StreamFormat {
+        avb_media::rvf::basic_format(width, height, avb_media::rvf::rate_code(rate).unwrap())
+    }
+
+    /// A Basic Video camera sending raw video is watched as it sends, and
+    /// offered in its other sizes and in MJPEG.
+    #[test]
+    fn connect_menu_offers_raw_video() {
+        let small = basic(320, 240, 30);
+        let large = basic(1280, 720, 30);
+        let mjpeg = avb_media::video::cvf::mjpeg_format(1, 1280, 720);
+        let lectern = EntityId(0x0001_f2ff_fe00_0002);
+        let snapshot = Snapshot {
+            entities: vec![Found {
+                id: lectern,
+                name: "Lectern".into(),
+                own: false,
+                here: false,
+                video_in_calls: false,
+                apart: false,
+                outputs: vec![stream(0, "Camera", small, &[small, large, mjpeg])],
+                inputs: Vec::new(),
+            }],
+            ..Snapshot::default()
+        };
+        let entries = connect_entries(&snapshot);
+        assert_eq!(
+            shown(&entries)[3..],
+            [
+                "Lectern (YUV 4:2:2 320×240p30)",
+                "Lectern, in YUV 4:2:2 1280×720p30",
+                "Lectern, in MJPEG 1280×720",
+            ]
+        );
+        assert!(matches!(
+            entries.get(3),
+            Some(Entry::Item { message: Control::AvbWatch((id, 0)), .. }) if *id == lectern
+        ));
+    }
+
+    /// Raw video in words: its sampling, size, scan and rate, a pull-down
+    /// rate to two places; a packing plaa doesn't read, as the format says
+    /// itself.
+    #[test]
+    fn raw_video_in_words() {
+        assert!(shows_video(basic(320, 240, 30)));
+        assert_eq!(
+            format_words(basic(1920, 1080, 30)),
+            "YUV 4:2:2 1920×1080p30"
+        );
+        let mut pairs = avb_media::raw_format(basic(640, 480, 15)).unwrap();
+        pairs.pixel_format = 0x2;
+        assert!(shows_video(pairs.stream_format()));
+        assert_eq!(format_words(pairs.stream_format()), "YUV 4:2:0 640×480p15");
+        let mut pulled = avb_media::raw_format(basic(1280, 720, 30)).unwrap();
+        pulled.pull_down = true;
+        assert_eq!(
+            format_words(pulled.stream_format()),
+            "YUV 4:2:2 1280×720p29.97"
+        );
+        let mut ten_bit = avb_media::raw_format(basic(1280, 720, 30)).unwrap();
+        ten_bit.pixel_depth = 0x2;
+        assert!(!shows_video(ten_bit.stream_format()));
+        assert_eq!(
+            format_words(ten_bit.stream_format()),
+            ten_bit.stream_format().to_string()
         );
     }
 

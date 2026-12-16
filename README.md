@@ -148,13 +148,16 @@ Download it from [plaa.run](https://plaa.run#download) or the
   stream plays in a window as a file plays, and its inspector shows the
   talker and the stream as it comes, and changes its format.
 - **Watch video over AVB** (Linux): under Connect's Video heading, the
-  talkers of IEEE 1722 compressed video, H.264 and MJPEG, each to watch
-  in a window of its own. plaa reserves the stream on the port itself,
-  takes its frames, puts each picture back together (RFC 6184's single
-  NAL units, aggregates and fragments; RFC 2435's JPEG scans, their
-  headers made again) and shows it when its presentation time on gPTP
-  comes. A picture that lost a frame is left out, and with H.264 so are
-  those after it, until the next IDR picture.
+  talkers of IEEE 1722 video, each to watch in a window of its own:
+  compressed video, H.264 and MJPEG, and raw video, 8-bit 4:2:2 or
+  4:2:0. plaa reserves the stream on the port itself, takes its frames
+  and puts each picture back together (RFC 6184's single NAL units,
+  aggregates and fragments; RFC 2435's JPEG scans, their headers made
+  again; raw video's lines in their places). A coded picture shows when
+  its presentation time on gPTP comes, and a raw one when its last
+  line's does. A coded picture that lost a frame is left out, and with
+  H.264 so are those after it, until the next IDR picture. A raw
+  picture that lost a frame keeps the last picture's lines in its place.
 - **Video sent to this computer** (Linux, Settings' "Show video sent
   here", off by default): the computer's entity in avb-endpointd gets a
   video input, which any Milan controller can connect a camera to, and
