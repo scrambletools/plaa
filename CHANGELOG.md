@@ -32,6 +32,9 @@
   Only the camera the call's pictures come from keeps its format.
 - The Network sheet warns that gptpd isn't running while plaa watches
   video, as it does while plaa sends.
+- With hardware decoding on, AV1 files play and export on graphics
+  cards that can't decode AV1, such as NVIDIA's RTX 20 series. Before,
+  their pictures were lost.
 
 ## [0.8.0] - 2026-12-12
 
