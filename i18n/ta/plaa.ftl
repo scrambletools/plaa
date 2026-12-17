@@ -495,7 +495,7 @@ edit-flip-vertical = செங்குத்தாகப் புரட்ட�
 edit-undo = செயல்தவிர்
 edit-redo = மீண்டும் செய்
 edit-revert = அசல் நிலைக்கு மீட்டமை
-edit-export = ஏற்றுமதி செய்…
+action-export = ஏற்றுமதி செய்
 
 ## Exporting
 
@@ -505,6 +505,8 @@ export-size = அளவு
 export-h264 = H.264
 export-hevc = HEVC
 export-av1 = AV1
+export-gif = GIF
+export-gif-note = ஒலி இல்லை, வினாடிக்கு அதிகபட்சம் { $rate } படங்கள்; சுழற்சியாக இயங்கும்
 export-audio-only = ஒலி மட்டும்
 export-size-original = { $lines }p, உள்ளபடியே
 export-on-graphics-card = கிராஃபிக்ஸ் கார்டில் குறியாக்கப்படும் ({ $api })

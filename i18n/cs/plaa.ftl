@@ -502,7 +502,7 @@ edit-flip-vertical = Převrátit svisle
 edit-undo = Zpět
 edit-redo = Znovu
 edit-revert = Vrátit k originálu
-edit-export = Exportovat…
+action-export = Exportovat
 
 ## Exporting
 
@@ -512,6 +512,8 @@ export-size = Velikost
 export-h264 = H.264
 export-hevc = HEVC
 export-av1 = AV1
+export-gif = GIF
+export-gif-note = Bez zvuku, nejvýše { $rate } snímků za sekundu; přehrává se ve smyčce
 export-audio-only = Jen zvuk
 export-size-original = { $lines }p, beze změny
 export-on-graphics-card = Kóduje se na grafické kartě ({ $api })

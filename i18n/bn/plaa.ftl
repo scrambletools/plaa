@@ -488,7 +488,7 @@ edit-flip-vertical = উল্লম্বভাবে উল্টান
 edit-undo = পূর্বাবস্থায় ফেরান
 edit-redo = পুনরায় করুন
 edit-revert = মূল সংস্করণে ফেরান
-edit-export = রপ্তানি করুন…
+action-export = রপ্তানি করুন
 
 ## Exporting
 
@@ -498,6 +498,8 @@ export-size = আকার
 export-h264 = H.264
 export-hevc = HEVC
 export-av1 = AV1
+export-gif = GIF
+export-gif-note = শব্দ নেই, প্রতি সেকেন্ডে সর্বোচ্চ { $rate }টি ছবি; লুপে চলে
 export-audio-only = শুধু শব্দ
 export-size-original = { $lines }p, যেমন আছে
 export-on-graphics-card = গ্রাফিক্স কার্ডে এনকোড করা হয় ({ $api })

@@ -488,7 +488,7 @@ edit-flip-vertical = عمودی پلٹیں
 edit-undo = کالعدم کریں
 edit-redo = دوبارہ کریں
 edit-revert = اصل پر بحال کریں
-edit-export = برآمد کریں…
+action-export = برآمد کریں
 
 ## Exporting
 
@@ -498,6 +498,8 @@ export-size = سائز
 export-h264 = H.264
 export-hevc = HEVC
 export-av1 = AV1
+export-gif = GIF
+export-gif-note = آواز کے بغیر، فی سیکنڈ زیادہ سے زیادہ { $rate } تصاویر؛ لوپ میں چلتی ہے
 export-audio-only = صرف آواز
 export-size-original = { $lines }p، جیسا ہے ویسا
 export-on-graphics-card = گرافکس کارڈ پر انکوڈ ہوتا ہے ({ $api })

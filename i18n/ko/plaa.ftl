@@ -486,7 +486,7 @@ edit-flip-vertical = 수직으로 뒤집기
 edit-undo = 실행 취소
 edit-redo = 다시 실행
 edit-revert = 원본으로 되돌리기
-edit-export = 내보내기…
+action-export = 내보내기
 
 ## Exporting
 
@@ -496,6 +496,8 @@ export-size = 크기
 export-h264 = H.264
 export-hevc = HEVC
 export-av1 = AV1
+export-gif = GIF
+export-gif-note = 소리 없음, 초당 최대 { $rate }프레임, 반복 재생됨
 export-audio-only = 사운드만
 export-size-original = { $lines }p, 원본 그대로
 export-on-graphics-card = 그래픽 카드에서 인코딩({ $api })

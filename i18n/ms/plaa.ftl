@@ -487,7 +487,7 @@ edit-flip-vertical = Balikkan menegak
 edit-undo = Buat asal
 edit-redo = Buat semula
 edit-revert = Kembalikan kepada asal
-edit-export = Eksport…
+action-export = Eksport
 
 ## Exporting
 
@@ -497,6 +497,8 @@ export-size = Saiz
 export-h264 = H.264
 export-hevc = HEVC
 export-av1 = AV1
+export-gif = GIF
+export-gif-note = Tanpa bunyi, paling banyak { $rate } bingkai sesaat; dimainkan berulang-ulang
 export-audio-only = Bunyi sahaja
 export-size-original = { $lines }p, seperti asal
 export-on-graphics-card = Dikodkan pada kad grafik ({ $api })

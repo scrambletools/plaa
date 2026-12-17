@@ -11,13 +11,20 @@ use scramble_media::Source;
 /// plays that people keep in folders.
 const PLAYABLE: &[&str] = &[
     // Video.
-    "3g2", "3gp", "asf", "avi", "divx", "f4v", "flv", "h264", "h265", "hevc", "m2t", "m2ts", "m2v",
-    "m4v", "mkv", "mov", "mp4", "mpeg", "mpg", "mts", "mxf", "nut", "ogm", "ogv", "qt", "rm",
-    "rmvb", "ts", "vob", "webm", "wmv", "y4m", // Sound.
+    "3g2", "3gp", "asf", "avi", "divx", "f4v", "flv", "gif", "h264", "h265", "hevc", "m2t", "m2ts",
+    "m2v", "m4v", "mkv", "mov", "mp4", "mpeg", "mpg", "mts", "mxf", "nut", "ogm", "ogv", "qt",
+    "rm", "rmvb", "ts", "vob", "webm", "wmv", "y4m", // Sound.
     "aac", "ac3", "aif", "aifc", "aiff", "alac", "amr", "ape", "au", "caf", "dff", "dsf", "dts",
     "eac3", "flac", "m4a", "m4b", "mka", "mp2", "mp3", "mpc", "oga", "ogg", "opus", "spx", "tta",
     "w64", "wav", "weba", "wma", "wv",
 ];
+
+/// Whether `source` is a GIF file, by its name.
+pub fn is_gif(source: &Source) -> bool {
+    matches!(source, Source::File(path) if path
+        .extension()
+        .is_some_and(|extension| extension.eq_ignore_ascii_case("gif")))
+}
 
 /// List files, whose entries play in turn.
 const LISTS: &[&str] = &["m3u", "m3u8", "pls"];

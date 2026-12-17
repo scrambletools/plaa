@@ -494,7 +494,7 @@ edit-flip-vertical = Κατακόρυφη αναστροφή
 edit-undo = Αναίρεση
 edit-redo = Επανάληψη
 edit-revert = Επαναφορά στο πρωτότυπο
-edit-export = Εξαγωγή…
+action-export = Εξαγωγή
 
 ## Exporting
 
@@ -504,6 +504,8 @@ export-size = Μέγεθος
 export-h264 = H.264
 export-hevc = HEVC
 export-av1 = AV1
+export-gif = GIF
+export-gif-note = Χωρίς ήχο, έως { $rate } καρέ ανά δευτερόλεπτο· παίζει σε βρόχο
 export-audio-only = Μόνο ήχος
 export-size-original = { $lines }p, ως έχει
 export-on-graphics-card = Κωδικοποίηση στην κάρτα γραφικών ({ $api })

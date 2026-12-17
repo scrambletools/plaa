@@ -643,10 +643,19 @@ fn toolbar<'a>(window: &'a PlayerWindow, context: &Context) -> Element<'a, Contr
     // apart, and its place in the order they move into More as the window
     // narrows, lowest first; settings never moves.
     let mut slots: Vec<(Element<'a, Control>, u8, Option<u8>)> = Vec::new();
-    // What plays: editing, the frame or the visualizer, looping and the
-    // list.
+    // What plays: editing and exporting, the frame or the visualizer,
+    // looping and the list.
     if let Some(menu) = edit_menu(window) {
         slots.push((menu, 0, Some(8)));
+        slots.push((
+            component::tool(
+                Icon::FileExport,
+                crate::fl!("action-export"),
+                Some(Control::Action(Action::Export)),
+            ),
+            0,
+            Some(8),
+        ));
     }
     if window.is_video() {
         slots.push((
@@ -1082,8 +1091,8 @@ fn edit_bar(window: &PlayerWindow, mode: Mode) -> Element<'_, Control> {
     row(items).spacing(8).align_y(Center).width(Fill).into()
 }
 
-/// The edit menu: trimming and splitting, turning and flipping, undoing,
-/// and exporting.
+/// The edit menu: trimming and splitting, turning and flipping, and
+/// undoing.
 fn edit_menu(window: &PlayerWindow) -> Option<Element<'_, Control>> {
     if !window.can_edit() {
         return None;
@@ -1115,10 +1124,6 @@ fn edit_menu(window: &PlayerWindow) -> Option<Element<'_, Control>> {
     if editor.is_edited() {
         entries.push(item(crate::fl!("edit-revert"), Action::Revert).icon(Icon::ResetAll));
     }
-    entries.extend([
-        Entry::divider(),
-        item(crate::fl!("edit-export"), Action::Export).icon(Icon::FileExport),
-    ]);
     Some(
         dropdown::icon_menu(Icon::MovieEdit, entries)
             .size(button::Size::Small)

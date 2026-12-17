@@ -237,9 +237,9 @@ struct ExportTo {
     window: Option<u64>,
     /// The full path of the file to write.
     file: String,
-    /// h264, hevc or av1 for a video, as an MP4; or aac, mp3, opus, flac,
-    /// alac or wav for the sound alone. h264 if left out, or for sound
-    /// alone, aac.
+    /// h264, hevc or av1 for a video, as an MP4; gif for the picture alone,
+    /// 480 lines unless `lines` says; or aac, mp3, opus, flac, alac or wav
+    /// for the sound alone. h264 if left out, or for sound alone, aac.
     format: Option<String>,
     /// The picture's shorter side in pixels, when smaller than the file's.
     lines: Option<u32>,
@@ -578,7 +578,9 @@ pub(super) fn tools() -> Vec<Tool> {
             Kind::Edit,
             "Exports a window's movie, as edited, to a new file at the full path `file`: an \
              MP4 in `format` h264, hevc or av1, its picture made smaller when `lines` says; \
-             or the sound alone in aac, mp3, opus, flac, alac or wav, at `quality`. Answers \
+             a GIF without sound in `format` gif, at most 15 pictures a second and 480 lines \
+             unless `lines` says; or the sound alone in aac, mp3, opus, flac, alac or wav, \
+             at `quality`. Answers \
              once the export is done, with the file's path, as it can take a while.",
             |app, export: ExportTo, answer| start_export(app, export, answer),
         ),

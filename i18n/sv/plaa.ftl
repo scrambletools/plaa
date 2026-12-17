@@ -494,7 +494,7 @@ edit-flip-vertical = Vänd lodrätt
 edit-undo = Ångra
 edit-redo = Gör om
 edit-revert = Återgå till originalet
-edit-export = Exportera…
+action-export = Exportera
 
 ## Exporting
 
@@ -504,6 +504,8 @@ export-size = Storlek
 export-h264 = H.264
 export-hevc = HEVC
 export-av1 = AV1
+export-gif = GIF
+export-gif-note = Utan ljud, högst { $rate } bildrutor per sekund; spelas upp i en slinga
 export-audio-only = Endast ljud
 export-size-original = { $lines }p, som den är
 export-on-graphics-card = Kodas på grafikkortet ({ $api })

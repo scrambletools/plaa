@@ -489,7 +489,7 @@ edit-flip-vertical = Geuza wima
 edit-undo = Tendua
 edit-redo = Rudia
 edit-revert = Rejesha asili
-edit-export = Hamisha…
+action-export = Hamisha
 
 ## Exporting
 
@@ -499,6 +499,8 @@ export-size = Ukubwa
 export-h264 = H.264
 export-hevc = HEVC
 export-av1 = AV1
+export-gif = GIF
+export-gif-note = Bila sauti, hadi fremu { $rate } kwa sekunde; hujirudia bila kikomo
 export-audio-only = Sauti pekee
 export-size-original = { $lines }p, kama ilivyo
 export-on-graphics-card = Inasimbwa kwenye kadi ya michoro ({ $api })

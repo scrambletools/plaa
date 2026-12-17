@@ -510,7 +510,7 @@ edit-flip-vertical = قلب عموديًا
 edit-undo = تراجع
 edit-redo = إعادة
 edit-revert = الرجوع إلى الأصل
-edit-export = تصدير…
+action-export = تصدير
 
 ## Exporting
 
@@ -520,6 +520,8 @@ export-size = الحجم
 export-h264 = H.264
 export-hevc = HEVC
 export-av1 = AV1
+export-gif = GIF
+export-gif-note = بلا صوت، { $rate } إطارًا في الثانية على الأكثر؛ يتكرر تشغيله باستمرار
 export-audio-only = الصوت فقط
 export-size-original = { $lines }p، كما هو
 export-on-graphics-card = يُرمَّز على بطاقة الرسومات ({ $api })

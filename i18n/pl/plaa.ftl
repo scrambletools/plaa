@@ -502,7 +502,7 @@ edit-flip-vertical = Odbij w pionie
 edit-undo = Cofnij
 edit-redo = Powtórz
 edit-revert = Przywróć oryginał
-edit-export = Eksportuj…
+action-export = Eksportuj
 
 ## Exporting
 
@@ -512,6 +512,8 @@ export-size = Rozmiar
 export-h264 = H.264
 export-hevc = HEVC
 export-av1 = AV1
+export-gif = GIF
+export-gif-note = Bez dźwięku, najwyżej { $rate } klatek na sekundę; odtwarzany w pętli
 export-audio-only = Tylko dźwięk
 export-size-original = { $lines }p, bez zmian
 export-on-graphics-card = Kodowanie na karcie graficznej ({ $api })

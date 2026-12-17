@@ -486,7 +486,7 @@ edit-flip-vertical = Lật dọc
 edit-undo = Hoàn tác
 edit-redo = Làm lại
 edit-revert = Khôi phục bản gốc
-edit-export = Xuất…
+action-export = Xuất
 
 ## Exporting
 
@@ -496,6 +496,8 @@ export-size = Kích thước
 export-h264 = H.264
 export-hevc = HEVC
 export-av1 = AV1
+export-gif = GIF
+export-gif-note = Không có âm thanh, tối đa { $rate } khung hình mỗi giây; phát lặp lại
 export-audio-only = Chỉ âm thanh
 export-size-original = { $lines }p, giữ nguyên
 export-on-graphics-card = Mã hóa trên card đồ họa ({ $api })

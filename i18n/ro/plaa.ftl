@@ -498,7 +498,7 @@ edit-flip-vertical = Oglindește vertical
 edit-undo = Anulează
 edit-redo = Refă
 edit-revert = Revino la original
-edit-export = Exportă…
+action-export = Exportă
 
 ## Exporting
 
@@ -508,6 +508,8 @@ export-size = Dimensiune
 export-h264 = H.264
 export-hevc = HEVC
 export-av1 = AV1
+export-gif = GIF
+export-gif-note = Fără sunet, cel mult { $rate } cadre pe secundă; se redă în buclă
 export-audio-only = Doar sunet
 export-size-original = { $lines }p, așa cum este
 export-on-graphics-card = Se codifică pe placa grafică ({ $api })

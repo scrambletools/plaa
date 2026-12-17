@@ -498,7 +498,7 @@ edit-flip-vertical = היפוך אנכי
 edit-undo = ביטול פעולה
 edit-redo = ביצוע חוזר
 edit-revert = שחזור למקור
-edit-export = ייצוא…
+action-export = ייצוא
 
 ## Exporting
 
@@ -508,6 +508,8 @@ export-size = גודל
 export-h264 = H.264
 export-hevc = HEVC
 export-av1 = AV1
+export-gif = GIF
+export-gif-note = ללא שמע, עד { $rate } פריימים לשנייה; מתנגן בלולאה
 export-audio-only = שמע בלבד
 export-size-original = { $lines }p, כמו שהוא
 export-on-graphics-card = מקודד בכרטיס הגרפי ({ $api })

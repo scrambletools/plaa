@@ -1,5 +1,5 @@
-//! Exporting a window's file, as edited: the dialog choosing the format
-//! and size, or the sound's format and quality, the save dialog, the
+//! Exporting a window's file, as edited: the dialog choosing the format,
+//! a GIF among them, and size, or the sound's format and quality, the save dialog, the
 //! export's progress over the window, and the warning before closing a
 //! window with changes not exported.
 
@@ -57,6 +57,10 @@ pub(crate) enum Closing {
 /// Picture heights the Size choice offers below the file's own.
 const LINES: [u32; 4] = [1440, 1080, 720, 480];
 
+/// The heights a GIF is offered at, the first chosen unless the file is
+/// smaller: larger GIFs make very large files.
+const GIF_LINES: [u32; 3] = [480, 360, 240];
+
 impl Plaa {
     /// Opens the Export dialog in window `id`.
     pub(super) fn open_export(&mut self, id: window::Id) -> Task<Message> {
@@ -79,10 +83,13 @@ impl Plaa {
             sound: Sound::Aac,
             quality: Sound::Aac.usual_quality(),
         });
-        choice.lines = None;
         if !player.is_video() {
             choice.format = Format::Sound(choice.sound);
         }
+        if choice.format == Format::Gif && !Format::Gif.available() {
+            choice.format = Format::H264;
+        }
+        choice.lines = usual_lines(player, choice.format);
         if !choice.sound.available() {
             choice.sound = Sound::Aac;
             choice.quality = usual_quality(player, Sound::Aac);
@@ -90,6 +97,25 @@ impl Plaa {
         window.export = Some(choice);
         self.find_encoder(id);
         Task::none()
+    }
+
+    /// Chooses `format` in window `id`'s Export dialog, at its usual size
+    /// when that differs from the last format's, as between a GIF and a
+    /// video.
+    pub(super) fn choose_format(&mut self, id: window::Id, format: Format) {
+        let Some(window) = self.windows.get_mut(&id) else {
+            return;
+        };
+        let Some(player) = window.player() else {
+            return;
+        };
+        let lines = usual_lines(player, format);
+        if let Some(choice) = &mut window.export {
+            if (choice.format == Format::Gif) != (format == Format::Gif) {
+                choice.lines = lines;
+            }
+            choice.format = format;
+        }
     }
 
     /// Chooses `sound` in window `id`'s Export dialog, at the quality
@@ -232,7 +258,7 @@ impl Plaa {
                 }
                 Choice {
                     format,
-                    lines,
+                    lines: lines.or_else(|| usual_lines(player, format)),
                     sound: Sound::Aac,
                     quality: 192,
                 }
@@ -403,6 +429,30 @@ fn usual_quality(player: &PlayerWindow, sound: Sound) -> u32 {
     if bits > 16 { 24 } else { 16 }
 }
 
+/// The size `format` is first offered at: a GIF's first height where the
+/// picture is larger, else the picture's own.
+fn usual_lines(player: &PlayerWindow, format: Format) -> Option<u32> {
+    if format != Format::Gif {
+        return None;
+    }
+    let most = GIF_LINES[0];
+    shorter_side(player)
+        .filter(|shorter| *shorter > most)
+        .map(|_| most)
+}
+
+/// The picture's shorter side as it shows, turned as edited.
+fn shorter_side(player: &PlayerWindow) -> Option<u32> {
+    let track = player.picture()?;
+    let turned = player.transform().after_turns(track.quarter_turns).turns % 2 == 1;
+    let shown_width = (f64::from(track.height) * track.aspect).round() as u32;
+    Some(if turned {
+        shown_width.min(track.height)
+    } else {
+        track.height.min(shown_width)
+    })
+}
+
 /// The sound track playing, which is the one exported.
 fn sound_track(player: &PlayerWindow) -> Option<&scramble_media::info::AudioTrack> {
     player
@@ -431,8 +481,11 @@ fn encoding(player: &PlayerWindow, choice: Choice) -> Option<Encoding> {
 }
 
 /// What an encoder runs on, as the dialog says: the graphics card's API,
-/// or the processor.
-fn runs_on(encoder: Encoder) -> String {
+/// or the processor; for a GIF, what it holds instead.
+fn runs_on(encoder: Encoder, format: Format) -> String {
+    if format == Format::Gif {
+        return crate::fl!("export-gif-note", rate = scramble_media::export::GIF_RATE);
+    }
     if !encoder.hardware {
         return crate::fl!("export-on-processor");
     }
@@ -477,6 +530,9 @@ pub(super) fn dialog<'a>(
             (Format::Hevc, crate::fl!("export-hevc")),
             (Format::Av1, crate::fl!("export-av1")),
         ];
+        if Format::Gif.available() {
+            formats.push((Format::Gif, crate::fl!("export-gif")));
+        }
         if has_audio {
             formats.push((Format::Sound(choice.sound), crate::fl!("export-audio-only")));
         }
@@ -494,7 +550,7 @@ pub(super) fn dialog<'a>(
     }
     if let Some(encoding) = encoding(player, choice) {
         let (text, found) = match encoders.get(&encoding) {
-            Some(Some(encoder)) => (runs_on(*encoder), true),
+            Some(Some(encoder)) => (runs_on(*encoder, choice.format), true),
             Some(None) => (crate::fl!("export-no-encoder"), false),
             None => (crate::fl!("export-checking"), false),
         };
@@ -575,25 +631,28 @@ pub(super) fn dialog<'a>(
     .into()
 }
 
-/// The sizes the picture can be exported at, its own first: none for a
-/// file without a picture.
+/// The sizes the picture can be exported at, its own first where offered:
+/// none for a file without a picture.
 fn size_buttons<'a>(
     id: window::Id,
     choice: Choice,
     player: &PlayerWindow,
 ) -> Option<Element<'a, Message>> {
-    let track = player.picture()?;
-    let turned = player.transform().after_turns(track.quarter_turns).turns % 2 == 1;
-    let shown_width = (f64::from(track.height) * track.aspect).round() as u32;
-    let shorter = if turned {
-        shown_width.min(track.height)
+    let shorter = shorter_side(player)?;
+    let offered: &[u32] = if choice.format == Format::Gif {
+        &GIF_LINES
     } else {
-        track.height.min(shown_width)
+        &LINES
     };
-    let mut sizes = vec![(None, crate::fl!("export-size-original", lines = shorter))];
+    let mut sizes = Vec::new();
+    // A GIF as large as a video is too large a file to offer.
+    if choice.format != Format::Gif || shorter <= GIF_LINES[0] {
+        sizes.push((None, crate::fl!("export-size-original", lines = shorter)));
+    }
     sizes.extend(
-        LINES
-            .into_iter()
+        offered
+            .iter()
+            .copied()
             .filter(|lines| *lines < shorter)
             .map(|lines| {
                 (

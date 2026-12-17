@@ -486,7 +486,7 @@ edit-flip-vertical = 上下反転
 edit-undo = 取り消す
 edit-redo = やり直す
 edit-revert = オリジナルに戻す
-edit-export = 書き出す…
+action-export = 書き出す
 
 ## Exporting
 
@@ -496,6 +496,8 @@ export-size = サイズ
 export-h264 = H.264
 export-hevc = HEVC
 export-av1 = AV1
+export-gif = GIF
+export-gif-note = 音声なし、1秒あたり最大 { $rate } フレーム。ループ再生されます
 export-audio-only = サウンドのみ
 export-size-original = { $lines }p（元のまま）
 export-on-graphics-card = グラフィックカードでエンコード（{ $api }）

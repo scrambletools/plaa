@@ -488,7 +488,7 @@ edit-flip-vertical = लंबवत रूप से पलटें
 edit-undo = पूर्ववत करें
 edit-redo = फिर से करें
 edit-revert = मूल पर लौटें
-edit-export = एक्सपोर्ट करें…
+action-export = एक्सपोर्ट करें
 
 ## Exporting
 
@@ -498,6 +498,8 @@ export-size = आकार
 export-h264 = H.264
 export-hevc = HEVC
 export-av1 = AV1
+export-gif = GIF
+export-gif-note = ध्वनि नहीं, प्रति सेकंड अधिकतम { $rate } फ़्रेम; लूप में चलता है
 export-audio-only = केवल ध्वनि
 export-size-original = { $lines }p, जैसा है वैसा
 export-on-graphics-card = ग्राफ़िक्स कार्ड पर एन्कोड होता है ({ $api })

@@ -956,6 +956,9 @@ impl Plaa {
             playing.quality = opening.quality;
             playing.visualizer = self.settings.visualizer;
             playing.page = opening.page;
+            // A GIF opened alone loops, as GIFs are made to.
+            playing.looping =
+                !playing.playlist.is_list() && crate::playlist::is_gif(playing.source());
             if let Content::Player(previous) = &window.content {
                 remember_position(&mut self.positions, previous);
                 if opening.moving_on {
@@ -1220,13 +1223,7 @@ impl Plaa {
                 Task::none()
             }
             Message::ExportFormat(id, format) => {
-                if let Some(choice) = self
-                    .windows
-                    .get_mut(&id)
-                    .and_then(|window| window.export.as_mut())
-                {
-                    choice.format = format;
-                }
+                self.choose_format(id, format);
                 self.find_encoder(id);
                 Task::none()
             }

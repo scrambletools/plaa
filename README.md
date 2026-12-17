@@ -20,7 +20,8 @@ Download it from [plaa.run](https://plaa.run#download) or the
 
 - **Plays nearly anything** FFmpeg reads: MP4, Matroska, WebM, MOV, AVI,
   MPEG-TS and the rest, with H.264, HEVC, AV1, VP9, ProRes and other
-  video, and AAC, Opus, FLAC, MP3, AC-3 and other sound.
+  video, and AAC, Opus, FLAC, MP3, AC-3 and other sound. GIFs edit and
+  export as videos do, and one opened on its own plays on a loop.
 - **Streams** at addresses: HTTP, HLS, DASH, RTSP and SRT (Open Address,
   Ctrl+U, or an address on the command line), which buffer ahead and
   wait to read on rather than stutter over a slow network, marking on
@@ -94,11 +95,12 @@ Download it from [plaa.run](https://plaa.run#download) or the
   also put in parts of other files and play another file's sound or
   picture over part of it, such as music under a video; the edit plays
   and exports those too.
-- **Export** (Ctrl+E) to H.264, HEVC or AV1 with AAC sound, as edited,
-  at the file's size or smaller: on the graphics card's encoder where
-  one opens (NVENC, AMF, Quick Sync, VAAPI or VideoToolbox), else on the
-  processor (x264, x265, SVT-AV1), keeping HDR video's colors in HEVC
-  and AV1. Or the sound alone, as AAC, MP3 or Opus at a bit rate chosen,
+- **Export** (Ctrl+E, or the button beside Edit) to H.264, HEVC or AV1
+  with AAC sound, as edited, at the file's size or smaller: on the
+  graphics card's encoder where one opens (NVENC, AMF, Quick Sync, VAAPI
+  or VideoToolbox), else on the processor (x264, x265, SVT-AV1), keeping
+  HDR video's colors in HEVC and AV1. Or a GIF without sound, at most 15
+  pictures a second, 480, 360 or 240 lines tall. Or the sound alone, as AAC, MP3 or Opus at a bit rate chosen,
   or lossless as FLAC, ALAC or WAV in 16 or 24 bits. Closing with
   changes not exported asks first.
 - **Record sound** (Ctrl+Shift+N) from a microphone, or from what the

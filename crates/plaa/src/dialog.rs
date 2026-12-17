@@ -24,16 +24,17 @@ const MIME_TYPES: &[&str] = &[
     "application/vnd.apple.mpegurl",
     "application/x-mpegurl",
     "application/dash+xml",
+    "image/gif",
 ];
 
 /// File name extensions the open dialog offers where it filters by them.
 #[cfg(not(target_os = "linux"))]
 const EXTENSIONS: &[&str] = &[
     "3g2", "3gp", "aac", "ac3", "aif", "aiff", "alac", "amr", "ape", "asf", "avi", "caf", "dts",
-    "dv", "eac3", "f4v", "flac", "flv", "m2ts", "m2v", "m3u8", "m4a", "m4b", "m4v", "mka", "mkv",
-    "mov", "mp2", "mp3", "mp4", "mpc", "mpd", "mpeg", "mpg", "mts", "mxf", "nut", "oga", "ogg",
-    "ogv", "opus", "ra", "rm", "rmvb", "spx", "tak", "ts", "tta", "vob", "wav", "weba", "webm",
-    "wma", "wmv", "wv", "y4m",
+    "dv", "eac3", "f4v", "flac", "flv", "gif", "m2ts", "m2v", "m3u8", "m4a", "m4b", "m4v", "mka",
+    "mkv", "mov", "mp2", "mp3", "mp4", "mpc", "mpd", "mpeg", "mpg", "mts", "mxf", "nut", "oga",
+    "ogg", "ogv", "opus", "ra", "rm", "rmvb", "spx", "tak", "ts", "tta", "vob", "wav", "weba",
+    "webm", "wma", "wmv", "wv", "y4m",
 ];
 
 #[cfg(target_os = "linux")]

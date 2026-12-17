@@ -495,7 +495,7 @@ edit-flip-vertical = Peilaa pystysuunnassa
 edit-undo = Kumoa
 edit-redo = Tee uudelleen
 edit-revert = Palauta alkuperäinen
-edit-export = Vie…
+action-export = Vie
 
 ## Exporting
 
@@ -505,6 +505,8 @@ export-size = Koko
 export-h264 = H.264
 export-hevc = HEVC
 export-av1 = AV1
+export-gif = GIF
+export-gif-note = Ei ääntä, enintään { $rate } kuvaa sekunnissa; toistuu silmukkana
 export-audio-only = Vain ääni
 export-size-original = { $lines }p, sellaisenaan
 export-on-graphics-card = Koodataan näytönohjaimella ({ $api })

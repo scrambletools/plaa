@@ -485,7 +485,7 @@ edit-flip-vertical = 垂直翻轉
 edit-undo = 還原
 edit-redo = 重做
 edit-revert = 回復成原始版本
-edit-export = 輸出…
+action-export = 輸出
 
 ## Exporting
 
@@ -495,6 +495,8 @@ export-size = 大小
 export-h264 = H.264
 export-hevc = HEVC
 export-av1 = AV1
+export-gif = GIF
+export-gif-note = 無聲音，每秒最多 { $rate } 個影格；循環播放
 export-audio-only = 僅音訊
 export-size-original = { $lines }p，保持原樣
 export-on-graphics-card = 以顯示卡編碼（{ $api }）

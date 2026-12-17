@@ -488,7 +488,7 @@ edit-flip-vertical = قرینهٔ عمودی
 edit-undo = واگرد
 edit-redo = ازنو
 edit-revert = بازگشت به نسخهٔ اصلی
-edit-export = صادر کردن…
+action-export = صادر کردن
 
 ## Exporting
 
@@ -498,6 +498,8 @@ export-size = اندازه
 export-h264 = H.264
 export-hevc = HEVC
 export-av1 = AV1
+export-gif = GIF
+export-gif-note = بدون صدا، حداکثر { $rate } فریم در ثانیه؛ پشت سر هم تکرار می‌شود
 export-audio-only = فقط صدا
 export-size-original = { $lines }p، بدون تغییر
 export-on-graphics-card = کدگذاری روی کارت گرافیک ({ $api })
