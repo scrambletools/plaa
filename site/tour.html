@@ -155,6 +155,8 @@ picture, and undo and redo cover every step.</p>
 <p>The edit plays as it will be, clip after clip without a gap. Nothing
 changes in the file: the edit is kept until you export it, and closing
 the window with an edit not exported asks first.</p>
+<p>A GIF opens and edits as a video does, and one opened on its own
+plays on a loop.</p>
 <p>The assistant and agents edit too. Ask them to keep a part, take one
 out, split, move a clip or turn the picture, and each step shows in the
 window as it is made, ready to undo.</p>
@@ -196,13 +198,16 @@ exports at its new size.</p>
 
 <h2 id="exporting">Exporting</h2>
 <figure><img class="shot" src="screenshots/tour-export.webp" alt="The Export dialog over Big Buck Bunny holding an apple in a meadow: H.264, HEVC, AV1 or sound only, encoded on the graphics card, at 1080p as it is, 720p or 480p" width="2048" height="1280" loading="lazy"></figure>
-<p>Export (Ctrl+E) saves what plays, as edited, as H.264, HEVC or AV1
+<p>Export (Ctrl+E, or the button beside Edit) saves what plays, as edited, as H.264, HEVC or AV1
 with AAC sound, at the file's own size or smaller. plaa encodes on the
 graphics card where it can (NVENC, AMF, Quick Sync, VAAPI or
 VideoToolbox) and on the processor otherwise, and the dialog says which.
 HDR video keeps its colors in HEVC and AV1.</p>
 <p>Sound only saves the sound alone: AAC, MP3 or Opus at a bit rate you
 choose, or lossless as FLAC, ALAC or WAV in 16 or 24 bits.</p>
+<p>GIF saves the picture without its sound, as a GIF that plays on a
+loop: 480, 360 or 240 lines tall, at most 15 pictures a second, each
+picture with a palette of its own.</p>
 
 <h2 id="recording">Recording</h2>
 <figure><img class="shot" src="screenshots/tour-record.webp" alt="Sound recording at 7.7 seconds: the input's level in two bars, the Louder slider, Level automatically, AAC at 256 kb/s and the stop button" width="2048" height="1280" loading="lazy"></figure>

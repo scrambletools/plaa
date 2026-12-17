@@ -64,6 +64,7 @@
 <table class="spec"><tbody>
 <tr><th>Containers</th><td>Every format FFmpeg reads, among them MP4, MOV, Matroska, WebM, AVI, MPEG-TS, MPEG-PS, FLV, WMV, Ogg, MXF and 3GP</td></tr>
 <tr><th>Video</th><td>H.264, HEVC, AV1, VP9, VP8, MPEG-2, MPEG-4, ProRes, DNxHD, Theora and the rest FFmpeg decodes</td></tr>
+<tr><th>GIF</th><td>Opened, edited and exported as videos are; a GIF opened on its own plays on a loop</td></tr>
 <tr><th>Sound</th><td>AAC, MP3, Opus, Vorbis, FLAC, ALAC, AC-3, E-AC-3, DTS, WAV, AIFF, WavPack, Monkey's Audio, Musepack, WMA and the rest FFmpeg decodes</td></tr>
 <tr><th>Subtitles</th><td>SubRip, WebVTT, MP4 text and other text subtitles; ASS and SSA styled by libass; Blu-ray, DVD and DVB picture subtitles; subtitle files named after the video, beside it or in a <code>Subs</code> or <code>Subtitles</code> folder</td></tr>
 <tr><th>Playlists</th><td>M3U and PLS, files opened together, and optionally the opened file's folder</td></tr>
@@ -92,6 +93,7 @@
 <tr><th>Mixing in sound</th><td>Through agents and the assistant: another file's sound, all of it or a part, mixed in with what plays from a time of the edit, at -60 to +24 dB, with fades in and out; it keeps its time as clips change, plays at once and exports</td></tr>
 <tr><th>Filters</th><td>Through agents and the assistant: FFmpeg's filters on the picture or sound, all of it or a part, such as black and white, color, crop, sharpening, titles, fades, noise reduction, volume and loudness; checked before they run, and only filters that change each frame as it comes, none that touch files, devices or the network; played at once, undone with undo, and exported, a crop over the whole movie at its new size</td></tr>
 <tr><th>Video export</th><td>H.264, HEVC or AV1 with AAC sound, at the file's size or smaller: 1440p, 1080p, 720p or 480p; HDR kept in HEVC and AV1</td></tr>
+<tr><th>GIF export</th><td>The picture without its sound, playing on a loop: 480p, 360p or 240p, at most 15 pictures a second, each with a palette of its own</td></tr>
 <tr><th>Encoders</th><td>The graphics card's where one opens (NVENC, AMF, Quick Sync, VAAPI, and VideoToolbox for H.264 and HEVC); x264, x265 and SVT-AV1 on the processor otherwise</td></tr>
 <tr><th>Sound export</th><td>AAC, MP3 or Opus at a bit rate chosen; FLAC, ALAC or WAV in 16 or 24 bits</td></tr>
 <tr><th>Frames</th><td>The picture shown, saved as a PNG</td></tr>

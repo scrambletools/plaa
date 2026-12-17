@@ -67,9 +67,9 @@
   "page": "index.html",
   "text": "Edit and export"
  },
- "1072f998a77a": {
+ "bd844f625060": {
   "page": "index.html",
-  "text": "Cut a file into clips and reorder them, turn and flip the picture, or ask the assistant to mix in other files and music or put it through filters. Export the result on your graphics card's encoder where there is one, or the sound alone, compressed or lossless. Nothing changes until you export."
+  "text": "Cut a file into clips and reorder them, turn and flip the picture, or ask the assistant to mix in other files and music or put it through filters. Export the result on your graphics card's encoder where there is one, make a GIF of it, or save the sound alone, compressed or lossless. GIFs open and edit as videos do. Nothing changes until you export."
  },
  "1c54132b8e5a": {
   "page": "index.html",
@@ -566,6 +566,10 @@
   "page": "tour.html",
   "text": "The edit plays as it will be, clip after clip without a gap. Nothing changes in the file: the edit is kept until you export it, and closing the window with an edit not exported asks first."
  },
+ "f1f76431a540": {
+  "page": "tour.html",
+  "text": "A GIF opens and edits as a video does, and one opened on its own plays on a loop."
+ },
  "59e55b0c71bd": {
   "page": "tour.html",
   "text": "The assistant and agents edit too. Ask them to keep a part, take one out, split, move a clip or turn the picture, and each step shows in the window as it is made, ready to undo."
@@ -606,13 +610,17 @@
   "page": "tour.html",
   "text": "Exporting"
  },
- "9dc8ca2429f1": {
+ "8ab2b3f23de0": {
   "page": "tour.html",
-  "text": "Export (Ctrl+E) saves what plays, as edited, as H.264, HEVC or AV1 with AAC sound, at the file's own size or smaller. plaa encodes on the graphics card where it can (NVENC, AMF, Quick Sync, VAAPI or VideoToolbox) and on the processor otherwise, and the dialog says which. HDR video keeps its colors in HEVC and AV1."
+  "text": "Export (Ctrl+E, or the button beside Edit) saves what plays, as edited, as H.264, HEVC or AV1 with AAC sound, at the file's own size or smaller. plaa encodes on the graphics card where it can (NVENC, AMF, Quick Sync, VAAPI or VideoToolbox) and on the processor otherwise, and the dialog says which. HDR video keeps its colors in HEVC and AV1."
  },
  "2cde4cf09d8f": {
   "page": "tour.html",
   "text": "Sound only saves the sound alone: AAC, MP3 or Opus at a bit rate you choose, or lossless as FLAC, ALAC or WAV in 16 or 24 bits."
+ },
+ "5124e672d485": {
+  "page": "tour.html",
+  "text": "GIF saves the picture without its sound, as a GIF that plays on a loop: 480, 360 or 240 lines tall, at most 15 pictures a second, each picture with a palette of its own."
  },
  "9b98e1a0008e": {
   "page": "tour.html",
@@ -1350,6 +1358,14 @@
   "page": "specs.html",
   "text": "H.264, HEVC, AV1, VP9, VP8, MPEG-2, MPEG-4, ProRes, DNxHD, Theora and the rest FFmpeg decodes"
  },
+ "758f6c9347b9": {
+  "page": "specs.html",
+  "text": "GIF"
+ },
+ "ae7b12b52df4": {
+  "page": "specs.html",
+  "text": "Opened, edited and exported as videos are; a GIF opened on its own plays on a loop"
+ },
  "b4e3efeba10e": {
   "page": "specs.html",
   "text": "Sound"
@@ -1489,6 +1505,14 @@
  "d01ca7a52990": {
   "page": "specs.html",
   "text": "H.264, HEVC or AV1 with AAC sound, at the file's size or smaller: 1440p, 1080p, 720p or 480p; HDR kept in HEVC and AV1"
+ },
+ "92e7a841eae7": {
+  "page": "specs.html",
+  "text": "GIF export"
+ },
+ "8465e63c4db4": {
+  "page": "specs.html",
+  "text": "The picture without its sound, playing on a loop: 480p, 360p or 240p, at most 15 pictures a second, each with a palette of its own"
  },
  "fc09d6797da2": {
   "page": "specs.html",
