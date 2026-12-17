@@ -9,9 +9,9 @@
   4:2:0, in BT.601, BT.709 or BT.2020. The Connect menu lists it by
   sampling, size and rate, and each picture shows once its last line is
   due.
-- Export makes GIFs without sound, at most 15 pictures a second, each
-  picture with a palette of its own. They play on a loop, and the
-  Export dialog offers them 480, 360 or 240 lines tall.
+- Export makes GIFs without sound, at most 15 pictures a second, with
+  one palette for the whole GIF and ordered dithering. They play on a
+  loop, and the Export dialog offers them 480, 360 or 240 lines tall.
 - plaa opens GIFs and edits and exports them as it does videos. A GIF
   opened on its own plays on a loop.
 
