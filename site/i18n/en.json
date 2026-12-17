@@ -207,9 +207,9 @@
   "page": "index.html",
   "text": "Video from the network"
  },
- "03069b2da77c": {
+ "7564571566ea": {
   "page": "index.html",
-  "text": "On Linux, the Connect menu lists the cameras and other talkers sending H.264 or MJPEG video, and plays the one you choose in a window of its own. With Show video sent here on in Settings, plaa also shows a camera that a controller connects to this computer, and can start itself for one while it is closed."
+  "text": "On Linux, the Connect menu lists the cameras and other talkers sending H.264, MJPEG or uncompressed video, and plays the one you choose in a window of its own. With Show video sent here on in Settings, plaa also shows a camera that a controller connects to this computer, and can start itself for one while it is closed."
  },
  "3181f18c1c6e": {
   "page": "index.html",
@@ -654,9 +654,9 @@
   "page": "tour.html",
   "text": "On Linux, where the switch has no AVB, plaa falls back to AVB Lite and sends each listener, up to five, a copy of its own. plaa keeps network time with gptpd, starting it where nothing else has, and shares it and the network's reservations with triib's entity service where that runs. The <a1>README</a1> says what each system needs."
  },
- "6153f4a09caa": {
+ "09e9edcd4ca9": {
   "page": "tour.html",
-  "text": "On Linux, plaa plays video from the network too. Under Video, the Connect menu lists the cameras and other talkers sending H.264 or MJPEG over IEEE 1722, and the one you choose plays in a window of its own, each picture shown at its time on the network's clock. With Show video sent here on, in Settings, Network, a controller can connect a camera to this computer and plaa shows it; closing the window disconnects it. With Open when a stream is connected on as well, avb-endpointd starts plaa when a stream arrives while plaa is closed, and plaa quits again once its window closes."
+  "text": "On Linux, plaa plays video from the network too. Under Video, the Connect menu lists the cameras and other talkers sending H.264, MJPEG or uncompressed video over IEEE 1722, and the one you choose plays in a window of its own, each picture shown at its time on the network's clock. Uncompressed video needs no decoder, and takes far more of the network: the <a1>specifications</a1> give the link speed each picture size needs. With Show video sent here on, in Settings, Network, a controller can connect a camera to this computer and plaa shows it; closing the window disconnects it. With Open when a stream is connected on as well, avb-endpointd starts plaa when a stream arrives while plaa is closed, and plaa quits again once its window closes."
  },
  "da16e90a65a9": {
   "page": "tour.html",
@@ -1206,6 +1206,10 @@
   "page": "specs.html",
   "text": "<a1>Editing and export</a1>"
  },
+ "e8b2d83af6c2": {
+  "page": "specs.html",
+  "text": "<a1>Hardware for AVB streams</a1>"
+ },
  "4a8e4a99ccc3": {
   "page": "specs.html",
   "text": "<a1>Languages</a1>"
@@ -1602,9 +1606,9 @@
   "page": "specs.html",
   "text": "On Linux, shares the network's reservations with triib's entity service where it runs"
  },
- "86f12857908e": {
+ "f8f3ecc14464": {
   "page": "specs.html",
-  "text": "On Linux, IEEE 1722 compressed video from talkers on the network, H.264 and MJPEG, each picture shown at its presentation time on gPTP; with Show video sent here on, a camera a controller connects to this computer, and with Open when a stream is connected on, avb-endpointd starting plaa for it"
+  "text": "On Linux, IEEE 1722 video from talkers on the network, H.264, progressive MJPEG and progressive uncompressed video (8-bit 4:2:2 or 4:2:0, in BT.601, BT.709 or BT.2020), each picture shown at its presentation time on gPTP; with Show video sent here on, a camera a controller connects to this computer, and with Open when a stream is connected on, avb-endpointd starting plaa for it"
  },
  "78779badeac1": {
   "page": "specs.html",
@@ -1613,6 +1617,42 @@
  "c2e33c3e35d4": {
   "page": "specs.html",
   "text": "On Linux, Camera Sharing and Mic Sharing let other devices on the network watch this computer's camera and hear its microphone; avb-endpointd keeps them on while plaa is closed"
+ },
+ "f7de60bd0263": {
+  "page": "specs.html",
+  "text": "Hardware for AVB streams"
+ },
+ "dd23276050e5": {
+  "page": "specs.html",
+  "text": "A wired Ethernet port with a PTP hardware clock (<code>ethtool -T</code> shows one), such as Intel's I210 or I226. Sending, and playing a talker's sound here, need one; video from the network plays without one, each picture shown as it comes"
+ },
+ "3c64b32cea2e": {
+  "page": "specs.html",
+  "text": "An Ethernet port that AVB can be turned on for, in Audio MIDI Setup's Network Device Browser"
+ },
+ "2d036e40d074": {
+  "page": "specs.html",
+  "text": "None: plaa has no AVB streams on Windows"
+ },
+ "521fb7097b70": {
+  "page": "specs.html",
+  "text": "Switches"
+ },
+ "69d168938cad": {
+  "page": "specs.html",
+  "text": "AVB switches, such as Milan ones, which keep the network's time, reserve each stream's bandwidth and shape its traffic; on Linux, any other Ethernet switch, through AVB Lite, where timing is looser and delay stays low only while other traffic is light"
+ },
+ "c79b3a9f24bf": {
+  "page": "specs.html",
+  "text": "Link speed"
+ },
+ "ea16b0f247be": {
+  "page": "specs.html",
+  "text": "100 Mb/s or more on every link a stream crosses, of which streams may take 75%. An 8-channel 48 kHz sound stream takes about 17 Mb/s, and H.264 or MJPEG up to 720p at 30 pictures a second fits within 100 Mb/s; larger pictures may need 1 Gb/s. Uncompressed video at 30 pictures a second takes about 46 Mb/s at 240p, about 0.5 Gb/s at 720p, which needs 1 Gb/s, and about 1.1 Gb/s at 1080p, which needs 2.5 Gb/s"
+ },
+ "ac782c62c1db": {
+  "page": "specs.html",
+  "text": "H.264 and MJPEG on the graphics card where a decoder opens, as for files, and on the processor otherwise; uncompressed video needs no decoding"
  },
  "db07be184479": {
   "page": "specs.html",
@@ -1926,9 +1966,9 @@
   "page": "specs.html",
   "text": "Windows releases are signed by Scramble Tools LLC, and macOS releases with Scramble Tools' Developer ID and notarized by Apple; see the <a1>code signing policy</a1>"
  },
- "ad12d91074ff": {
+ "6b78847fec1e": {
   "page": "specs.html",
-  "text": "plaa's specifications: the systems and processors it runs on, the formats it plays, records and exports, casting, network audio and video, its languages and input, the assistant and agents, and the software it is built on.",
+  "text": "plaa's specifications: the systems and processors it runs on, the formats it plays, records and exports, casting, network audio and video and the hardware they need, its languages and input, the assistant and agents, and the software it is built on.",
   "attribute": true
  },
  "extra:policy-note": {

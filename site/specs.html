@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>plaa specifications</title>
-<meta name="description" content="plaa's specifications: the systems and processors it runs on, the formats it plays, records and exports, casting, network audio and video, its languages and input, the assistant and agents, and the software it is built on.">
+<meta name="description" content="plaa's specifications: the systems and processors it runs on, the formats it plays, records and exports, casting, network audio and video and the hardware they need, its languages and input, the assistant and agents, and the software it is built on.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -33,6 +33,7 @@
 <li><a href="#recording">Recording</a></li>
 <li><a href="#casting">Casting</a></li>
 <li><a href="#network-audio">Network audio and video</a></li>
+<li><a href="#avb-hardware">Hardware for AVB streams</a></li>
 <li><a href="#languages">Languages</a></li>
 <li><a href="#input">Input</a></li>
 <li><a href="#ai">Assistant and agents</a></li>
@@ -119,8 +120,18 @@
 <tr><th>Without AVB switches</th><td>On Linux, AVB Lite: a copy of the stream for each listener, up to five</td></tr>
 <tr><th>Time</th><td>On Linux, gPTP from gptpd, on an interface with a PTP hardware clock, such as Intel's I210; on macOS, the Mac's own</td></tr>
 <tr><th>Beside triib</th><td>On Linux, shares the network's reservations with triib's entity service where it runs</td></tr>
-<tr><th>Video</th><td>On Linux, IEEE 1722 compressed video from talkers on the network, H.264 and MJPEG, each picture shown at its presentation time on gPTP; with Show video sent here on, a camera a controller connects to this computer, and with Open when a stream is connected on, avb-endpointd starting plaa for it</td></tr>
+<tr><th>Video</th><td>On Linux, IEEE 1722 video from talkers on the network, H.264, progressive MJPEG and progressive uncompressed video (8-bit 4:2:2 or 4:2:0, in BT.601, BT.709 or BT.2020), each picture shown at its presentation time on gPTP; with Show video sent here on, a camera a controller connects to this computer, and with Open when a stream is connected on, avb-endpointd starting plaa for it</td></tr>
 <tr><th>Sharing</th><td>On Linux, Camera Sharing and Mic Sharing let other devices on the network watch this computer's camera and hear its microphone; avb-endpointd keeps them on while plaa is closed</td></tr>
+</tbody></table>
+
+<h2 id="avb-hardware">Hardware for AVB streams</h2>
+<table class="spec"><tbody>
+<tr><th>Linux</th><td>A wired Ethernet port with a PTP hardware clock (<code>ethtool -T</code> shows one), such as Intel's I210 or I226. Sending, and playing a talker's sound here, need one; video from the network plays without one, each picture shown as it comes</td></tr>
+<tr><th>macOS</th><td>An Ethernet port that AVB can be turned on for, in Audio MIDI Setup's Network Device Browser</td></tr>
+<tr><th>Windows</th><td>None: plaa has no AVB streams on Windows</td></tr>
+<tr><th>Switches</th><td>AVB switches, such as Milan ones, which keep the network's time, reserve each stream's bandwidth and shape its traffic; on Linux, any other Ethernet switch, through AVB Lite, where timing is looser and delay stays low only while other traffic is light</td></tr>
+<tr><th>Link speed</th><td>100 Mb/s or more on every link a stream crosses, of which streams may take 75%. An 8-channel 48 kHz sound stream takes about 17 Mb/s, and H.264 or MJPEG up to 720p at 30 pictures a second fits within 100 Mb/s; larger pictures may need 1 Gb/s. Uncompressed video at 30 pictures a second takes about 46 Mb/s at 240p, about 0.5 Gb/s at 720p, which needs 1 Gb/s, and about 1.1 Gb/s at 1080p, which needs 2.5 Gb/s</td></tr>
+<tr><th>Decoding</th><td>H.264 and MJPEG on the graphics card where a decoder opens, as for files, and on the processor otherwise; uncompressed video needs no decoding</td></tr>
 </tbody></table>
 
 <h2 id="languages">Languages</h2>

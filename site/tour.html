@@ -259,9 +259,12 @@ network's reservations with triib's entity service where that runs.
 The <a href="https://github.com/scrambletools/plaa#avb-on-linux">README</a>
 says what each system needs.</p>
 <p>On Linux, plaa plays video from the network too. Under Video, the
-Connect menu lists the cameras and other talkers sending H.264 or MJPEG
-over IEEE 1722, and the one you choose plays in a window of its own,
-each picture shown at its time on the network's clock. With Show video
+Connect menu lists the cameras and other talkers sending H.264, MJPEG
+or uncompressed video over IEEE 1722, and the one you choose plays in a
+window of its own, each picture shown at its time on the network's
+clock. Uncompressed video needs no decoder, and takes far more of the
+network: the <a href="specs.html#avb-hardware">specifications</a> give
+the link speed each picture size needs. With Show video
 sent here on, in Settings, Network, a controller can connect a camera
 to this computer and plaa shows it; closing the window disconnects it.
 With Open when a stream is connected on as well, avb-endpointd starts
