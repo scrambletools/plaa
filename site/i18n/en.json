@@ -618,9 +618,9 @@
   "page": "tour.html",
   "text": "Sound only saves the sound alone: AAC, MP3 or Opus at a bit rate you choose, or lossless as FLAC, ALAC or WAV in 16 or 24 bits."
  },
- "5124e672d485": {
+ "9fbbc9378d1f": {
   "page": "tour.html",
-  "text": "GIF saves the picture without its sound, as a GIF that plays on a loop: 480, 360 or 240 lines tall, at most 15 pictures a second, each picture with a palette of its own."
+  "text": "GIF saves the picture without its sound, as a GIF that plays on a loop: 480, 360 or 240 lines tall, at most 15 pictures a second, in one palette made from the colors of every picture."
  },
  "9b98e1a0008e": {
   "page": "tour.html",
@@ -1510,9 +1510,9 @@
   "page": "specs.html",
   "text": "GIF export"
  },
- "8465e63c4db4": {
+ "d9861245c2b2": {
   "page": "specs.html",
-  "text": "The picture without its sound, playing on a loop: 480p, 360p or 240p, at most 15 pictures a second, each with a palette of its own"
+  "text": "The picture without its sound, playing on a loop: 480p, 360p or 240p, at most 15 pictures a second, one palette for the whole GIF, ordered dithering"
  },
  "fc09d6797da2": {
   "page": "specs.html",
