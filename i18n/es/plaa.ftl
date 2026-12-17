@@ -323,6 +323,7 @@ network-looking = Buscando listeners…
 network-ptp-starting = Iniciando gptpd, que mantiene la hora de red con la que se envía el stream de plaa…
 network-ptp-missing = gptpd no se está ejecutando, así que el stream de plaa no tiene hora de red y puede que los listeners no lo reproduzcan. Instala gptpd, desde las versiones de plaa o de triib.
 network-ptp-failed = gptpd no se está ejecutando, así que el stream de plaa no tiene hora de red y puede que los listeners no lo reproduzcan: { $reason }
+network-ptp-watching = gptpd no se está ejecutando, así que plaa no tiene hora de red y puede que no muestre a tiempo el vídeo de la red. Instala gptpd, desde las versiones de plaa o de triib.
 # This computer's clock as the network's grandmaster, the clock every
 # other one follows, as gptpd ranks it: $priority1 is its priority1, a
 # number from 0 to 254 where lower ranks higher, and $config the file

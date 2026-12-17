@@ -324,6 +324,7 @@ network-looking = Listeners-ஐத் தேடுகிறது…
 network-ptp-starting = gptpd-ஐத் தொடங்குகிறது; plaa-வின் stream அனுப்பப்படும் நெட்வொர்க் நேரத்தை அதுவே பராமரிக்கிறது…
 network-ptp-missing = gptpd இயங்கவில்லை, எனவே plaa-வின் stream-க்கு நெட்வொர்க் நேரம் கிடைக்காது, Listeners அதை இயக்காமல் போகலாம். plaa அல்லது triib வெளியீடுகளிலிருந்து gptpd-ஐ நிறுவவும்.
 network-ptp-failed = gptpd இயங்கவில்லை, எனவே plaa-வின் stream-க்கு நெட்வொர்க் நேரம் கிடைக்காது, Listeners அதை இயக்காமல் போகலாம்: { $reason }
+network-ptp-watching = gptpd இயங்கவில்லை, எனவே plaa-வுக்கு நெட்வொர்க் நேரம் கிடைக்காது, நெட்வொர்க்கிலிருந்து வரும் வீடியோவை அது சரியான நேரத்தில் காட்டாமல் போகலாம். plaa அல்லது triib வெளியீடுகளிலிருந்து gptpd-ஐ நிறுவவும்.
 # This computer's clock as the network's grandmaster, the clock every
 # other one follows, as gptpd ranks it: $priority1 is its priority1, a
 # number from 0 to 254 where lower ranks higher, and $config the file

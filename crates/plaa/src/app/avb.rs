@@ -558,12 +558,8 @@ pub(super) fn live_pictures(
     }))
 }
 
-/// The `colorspace` of raw video in BT.709 (IEEE 1722 Table 43).
-const RAW_BT709: u8 = 0x8;
-
 /// A raw picture for a player: shown whole once its last line is due, in
-/// BT.709 where its format says so and BT.601 where it says only YCbCr,
-/// at video range.
+/// the matrix its format names, else BT.601, at video range.
 fn live_raw(picture: &avb_media::rvf::Picture) -> scramble_media::LiveRaw {
     let planes = picture.planes();
     scramble_media::LiveRaw {
@@ -576,11 +572,8 @@ fn live_raw(picture: &avb_media::rvf::Picture) -> scramble_media::LiveRaw {
         y: planes.y,
         cb: planes.cb,
         cr: planes.cr,
-        matrix: if picture.format.colorspace == RAW_BT709 {
-            scramble_media::Matrix::Bt709
-        } else {
-            scramble_media::Matrix::Bt601
-        },
+        matrix: crate::network::raw_matrix(picture.format.colorspace)
+            .unwrap_or(scramble_media::Matrix::Bt601),
         full_range: false,
         at: picture.last_at,
     }
@@ -670,6 +663,8 @@ mod tests {
         assert_eq!(raw.at, Some(last));
         picture.format.colorspace = 0x1;
         assert_eq!(live_raw(&picture).matrix, scramble_media::Matrix::Bt601);
+        picture.format.colorspace = 0x9;
+        assert_eq!(live_raw(&picture).matrix, scramble_media::Matrix::Bt2020);
     }
 
     /// The video a call binds stays out of plaa's windows: while the Call

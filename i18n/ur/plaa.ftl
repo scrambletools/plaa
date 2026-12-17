@@ -317,6 +317,7 @@ network-looking = لسنرز تلاش کیے جا رہے ہیں…
 network-ptp-starting = gptpd شروع ہو رہا ہے، جو وہ نیٹ ورک ٹائم رکھتا ہے جس کے مطابق plaa کی اسٹریم بھیجی جاتی ہے…
 network-ptp-missing = gptpd نہیں چل رہا، اس لیے plaa کی اسٹریم کا نیٹ ورک ٹائم سے کوئی تعلق نہیں اور ممکن ہے لسنرز اسے نہ چلا سکیں۔ plaa یا triib کی ریلیزز سے gptpd انسٹال کریں۔
 network-ptp-failed = gptpd نہیں چل رہا، اس لیے plaa کی اسٹریم کا نیٹ ورک ٹائم سے کوئی تعلق نہیں اور ممکن ہے لسنرز اسے نہ چلا سکیں: { $reason }
+network-ptp-watching = gptpd نہیں چل رہا، اس لیے plaa کے پاس نیٹ ورک ٹائم نہیں اور ممکن ہے وہ نیٹ ورک سے آنے والی ویڈیو وقت پر نہ دکھا سکے۔ plaa یا triib کی ریلیزز سے gptpd انسٹال کریں۔
 # This computer's clock as the network's grandmaster, the clock every
 # other one follows, as gptpd ranks it: $priority1 is its priority1, a
 # number from 0 to 254 where lower ranks higher, and $config the file

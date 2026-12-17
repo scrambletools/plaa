@@ -317,6 +317,7 @@ network-looking = Listeners ढूँढे जा रहे हैं…
 network-ptp-starting = gptpd शुरू हो रहा है, जो वह नेटवर्क समय रखता है जिसके अनुसार plaa की stream भेजी जाती है…
 network-ptp-missing = gptpd नहीं चल रहा, इसलिए plaa की stream को नेटवर्क समय नहीं मिलता और हो सकता है कि Listeners उसे न चला पाएँ। plaa या triib की रिलीज़ से gptpd इंस्टॉल करें।
 network-ptp-failed = gptpd नहीं चल रहा, इसलिए plaa की stream को नेटवर्क समय नहीं मिलता और हो सकता है कि Listeners उसे न चला पाएँ: { $reason }
+network-ptp-watching = gptpd नहीं चल रहा, इसलिए plaa को नेटवर्क समय नहीं मिलता और हो सकता है कि वह नेटवर्क से आया वीडियो समय पर न दिखा पाए। plaa या triib की रिलीज़ से gptpd इंस्टॉल करें।
 # This computer's clock as the network's grandmaster, the clock every
 # other one follows, as gptpd ranks it: $priority1 is its priority1, a
 # number from 0 to 254 where lower ranks higher, and $config the file

@@ -324,6 +324,7 @@ network-looking = Etsitään vastaanottimia…
 network-ptp-starting = Käynnistetään gptpd, joka ylläpitää verkon aikaa, jonka mukaan plaan virta lähetetään…
 network-ptp-missing = gptpd ei ole käynnissä, joten plaan virralla ei ole verkon aikaa, eivätkä vastaanottimet ehkä pysty toistamaan sitä. Asenna gptpd plaan tai triibin julkaisuista.
 network-ptp-failed = gptpd ei ole käynnissä, joten plaan virralla ei ole verkon aikaa, eivätkä vastaanottimet ehkä pysty toistamaan sitä: { $reason }
+network-ptp-watching = gptpd ei ole käynnissä, joten plaalla ei ole verkon aikaa, eikä se ehkä näytä verkon videota ajallaan. Asenna gptpd plaan tai triibin julkaisuista.
 # This computer's clock as the network's grandmaster, the clock every
 # other one follows, as gptpd ranks it: $priority1 is its priority1, a
 # number from 0 to 254 where lower ranks higher, and $config the file

@@ -6,8 +6,9 @@
 
 - On Linux, plaa shows raw video from cameras on the network (IEEE 1722
   RVF): 8-bit 4:2:2, as Basic Video sends at 240p, 720p and 1080p, and
-  4:2:0. The Connect menu lists it by sampling, size and rate, and each
-  picture shows once its last line is due.
+  4:2:0, in BT.601, BT.709 or BT.2020. The Connect menu lists it by
+  sampling, size and rate, and each picture shows once its last line is
+  due.
 
 ### Changed
 
@@ -16,6 +17,15 @@
 - The Connect menu lists a camera that sends a format plaa can't show
   and offers to watch it in a format it has that plaa shows, which the
   camera switches to first.
+
+### Fixed
+
+- The Connect menu no longer offers interlaced MJPEG, which plaa doesn't
+  show.
+- During a call, the Connect menu still offers other cameras' formats.
+  Only the camera the call's pictures come from keeps its format.
+- The Network sheet warns that gptpd isn't running while plaa watches
+  video, as it does while plaa sends.
 
 ## [0.8.0] - 2026-12-12
 

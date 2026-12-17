@@ -329,6 +329,7 @@ network-looking = Wyszukiwanie odbiorników…
 network-ptp-starting = Uruchamianie gptpd, który utrzymuje czas sieciowy, według którego wysyłany jest strumień plaa…
 network-ptp-missing = gptpd nie działa, więc strumień plaa nie ma czasu sieciowego i odbiorniki mogą go nie odtworzyć. Zainstaluj gptpd z wydań plaa lub triib.
 network-ptp-failed = gptpd nie działa, więc strumień plaa nie ma czasu sieciowego i odbiorniki mogą go nie odtworzyć: { $reason }
+network-ptp-watching = gptpd nie działa, więc plaa nie ma czasu sieciowego i może nie wyświetlać na czas wideo z sieci. Zainstaluj gptpd z wydań plaa lub triib.
 # This computer's clock as the network's grandmaster, the clock every
 # other one follows, as gptpd ranks it: $priority1 is its priority1, a
 # number from 0 to 254 where lower ranks higher, and $config the file

@@ -315,6 +315,7 @@ network-looking = 正在尋找接收端…
 network-ptp-starting = 正在啟動 gptpd，它負責維持 plaa 傳送串流所依據的網路時間…
 network-ptp-missing = gptpd 未在執行，因此 plaa 的串流無法與網路時間同步，接收端可能無法播放。請從 plaa 或 triib 的發行版本安裝 gptpd。
 network-ptp-failed = gptpd 未在執行，因此 plaa 的串流無法與網路時間同步，接收端可能無法播放：{ $reason }
+network-ptp-watching = gptpd 未在執行，因此 plaa 無法與網路時間同步，可能無法準時顯示來自網路的影片。請從 plaa 或 triib 的發行版本安裝 gptpd。
 # This computer's clock as the network's grandmaster, the clock every
 # other one follows, as gptpd ranks it: $priority1 is its priority1, a
 # number from 0 to 254 where lower ranks higher, and $config the file

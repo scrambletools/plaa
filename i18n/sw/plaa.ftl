@@ -318,6 +318,7 @@ network-looking = Inatafuta listener…
 network-ptp-starting = Inawasha gptpd, inayotunza saa ya mtandao ambayo mtiririko wa plaa hutumwa kwa kuifuata…
 network-ptp-missing = gptpd haiendeshwi, kwa hivyo mtiririko wa plaa hauna saa ya mtandao na huenda listener zisiweze kuucheza. Sakinisha gptpd, kutoka matoleo ya plaa au triib.
 network-ptp-failed = gptpd haiendeshwi, kwa hivyo mtiririko wa plaa hauna saa ya mtandao na huenda listener zisiweze kuucheza: { $reason }
+network-ptp-watching = gptpd haiendeshwi, kwa hivyo plaa haina saa ya mtandao na huenda isionyeshe video kutoka kwenye mtandao kwa wakati. Sakinisha gptpd, kutoka matoleo ya plaa au triib.
 # This computer's clock as the network's grandmaster, the clock every
 # other one follows, as gptpd ranks it: $priority1 is its priority1, a
 # number from 0 to 254 where lower ranks higher, and $config the file

@@ -318,6 +318,7 @@ network-looking = Looking for listeners…
 network-ptp-starting = Starting gptpd, which keeps the network time plaa's stream is sent by…
 network-ptp-missing = gptpd is not running, so plaa's stream keeps no network time and listeners may not play it. Install gptpd, from plaa's or triib's releases.
 network-ptp-failed = gptpd is not running, so plaa's stream keeps no network time and listeners may not play it: { $reason }
+network-ptp-watching = gptpd is not running, so plaa keeps no network time and may not show video from the network on time. Install gptpd, from plaa's or triib's releases.
 # This computer's clock as the network's grandmaster, the clock every
 # other one follows, as gptpd ranks it: $priority1 is its priority1, a
 # number from 0 to 254 where lower ranks higher, and $config the file

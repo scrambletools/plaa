@@ -326,6 +326,7 @@ network-looking = Se caută receptori…
 network-ptp-starting = Se pornește gptpd, care menține timpul de rețea după care este trimis fluxul plaa…
 network-ptp-missing = gptpd nu rulează, așa că fluxul plaa nu are timp de rețea și este posibil ca receptorii să nu-l redea. Instalează gptpd, din versiunile plaa sau triib.
 network-ptp-failed = gptpd nu rulează, așa că fluxul plaa nu are timp de rețea și este posibil ca receptorii să nu-l redea: { $reason }
+network-ptp-watching = gptpd nu rulează, așa că plaa nu are timp de rețea și este posibil să nu afișeze la timp videoclipul din rețea. Instalează gptpd, din versiunile plaa sau triib.
 # This computer's clock as the network's grandmaster, the clock every
 # other one follows, as gptpd ranks it: $priority1 is its priority1, a
 # number from 0 to 254 where lower ranks higher, and $config the file

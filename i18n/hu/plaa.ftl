@@ -317,6 +317,7 @@ network-looking = Vevők keresése…
 network-ptp-starting = A gptpd indítása; ez tartja a hálózati időt, amelyhez a plaa adatfolyama igazodik…
 network-ptp-missing = A gptpd nem fut, így a plaa adatfolyama nem követ hálózati időt, és előfordulhat, hogy a vevők nem tudják lejátszani. Telepítse a gptpd programot a plaa vagy a triib kiadásaiból.
 network-ptp-failed = A gptpd nem fut, így a plaa adatfolyama nem követ hálózati időt, és előfordulhat, hogy a vevők nem tudják lejátszani: { $reason }
+network-ptp-watching = A gptpd nem fut, így a plaa nem követ hálózati időt, és előfordulhat, hogy nem időben jeleníti meg a hálózatról érkező videót. Telepítse a gptpd programot a plaa vagy a triib kiadásaiból.
 # This computer's clock as the network's grandmaster, the clock every
 # other one follows, as gptpd ranks it: $priority1 is its priority1, a
 # number from 0 to 254 where lower ranks higher, and $config the file

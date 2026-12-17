@@ -323,6 +323,7 @@ network-looking = S'estan cercant receptors…
 network-ptp-starting = S'està iniciant el gptpd, que manté l'hora de xarxa amb què s'envia el flux del plaa…
 network-ptp-missing = El gptpd no s'està executant, de manera que el flux del plaa no té hora de xarxa i és possible que els receptors no el puguin reproduir. Instal·la el gptpd, des de les versions del plaa o del triib.
 network-ptp-failed = El gptpd no s'està executant, de manera que el flux del plaa no té hora de xarxa i és possible que els receptors no el puguin reproduir: { $reason }
+network-ptp-watching = El gptpd no s'està executant, de manera que el plaa no té hora de xarxa i és possible que no mostri a temps el vídeo de la xarxa. Instal·la el gptpd, des de les versions del plaa o del triib.
 # This computer's clock as the network's grandmaster, the clock every
 # other one follows, as gptpd ranks it: $priority1 is its priority1, a
 # number from 0 to 254 where lower ranks higher, and $config the file

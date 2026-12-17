@@ -323,6 +323,7 @@ network-looking = Ser etter mottakere…
 network-ptp-starting = Starter gptpd, som holder nettverkstiden plaas strøm sendes etter…
 network-ptp-missing = gptpd kjører ikke, så plaas strøm har ingen nettverkstid, og mottakere kan kanskje ikke spille den av. Installer gptpd fra utgivelsene til plaa eller triib.
 network-ptp-failed = gptpd kjører ikke, så plaas strøm har ingen nettverkstid, og mottakere kan kanskje ikke spille den av: { $reason }
+network-ptp-watching = gptpd kjører ikke, så plaa har ingen nettverkstid og viser kanskje ikke video fra nettverket i tide. Installer gptpd fra utgivelsene til plaa eller triib.
 # This computer's clock as the network's grandmaster, the clock every
 # other one follows, as gptpd ranks it: $priority1 is its priority1, a
 # number from 0 to 254 where lower ranks higher, and $config the file

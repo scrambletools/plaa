@@ -316,6 +316,7 @@ network-looking = 리스너를 찾는 중…
 network-ptp-starting = plaa 스트림을 보낼 때 기준이 되는 네트워크 시간을 유지하는 gptpd를 시작하는 중…
 network-ptp-missing = gptpd가 실행 중이 아니므로 plaa 스트림이 네트워크 시간에 맞출 수 없어, 리스너가 재생하지 못할 수 있습니다. plaa 또는 triib 릴리스에서 gptpd를 설치하세요.
 network-ptp-failed = gptpd가 실행 중이 아니므로 plaa 스트림이 네트워크 시간에 맞출 수 없어, 리스너가 재생하지 못할 수 있습니다: { $reason }
+network-ptp-watching = gptpd가 실행 중이 아니므로 plaa가 네트워크 시간에 맞출 수 없어, 네트워크 영상을 제때 표시하지 못할 수 있습니다. plaa 또는 triib 릴리스에서 gptpd를 설치하세요.
 # This computer's clock as the network's grandmaster, the clock every
 # other one follows, as gptpd ranks it: $priority1 is its priority1, a
 # number from 0 to 254 where lower ranks higher, and $config the file

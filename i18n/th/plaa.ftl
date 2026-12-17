@@ -316,6 +316,7 @@ network-looking = กำลังค้นหา Listener…
 network-ptp-starting = กำลังเริ่ม gptpd ซึ่งรักษาเวลาเครือข่ายที่สตรีมของ plaa ใช้ในการส่ง…
 network-ptp-missing = gptpd ไม่ได้ทำงาน สตรีมของ plaa จึงไม่มีเวลาเครือข่าย และ Listener อาจเล่นไม่ได้ ติดตั้ง gptpd จากรุ่นเผยแพร่ของ plaa หรือ triib
 network-ptp-failed = gptpd ไม่ได้ทำงาน สตรีมของ plaa จึงไม่มีเวลาเครือข่าย และ Listener อาจเล่นไม่ได้: { $reason }
+network-ptp-watching = gptpd ไม่ได้ทำงาน plaa จึงไม่มีเวลาเครือข่าย และอาจแสดงวิดีโอจากเครือข่ายไม่ตรงเวลา ติดตั้ง gptpd จากรุ่นเผยแพร่ของ plaa หรือ triib
 # This computer's clock as the network's grandmaster, the clock every
 # other one follows, as gptpd ranks it: $priority1 is its priority1, a
 # number from 0 to 254 where lower ranks higher, and $config the file

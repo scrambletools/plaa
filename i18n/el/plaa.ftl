@@ -323,6 +323,7 @@ network-looking = Αναζήτηση δεκτών…
 network-ptp-starting = Εκκίνηση του gptpd, που διατηρεί τον χρόνο δικτύου με τον οποίο στέλνεται η ροή του plaa…
 network-ptp-missing = Το gptpd δεν εκτελείται, οπότε η ροή του plaa δεν έχει χρόνο δικτύου και οι δέκτες ίσως να μην μπορούν να την αναπαράγουν. Εγκαταστήστε το gptpd, από τις εκδόσεις του plaa ή του triib.
 network-ptp-failed = Το gptpd δεν εκτελείται, οπότε η ροή του plaa δεν έχει χρόνο δικτύου και οι δέκτες ίσως να μην μπορούν να την αναπαράγουν: { $reason }
+network-ptp-watching = Το gptpd δεν εκτελείται, οπότε το plaa δεν έχει χρόνο δικτύου και ίσως να μην εμφανίζει εγκαίρως το βίντεο από το δίκτυο. Εγκαταστήστε το gptpd, από τις εκδόσεις του plaa ή του triib.
 # This computer's clock as the network's grandmaster, the clock every
 # other one follows, as gptpd ranks it: $priority1 is its priority1, a
 # number from 0 to 254 where lower ranks higher, and $config the file

@@ -329,6 +329,7 @@ network-looking = Пошук приймачів…
 network-ptp-starting = Запуск gptpd, який підтримує мережевий час, за яким надсилається потік plaa…
 network-ptp-missing = gptpd не запущено, тому потік plaa не має мережевого часу і приймачі можуть не відтворити його. Установіть gptpd з випусків plaa або triib.
 network-ptp-failed = gptpd не запущено, тому потік plaa не має мережевого часу і приймачі можуть не відтворити його: { $reason }
+network-ptp-watching = gptpd не запущено, тому plaa не має мережевого часу і може показувати відео з мережі не вчасно. Установіть gptpd з випусків plaa або triib.
 # This computer's clock as the network's grandmaster, the clock every
 # other one follows, as gptpd ranks it: $priority1 is its priority1, a
 # number from 0 to 254 where lower ranks higher, and $config the file

@@ -316,6 +316,7 @@ network-looking = リスナーを探しています…
 network-ptp-starting = plaaのストリームの送信基準となるネットワーク時刻を管理するgptpdを起動しています…
 network-ptp-missing = gptpdが動作していないため、plaaのストリームがネットワーク時刻に同期できず、リスナーが再生できない場合があります。plaaまたはtriibのリリースからgptpdをインストールしてください。
 network-ptp-failed = gptpdが動作していないため、plaaのストリームがネットワーク時刻に同期できず、リスナーが再生できない場合があります：{ $reason }
+network-ptp-watching = gptpdが動作していないため、plaaがネットワーク時刻に同期できず、ネットワークからの映像を正しいタイミングで表示できない場合があります。plaaまたはtriibのリリースからgptpdをインストールしてください。
 # This computer's clock as the network's grandmaster, the clock every
 # other one follows, as gptpd ranks it: $priority1 is its priority1, a
 # number from 0 to 254 where lower ranks higher, and $config the file

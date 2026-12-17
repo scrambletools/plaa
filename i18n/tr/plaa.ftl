@@ -317,6 +317,7 @@ network-looking = Dinleyiciler aranıyor…
 network-ptp-starting = plaa'nın akışının gönderildiği ağ saatini tutan gptpd başlatılıyor…
 network-ptp-missing = gptpd çalışmıyor, bu yüzden plaa'nın akışı ağ saatine bağlı değil ve dinleyiciler onu oynatamayabilir. gptpd'yi plaa'nın ya da triib'in sürümlerinden yükleyin.
 network-ptp-failed = gptpd çalışmıyor, bu yüzden plaa'nın akışı ağ saatine bağlı değil ve dinleyiciler onu oynatamayabilir: { $reason }
+network-ptp-watching = gptpd çalışmıyor, bu yüzden plaa ağ saatine bağlı değil ve ağdan gelen videoyu zamanında gösteremeyebilir. gptpd'yi plaa'nın ya da triib'in sürümlerinden yükleyin.
 # This computer's clock as the network's grandmaster, the clock every
 # other one follows, as gptpd ranks it: $priority1 is its priority1, a
 # number from 0 to 254 where lower ranks higher, and $config the file

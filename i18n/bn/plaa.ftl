@@ -317,6 +317,7 @@ network-looking = Listener খোঁজা হচ্ছে…
 network-ptp-starting = gptpd চালু করা হচ্ছে, যা নেটওয়ার্কের সেই সময় রাখে যা ধরে plaa-এর স্ট্রিম পাঠানো হয়…
 network-ptp-missing = gptpd চলছে না, তাই plaa-এর স্ট্রিম কোনো নেটওয়ার্ক সময় মেনে চলে না এবং Listener-রা হয়তো এটি চালাতে পারবে না। plaa বা triib-এর রিলিজ থেকে gptpd ইনস্টল করুন।
 network-ptp-failed = gptpd চলছে না, তাই plaa-এর স্ট্রিম কোনো নেটওয়ার্ক সময় মেনে চলে না এবং Listener-রা হয়তো এটি চালাতে পারবে না: { $reason }
+network-ptp-watching = gptpd চলছে না, তাই plaa কোনো নেটওয়ার্ক সময় মেনে চলে না এবং নেটওয়ার্ক থেকে আসা ভিডিও হয়তো ঠিক সময়ে দেখাতে পারবে না। plaa বা triib-এর রিলিজ থেকে gptpd ইনস্টল করুন।
 # This computer's clock as the network's grandmaster, the clock every
 # other one follows, as gptpd ranks it: $priority1 is its priority1, a
 # number from 0 to 254 where lower ranks higher, and $config the file

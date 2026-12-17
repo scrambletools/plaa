@@ -329,6 +329,7 @@ network-looking = Hledání přijímačů…
 network-ptp-starting = Spouští se gptpd, který udržuje síťový čas, podle kterého se odesílá stream plaa…
 network-ptp-missing = gptpd neběží, takže stream plaa neudržuje síťový čas a přijímače ho nemusí přehrát. Nainstalujte gptpd z vydání plaa nebo triib.
 network-ptp-failed = gptpd neběží, takže stream plaa neudržuje síťový čas a přijímače ho nemusí přehrát: { $reason }
+network-ptp-watching = gptpd neběží, takže plaa neudržuje síťový čas a video ze sítě nemusí zobrazit včas. Nainstalujte gptpd z vydání plaa nebo triib.
 # This computer's clock as the network's grandmaster, the clock every
 # other one follows, as gptpd ranks it: $priority1 is its priority1, a
 # number from 0 to 254 where lower ranks higher, and $config the file

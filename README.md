@@ -149,9 +149,10 @@ Download it from [plaa.run](https://plaa.run#download) or the
   talker and the stream as it comes, and changes its format.
 - **Watch video over AVB** (Linux): under Connect's Video heading, the
   talkers of IEEE 1722 video, each to watch in a window of its own:
-  compressed video, H.264 and MJPEG, and raw video, 8-bit 4:2:2 or
-  4:2:0. plaa reserves the stream on the port itself, takes its frames
-  and puts each picture back together (RFC 6184's single NAL units,
+  compressed video, H.264 and progressive MJPEG, and progressive raw
+  video, 8-bit 4:2:2 or 4:2:0 in BT.601, BT.709 or BT.2020. plaa
+  reserves the stream on the port itself, takes its frames and puts
+  each picture back together (RFC 6184's single NAL units,
   aggregates and fragments; RFC 2435's JPEG scans, their headers made
   again; raw video's lines in their places). A coded picture shows when
   its presentation time on gPTP comes, and a raw one when its last

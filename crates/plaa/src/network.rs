@@ -131,6 +131,17 @@ fn clock_note(ptp: &Ptp) -> Option<String> {
     })
 }
 
+/// What is wrong with gptpd for plaa's stream, or else for the video it watches.
+fn time_note(snapshot: &Snapshot) -> Option<String> {
+    if !matches!(snapshot.talker, TalkerState::Off | TalkerState::Blocked(_)) {
+        ptp_note(&snapshot.ptp)
+    } else if !snapshot.watching.is_empty() && matches!(snapshot.ptp, Ptp::Missing(_)) {
+        Some(crate::fl!("network-ptp-watching"))
+    } else {
+        None
+    }
+}
+
 /// The sheet, `chosen` being the listener whose stream it details.
 pub fn sheet<'a>(
     snapshot: Arc<Snapshot>,
@@ -140,10 +151,8 @@ pub fn sheet<'a>(
     let mut content = column![].spacing(4).width(Fill);
     let own = snapshot.entities.iter().find(|entity| entity.own);
     let ours = own.and_then(|own| Some(((own.id, 0), own.outputs.first()?)));
-    // Without gptpd the stream keeps no network time, which listeners
-    // need to play it.
     let sending = !matches!(snapshot.talker, TalkerState::Off | TalkerState::Blocked(_));
-    if let (true, Some(problem)) = (sending, ptp_note(&snapshot.ptp)) {
+    if let Some(problem) = time_note(&snapshot) {
         content = content.push(scramble_ui::aligned(text(problem).style(style::error_text)));
     }
     if let (true, Some(clock)) = (sending, clock_note(&snapshot.ptp)) {
@@ -378,15 +387,14 @@ pub fn connect_entries(snapshot: &Snapshot) -> Vec<Entry<Control>> {
 
 /// The talkers of video on the network under plaa's grandmaster, each to
 /// watch, the ones watched checked, and how each that is not yet seen
-/// stands; then, outside a call, the other formats each offers, to watch
-/// it in, saying which listeners the change cuts off. A talker sending in
+/// stands; then the other formats each offers, to watch it in, saying
+/// which listeners the change cuts off, but not for a call's camera. A talker sending in
 /// a format plaa does not show is offered only in the formats it has that
 /// plaa shows. This computer's own cameras, which never
 /// come back to it over its port, and those that send only in a call, are
 /// left out.
 fn video_entries(snapshot: &Snapshot) -> Vec<Entry<Control>> {
-    // A call's pictures come from a talker whose format must stay.
-    let in_call = snapshot.call_bound;
+    let call = call_cameras(snapshot);
     let mut entries = Vec::new();
     for entity in snapshot
         .entities
@@ -426,7 +434,7 @@ fn video_entries(snapshot: &Snapshot) -> Vec<Entry<Control>> {
             if let Some(note) = state.and_then(|state| watch_note(state, &talker)) {
                 entries.push(Entry::note(note));
             }
-            if in_call {
+            if call.contains(&end) {
                 continue;
             }
             let others = listening(snapshot, end);
@@ -444,12 +452,51 @@ fn video_entries(snapshot: &Snapshot) -> Vec<Entry<Control>> {
     entries
 }
 
+/// The talker outputs bound to the video inputs of the entity in a call.
+fn call_cameras(snapshot: &Snapshot) -> Vec<End> {
+    if !snapshot.call_bound {
+        return Vec::new();
+    }
+    let video = |format: StreamFormat| {
+        avb_media::video_format(format).is_some() || avb_media::raw_format(format).is_some()
+    };
+    snapshot
+        .entities
+        .iter()
+        .filter(|entity| {
+            entity
+                .inputs
+                .iter()
+                .any(|input| input.name == avb_media::CALL_STREAM && input.bound.is_some())
+        })
+        .flat_map(|entity| &entity.inputs)
+        .filter(|input| {
+            std::iter::once(input.format)
+                .chain(input.formats.iter().copied())
+                .any(video)
+        })
+        .filter_map(|input| input.bound)
+        .collect()
+}
+
 /// Whether plaa shows video in `format`: IEEE 1722's compressed video,
-/// H.264 or MJPEG, or progressive raw video in a packing it reads.
+/// H.264 or progressive MJPEG, or progressive raw YCbCr video in a packing
+/// it reads.
 pub fn shows_video(format: StreamFormat) -> bool {
-    avb_media::video_format(format).is_some()
-        || avb_media::raw_format(format)
-            .is_some_and(|raw| raw.packing().is_some() && !raw.interlaced)
+    avb_media::video_format(format).is_some_and(|video| video.progressive)
+        || avb_media::raw_format(format).is_some_and(|raw| {
+            raw.packing().is_some() && !raw.interlaced && raw_matrix(raw.colorspace).is_some()
+        })
+}
+
+/// The YCbCr matrix of raw video's `colorspace` (IEEE 1722 Table 43).
+pub fn raw_matrix(colorspace: u8) -> Option<scramble_media::Matrix> {
+    match colorspace {
+        0x1 | 0x7 => Some(scramble_media::Matrix::Bt601),
+        0x8 => Some(scramble_media::Matrix::Bt709),
+        0x9 => Some(scramble_media::Matrix::Bt2020),
+        _ => None,
+    }
 }
 
 /// A stream format in words: video by its coding, and MJPEG's size too;
@@ -1272,14 +1319,15 @@ mod tests {
     }
 
     /// A camera that offers other formats can be watched in each, its
-    /// output set to it first, but not in a call, whose pictures it
-    /// sends; a Mac's plaa, which sends only in calls, and this
+    /// output set to it first, but not the camera a call takes its
+    /// pictures from; a Mac's plaa, which sends only in calls, and this
     /// computer's own cameras are not offered.
     #[test]
     fn connect_menu_offers_a_cameras_other_formats() {
         let h264 = avb_media::video::cvf::h264_format();
         let mjpeg = avb_media::video::cvf::mjpeg_format(1, 1280, 720);
         let desk = EntityId(0xa010_a3ff_70a8_1140);
+        let studio = EntityId(9);
         let camera = |id: EntityId, name: &str, here: bool, video_in_calls: bool| Found {
             id,
             name: name.into(),
@@ -1293,6 +1341,7 @@ mod tests {
         let mut snapshot = Snapshot {
             entities: vec![
                 camera(desk, "linux-desktop", false, false),
+                camera(studio, "Studio", false, false),
                 camera(EntityId(7), "Mac mini", false, true),
                 camera(EntityId(8), "lanears", true, false),
             ],
@@ -1301,7 +1350,12 @@ mod tests {
         let entries = connect_entries(&snapshot);
         assert_eq!(
             shown(&entries)[3..],
-            ["linux-desktop (H.264)", "linux-desktop, in MJPEG 1280×720",]
+            [
+                "linux-desktop (H.264)",
+                "linux-desktop, in MJPEG 1280×720",
+                "Studio (H.264)",
+                "Studio, in MJPEG 1280×720",
+            ]
         );
         let Some(Entry::Item { message, .. }) = entries.get(4) else {
             panic!("no item");
@@ -1311,15 +1365,32 @@ mod tests {
             Control::AvbWatchIn((id, 4), format) if *id == desk && *format == mjpeg
         ));
         snapshot.call_bound = true;
+        snapshot.entities.push(in_call((desk, 4)));
         assert_eq!(
             shown(&connect_entries(&snapshot))[3..],
-            ["linux-desktop (H.264)"]
+            [
+                "linux-desktop (H.264)",
+                "Studio (H.264)",
+                "Studio, in MJPEG 1280×720",
+            ]
         );
     }
 
+    /// This computer's entity in a call, its Video input bound to `camera`.
+    fn in_call(camera: End) -> Found {
+        let h264 = avb_media::video::cvf::h264_format();
+        let mut call = stream(0, avb_media::CALL_STREAM, STEREO, &[STEREO]);
+        call.bound = Some((EntityId(0x99), 0));
+        let mut video = stream(1, "Video", h264, &[h264]);
+        video.bound = Some(camera);
+        let mut found = entity(0x98, "this computer", vec![call, video]);
+        found.here = true;
+        found
+    }
+
     /// A camera sending a format plaa does not show, here interlaced raw
-    /// video, is offered in the formats it has that plaa shows, and not in
-    /// a call.
+    /// video, is offered in the formats it has that plaa shows, and not
+    /// while a call takes its pictures.
     #[test]
     fn connect_menu_offers_an_unshown_cameras_other_formats() {
         let mut interlaced = avb_media::raw_format(basic(1920, 1080, 30)).unwrap();
@@ -1356,6 +1427,7 @@ mod tests {
         assert!(shown(&connect_entries(&snapshot))[3].starts_with("* Lectern ("));
         snapshot.watching.clear();
         snapshot.call_bound = true;
+        snapshot.entities.push(in_call((lectern, 0)));
         assert!(
             shown(&connect_entries(&snapshot))
                 .iter()
@@ -1431,6 +1503,50 @@ mod tests {
             format_words(ten_bit.stream_format()),
             ten_bit.stream_format().to_string()
         );
+    }
+
+    /// plaa shows progressive video only, and raw video only in YCbCr.
+    #[test]
+    fn only_progressive_ycbcr_video_is_shown() {
+        let mjpeg = avb_media::video::cvf::mjpeg_format(1, 1280, 720);
+        assert!(shows_video(mjpeg));
+        let fields = StreamFormat(mjpeg.0 & !(0x80 << 32));
+        assert_eq!(
+            avb_media::video_format(fields).map(|video| video.progressive),
+            Some(false)
+        );
+        assert!(!shows_video(fields));
+        let mut raw = avb_media::raw_format(basic(1280, 720, 30)).unwrap();
+        for (colorspace, shows) in [
+            (0x1, true),
+            (0x2, false),
+            (0x3, false),
+            (0x4, false),
+            (0x7, true),
+            (0x8, true),
+            (0x9, true),
+        ] {
+            raw.colorspace = colorspace;
+            assert_eq!(
+                shows_video(raw.stream_format()),
+                shows,
+                "colorspace {colorspace:#x}"
+            );
+        }
+    }
+
+    /// Without gptpd, watching video is warned of, even with plaa's talker off.
+    #[test]
+    fn watching_without_gptpd_is_warned_of() {
+        let mut snapshot = Snapshot {
+            ptp: Ptp::Missing(None),
+            ..Snapshot::default()
+        };
+        assert_eq!(time_note(&snapshot), None);
+        snapshot.watching = vec![((EntityId(1), 0), WatchState::Finding)];
+        assert!(time_note(&snapshot).unwrap().contains("video"));
+        snapshot.ptp = Ptp::Starting;
+        assert_eq!(time_note(&snapshot), None);
     }
 
     /// A listener's stream info, as GET_STREAM_INFO would carry it.

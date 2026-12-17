@@ -317,6 +317,7 @@ network-looking = Mencari listener…
 network-ptp-starting = Memulakan gptpd, yang menjaga masa rangkaian yang menjadi rujukan penghantaran strim plaa…
 network-ptp-missing = gptpd tidak berjalan, jadi strim plaa tiada masa rangkaian dan listener mungkin tidak dapat memainkannya. Pasang gptpd, daripada keluaran plaa atau triib.
 network-ptp-failed = gptpd tidak berjalan, jadi strim plaa tiada masa rangkaian dan listener mungkin tidak dapat memainkannya: { $reason }
+network-ptp-watching = gptpd tidak berjalan, jadi plaa tiada masa rangkaian dan mungkin tidak memaparkan video daripada rangkaian tepat pada masanya. Pasang gptpd, daripada keluaran plaa atau triib.
 # This computer's clock as the network's grandmaster, the clock every
 # other one follows, as gptpd ranks it: $priority1 is its priority1, a
 # number from 0 to 254 where lower ranks higher, and $config the file

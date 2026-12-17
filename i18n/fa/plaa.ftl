@@ -317,6 +317,7 @@ network-looking = در حال جستجوی گیرنده‌ها…
 network-ptp-starting = در حال اجرای gptpd، که زمان شبکه را برای ارسال جریان plaa نگه می‌دارد…
 network-ptp-missing = gptpd در حال اجرا نیست، پس جریان plaa از زمان شبکه پیروی نمی‌کند و ممکن است گیرنده‌ها آن را پخش نکنند. gptpd را از نسخه‌های plaa یا triib نصب کنید.
 network-ptp-failed = gptpd در حال اجرا نیست، پس جریان plaa از زمان شبکه پیروی نمی‌کند و ممکن است گیرنده‌ها آن را پخش نکنند: { $reason }
+network-ptp-watching = gptpd در حال اجرا نیست، پس plaa زمان شبکه ندارد و ممکن است ویدیوی شبکه را به‌موقع نشان ندهد. gptpd را از نسخه‌های plaa یا triib نصب کنید.
 # This computer's clock as the network's grandmaster, the clock every
 # other one follows, as gptpd ranks it: $priority1 is its priority1, a
 # number from 0 to 254 where lower ranks higher, and $config the file

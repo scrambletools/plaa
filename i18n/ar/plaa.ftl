@@ -335,6 +335,7 @@ network-looking = جارٍ البحث عن مستقبِلات…
 network-ptp-starting = جارٍ بدء gptpd، الذي يحافظ على وقت الشبكة الذي يُرسَل به تدفق plaa…
 network-ptp-missing = gptpd لا يعمل، لذا لا يحافظ تدفق plaa على وقت الشبكة وقد لا تتمكن المستقبِلات من تشغيله. ثبّت gptpd، من إصدارات plaa أو triib.
 network-ptp-failed = gptpd لا يعمل، لذا لا يحافظ تدفق plaa على وقت الشبكة وقد لا تتمكن المستقبِلات من تشغيله: { $reason }
+network-ptp-watching = gptpd لا يعمل، لذا لا يحافظ plaa على وقت الشبكة وقد لا يعرض الفيديو القادم من الشبكة في وقته. ثبّت gptpd، من إصدارات plaa أو triib.
 # This computer's clock as the network's grandmaster, the clock every
 # other one follows, as gptpd ranks it: $priority1 is its priority1, a
 # number from 0 to 254 where lower ranks higher, and $config the file

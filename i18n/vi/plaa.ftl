@@ -316,6 +316,7 @@ network-looking = Đang tìm Listener…
 network-ptp-starting = Đang khởi động gptpd, chương trình giữ thời gian mạng mà luồng của plaa dựa vào để gửi…
 network-ptp-missing = gptpd không chạy, nên luồng của plaa không có thời gian mạng và các Listener có thể không phát được. Hãy cài đặt gptpd, từ các bản phát hành của plaa hoặc triib.
 network-ptp-failed = gptpd không chạy, nên luồng của plaa không có thời gian mạng và các Listener có thể không phát được: { $reason }
+network-ptp-watching = gptpd không chạy, nên plaa không có thời gian mạng và có thể không hiển thị video từ mạng đúng lúc. Hãy cài đặt gptpd, từ các bản phát hành của plaa hoặc triib.
 # This computer's clock as the network's grandmaster, the clock every
 # other one follows, as gptpd ranks it: $priority1 is its priority1, a
 # number from 0 to 254 where lower ranks higher, and $config the file

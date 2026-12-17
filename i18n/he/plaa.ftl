@@ -326,6 +326,7 @@ network-looking = מחפש מאזינים…
 network-ptp-starting = מפעיל את gptpd, ששומר על זמן הרשת שלפיו נשלח הזרם של plaa…
 network-ptp-missing = gptpd לא פועל, ולכן הזרם של plaa לא שומר על זמן הרשת וייתכן שמאזינים לא ינגנו אותו. אפשר להתקין את gptpd מהגרסאות של plaa או של triib.
 network-ptp-failed = gptpd לא פועל, ולכן הזרם של plaa לא שומר על זמן הרשת וייתכן שמאזינים לא ינגנו אותו: { $reason }
+network-ptp-watching = gptpd לא פועל, ולכן plaa לא שומר על זמן הרשת וייתכן שלא יציג בזמן וידאו מהרשת. אפשר להתקין את gptpd מהגרסאות של plaa או של triib.
 # This computer's clock as the network's grandmaster, the clock every
 # other one follows, as gptpd ranks it: $priority1 is its priority1, a
 # number from 0 to 254 where lower ranks higher, and $config the file
