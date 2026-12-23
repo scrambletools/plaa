@@ -18,7 +18,7 @@ plaa-store = { path = "crates/plaa-store", version = "0.8.0" }
 avb-media = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", tag = "avb-endpointd-v0.7.1", version = "0.7.1" }
 avb-endpointd = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", tag = "avb-endpointd-v0.7.1", version = "0.7.1" }
 # The media engine, shared with foon.
-scramble-media = { git = "https://github.com/scrambletools/scramble-media", rev = "901192a484f8369ef62c681956c14f4ae316a123", version = "0.1.0" }
+scramble-media = { git = "https://github.com/scrambletools/scramble-media", rev = "abd538f4a57753b770df0f6ba15a7e9e6556de2a", version = "0.1.0" }
 # Material Design 3 for iced, shared by Scramble Tools apps. A git-ignored
 # .cargo/scramble-ui-local.toml can point it at a local checkout while
 # changing both (see the README).

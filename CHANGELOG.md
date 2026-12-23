@@ -35,6 +35,8 @@
 - With hardware decoding on, AV1 files play and export on graphics
   cards that can't decode AV1, such as NVIDIA's RTX 20 series. Before,
   their pictures were lost.
+- plaa plays and records on sound devices whose default format is
+  24-bit, such as some USB headsets. Before, it played nothing on them.
 
 ## [0.8.0] - 2026-12-12
 
