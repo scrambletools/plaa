@@ -264,6 +264,39 @@ settings-folders = Složky
 settings-sound-recordings = Zvukové nahrávky
 settings-video-recordings = Videonahrávky
 settings-screenshots = Uložené snímky
+settings-phone = Z telefonu
+settings-phone-sending = Odesílání z telefonu
+settings-phone-sending-note = Dokud je aplikace plaa otevřená, může jí telefon v této síti posílat videa a zvuk z webové stránky. Videa se ukládají do složky Videonahrávky a zvuk do složky Zvukové nahrávky. Každý soubor se přehraje, jakmile dorazí.
+settings-phone-open = Otevřete v telefonu jednu z těchto adres, nebo namiřte fotoaparát telefonu na kód.
+settings-phone-copy = Kopírovat
+settings-phone-certificate = Prohlížeč v telefonu upozorní, že certifikát stránky není důvěryhodný, protože si ho aplikace plaa vytvořila sama. Pokračujte na stránku a uložte si ji do záložek, abyste se na ni mohli vrátit.
+# Keep the command as it is.
+settings-phone-firewall = Firewall tohoto počítače nepouští telefony na port { $port }. Chcete-li je pustit, spusťte: sudo ufw allow { $port }/tcp
+# Keep phone-port and plaa.toml as they are.
+settings-phone-not-started = plaa se nepodařilo zpřístupnit stránku na portu { $port }: { $reason }. Pokud tento port používá jiný program, nastavte v plaa.toml jinou hodnotu phone-port.
+settings-phone-receiving = Přijímá se soubor { $name }: { $percent } %
+settings-phone-received = Soubor { $name } byl přijat
+settings-phone-incomplete = Soubor { $name } nedorazil celý.
+settings-phone-new-address = Nová adresa
+settings-phone-new-address-note = S novou adresou přestane stará fungovat ve všech telefonech, které si ji uložily.
+# The page the phone opens. Short, since phone screens are narrow.
+phone-page-title = Odeslat do plaa
+phone-page-intro = Vyberte videa nebo zvuk k odeslání. Přehrají se v plaa na počítači, jakmile dorazí.
+phone-page-pick = Vybrat soubory
+phone-page-waiting = Čeká
+# $done and $total are sizes such as 12 MB.
+phone-page-sending = Odesílání: { $done } z { $total }
+phone-page-sent = Odesláno
+phone-page-keep-open = Nechte tuto stránku otevřenou, dokud se neodešlou všechny soubory.
+phone-page-all-sent = Vše odesláno.
+phone-page-not-media = Tento typ souboru plaa nepřehrává.
+phone-page-too-big = Tento soubor je příliš velký na odeslání.
+phone-page-incomplete = Soubor nedorazil celý. Odešlete ho znovu.
+phone-page-unreachable = Počítač není dostupný. Zkontrolujte, že je telefon ve stejné síti a že plaa běží.
+phone-page-not-saved = Počítač soubor nemohl uložit: { $reason }
+phone-page-wrong-key = Tato adresa už neplatí. Otevřete tu, kterou plaa zobrazuje v Nastavení na kartě Úložiště.
+# The name a received file gets when the phone sent none.
+phone-file-name = Z telefonu
 
 settings-interface-language = Jazyk rozhraní
 # The first entry of the language list.

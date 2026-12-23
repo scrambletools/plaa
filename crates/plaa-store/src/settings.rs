@@ -15,6 +15,9 @@ pub const SYSTEM_LANGUAGE: &str = "system";
 pub const DEFAULT_CORNER_RADIUS: f32 = 20.0;
 /// How long the pointer rests before the overlay hides, in seconds.
 pub const DEFAULT_OVERLAY_DELAY: f32 = 2.0;
+/// The port the page phones send files from is on: beside 8443, which
+/// dreem's takes.
+pub const DEFAULT_PHONE_PORT: u16 = 8444;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "kebab-case")]
@@ -128,6 +131,12 @@ pub struct Settings {
     /// Where frames saved as pictures go.
     #[serde(with = "home_path")]
     pub screenshots: PathBuf,
+    /// Whether phones on the network may send plaa files from its page,
+    /// the port the page is on, and the key its address carries, made
+    /// when the page is first turned on.
+    pub phone_sending: bool,
+    pub phone_port: u16,
+    pub phone_key: String,
     /// Whether other programs, such as AI agents through `plaa --mcp`,
     /// may see what plays and control it.
     pub outside_control: bool,
@@ -196,6 +205,9 @@ impl Default for Settings {
             avb_calls: false,
             avb_call_name: String::new(),
             screenshots: paths::default_screenshots(),
+            phone_sending: false,
+            phone_port: DEFAULT_PHONE_PORT,
+            phone_key: String::new(),
             outside_control: true,
             allowed_agents: Vec::new(),
             ask_before: AskBefore::default(),

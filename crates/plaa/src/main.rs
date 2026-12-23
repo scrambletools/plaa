@@ -30,6 +30,7 @@ mod network;
 mod now_playing_macos;
 #[cfg(target_os = "macos")]
 mod open_macos;
+mod phone;
 mod playlist;
 mod prism;
 mod recorder;
@@ -130,6 +131,8 @@ pub enum External {
     Cast(iced::window::Id, u64, plaa_cast::Event),
     /// What a window's assistant chat, or a tool it called, says.
     Assistant(iced::window::Id, app::assistant::Heard),
+    /// What the page phones send files from tells.
+    Phone(phone::Event),
 }
 
 static EXTERNAL_EVENTS: Mutex<Option<UnboundedReceiver<External>>> = Mutex::new(None);

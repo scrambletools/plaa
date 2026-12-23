@@ -252,6 +252,39 @@ settings-folders = Mappák
 settings-sound-recordings = Hangfelvételek
 settings-video-recordings = Videófelvételek
 settings-screenshots = Mentett képkockák
+settings-phone = Telefonról
+settings-phone-sending = Küldés telefonról
+settings-phone-sending-note = Amíg a plaa nyitva van, az ezen a hálózaton lévő telefonok egy weboldalról videókat és hangot küldhetnek neki. A videók a Videófelvételek, a hangok a Hangfelvételek mappába kerülnek. Minden fájl lejátszódik, amint megérkezik.
+settings-phone-open = Nyissa meg az alábbi címek egyikét a telefonon, vagy irányítsa a telefon kameráját a kódra.
+settings-phone-copy = Másolás
+settings-phone-certificate = A telefon böngészője figyelmeztet, hogy az oldal tanúsítványa nem megbízható, mert a plaa maga készítette. Lépjen tovább az oldalra, és vegye fel a könyvjelzők közé, hogy visszataláljon.
+# Keep the command as it is.
+settings-phone-firewall = Ennek a számítógépnek a tűzfala kizárja a telefonokat erről a portról: { $port }. A beengedésükhöz futtassa ezt: sudo ufw allow { $port }/tcp
+# Keep phone-port and plaa.toml as they are.
+settings-phone-not-started = A plaa nem tudta elindítani az oldalt (port: { $port }): { $reason }. Ha ezt a portot egy másik program használja, adjon meg a plaa.toml fájlban egy másik phone-port értéket.
+settings-phone-receiving = { $name } fogadása: { $percent }%
+settings-phone-received = Megérkezett: { $name }
+settings-phone-incomplete = { $name } nem érkezett meg hiánytalanul.
+settings-phone-new-address = Új cím
+settings-phone-new-address-note = Új cím esetén a régi nem működik tovább azokon a telefonokon, amelyek elmentették.
+# The page the phone opens. Short, since phone screens are narrow.
+phone-page-title = Küldés a plaa alkalmazásba
+phone-page-intro = Válasszon videókat vagy hangot a küldéshez. A plaa lejátssza őket a számítógépen, amint megérkeznek.
+phone-page-pick = Fájlok kiválasztása
+phone-page-waiting = Várakozás
+# $done and $total are sizes such as 12 MB.
+phone-page-sending = Küldés: { $done } / { $total }
+phone-page-sent = Elküldve
+phone-page-keep-open = Hagyja nyitva ezt az oldalt, amíg minden fájl el nem ment.
+phone-page-all-sent = Minden elküldve.
+phone-page-not-media = A plaa nem játssza le az ilyen fájlokat.
+phone-page-too-big = Ez a fájl túl nagy a küldéshez.
+phone-page-incomplete = Nem érkezett meg hiánytalanul. Küldje el újra.
+phone-page-unreachable = A számítógép nem érhető el. Ellenőrizze, hogy a telefon ugyanazon a hálózaton van-e, és fut-e a plaa.
+phone-page-not-saved = A számítógép nem tudta menteni: { $reason }
+phone-page-wrong-key = Ez a cím elavult. Nyissa meg azt, amelyet a plaa a Beállítások Tárhely lapján mutat.
+# The name a received file gets when the phone sent none.
+phone-file-name = Telefonról
 
 settings-interface-language = A felület nyelve
 # The first entry of the language list.

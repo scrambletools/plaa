@@ -4,7 +4,7 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use iced::widget::{container, mouse_area, opaque, space, toggler};
+use iced::widget::{container, mouse_area, opaque, qr_code, space, toggler};
 use iced::window;
 use iced::{Center, Color, Element, Fill, Length, Task, Theme};
 use plaa_store::settings::{Appearance, Settings, StreamQuality};
@@ -63,6 +63,11 @@ pub enum SettingsMessage {
     Languages(usize, String),
     ChooseFolder(Folder),
     FolderChosen(Folder, Result<Option<PathBuf>, String>),
+    /// The page phones send files from: on or off, a new address for it,
+    /// and one of its addresses copied.
+    PhoneSending(bool),
+    PhoneNewAddress,
+    CopyPhoneAddress(String),
     /// A slider was let go: save what it set.
     SliderReleased,
     /// The interface plaa goes on the AVB network on, or none.
@@ -743,8 +748,101 @@ impl Plaa {
                 &self.settings.screenshots,
                 Folder::Screenshots
             ),
+            self.phone_settings(),
         ]
         .spacing(12)
+    }
+
+    /// The page phones send files from: its switch, and while it runs,
+    /// where a phone opens it and what came last.
+    fn phone_settings(&self) -> Element<'_, SettingsMessage> {
+        let mut content = column![
+            component::section(crate::fl!("settings-phone")),
+            switch_row(
+                crate::fl!("settings-phone-sending"),
+                crate::fl!("settings-phone-sending-note"),
+                self.settings.phone_sending,
+                SettingsMessage::PhoneSending,
+            ),
+        ]
+        .spacing(12);
+        if !self.settings.phone_sending {
+            return content.into();
+        }
+        if let Some(reason) = &self.phone_error {
+            return content
+                .push(note(crate::fl!(
+                    "settings-phone-not-started",
+                    port = self.settings.phone_port,
+                    reason = reason.clone()
+                )))
+                .into();
+        }
+        content = content.push(note(crate::fl!("settings-phone-open")));
+        for address in self.phone_addresses() {
+            content = content.push(
+                row![
+                    container(
+                        scramble_ui::styled(address.clone(), Type::BodyMedium)
+                            .wrapping(iced::widget::text::Wrapping::Glyph)
+                    )
+                    .width(Fill),
+                    scramble_ui::button(Kind::Text, crate::fl!("settings-phone-copy"))
+                        .on_press(SettingsMessage::CopyPhoneAddress(address)),
+                ]
+                .spacing(16)
+                .align_y(Center),
+            );
+        }
+        if let Some(code) = &self.phone_code {
+            let picture = qr_code(code).total_size(176).style(|_| qr_code::Style {
+                cell: Color::BLACK,
+                background: Color::WHITE,
+            });
+            content = content.push(
+                row![
+                    container(picture)
+                        .padding(8)
+                        .style(|_| container::background(Color::WHITE)),
+                    container(note(crate::fl!("settings-phone-certificate"))).width(Fill),
+                ]
+                .spacing(16)
+                .align_y(Center),
+            );
+        }
+        if self.phone_blocked {
+            content = content.push(note(crate::fl!(
+                "settings-phone-firewall",
+                port = self.settings.phone_port
+            )));
+        }
+        if let Some(status) = &self.phone_status {
+            let line = match status {
+                crate::phone::Status::Receiving { name, percent } => crate::fl!(
+                    "settings-phone-receiving",
+                    name = name.clone(),
+                    percent = percent.to_string()
+                ),
+                crate::phone::Status::Received(name) => {
+                    crate::fl!("settings-phone-received", name = name.clone())
+                }
+                crate::phone::Status::Incomplete(name) => {
+                    crate::fl!("settings-phone-incomplete", name = name.clone())
+                }
+            };
+            content = content.push(scramble_ui::styled(line, Type::BodyMedium));
+        }
+        content
+            .push(
+                row![
+                    container(note(crate::fl!("settings-phone-new-address-note"))).width(Fill),
+                    scramble_ui::button(Kind::Outlined, crate::fl!("settings-phone-new-address"))
+                        .on_press(SettingsMessage::PhoneNewAddress),
+                ]
+                .spacing(16)
+                .align_y(Center),
+            )
+            .into()
     }
 
     /// The AVB network: the interface plaa goes on, and plaa's own talker.
@@ -1836,17 +1934,28 @@ impl Plaa {
                 );
             }
             SettingsMessage::FolderChosen(folder, result) => match result {
-                Ok(Some(path)) => match folder {
-                    Folder::SoundRecordings => self.settings.sound_recordings = path,
-                    Folder::VideoRecordings => self.settings.video_recordings = path,
-                    Folder::Screenshots => self.settings.screenshots = path,
-                },
+                Ok(Some(path)) => {
+                    match folder {
+                        Folder::SoundRecordings => self.settings.sound_recordings = path,
+                        Folder::VideoRecordings => self.settings.video_recordings = path,
+                        Folder::Screenshots => self.settings.screenshots = path,
+                    }
+                    self.apply_phone();
+                }
                 Ok(None) => return Task::none(),
                 Err(error) => {
                     self.settings_error = Some(error);
                     return Task::none();
                 }
             },
+            SettingsMessage::PhoneSending(on) => {
+                self.settings.phone_sending = on;
+                self.apply_phone();
+            }
+            SettingsMessage::PhoneNewAddress => self.phone_new_address(),
+            SettingsMessage::CopyPhoneAddress(address) => {
+                return iced::clipboard::write(address);
+            }
             SettingsMessage::SliderReleased => {}
             SettingsMessage::AvbInterface(interface) => {
                 self.settings.avb_interface = interface;

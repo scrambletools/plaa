@@ -252,6 +252,39 @@ settings-folders = فولڈرز
 settings-sound-recordings = آواز کی ریکارڈنگز
 settings-video-recordings = ویڈیو ریکارڈنگز
 settings-screenshots = محفوظ کردہ فریمز
+settings-phone = فون سے
+settings-phone-sending = فون سے بھیجیں
+settings-phone-sending-note = جب تک plaa کھلا ہے، اس نیٹ ورک پر کوئی بھی فون ایک ویب صفحے سے اسے ویڈیوز اور آواز بھیج سکتا ہے۔ ویڈیوز ویڈیو ریکارڈنگز کے فولڈر میں جاتی ہیں اور آواز، آواز کی ریکارڈنگز کے فولڈر میں۔ ہر فائل پہنچتے ہی چلنے لگتی ہے۔
+settings-phone-open = فون پر ان میں سے کوئی ایک پتہ کھولیں، یا فون کا کیمرا کوڈ کی طرف کریں۔
+settings-phone-copy = کاپی کریں
+settings-phone-certificate = فون کا براؤزر خبردار کرتا ہے کہ صفحے کا سرٹیفکیٹ قابل اعتماد نہیں، کیونکہ اسے plaa نے خود بنایا ہے۔ صفحے پر آگے بڑھیں، اور دوبارہ آنے کے لیے اسے بک مارک کر لیں۔
+# Keep the command as it is.
+settings-phone-firewall = اس کمپیوٹر کی فائر وال فونز کو پورٹ { $port } تک نہیں آنے دیتی۔ انہیں اجازت دینے کے لیے یہ چلائیں: sudo ufw allow { $port }/tcp
+# Keep phone-port and plaa.toml as they are.
+settings-phone-not-started = plaa پورٹ { $port } پر صفحہ پیش نہیں کر سکا: { $reason }۔ اگر یہ پورٹ کوئی اور پروگرام استعمال کر رہا ہے تو plaa.toml میں phone-port کو کسی اور پورٹ پر سیٹ کریں۔
+settings-phone-receiving = { $name } موصول ہو رہی ہے: { $percent }%
+settings-phone-received = { $name } موصول ہو گئی
+settings-phone-incomplete = { $name } پوری نہیں پہنچی۔
+settings-phone-new-address = نیا پتہ
+settings-phone-new-address-note = نیا پتہ بنانے سے پرانا پتہ ہر اس فون پر کام کرنا چھوڑ دیتا ہے جس نے اسے محفوظ کیا ہو۔
+# The page the phone opens. Short, since phone screens are narrow.
+phone-page-title = plaa کو بھیجیں
+phone-page-intro = بھیجنے کے لیے ویڈیوز یا آواز چنیں۔ یہ پہنچتے ہی کمپیوٹر پر plaa میں چلنے لگتی ہیں۔
+phone-page-pick = فائلیں چنیں
+phone-page-waiting = انتظار میں
+# $done and $total are sizes such as 12 MB.
+phone-page-sending = بھیجی جا رہی ہے: { $total } میں سے { $done }
+phone-page-sent = بھیج دی گئی
+phone-page-keep-open = جب تک ہر فائل بھیج نہ دی جائے، یہ صفحہ کھلا رکھیں۔
+phone-page-all-sent = سب بھیج دی گئیں۔
+phone-page-not-media = plaa اس قسم کی فائل نہیں چلاتا۔
+phone-page-too-big = یہ فائل بھیجنے کے لیے بہت بڑی ہے۔
+phone-page-incomplete = یہ پوری نہیں پہنچی۔ اسے دوبارہ بھیجیں۔
+phone-page-unreachable = کمپیوٹر سے رابطہ نہیں ہو سکا۔ دیکھیں کہ فون اسی نیٹ ورک پر ہو اور plaa کھلا ہو۔
+phone-page-not-saved = کمپیوٹر اسے محفوظ نہیں کر سکا: { $reason }
+phone-page-wrong-key = یہ پتہ پرانا ہو چکا ہے۔ وہ پتہ کھولیں جو plaa ترتیبات، اسٹوریج میں دکھاتا ہے۔
+# The name a received file gets when the phone sent none.
+phone-file-name = فون سے
 
 settings-interface-language = انٹرفیس کی زبان
 # The first entry of the language list.

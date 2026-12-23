@@ -251,6 +251,39 @@ settings-folders = フォルダ
 settings-sound-recordings = 録音
 settings-video-recordings = 録画
 settings-screenshots = 保存したフレーム
+settings-phone = スマートフォンから
+settings-phone-sending = スマートフォンから送信
+settings-phone-sending-note = plaaを開いている間は、このネットワーク上のスマートフォンからWebページで動画や音声を送れます。動画は「録画」フォルダに、音声は「録音」フォルダに保存されます。各ファイルは届くとすぐに再生されます。
+settings-phone-open = スマートフォンでこれらのアドレスのいずれかを開くか、カメラでQRコードを読み取ってください。
+settings-phone-copy = コピー
+settings-phone-certificate = スマートフォンのブラウザで、このページの証明書は信頼されていないと警告されます。plaaが自分で作成した証明書だからです。そのままページに進み、あとで戻れるようにブックマークしてください。
+# Keep the command as it is.
+settings-phone-firewall = このコンピュータのファイアウォールが、スマートフォンからポート{ $port }への接続をブロックしています。許可するには、次を実行してください：sudo ufw allow { $port }/tcp
+# Keep phone-port and plaa.toml as they are.
+settings-phone-not-started = plaaはポート{ $port }でページを提供できませんでした：{ $reason }。ほかのプログラムがそのポートを使っている場合は、plaa.tomlのphone-portを別のポートに設定してください。
+settings-phone-receiving = { $name }を受信中：{ $percent }%
+settings-phone-received = { $name }を受信しました
+settings-phone-incomplete = { $name }は完全には届きませんでした。
+settings-phone-new-address = 新しいアドレス
+settings-phone-new-address-note = 新しいアドレスにすると、古いアドレスを保存したスマートフォンでは、古いアドレスが使えなくなります。
+# The page the phone opens. Short, since phone screens are narrow.
+phone-page-title = plaaに送信
+phone-page-intro = 送信する動画や音声を選んでください。届いたものから順に、コンピュータのplaaで再生されます。
+phone-page-pick = ファイルを選択
+phone-page-waiting = 待機中
+# $done and $total are sizes such as 12 MB.
+phone-page-sending = 送信中：{ $done }/{ $total }
+phone-page-sent = 送信済み
+phone-page-keep-open = すべてのファイルを送信し終えるまで、このページを開いたままにしてください。
+phone-page-all-sent = すべて送信しました。
+phone-page-not-media = plaaはこの種類のファイルを再生できません。
+phone-page-too-big = このファイルは大きすぎて送信できません。
+phone-page-incomplete = 完全には届きませんでした。もう一度送信してください。
+phone-page-unreachable = コンピュータに接続できません。スマートフォンが同じネットワークにつながっていて、plaaが開いていることを確認してください。
+phone-page-not-saved = コンピュータに保存できませんでした：{ $reason }
+phone-page-wrong-key = このアドレスは古くなっています。plaaの「設定」の「保存先」に表示されているアドレスを開いてください。
+# The name a received file gets when the phone sent none.
+phone-file-name = スマートフォンから
 
 settings-interface-language = 表示言語
 # The first entry of the language list.

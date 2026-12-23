@@ -258,6 +258,39 @@ settings-folders = Pastas
 settings-sound-recordings = Gravações de som
 settings-video-recordings = Gravações de vídeo
 settings-screenshots = Fotogramas guardados
+settings-phone = Do telemóvel
+settings-phone-sending = Enviar do telemóvel
+settings-phone-sending-note = Enquanto o plaa estiver aberto, um telemóvel nesta rede pode enviar-lhe vídeos e som a partir de uma página web. Os vídeos vão para a pasta de gravações de vídeo e o som, para a de gravações de som. Cada ficheiro é reproduzido assim que chega.
+settings-phone-open = Abra um destes endereços no telemóvel ou aponte a câmara dele para o código.
+settings-phone-copy = Copiar
+settings-phone-certificate = O navegador do telemóvel avisa que o certificado da página não é fidedigno, porque foi o próprio plaa que o criou. Avance para a página e adicione-a aos marcadores para voltar.
+# Keep the command as it is.
+settings-phone-firewall = A firewall deste computador impede os telemóveis de aceder à porta { $port }. Para o permitir, execute: sudo ufw allow { $port }/tcp
+# Keep phone-port and plaa.toml as they are.
+settings-phone-not-started = O plaa não conseguiu disponibilizar a página na porta { $port }: { $reason }. Se outro programa estiver a utilizar essa porta, defina outra em phone-port no plaa.toml.
+settings-phone-receiving = A receber { $name }: { $percent }%
+settings-phone-received = { $name } recebido
+settings-phone-incomplete = { $name } chegou incompleto.
+settings-phone-new-address = Novo endereço
+settings-phone-new-address-note = Um novo endereço faz com que o antigo deixe de funcionar em qualquer telemóvel que o tenha guardado.
+# The page the phone opens. Short, since phone screens are narrow.
+phone-page-title = Enviar para o plaa
+phone-page-intro = Escolha vídeos ou som para enviar. São reproduzidos no plaa, no computador, assim que chegam.
+phone-page-pick = Escolher ficheiros
+phone-page-waiting = Em espera
+# $done and $total are sizes such as 12 MB.
+phone-page-sending = A enviar: { $done } de { $total }
+phone-page-sent = Enviado
+phone-page-keep-open = Mantenha esta página aberta até todos os ficheiros serem enviados.
+phone-page-all-sent = Tudo enviado.
+phone-page-not-media = O plaa não reproduz este tipo de ficheiro.
+phone-page-too-big = Este ficheiro é demasiado grande para enviar.
+phone-page-incomplete = Chegou incompleto. Envie-o novamente.
+phone-page-unreachable = Não foi possível contactar o computador. Verifique se o telemóvel está na mesma rede e se o plaa está aberto.
+phone-page-not-saved = O computador não conseguiu guardar o ficheiro: { $reason }
+phone-page-wrong-key = Este endereço já não é válido. Abra o que o plaa mostra em Definições, Armazenamento.
+# The name a received file gets when the phone sent none.
+phone-file-name = Do telemóvel
 
 settings-interface-language = Idioma da interface
 # The first entry of the language list.

@@ -252,6 +252,39 @@ settings-folders = Klasörler
 settings-sound-recordings = Ses kayıtları
 settings-video-recordings = Video kayıtları
 settings-screenshots = Kaydedilen kareler
+settings-phone = Telefondan
+settings-phone-sending = Telefondan gönder
+settings-phone-sending-note = plaa açıkken bu ağdaki bir telefon, bir web sayfasından ona video ve ses gönderebilir. Videolar video kayıtları klasörüne, ses dosyaları ses kayıtları klasörüne gider. Her dosya gelir gelmez oynatılır.
+settings-phone-open = Telefonda bu adreslerden birini açın ya da telefonun kamerasını koda tutun.
+settings-phone-copy = Kopyala
+settings-phone-certificate = Telefonun tarayıcısı sayfanın sertifikasının güvenilir olmadığı konusunda uyarır, çünkü sertifikayı plaa kendisi oluşturdu. Sayfaya devam edin ve geri dönmek için yer işaretlerine ekleyin.
+# Keep the command as it is.
+settings-phone-firewall = Bu bilgisayarın güvenlik duvarı, telefonların { $port } numaralı bağlantı noktasına erişmesini engelliyor. İzin vermek için şunu çalıştırın: sudo ufw allow { $port }/tcp
+# Keep phone-port and plaa.toml as they are.
+settings-phone-not-started = plaa sayfayı { $port } numaralı bağlantı noktasında sunamadı: { $reason }. Bu bağlantı noktasını başka bir program kullanıyorsa plaa.toml dosyasındaki phone-port değerini başka bir bağlantı noktası yapın.
+settings-phone-receiving = { $name } alınıyor: %{ $percent }
+settings-phone-received = { $name } alındı
+settings-phone-incomplete = { $name } eksik geldi.
+settings-phone-new-address = Yeni adres
+settings-phone-new-address-note = Yeni bir adres oluşturulunca eski adres, onu kaydetmiş telefonlarda artık çalışmaz.
+# The page the phone opens. Short, since phone screens are narrow.
+phone-page-title = plaa'ya Gönder
+phone-page-intro = Gönderilecek video veya ses dosyalarını seçin. Geldikçe bilgisayardaki plaa'da oynatılırlar.
+phone-page-pick = Dosya Seç
+phone-page-waiting = Bekliyor
+# $done and $total are sizes such as 12 MB.
+phone-page-sending = Gönderiliyor: { $done } / { $total }
+phone-page-sent = Gönderildi
+phone-page-keep-open = Tüm dosyalar gönderilene kadar bu sayfayı açık tutun.
+phone-page-all-sent = Tümü gönderildi.
+phone-page-not-media = plaa bu tür dosyaları oynatmaz.
+phone-page-too-big = Bu dosya göndermek için çok büyük.
+phone-page-incomplete = Dosya eksik geldi. Yeniden gönderin.
+phone-page-unreachable = Bilgisayara ulaşılamıyor. Telefonun aynı ağda olduğunu ve plaa'nın açık olduğunu kontrol edin.
+phone-page-not-saved = Bilgisayar dosyayı kaydedemedi: { $reason }
+phone-page-wrong-key = Bu adres artık geçerli değil. plaa'nın Ayarlar, Depolama altında gösterdiği adresi açın.
+# The name a received file gets when the phone sent none.
+phone-file-name = Telefondan
 
 settings-interface-language = Arayüz dili
 # The first entry of the language list.

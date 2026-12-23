@@ -258,6 +258,39 @@ settings-folders = Carpetas
 settings-sound-recordings = Grabaciones de sonido
 settings-video-recordings = Grabaciones de vídeo
 settings-screenshots = Fotogramas guardados
+settings-phone = Desde el móvil
+settings-phone-sending = Enviar desde el móvil
+settings-phone-sending-note = Mientras plaa está abierto, un móvil de esta red puede enviarle vídeos y sonido desde una página web. Los vídeos van a la carpeta de grabaciones de vídeo y el sonido, a la de grabaciones de sonido. Cada archivo se reproduce en cuanto llega.
+settings-phone-open = Abre una de estas direcciones en el móvil o escanea el código con la cámara.
+settings-phone-copy = Copiar
+settings-phone-certificate = El navegador del móvil avisa de que el certificado de la página no es de confianza, porque lo ha creado el propio plaa. Entra en la página igualmente y añádela a marcadores para volver.
+# Keep the command as it is.
+settings-phone-firewall = El cortafuegos de este ordenador no deja entrar a los móviles por el puerto { $port }. Para permitirlo, ejecuta: sudo ufw allow { $port }/tcp
+# Keep phone-port and plaa.toml as they are.
+settings-phone-not-started = plaa no ha podido servir la página en el puerto { $port }: { $reason }. Si otro programa usa ese puerto, cambia phone-port en plaa.toml por otro.
+settings-phone-receiving = Recibiendo { $name }: { $percent }%
+settings-phone-received = Se ha recibido { $name }
+settings-phone-incomplete = { $name } ha llegado incompleto.
+settings-phone-new-address = Nueva dirección
+settings-phone-new-address-note = Una dirección nueva hace que la anterior deje de funcionar en cualquier móvil que la haya guardado.
+# The page the phone opens. Short, since phone screens are narrow.
+phone-page-title = Enviar a plaa
+phone-page-intro = Elige vídeos o sonido para enviar. Se reproducen en plaa, en el ordenador, en cuanto llegan.
+phone-page-pick = Elegir archivos
+phone-page-waiting = En espera
+# $done and $total are sizes such as 12 MB.
+phone-page-sending = Enviando: { $done } de { $total }
+phone-page-sent = Enviado
+phone-page-keep-open = Mantén esta página abierta hasta que se envíen todos los archivos.
+phone-page-all-sent = Todo enviado.
+phone-page-not-media = plaa no reproduce este tipo de archivo.
+phone-page-too-big = Este archivo es demasiado grande para enviarlo.
+phone-page-incomplete = Ha llegado incompleto. Vuelve a enviarlo.
+phone-page-unreachable = No se puede conectar con el ordenador. Comprueba que el móvil está en la misma red y que plaa está abierto.
+phone-page-not-saved = El ordenador no ha podido guardar el archivo: { $reason }
+phone-page-wrong-key = Esta dirección ya no es válida. Abre la que muestra plaa en Ajustes, Almacenamiento.
+# The name a received file gets when the phone sent none.
+phone-file-name = Desde el móvil
 
 settings-interface-language = Idioma de la interfaz
 # The first entry of the language list.

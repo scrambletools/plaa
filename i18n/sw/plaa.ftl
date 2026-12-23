@@ -253,6 +253,39 @@ settings-folders = Folda
 settings-sound-recordings = Rekodi za sauti
 settings-video-recordings = Rekodi za video
 settings-screenshots = Fremu zilizohifadhiwa
+settings-phone = Kutoka kwa Simu
+settings-phone-sending = Tuma kutoka kwa simu
+settings-phone-sending-note = Wakati plaa iko wazi, simu iliyo kwenye mtandao huu inaweza kuitumia video na sauti kutoka kwenye ukurasa wa wavuti. Video huenda kwenye folda ya rekodi za video na sauti huenda kwenye folda ya rekodi za sauti. Kila faili huchezwa inapofika.
+settings-phone-open = Fungua mojawapo ya anwani hizi kwenye simu, au elekeza kamera ya simu kwenye msimbo.
+settings-phone-copy = Nakili
+settings-phone-certificate = Kivinjari cha simu huonya kwamba cheti cha ukurasa hakiaminiki, kwa sababu plaa ilikitengeneza yenyewe. Endelea hadi kwenye ukurasa, kisha uuwekee alamisho ili urudi baadaye.
+# Keep the command as it is.
+settings-phone-firewall = Ngome ya kompyuta hii inazuia simu zisifikie mlango { $port }. Ili kuziruhusu, endesha: sudo ufw allow { $port }/tcp
+# Keep phone-port and plaa.toml as they are.
+settings-phone-not-started = plaa imeshindwa kuhudumia ukurasa kwenye mlango { $port }: { $reason }. Ikiwa programu nyingine inatumia mlango huo, weka phone-port katika plaa.toml kuwa mlango mwingine.
+settings-phone-receiving = Inapokea { $name }: { $percent }%
+settings-phone-received = Imepokea { $name }
+settings-phone-incomplete = { $name } haikufika kamili.
+settings-phone-new-address = Anwani Mpya
+settings-phone-new-address-note = Anwani mpya huzuia ile ya zamani isifanye kazi kwenye simu yoyote iliyoihifadhi.
+# The page the phone opens. Short, since phone screens are narrow.
+phone-page-title = Tuma kwa plaa
+phone-page-intro = Chagua video au sauti za kutuma. Zitachezwa na plaa kwenye kompyuta zinapofika.
+phone-page-pick = Chagua Faili
+phone-page-waiting = Inasubiri
+# $done and $total are sizes such as 12 MB.
+phone-page-sending = Inatuma: { $done } kati ya { $total }
+phone-page-sent = Imetumwa
+phone-page-keep-open = Acha ukurasa huu wazi hadi kila faili itumwe.
+phone-page-all-sent = Zote zimetumwa.
+phone-page-not-media = plaa haichezi aina hii ya faili.
+phone-page-too-big = Faili hii ni kubwa mno kutumwa.
+phone-page-incomplete = Haikufika kamili. Itume tena.
+phone-page-unreachable = Imeshindwa kufikia kompyuta. Hakikisha simu iko kwenye mtandao uleule na plaa iko wazi.
+phone-page-not-saved = Kompyuta imeshindwa kuihifadhi: { $reason }
+phone-page-wrong-key = Anwani hii imepitwa na wakati. Fungua ile ambayo plaa inaonyesha chini ya Mipangilio, Hifadhi.
+# The name a received file gets when the phone sent none.
+phone-file-name = Kutoka kwa simu
 
 settings-interface-language = Lugha ya kiolesura
 # The first entry of the language list.

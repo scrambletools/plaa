@@ -258,6 +258,39 @@ settings-folders = Mapper
 settings-sound-recordings = Lydoptagelser
 settings-video-recordings = Videooptagelser
 settings-screenshots = Gemte billeder
+settings-phone = Fra en telefon
+settings-phone-sending = Send fra en telefon
+settings-phone-sending-note = Mens plaa er åben, kan en telefon på dette netværk sende videoer og lyd til plaa fra en webside. Videoer gemmes i mappen Videooptagelser og lyd i mappen Lydoptagelser. Hver fil afspilles, når den kommer frem.
+settings-phone-open = Åbn en af disse adresser på telefonen, eller ret telefonens kamera mod koden.
+settings-phone-copy = Kopier
+settings-phone-certificate = Telefonens browser advarer om, at der ikke er tillid til sidens certifikat, fordi plaa selv har lavet det. Gå videre til siden, og gem et bogmærke for at vende tilbage.
+# Keep the command as it is.
+settings-phone-firewall = Denne computers firewall holder telefoner væk fra port { $port }. Kør dette for at lukke dem ind: sudo ufw allow { $port }/tcp
+# Keep phone-port and plaa.toml as they are.
+settings-phone-not-started = plaa kunne ikke starte siden på port { $port }: { $reason }. Hvis et andet program bruger porten, så sæt phone-port i plaa.toml til en anden.
+settings-phone-receiving = Modtager { $name }: { $percent }%
+settings-phone-received = { $name } er modtaget
+settings-phone-incomplete = { $name } kom ikke helt frem.
+settings-phone-new-address = Ny adresse
+settings-phone-new-address-note = En ny adresse får den gamle til at holde op med at virke på alle telefoner, der har gemt den.
+# The page the phone opens. Short, since phone screens are narrow.
+phone-page-title = Send til plaa
+phone-page-intro = Vælg videoer eller lyd, der skal sendes. De afspilles i plaa på computeren, når de kommer frem.
+phone-page-pick = Vælg filer
+phone-page-waiting = Venter
+# $done and $total are sizes such as 12 MB.
+phone-page-sending = Sender: { $done } af { $total }
+phone-page-sent = Sendt
+phone-page-keep-open = Hold denne side åben, indtil alle filer er sendt.
+phone-page-all-sent = Alt er sendt.
+phone-page-not-media = plaa afspiller ikke denne type fil.
+phone-page-too-big = Filen er for stor til at blive sendt.
+phone-page-incomplete = Den kom ikke helt frem. Send den igen.
+phone-page-unreachable = Computeren kan ikke nås. Tjek, at telefonen er på samme netværk, og at plaa er åben.
+phone-page-not-saved = Computeren kunne ikke gemme den: { $reason }
+phone-page-wrong-key = Denne adresse er forældet. Åbn den, som plaa viser i Indstillinger under Lagring.
+# The name a received file gets when the phone sent none.
+phone-file-name = Fra en telefon
 
 settings-interface-language = Sprog i brugerfladen
 # The first entry of the language list.

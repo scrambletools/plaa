@@ -261,6 +261,39 @@ settings-folders = Dosare
 settings-sound-recordings = Înregistrări audio
 settings-video-recordings = Înregistrări video
 settings-screenshots = Cadre salvate
+settings-phone = De pe telefon
+settings-phone-sending = Trimite de pe telefon
+settings-phone-sending-note = Cât timp plaa este deschis, un telefon din această rețea îi poate trimite videoclipuri și sunet de pe o pagină web. Videoclipurile ajung în dosarul de înregistrări video, iar sunetul în cel de înregistrări audio. Fiecare fișier este redat imediat ce sosește.
+settings-phone-open = Deschide una dintre aceste adrese pe telefon sau îndreaptă-i camera spre cod.
+settings-phone-copy = Copiază
+settings-phone-certificate = Browserul telefonului avertizează că certificatul paginii nu este de încredere, pentru că plaa l-a creat singur. Continuă spre pagină și adaug-o la marcaje ca să revii.
+# Keep the command as it is.
+settings-phone-firewall = Firewallul acestui computer nu lasă telefoanele să intre pe portul { $port }. Ca să permiți accesul, rulează: sudo ufw allow { $port }/tcp
+# Keep phone-port and plaa.toml as they are.
+settings-phone-not-started = plaa nu a putut servi pagina pe portul { $port }: { $reason }. Dacă un alt program folosește acel port, setează phone-port în plaa.toml la un alt port.
+settings-phone-receiving = Se primește { $name }: { $percent }%
+settings-phone-received = S-a primit { $name }
+settings-phone-incomplete = { $name } a ajuns incomplet.
+settings-phone-new-address = Adresă nouă
+settings-phone-new-address-note = O adresă nouă face ca cea veche să nu mai funcționeze pe niciun telefon care a salvat-o.
+# The page the phone opens. Short, since phone screens are narrow.
+phone-page-title = Trimite către plaa
+phone-page-intro = Alege videoclipuri sau sunet de trimis. Sunt redate în plaa, pe computer, imediat ce sosesc.
+phone-page-pick = Alege fișiere
+phone-page-waiting = În așteptare
+# $done and $total are sizes such as 12 MB.
+phone-page-sending = Se trimite: { $done } din { $total }
+phone-page-sent = Trimis
+phone-page-keep-open = Ține această pagină deschisă până când sunt trimise toate fișierele.
+phone-page-all-sent = Totul a fost trimis.
+phone-page-not-media = plaa nu redă acest tip de fișier.
+phone-page-too-big = Acest fișier este prea mare ca să fie trimis.
+phone-page-incomplete = A ajuns incomplet. Trimite-l din nou.
+phone-page-unreachable = Computerul nu poate fi accesat. Verifică dacă telefonul este în aceeași rețea și dacă plaa este deschis.
+phone-page-not-saved = Computerul nu a putut salva fișierul: { $reason }
+phone-page-wrong-key = Această adresă nu mai este valabilă. Deschide-o pe cea pe care o afișează plaa în Configurări, Stocare.
+# The name a received file gets when the phone sent none.
+phone-file-name = De pe telefon
 
 settings-interface-language = Limba interfeței
 # The first entry of the language list.

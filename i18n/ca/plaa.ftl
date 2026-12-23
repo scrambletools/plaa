@@ -258,6 +258,39 @@ settings-folders = Carpetes
 settings-sound-recordings = Enregistraments de so
 settings-video-recordings = Enregistraments de vídeo
 settings-screenshots = Fotogrames desats
+settings-phone = Des del mòbil
+settings-phone-sending = Envia des del mòbil
+settings-phone-sending-note = Mentre el plaa està obert, un mòbil d'aquesta xarxa li pot enviar vídeos i so des d'una pàgina web. Els vídeos van a la carpeta d'enregistraments de vídeo i el so, a la d'enregistraments de so. Cada fitxer es reprodueix tan bon punt arriba.
+settings-phone-open = Obre una d'aquestes adreces al mòbil o enfoca el codi amb la càmera.
+settings-phone-copy = Copia
+settings-phone-certificate = El navegador del mòbil avisa que el certificat de la pàgina no és de confiança, perquè l'ha creat el mateix plaa. Continua cap a la pàgina i afegeix-la a les adreces d'interès per tornar-hi.
+# Keep the command as it is.
+settings-phone-firewall = El tallafoc d'aquest ordinador no deixa entrar els mòbils pel port { $port }. Per permetre-ho, executa: sudo ufw allow { $port }/tcp
+# Keep phone-port and plaa.toml as they are.
+settings-phone-not-started = El plaa no ha pogut servir la pàgina al port { $port }: { $reason }. Si un altre programa ocupa aquest port, canvia phone-port a plaa.toml per un altre.
+settings-phone-receiving = S'està rebent { $name }: { $percent } %
+settings-phone-received = S'ha rebut { $name }
+settings-phone-incomplete = { $name } ha arribat incomplet.
+settings-phone-new-address = Adreça nova
+settings-phone-new-address-note = Una adreça nova fa que l'antiga deixi de funcionar a qualsevol mòbil que l'hagi desat.
+# The page the phone opens. Short, since phone screens are narrow.
+phone-page-title = Envia al plaa
+phone-page-intro = Tria vídeos o so per enviar. Es reprodueixen al plaa, a l'ordinador, tan bon punt arriben.
+phone-page-pick = Tria fitxers
+phone-page-waiting = En espera
+# $done and $total are sizes such as 12 MB.
+phone-page-sending = S'està enviant: { $done } de { $total }
+phone-page-sent = Enviat
+phone-page-keep-open = Mantén aquesta pàgina oberta fins que s'enviïn tots els fitxers.
+phone-page-all-sent = Tot enviat.
+phone-page-not-media = El plaa no reprodueix aquest tipus de fitxer.
+phone-page-too-big = Aquest fitxer és massa gran per enviar-lo.
+phone-page-incomplete = Ha arribat incomplet. Torna a enviar-lo.
+phone-page-unreachable = No es pot accedir a l'ordinador. Comprova que el mòbil és a la mateixa xarxa i que el plaa està obert.
+phone-page-not-saved = L'ordinador no ha pogut desar el fitxer: { $reason }
+phone-page-wrong-key = Aquesta adreça ja no és vàlida. Obre la que mostra el plaa a Configuració, Emmagatzematge.
+# The name a received file gets when the phone sent none.
+phone-file-name = Des del mòbil
 
 settings-interface-language = Llengua de la interfície
 # The first entry of the language list.

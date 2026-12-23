@@ -14,6 +14,12 @@
   loop, and the Export dialog offers them 480, 360 or 240 lines tall.
 - plaa opens GIFs and edits and exports them as it does videos. A GIF
   opened on its own plays on a loop.
+- Send from a Phone, in Settings, Storage: plaa serves a page over
+  HTTPS on the local network, shown as addresses and a QR code, and a
+  phone sends videos and sound from it. Videos and GIFs go to the video
+  recordings folder and sound to the sound recordings folder, and each
+  file plays as it arrives. The page has plaa's colors, light or dark.
+  The address carries a key, which New Address replaces.
 
 ### Changed
 

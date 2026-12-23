@@ -250,6 +250,39 @@ settings-folders = 資料夾
 settings-sound-recordings = 錄音
 settings-video-recordings = 影片錄製
 settings-screenshots = 已儲存的影格
+settings-phone = 來自手機
+settings-phone-sending = 從手機傳送
+settings-phone-sending-note = plaa 開啟時，此網路上的手機可以透過網頁將影片和聲音傳送給它。影片會存入「影片錄製」資料夾，聲音會存入「錄音」資料夾。每個檔案一送達就會開始播放。
+settings-phone-open = 在手機上開啟以下任一位址，或用手機掃描 QR 碼。
+settings-phone-copy = 拷貝
+settings-phone-certificate = 手機的瀏覽器會警告此網頁的憑證不受信任，因為憑證是 plaa 自己產生的。請繼續前往該網頁，並將它加入書籤，方便日後再開啟。
+# Keep the command as it is.
+settings-phone-firewall = 這台電腦的防火牆擋住了手機連線到連接埠 { $port }。如要允許，請執行：sudo ufw allow { $port }/tcp
+# Keep phone-port and plaa.toml as they are.
+settings-phone-not-started = plaa 無法在連接埠 { $port } 上提供網頁：{ $reason }。如果其他程式正在使用該連接埠，請在 plaa.toml 中將 phone-port 設為其他連接埠。
+settings-phone-receiving = 正在接收 { $name }：{ $percent }%
+settings-phone-received = 已接收 { $name }
+settings-phone-incomplete = { $name } 未能完整送達。
+settings-phone-new-address = 新位址
+settings-phone-new-address-note = 產生新位址後，已儲存舊位址的手機將無法再使用舊位址。
+# The page the phone opens. Short, since phone screens are narrow.
+phone-page-title = 傳送到 plaa
+phone-page-intro = 選擇要傳送的影片或聲音。檔案一送達，就會在電腦上的 plaa 中播放。
+phone-page-pick = 選擇檔案
+phone-page-waiting = 等待中
+# $done and $total are sizes such as 12 MB.
+phone-page-sending = 正在傳送：{ $done } / { $total }
+phone-page-sent = 已傳送
+phone-page-keep-open = 請讓此頁面保持開啟，直到所有檔案傳送完畢。
+phone-page-all-sent = 全部已傳送。
+phone-page-not-media = plaa 無法播放這種檔案。
+phone-page-too-big = 此檔案太大，無法傳送。
+phone-page-incomplete = 檔案未能完整送達。請重新傳送。
+phone-page-unreachable = 無法連線到電腦。請確認手機與電腦在同一個網路上，且 plaa 已開啟。
+phone-page-not-saved = 電腦無法儲存此檔案：{ $reason }
+phone-page-wrong-key = 此位址已失效。請開啟 plaa 在「設定」的「儲存空間」中顯示的位址。
+# The name a received file gets when the phone sent none.
+phone-file-name = 來自手機
 
 settings-interface-language = 介面語言
 # The first entry of the language list.

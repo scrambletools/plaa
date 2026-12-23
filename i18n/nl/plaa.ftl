@@ -259,6 +259,39 @@ settings-folders = Mappen
 settings-sound-recordings = Geluidsopnamen
 settings-video-recordings = Video-opnamen
 settings-screenshots = Opgeslagen beelden
+settings-phone = Vanaf een telefoon
+settings-phone-sending = Versturen vanaf een telefoon
+settings-phone-sending-note = Zolang plaa open is, kan een telefoon op dit netwerk via een webpagina video's en geluid naar plaa versturen. Video's komen in de map voor video-opnamen en geluid in de map voor geluidsopnamen. Elk bestand wordt afgespeeld zodra het binnen is.
+settings-phone-open = Open op de telefoon een van deze adressen, of scan de code met de camera.
+settings-phone-copy = Kopieer
+settings-phone-certificate = De browser van de telefoon waarschuwt dat het certificaat van de pagina niet vertrouwd is, omdat plaa het zelf heeft gemaakt. Ga toch door naar de pagina en maak er een bladwijzer van om later terug te komen.
+# Keep the command as it is.
+settings-phone-firewall = De firewall van deze computer blokkeert poort { $port } voor telefoons. Voer dit uit om ze toe te laten: sudo ufw allow { $port }/tcp
+# Keep phone-port and plaa.toml as they are.
+settings-phone-not-started = plaa kon de pagina niet aanbieden op poort { $port }: { $reason }. Gebruikt een ander programma die poort, stel phone-port in plaa.toml dan in op een andere.
+settings-phone-receiving = { $name } wordt ontvangen: { $percent }%
+settings-phone-received = { $name } ontvangen
+settings-phone-incomplete = { $name } is niet volledig aangekomen.
+settings-phone-new-address = Nieuw adres
+settings-phone-new-address-note = Met een nieuw adres werkt het oude niet meer op telefoons die het hebben opgeslagen.
+# The page the phone opens. Short, since phone screens are narrow.
+phone-page-title = Naar plaa versturen
+phone-page-intro = Kies video's of geluid om te versturen. Ze worden in plaa op de computer afgespeeld zodra ze binnen zijn.
+phone-page-pick = Bestanden kiezen
+phone-page-waiting = Wachten
+# $done and $total are sizes such as 12 MB.
+phone-page-sending = Versturen: { $done } van { $total }
+phone-page-sent = Verstuurd
+phone-page-keep-open = Houd deze pagina open tot elk bestand is verstuurd.
+phone-page-all-sent = Alles verstuurd.
+phone-page-not-media = plaa speelt dit soort bestanden niet af.
+phone-page-too-big = Dit bestand is te groot om te versturen.
+phone-page-incomplete = Het is niet volledig aangekomen. Verstuur het opnieuw.
+phone-page-unreachable = Kan de computer niet bereiken. Controleer of de telefoon op hetzelfde netwerk zit en of plaa open is.
+phone-page-not-saved = De computer kon het bestand niet opslaan: { $reason }
+phone-page-wrong-key = Dit adres werkt niet meer. Open het adres dat plaa laat zien onder Instellingen, Opslag.
+# The name a received file gets when the phone sent none.
+phone-file-name = Van een telefoon
 
 settings-interface-language = Taal van de interface
 # The first entry of the language list.

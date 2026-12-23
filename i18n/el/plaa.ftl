@@ -258,6 +258,39 @@ settings-folders = Φάκελοι
 settings-sound-recordings = Εγγραφές ήχου
 settings-video-recordings = Εγγραφές βίντεο
 settings-screenshots = Αποθηκευμένα καρέ
+settings-phone = Από τηλέφωνο
+settings-phone-sending = Αποστολή από τηλέφωνο
+settings-phone-sending-note = Όσο το plaa είναι ανοιχτό, ένα τηλέφωνο σε αυτό το δίκτυο μπορεί να του στέλνει βίντεο και ήχο από μια ιστοσελίδα. Τα βίντεο αποθηκεύονται στον φάκελο «Εγγραφές βίντεο» και ο ήχος στον φάκελο «Εγγραφές ήχου». Κάθε αρχείο αναπαράγεται μόλις φτάσει.
+settings-phone-open = Ανοίξτε μία από αυτές τις διευθύνσεις στο τηλέφωνο ή στρέψτε την κάμερα του τηλεφώνου στον κωδικό.
+settings-phone-copy = Αντιγραφή
+settings-phone-certificate = Το πρόγραμμα περιήγησης του τηλεφώνου προειδοποιεί ότι το πιστοποιητικό της σελίδας δεν είναι αξιόπιστο, επειδή το δημιούργησε το ίδιο το plaa. Συνεχίστε στη σελίδα και προσθέστε τη στους σελιδοδείκτες για να επιστρέφετε.
+# Keep the command as it is.
+settings-phone-firewall = Το τείχος προστασίας αυτού του υπολογιστή εμποδίζει τα τηλέφωνα να συνδεθούν στη θύρα { $port }. Για να τα επιτρέψετε, εκτελέστε: sudo ufw allow { $port }/tcp
+# Keep phone-port and plaa.toml as they are.
+settings-phone-not-started = Το plaa δεν μπόρεσε να ανοίξει τη σελίδα στη θύρα { $port }: { $reason }. Αν τη θύρα τη χρησιμοποιεί άλλο πρόγραμμα, ορίστε στο plaa.toml άλλη τιμή για το phone-port.
+settings-phone-receiving = Λήψη αρχείου { $name }: { $percent }%
+settings-phone-received = Ελήφθη το αρχείο { $name }
+settings-phone-incomplete = Το αρχείο { $name } δεν έφτασε ολόκληρο.
+settings-phone-new-address = Νέα διεύθυνση
+settings-phone-new-address-note = Με μια νέα διεύθυνση, η παλιά σταματά να λειτουργεί σε όποιο τηλέφωνο την έχει αποθηκεύσει.
+# The page the phone opens. Short, since phone screens are narrow.
+phone-page-title = Αποστολή στο plaa
+phone-page-intro = Επιλέξτε βίντεο ή ήχο για αποστολή. Αναπαράγονται στο plaa στον υπολογιστή μόλις φτάσουν.
+phone-page-pick = Επιλογή αρχείων
+phone-page-waiting = Σε αναμονή
+# $done and $total are sizes such as 12 MB.
+phone-page-sending = Αποστολή: { $done } από { $total }
+phone-page-sent = Στάλθηκε
+phone-page-keep-open = Κρατήστε αυτή τη σελίδα ανοιχτή μέχρι να σταλούν όλα τα αρχεία.
+phone-page-all-sent = Στάλθηκαν όλα.
+phone-page-not-media = Το plaa δεν αναπαράγει αυτό το είδος αρχείου.
+phone-page-too-big = Αυτό το αρχείο είναι πολύ μεγάλο για αποστολή.
+phone-page-incomplete = Το αρχείο δεν έφτασε ολόκληρο. Στείλτε το ξανά.
+phone-page-unreachable = Δεν είναι δυνατή η σύνδεση με τον υπολογιστή. Ελέγξτε ότι το τηλέφωνο είναι στο ίδιο δίκτυο και ότι το plaa είναι ανοιχτό.
+phone-page-not-saved = Ο υπολογιστής δεν μπόρεσε να το αποθηκεύσει: { $reason }
+phone-page-wrong-key = Αυτή η διεύθυνση δεν ισχύει πια. Ανοίξτε αυτήν που δείχνει το plaa στις Ρυθμίσεις, στην καρτέλα «Αποθηκευτικός χώρος».
+# The name a received file gets when the phone sent none.
+phone-file-name = Από τηλέφωνο
 
 settings-interface-language = Γλώσσα περιβάλλοντος
 # The first entry of the language list.

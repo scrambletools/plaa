@@ -11,7 +11,7 @@ repository.workspace = true
 workspace = true
 
 [dependencies]
-iced = { version = "0.14", features = ["advanced", "image-without-codecs", "markdown"] }
+iced = { version = "0.14", features = ["advanced", "image-without-codecs", "markdown", "qr_code"] }
 # Redraws asked from other threads, which iced itself does not offer.
 iced_runtime = "0.14"
 png = "0.18"
@@ -40,6 +40,10 @@ rmcp = { version = "3", default-features = false, features = ["server", "transpo
 tokio = { version = "1", features = ["rt", "sync"] }
 schemars = "1"
 base64 = "0.22"
+# The page phones send files from: HTTPS with a certificate plaa makes
+# itself, on the rustls plaa-cast uses.
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
+rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs"] }
 
 # The file dialogs and screen sharing: the XDG desktop portal on Linux,
 # the system's own dialogs elsewhere, as prev has them.

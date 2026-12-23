@@ -251,6 +251,39 @@ settings-folders = Thư mục
 settings-sound-recordings = Bản ghi âm
 settings-video-recordings = Bản ghi video
 settings-screenshots = Khung hình đã lưu
+settings-phone = Từ điện thoại
+settings-phone-sending = Gửi từ điện thoại
+settings-phone-sending-note = Khi plaa đang mở, điện thoại trong mạng này có thể gửi video và âm thanh đến plaa từ một trang web. Video được lưu vào thư mục “Bản ghi video”, âm thanh vào thư mục “Bản ghi âm”. Mỗi tệp được phát ngay khi đến nơi.
+settings-phone-open = Mở một trong các địa chỉ này trên điện thoại, hoặc hướng camera của điện thoại vào mã QR.
+settings-phone-copy = Sao chép
+settings-phone-certificate = Trình duyệt trên điện thoại sẽ cảnh báo rằng chứng chỉ của trang không đáng tin cậy, vì plaa tự tạo chứng chỉ đó. Hãy tiếp tục vào trang và đánh dấu trang để quay lại sau.
+# Keep the command as it is.
+settings-phone-firewall = Tường lửa của máy tính này đang chặn điện thoại kết nối vào cổng { $port }. Để cho phép, hãy chạy: sudo ufw allow { $port }/tcp
+# Keep phone-port and plaa.toml as they are.
+settings-phone-not-started = plaa không thể phục vụ trang trên cổng { $port }: { $reason }. Nếu một chương trình khác đang dùng cổng đó, hãy đặt phone-port trong plaa.toml thành một cổng khác.
+settings-phone-receiving = Đang nhận { $name }: { $percent }%
+settings-phone-received = Đã nhận { $name }
+settings-phone-incomplete = { $name } không được nhận đầy đủ.
+settings-phone-new-address = Địa chỉ mới
+settings-phone-new-address-note = Địa chỉ mới sẽ khiến địa chỉ cũ ngừng hoạt động trên mọi điện thoại đã lưu nó.
+# The page the phone opens. Short, since phone screens are narrow.
+phone-page-title = Gửi tới plaa
+phone-page-intro = Chọn video hoặc âm thanh để gửi. Chúng sẽ phát trong plaa trên máy tính ngay khi đến nơi.
+phone-page-pick = Chọn tệp
+phone-page-waiting = Đang chờ
+# $done and $total are sizes such as 12 MB.
+phone-page-sending = Đang gửi: { $done } trên { $total }
+phone-page-sent = Đã gửi
+phone-page-keep-open = Hãy để trang này mở cho đến khi gửi xong mọi tệp.
+phone-page-all-sent = Đã gửi tất cả.
+phone-page-not-media = plaa không phát được loại tệp này.
+phone-page-too-big = Tệp này quá lớn để gửi.
+phone-page-incomplete = Tệp không được nhận đầy đủ. Hãy gửi lại.
+phone-page-unreachable = Không thể kết nối với máy tính. Hãy kiểm tra để chắc rằng điện thoại ở cùng mạng và plaa đang mở.
+phone-page-not-saved = Máy tính không lưu được tệp: { $reason }
+phone-page-wrong-key = Địa chỉ này đã cũ. Hãy mở địa chỉ mà plaa hiển thị trong Lưu trữ của Cài đặt.
+# The name a received file gets when the phone sent none.
+phone-file-name = Từ điện thoại
 
 settings-interface-language = Ngôn ngữ giao diện
 # The first entry of the language list.

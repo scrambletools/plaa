@@ -264,6 +264,39 @@ settings-folders = Foldery
 settings-sound-recordings = Nagrania dźwięku
 settings-video-recordings = Nagrania wideo
 settings-screenshots = Zapisane klatki
+settings-phone = Z telefonu
+settings-phone-sending = Wysyłanie z telefonu
+settings-phone-sending-note = Gdy plaa działa, telefon w tej sieci może wysyłać do plaa filmy i dźwięk przez stronę internetową. Filmy trafiają do folderu Nagrania wideo, a dźwięk do folderu Nagrania dźwięku. Każdy plik jest odtwarzany od razu po dotarciu.
+settings-phone-open = Otwórz w telefonie jeden z tych adresów albo skieruj aparat telefonu na kod.
+settings-phone-copy = Kopiuj
+settings-phone-certificate = Przeglądarka telefonu ostrzega, że certyfikat strony nie jest zaufany, bo plaa wystawia go samodzielnie. Przejdź mimo to do strony i dodaj ją do zakładek, aby do niej wracać.
+# Keep the command as it is.
+settings-phone-firewall = Zapora tego komputera blokuje telefonom dostęp do portu { $port }. Aby je wpuścić, uruchom: sudo ufw allow { $port }/tcp
+# Keep phone-port and plaa.toml as they are.
+settings-phone-not-started = plaa nie może udostępnić strony na porcie { $port }: { $reason }. Jeśli ten port zajmuje inny program, ustaw w plaa.toml inną wartość phone-port.
+settings-phone-receiving = Odbieranie pliku { $name }: { $percent }%
+settings-phone-received = Odebrano plik { $name }
+settings-phone-incomplete = Plik { $name } nie dotarł w całości.
+settings-phone-new-address = Nowy adres
+settings-phone-new-address-note = Nowy adres sprawia, że stary przestaje działać na każdym telefonie, który go zapisał.
+# The page the phone opens. Short, since phone screens are narrow.
+phone-page-title = Wyślij do plaa
+phone-page-intro = Wybierz filmy lub dźwięk do wysłania. Odtworzą się w plaa na komputerze, gdy tylko dotrą.
+phone-page-pick = Wybierz pliki
+phone-page-waiting = Oczekiwanie
+# $done and $total are sizes such as 12 MB.
+phone-page-sending = Wysyłanie: { $done } z { $total }
+phone-page-sent = Wysłano
+phone-page-keep-open = Nie zamykaj tej strony, dopóki wszystkie pliki nie zostaną wysłane.
+phone-page-all-sent = Wszystko wysłane.
+phone-page-not-media = plaa nie odtwarza tego rodzaju plików.
+phone-page-too-big = Ten plik jest za duży, aby go wysłać.
+phone-page-incomplete = Plik nie dotarł w całości. Wyślij go ponownie.
+phone-page-unreachable = Nie można połączyć się z komputerem. Sprawdź, czy telefon jest w tej samej sieci i czy plaa działa.
+phone-page-not-saved = Komputer nie mógł zapisać pliku: { $reason }
+phone-page-wrong-key = Ten adres jest nieaktualny. Otwórz ten, który plaa pokazuje w Ustawieniach na karcie Przechowywanie.
+# The name a received file gets when the phone sent none.
+phone-file-name = Z telefonu
 
 settings-interface-language = Język interfejsu
 # The first entry of the language list.

@@ -251,6 +251,39 @@ settings-folders = โฟลเดอร์
 settings-sound-recordings = การบันทึกเสียง
 settings-video-recordings = การบันทึกวิดีโอ
 settings-screenshots = เฟรมที่บันทึกไว้
+settings-phone = จากโทรศัพท์
+settings-phone-sending = ส่งจากโทรศัพท์
+settings-phone-sending-note = ขณะที่ plaa เปิดอยู่ โทรศัพท์ในเครือข่ายนี้ส่งวิดีโอและเสียงมาที่ plaa ได้จากหน้าเว็บ วิดีโอจะไปอยู่ในโฟลเดอร์ “การบันทึกวิดีโอ” และเสียงจะไปอยู่ในโฟลเดอร์ “การบันทึกเสียง” แต่ละไฟล์จะเล่นทันทีที่มาถึง
+settings-phone-open = เปิดที่อยู่ใดที่อยู่หนึ่งต่อไปนี้บนโทรศัพท์ หรือใช้กล้องของโทรศัพท์สแกนคิวอาร์โค้ด
+settings-phone-copy = คัดลอก
+settings-phone-certificate = เบราว์เซอร์ของโทรศัพท์จะเตือนว่าใบรับรองของหน้านี้ไม่น่าเชื่อถือ เพราะ plaa สร้างใบรับรองขึ้นเอง ไปที่หน้านั้นต่อ แล้วบุ๊กมาร์กไว้เพื่อกลับมาอีกครั้ง
+# Keep the command as it is.
+settings-phone-firewall = ไฟร์วอลล์ของคอมพิวเตอร์เครื่องนี้ไม่ให้โทรศัพท์เข้าถึงพอร์ต { $port } หากต้องการอนุญาต ให้รันคำสั่ง: sudo ufw allow { $port }/tcp
+# Keep phone-port and plaa.toml as they are.
+settings-phone-not-started = plaa ให้บริการหน้าเว็บบนพอร์ต { $port } ไม่ได้: { $reason } หากมีโปรแกรมอื่นใช้พอร์ตนั้นอยู่ ให้ตั้ง phone-port ใน plaa.toml เป็นพอร์ตอื่น
+settings-phone-receiving = กำลังรับ { $name }: { $percent }%
+settings-phone-received = รับ { $name } แล้ว
+settings-phone-incomplete = { $name } มาถึงไม่ครบ
+settings-phone-new-address = ที่อยู่ใหม่
+settings-phone-new-address-note = ที่อยู่ใหม่จะทำให้ที่อยู่เดิมใช้ไม่ได้อีกบนโทรศัพท์ทุกเครื่องที่บันทึกที่อยู่เดิมไว้
+# The page the phone opens. Short, since phone screens are narrow.
+phone-page-title = ส่งไปยัง plaa
+phone-page-intro = เลือกวิดีโอหรือเสียงที่จะส่ง ไฟล์จะเล่นใน plaa บนคอมพิวเตอร์ทันทีที่มาถึง
+phone-page-pick = เลือกไฟล์
+phone-page-waiting = กำลังรอ
+# $done and $total are sizes such as 12 MB.
+phone-page-sending = กำลังส่ง: { $done } จาก { $total }
+phone-page-sent = ส่งแล้ว
+phone-page-keep-open = เปิดหน้านี้ค้างไว้จนกว่าจะส่งครบทุกไฟล์
+phone-page-all-sent = ส่งครบแล้ว
+phone-page-not-media = plaa เล่นไฟล์ประเภทนี้ไม่ได้
+phone-page-too-big = ไฟล์นี้ใหญ่เกินกว่าจะส่งได้
+phone-page-incomplete = ไฟล์มาถึงไม่ครบ ส่งใหม่อีกครั้ง
+phone-page-unreachable = เชื่อมต่อคอมพิวเตอร์ไม่ได้ ตรวจสอบว่าโทรศัพท์อยู่ในเครือข่ายเดียวกันและ plaa เปิดอยู่
+phone-page-not-saved = คอมพิวเตอร์บันทึกไฟล์ไม่ได้: { $reason }
+phone-page-wrong-key = ที่อยู่นี้เป็นที่อยู่เก่า เปิดที่อยู่ที่ plaa แสดงใน “พื้นที่จัดเก็บ” ของ “การตั้งค่า”
+# The name a received file gets when the phone sent none.
+phone-file-name = จากโทรศัพท์
 
 settings-interface-language = ภาษาของอินเทอร์เฟซ
 # The first entry of the language list.

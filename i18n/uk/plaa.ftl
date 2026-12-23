@@ -264,6 +264,39 @@ settings-folders = Папки
 settings-sound-recordings = Звукозаписи
 settings-video-recordings = Відеозаписи
 settings-screenshots = Збережені кадри
+settings-phone = З телефона
+settings-phone-sending = Надсилання з телефона
+settings-phone-sending-note = Поки plaa відкрито, телефон у цій мережі може надсилати йому відео та звук з вебсторінки. Відео потрапляють до папки «Відеозаписи», а звук до папки «Звукозаписи». Кожен файл відтворюється, щойно надійде.
+settings-phone-open = Відкрийте на телефоні одну з цих адрес або наведіть камеру телефона на код.
+settings-phone-copy = Скопіювати
+settings-phone-certificate = Браузер телефона попереджає, що сертифікат сторінки ненадійний, бо plaa створює його самостійно. Перейдіть на сторінку й додайте її до закладок, щоб повертатися до неї.
+# Keep the command as it is.
+settings-phone-firewall = Брандмауер цього комп’ютера не пускає телефони на порт { $port }. Щоб пустити їх, виконайте: sudo ufw allow { $port }/tcp
+# Keep phone-port and plaa.toml as they are.
+settings-phone-not-started = plaa не вдалося запустити сторінку на порту { $port }: { $reason }. Якщо цей порт використовує інша програма, укажіть у plaa.toml інше значення phone-port.
+settings-phone-receiving = Отримання файлу { $name }: { $percent }%
+settings-phone-received = Файл { $name } отримано
+settings-phone-incomplete = Файл { $name } надійшов не повністю.
+settings-phone-new-address = Нова адреса
+settings-phone-new-address-note = З новою адресою стара перестане працювати на всіх телефонах, де її збережено.
+# The page the phone opens. Short, since phone screens are narrow.
+phone-page-title = Надіслати в plaa
+phone-page-intro = Виберіть відео або звук для надсилання. Вони відтворюватимуться в plaa на комп’ютері, щойно надійдуть.
+phone-page-pick = Вибрати файли
+phone-page-waiting = Очікування
+# $done and $total are sizes such as 12 MB.
+phone-page-sending = Надсилання: { $done } з { $total }
+phone-page-sent = Надіслано
+phone-page-keep-open = Не закривайте цю сторінку, доки не буде надіслано всі файли.
+phone-page-all-sent = Усе надіслано.
+phone-page-not-media = plaa не відтворює такі файли.
+phone-page-too-big = Цей файл завеликий для надсилання.
+phone-page-incomplete = Файл надійшов не повністю. Надішліть його ще раз.
+phone-page-unreachable = Не вдається зв’язатися з комп’ютером. Перевірте, чи телефон у тій самій мережі і чи відкрито plaa.
+phone-page-not-saved = Комп’ютеру не вдалося зберегти файл: { $reason }
+phone-page-wrong-key = Ця адреса застаріла. Відкрийте ту, яку plaa показує в параметрах на вкладці «Зберігання».
+# The name a received file gets when the phone sent none.
+phone-file-name = З телефона
 
 settings-interface-language = Мова інтерфейсу
 # The first entry of the language list.

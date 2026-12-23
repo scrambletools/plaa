@@ -252,6 +252,39 @@ settings-folders = پوشه‌ها
 settings-sound-recordings = ضبط‌های صدا
 settings-video-recordings = ضبط‌های ویدیو
 settings-screenshots = فریم‌های ذخیره‌شده
+settings-phone = از گوشی
+settings-phone-sending = ارسال از گوشی
+settings-phone-sending-note = تا وقتی plaa باز است، هر گوشی روی این شبکه می‌تواند از یک صفحهٔ وب برایش ویدیو و صدا بفرستد. ویدیوها به پوشهٔ ضبط‌های ویدیو می‌روند و صداها به پوشهٔ ضبط‌های صدا. هر پرونده همین که برسد پخش می‌شود.
+settings-phone-open = یکی از این نشانی‌ها را در گوشی باز کنید، یا دوربین گوشی را رو به کد بگیرید.
+settings-phone-copy = کپی
+settings-phone-certificate = مرورگر گوشی هشدار می‌دهد که گواهی صفحه مورد اعتماد نیست، چون plaa خودش آن را ساخته است. وارد صفحه شوید و آن را نشانک‌گذاری کنید تا بتوانید به آن برگردید.
+# Keep the command as it is.
+settings-phone-firewall = دیوار آتش این رایانه نمی‌گذارد گوشی‌ها به درگاه { $port } وصل شوند. برای اجازه دادن، این را اجرا کنید: sudo ufw allow { $port }/tcp
+# Keep phone-port and plaa.toml as they are.
+settings-phone-not-started = plaa نتوانست صفحه را روی درگاه { $port } ارائه کند: { $reason }. اگر برنامهٔ دیگری از این درگاه استفاده می‌کند، phone-port را در plaa.toml روی درگاه دیگری بگذارید.
+settings-phone-receiving = در حال دریافت { $name }: { $percent }%
+settings-phone-received = { $name } دریافت شد
+settings-phone-incomplete = { $name } کامل نرسید.
+settings-phone-new-address = نشانی جدید
+settings-phone-new-address-note = با نشانی جدید، نشانی قبلی در هر گوشی‌ای که آن را ذخیره کرده است دیگر کار نمی‌کند.
+# The page the phone opens. Short, since phone screens are narrow.
+phone-page-title = ارسال به plaa
+phone-page-intro = ویدیو یا صدا برای ارسال انتخاب کنید. همین که برسند، در plaa روی رایانه پخش می‌شوند.
+phone-page-pick = انتخاب پرونده‌ها
+phone-page-waiting = در انتظار
+# $done and $total are sizes such as 12 MB.
+phone-page-sending = در حال ارسال: { $done } از { $total }
+phone-page-sent = ارسال شد
+phone-page-keep-open = تا ارسال همهٔ پرونده‌ها این صفحه را باز نگه دارید.
+phone-page-all-sent = همه ارسال شد.
+phone-page-not-media = plaa این نوع پرونده را پخش نمی‌کند.
+phone-page-too-big = این پرونده برای ارسال خیلی بزرگ است.
+phone-page-incomplete = کامل نرسید. دوباره بفرستید.
+phone-page-unreachable = دسترسی به رایانه ممکن نیست. بررسی کنید که گوشی روی همان شبکه باشد و plaa باز باشد.
+phone-page-not-saved = رایانه نتوانست آن را ذخیره کند: { $reason }
+phone-page-wrong-key = این نشانی قدیمی شده است. نشانی‌ای را باز کنید که plaa در تنظیمات، ذخیره‌سازی نشان می‌دهد.
+# The name a received file gets when the phone sent none.
+phone-file-name = از گوشی
 
 settings-interface-language = زبان رابط کاربری
 # The first entry of the language list.

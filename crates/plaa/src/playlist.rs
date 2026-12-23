@@ -8,16 +8,37 @@ use std::path::{Path, PathBuf};
 use scramble_media::Source;
 
 /// What a folder's files are listed by: the extensions of what FFmpeg
-/// plays that people keep in folders.
-const PLAYABLE: &[&str] = &[
-    // Video.
+/// plays that people keep in folders, video then sound.
+pub const VIDEO: &[&str] = &[
     "3g2", "3gp", "asf", "avi", "divx", "f4v", "flv", "gif", "h264", "h265", "hevc", "m2t", "m2ts",
     "m2v", "m4v", "mkv", "mov", "mp4", "mpeg", "mpg", "mts", "mxf", "nut", "ogm", "ogv", "qt",
-    "rm", "rmvb", "ts", "vob", "webm", "wmv", "y4m", // Sound.
+    "rm", "rmvb", "ts", "vob", "webm", "wmv", "y4m",
+];
+pub const SOUND: &[&str] = &[
     "aac", "ac3", "aif", "aifc", "aiff", "alac", "amr", "ape", "au", "caf", "dff", "dsf", "dts",
     "eac3", "flac", "m4a", "m4b", "mka", "mp2", "mp3", "mpc", "oga", "ogg", "opus", "spx", "tta",
     "w64", "wav", "weba", "wma", "wv",
 ];
+
+/// Which of plaa's folders a file belongs in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Kind {
+    Video,
+    Sound,
+}
+
+/// The kind of file `name` is, by its extension; none for what plaa
+/// doesn't play.
+pub fn kind_of(name: &str) -> Option<Kind> {
+    let extension = Path::new(name).extension()?.to_str()?.to_ascii_lowercase();
+    if VIDEO.contains(&extension.as_str()) {
+        Some(Kind::Video)
+    } else if SOUND.contains(&extension.as_str()) {
+        Some(Kind::Sound)
+    } else {
+        None
+    }
+}
 
 /// Whether `source` is a GIF file, by its name.
 pub fn is_gif(source: &Source) -> bool {
@@ -85,6 +106,12 @@ impl Playlist {
     }
 
     /// Moves to item `index`, if there is one.
+    /// Adds `source` at the end, to play on to.
+    pub fn push(&mut self, source: Source) {
+        self.items.push(source);
+        self.titles.push(None);
+    }
+
     pub fn select(&mut self, index: usize) -> bool {
         let exists = index < self.items.len();
         if exists {
@@ -198,7 +225,10 @@ fn is_playable(path: &Path) -> bool {
     let hidden = path
         .file_name()
         .is_some_and(|name| name.to_string_lossy().starts_with('.'));
-    !hidden && extension(path).is_some_and(|extension| PLAYABLE.contains(&extension.as_str()))
+    !hidden
+        && extension(path).is_some_and(|extension| {
+            VIDEO.contains(&extension.as_str()) || SOUND.contains(&extension.as_str())
+        })
 }
 
 fn file_name(path: &Path) -> String {

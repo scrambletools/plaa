@@ -92,6 +92,14 @@ pub fn set_language(tag: Option<&str>) {
     });
 }
 
+/// The language the interface shows, by its tag, and whether it reads
+/// right to left.
+pub fn current() -> (String, bool) {
+    let language = LOADER.current_language();
+    let right_to_left = language.character_direction() == CharacterDirection::RTL;
+    (language.to_string(), right_to_left)
+}
+
 /// The languages plaa has text for: each one's tag and its name in its
 /// own language, sorted by tag.
 pub fn languages() -> &'static [(String, String)] {

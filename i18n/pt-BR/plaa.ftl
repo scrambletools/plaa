@@ -258,6 +258,39 @@ settings-folders = Pastas
 settings-sound-recordings = Gravações de som
 settings-video-recordings = Gravações de vídeo
 settings-screenshots = Quadros salvos
+settings-phone = Do celular
+settings-phone-sending = Enviar do celular
+settings-phone-sending-note = Enquanto o plaa estiver aberto, um celular nesta rede pode enviar vídeos e som para ele por uma página da web. Os vídeos vão para a pasta de gravações de vídeo e o som, para a de gravações de som. Cada arquivo é reproduzido assim que chega.
+settings-phone-open = Abra um destes endereços no celular ou aponte a câmera dele para o código.
+settings-phone-copy = Copiar
+settings-phone-certificate = O navegador do celular avisa que o certificado da página não é confiável, porque o próprio plaa o criou. Continue até a página e salve-a nos favoritos para voltar.
+# Keep the command as it is.
+settings-phone-firewall = O firewall deste computador impede que celulares acessem a porta { $port }. Para liberar o acesso, execute: sudo ufw allow { $port }/tcp
+# Keep phone-port and plaa.toml as they are.
+settings-phone-not-started = O plaa não conseguiu disponibilizar a página na porta { $port }: { $reason }. Se outro programa estiver usando essa porta, defina outra em phone-port no plaa.toml.
+settings-phone-receiving = Recebendo { $name }: { $percent }%
+settings-phone-received = { $name } recebido
+settings-phone-incomplete = { $name } chegou incompleto.
+settings-phone-new-address = Novo endereço
+settings-phone-new-address-note = Um novo endereço faz o antigo parar de funcionar em qualquer celular que o tenha salvo.
+# The page the phone opens. Short, since phone screens are narrow.
+phone-page-title = Enviar para o plaa
+phone-page-intro = Escolha vídeos ou som para enviar. Eles são reproduzidos no plaa, no computador, assim que chegam.
+phone-page-pick = Escolher arquivos
+phone-page-waiting = Aguardando
+# $done and $total are sizes such as 12 MB.
+phone-page-sending = Enviando: { $done } de { $total }
+phone-page-sent = Enviado
+phone-page-keep-open = Mantenha esta página aberta até que todos os arquivos sejam enviados.
+phone-page-all-sent = Tudo enviado.
+phone-page-not-media = O plaa não reproduz este tipo de arquivo.
+phone-page-too-big = Este arquivo é grande demais para enviar.
+phone-page-incomplete = Chegou incompleto. Envie-o de novo.
+phone-page-unreachable = Não foi possível acessar o computador. Verifique se o celular está na mesma rede e se o plaa está aberto.
+phone-page-not-saved = O computador não conseguiu salvar o arquivo: { $reason }
+phone-page-wrong-key = Este endereço não é mais válido. Abra o que o plaa mostra em Ajustes, Armazenamento.
+# The name a received file gets when the phone sent none.
+phone-file-name = Do celular
 
 settings-interface-language = Idioma da interface
 # The first entry of the language list.

@@ -251,6 +251,39 @@ settings-folders = 폴더
 settings-sound-recordings = 녹음
 settings-video-recordings = 녹화
 settings-screenshots = 저장한 프레임
+settings-phone = 휴대폰에서
+settings-phone-sending = 휴대폰에서 보내기
+settings-phone-sending-note = plaa가 열려 있는 동안 이 네트워크의 휴대폰에서 웹 페이지로 동영상과 소리를 보낼 수 있습니다. 동영상은 녹화 폴더에, 소리는 녹음 폴더에 저장됩니다. 각 파일은 도착하는 대로 재생됩니다.
+settings-phone-open = 휴대폰에서 다음 주소 중 하나를 열거나, 휴대폰 카메라로 QR 코드를 스캔하세요.
+settings-phone-copy = 복사하기
+settings-phone-certificate = 휴대폰 브라우저에 이 페이지의 인증서를 신뢰할 수 없다는 경고가 표시됩니다. plaa가 직접 만든 인증서이기 때문입니다. 그대로 페이지로 이동한 뒤, 다시 찾아올 수 있도록 북마크하세요.
+# Keep the command as it is.
+settings-phone-firewall = 이 컴퓨터의 방화벽이 휴대폰의 포트 { $port } 접속을 막고 있습니다. 허용하려면 다음을 실행하세요: sudo ufw allow { $port }/tcp
+# Keep phone-port and plaa.toml as they are.
+settings-phone-not-started = plaa가 포트 { $port }에서 페이지를 제공하지 못했습니다: { $reason }. 다른 프로그램이 이 포트를 쓰고 있다면 plaa.toml의 phone-port를 다른 포트로 설정하세요.
+settings-phone-receiving = { $name } 받는 중: { $percent }%
+settings-phone-received = { $name } 받음
+settings-phone-incomplete = { $name }이(가) 완전히 도착하지 않았습니다.
+settings-phone-new-address = 새 주소
+settings-phone-new-address-note = 새 주소를 만들면 이전 주소를 저장한 휴대폰에서는 이전 주소가 더 이상 작동하지 않습니다.
+# The page the phone opens. Short, since phone screens are narrow.
+phone-page-title = plaa로 보내기
+phone-page-intro = 보낼 동영상이나 소리를 고르세요. 도착하는 대로 컴퓨터의 plaa에서 재생됩니다.
+phone-page-pick = 파일 선택
+phone-page-waiting = 대기 중
+# $done and $total are sizes such as 12 MB.
+phone-page-sending = 보내는 중: { $done } / { $total }
+phone-page-sent = 보냄
+phone-page-keep-open = 모든 파일을 다 보낼 때까지 이 페이지를 열어 두세요.
+phone-page-all-sent = 모두 보냈습니다.
+phone-page-not-media = plaa에서 재생할 수 없는 파일 형식입니다.
+phone-page-too-big = 파일이 너무 커서 보낼 수 없습니다.
+phone-page-incomplete = 완전히 도착하지 않았습니다. 다시 보내세요.
+phone-page-unreachable = 컴퓨터에 연결할 수 없습니다. 휴대폰이 같은 네트워크에 있고 plaa가 열려 있는지 확인하세요.
+phone-page-not-saved = 컴퓨터에 저장하지 못했습니다: { $reason }
+phone-page-wrong-key = 이 주소는 더 이상 쓸 수 없습니다. plaa 설정의 저장 공간에 표시된 주소를 여세요.
+# The name a received file gets when the phone sent none.
+phone-file-name = 휴대폰에서
 
 settings-interface-language = 인터페이스 언어
 # The first entry of the language list.

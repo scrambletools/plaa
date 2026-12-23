@@ -259,6 +259,39 @@ settings-folders = கோப்புறைகள்
 settings-sound-recordings = ஒலிப் பதிவுகள்
 settings-video-recordings = வீடியோ பதிவுகள்
 settings-screenshots = சேமித்த சட்டகங்கள்
+settings-phone = ஃபோனிலிருந்து
+settings-phone-sending = ஃபோனிலிருந்து அனுப்பு
+settings-phone-sending-note = plaa திறந்திருக்கும்வரை, இந்த நெட்வொர்க்கில் உள்ள எந்த ஃபோனும் ஓர் இணையப் பக்கத்திலிருந்து அதற்கு வீடியோக்களையும் ஒலியையும் அனுப்பலாம். வீடியோக்கள் வீடியோ பதிவுகள் கோப்புறைக்கும், ஒலி ஒலிப் பதிவுகள் கோப்புறைக்கும் செல்லும். ஒவ்வொரு கோப்பும் வந்தவுடன் இயங்கும்.
+settings-phone-open = ஃபோனில் இந்த முகவரிகளில் ஒன்றைத் திறக்கவும், அல்லது ஃபோனின் கேமராவைக் குறியீட்டை நோக்கிக் காட்டவும்.
+settings-phone-copy = நகலெடு
+settings-phone-certificate = பக்கத்தின் சான்றிதழ் நம்பகமானது அல்ல என்று ஃபோனின் உலாவி எச்சரிக்கும், ஏனெனில் plaa அதைத் தானே உருவாக்கியது. பக்கத்துக்குத் தொடர்ந்து செல்லவும், மீண்டும் வர அதைப் புக்மார்க் செய்யவும்.
+# Keep the command as it is.
+settings-phone-firewall = இந்தக் கணினியின் ஃபயர்வால், port { $port }-இல் ஃபோன்களை அனுமதிப்பதில்லை. அவற்றை அனுமதிக்க, இதை இயக்கவும்: sudo ufw allow { $port }/tcp
+# Keep phone-port and plaa.toml as they are.
+settings-phone-not-started = port { $port }-இல் plaa-வால் பக்கத்தை வழங்க முடியவில்லை: { $reason }. அந்த port-ஐ வேறொரு நிரல் பயன்படுத்தினால், plaa.toml கோப்பில் உள்ள phone-port அமைப்பை வேறொரு port-ஆக மாற்றவும்.
+settings-phone-receiving = { $name } பெறப்படுகிறது: { $percent }%
+settings-phone-received = { $name } பெறப்பட்டது
+settings-phone-incomplete = { $name } முழுமையாக வரவில்லை.
+settings-phone-new-address = புதிய முகவரி
+settings-phone-new-address-note = புதிய முகவரியை உருவாக்கினால், பழைய முகவரியைச் சேமித்த எந்த ஃபோனிலும் அது இனி வேலை செய்யாது.
+# The page the phone opens. Short, since phone screens are narrow.
+phone-page-title = plaa-க்கு அனுப்பு
+phone-page-intro = அனுப்ப வீடியோக்களையோ ஒலியையோ தேர்ந்தெடுக்கவும். அவை வந்தவுடன் கணினியில் உள்ள plaa-வில் இயங்கும்.
+phone-page-pick = கோப்புகளைத் தேர்ந்தெடு
+phone-page-waiting = காத்திருக்கிறது
+# $done and $total are sizes such as 12 MB.
+phone-page-sending = அனுப்புகிறது: { $total }-இல் { $done }
+phone-page-sent = அனுப்பப்பட்டது
+phone-page-keep-open = எல்லாக் கோப்புகளும் அனுப்பப்படும்வரை இந்தப் பக்கத்தைத் திறந்தே வைத்திருக்கவும்.
+phone-page-all-sent = அனைத்தும் அனுப்பப்பட்டன.
+phone-page-not-media = இந்த வகைக் கோப்பை plaa இயக்காது.
+phone-page-too-big = இந்தக் கோப்பு அனுப்ப முடியாத அளவுக்குப் பெரியது.
+phone-page-incomplete = இது முழுமையாக வரவில்லை. மீண்டும் அனுப்பவும்.
+phone-page-unreachable = கணினியை அணுக முடியவில்லை. ஃபோன் அதே நெட்வொர்க்கில் உள்ளதா, plaa திறந்திருக்கிறதா எனச் சரிபார்க்கவும்.
+phone-page-not-saved = கணினியால் இதைச் சேமிக்க முடியவில்லை: { $reason }
+phone-page-wrong-key = இந்த முகவரி காலாவதியாகிவிட்டது. அமைப்புகள், சேமிப்பகம் என்பதில் plaa காட்டும் முகவரியைத் திறக்கவும்.
+# The name a received file gets when the phone sent none.
+phone-file-name = ஃபோனிலிருந்து
 
 settings-interface-language = இடைமுக மொழி
 # The first entry of the language list.

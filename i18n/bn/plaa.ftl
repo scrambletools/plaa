@@ -252,6 +252,39 @@ settings-folders = ফোল্ডার
 settings-sound-recordings = শব্দ রেকর্ডিং
 settings-video-recordings = ভিডিও রেকর্ডিং
 settings-screenshots = সংরক্ষিত ফ্রেম
+settings-phone = ফোন থেকে
+settings-phone-sending = ফোন থেকে পাঠান
+settings-phone-sending-note = plaa খোলা থাকলে এই নেটওয়ার্কের যেকোনো ফোন একটি ওয়েব পেজ থেকে এতে ভিডিও আর শব্দ পাঠাতে পারে। ভিডিও যায় ভিডিও রেকর্ডিং ফোল্ডারে, আর শব্দ যায় শব্দ রেকর্ডিং ফোল্ডারে। প্রতিটি ফাইল পৌঁছানো মাত্রই চলতে শুরু করে।
+settings-phone-open = ফোনে এই ঠিকানাগুলোর একটি খুলুন, অথবা ফোনের ক্যামেরা কোডটির দিকে ধরুন।
+settings-phone-copy = কপি করুন
+settings-phone-certificate = ফোনের ব্রাউজার সতর্ক করে যে পেজের সার্টিফিকেট বিশ্বস্ত নয়, কারণ plaa নিজেই এটি তৈরি করেছে। পেজে চলে যান, আর পরে ফিরে আসতে এটি বুকমার্ক করে রাখুন।
+# Keep the command as it is.
+settings-phone-firewall = এই কম্পিউটারের ফায়ারওয়াল ফোনগুলোকে পোর্ট { $port }-এ ঢুকতে দেয় না। ঢুকতে দিতে এটি চালান: sudo ufw allow { $port }/tcp
+# Keep phone-port and plaa.toml as they are.
+settings-phone-not-started = plaa পোর্ট { $port }-এ পেজটি চালু করতে পারেনি: { $reason }। অন্য কোনো প্রোগ্রাম ওই পোর্ট ব্যবহার করলে plaa.toml-এ phone-port অন্য একটি পোর্টে সেট করুন।
+settings-phone-receiving = { $name } গ্রহণ করা হচ্ছে: { $percent }%
+settings-phone-received = { $name } পাওয়া গেছে
+settings-phone-incomplete = { $name } পুরোটা পৌঁছায়নি।
+settings-phone-new-address = নতুন ঠিকানা
+settings-phone-new-address-note = নতুন ঠিকানা নিলে যেসব ফোনে পুরোনো ঠিকানাটি সংরক্ষণ করা আছে, সেগুলোতে সেটি আর কাজ করে না।
+# The page the phone opens. Short, since phone screens are narrow.
+phone-page-title = plaa-তে পাঠান
+phone-page-intro = পাঠানোর জন্য ভিডিও বা শব্দ বেছে নিন। পৌঁছানো মাত্রই সেগুলো কম্পিউটারের plaa-তে চলতে শুরু করে।
+phone-page-pick = ফাইল বেছে নিন
+phone-page-waiting = অপেক্ষায়
+# $done and $total are sizes such as 12 MB.
+phone-page-sending = পাঠানো হচ্ছে: { $total }-এর মধ্যে { $done }
+phone-page-sent = পাঠানো হয়েছে
+phone-page-keep-open = সব ফাইল পাঠানো না হওয়া পর্যন্ত এই পেজটি খোলা রাখুন।
+phone-page-all-sent = সব পাঠানো হয়েছে।
+phone-page-not-media = plaa এই ধরনের ফাইল চালায় না।
+phone-page-too-big = ফাইলটি পাঠানোর জন্য খুব বড়।
+phone-page-incomplete = এটি পুরোটা পৌঁছায়নি। আবার পাঠান।
+phone-page-unreachable = কম্পিউটারের সঙ্গে সংযোগ করা যাচ্ছে না। দেখুন ফোনটি একই নেটওয়ার্কে আছে কি না এবং plaa খোলা আছে কি না।
+phone-page-not-saved = কম্পিউটার এটি সংরক্ষণ করতে পারেনি: { $reason }
+phone-page-wrong-key = এই ঠিকানাটি পুরোনো হয়ে গেছে। plaa সেটিংস, স্টোরেজে যে ঠিকানা দেখায়, সেটি খুলুন।
+# The name a received file gets when the phone sent none.
+phone-file-name = ফোন থেকে
 
 settings-interface-language = ইন্টারফেসের ভাষা
 # The first entry of the language list.

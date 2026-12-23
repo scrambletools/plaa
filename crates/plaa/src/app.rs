@@ -33,6 +33,7 @@ mod avb;
 mod cast;
 mod edits;
 mod export;
+mod phone;
 mod recording;
 pub(crate) mod tools;
 
@@ -128,6 +129,17 @@ pub struct Plaa {
     offers: Vec<crate::recorder::Offered>,
     /// The cameras, as when last looked at.
     pub(crate) cameras: Vec<scramble_media::capture::Camera>,
+    /// The page phones send files from, while it is on, or why it couldn't
+    /// start; its address as a QR code; whether the firewall keeps phones
+    /// out; and what it told last.
+    phone: Option<crate::phone::Server>,
+    pub(crate) phone_error: Option<String>,
+    pub(crate) phone_code: Option<iced::widget::qr_code::Data>,
+    pub(crate) phone_blocked: bool,
+    pub(crate) phone_status: Option<crate::phone::Status>,
+    /// The files the page sent together last: its batch, and the first
+    /// one's path, whose window the rest play on to.
+    phone_batch: Option<(String, PathBuf)>,
     /// plaa on the AVB network, while Settings name an interface.
     avb: Option<avb_media::Network>,
     /// Why it could not start there.
@@ -433,6 +445,12 @@ impl Plaa {
             hidden: None,
             offers: Vec::new(),
             cameras: Vec::new(),
+            phone: None,
+            phone_error: None,
+            phone_code: None,
+            phone_blocked: false,
+            phone_status: None,
+            phone_batch: None,
             avb: None,
             avb_error: None,
             avb_snapshot: std::sync::Arc::default(),
@@ -460,6 +478,7 @@ impl Plaa {
         let models = plaa.load_models();
         plaa.apply_looks();
         plaa.apply_avb();
+        plaa.apply_phone();
         plaa.reload_omarchy();
         #[cfg(target_os = "macos")]
         crate::menu_macos::install();
@@ -520,6 +539,7 @@ impl Plaa {
             _ => "plaa".to_owned(),
         };
         self.theme = scramble_ui::scheme::theme(name, seed, dark);
+        self.phone_look();
     }
 
     pub(crate) fn save_settings(&mut self) {
@@ -1163,6 +1183,7 @@ impl Plaa {
                 let start = self.lone_start();
                 self.open_sources(sources, start)
             }
+            Message::External(External::Phone(event)) => self.phone_event(event),
             Message::External(External::StopHidden) => {
                 self.stop_hidden();
                 Task::none()

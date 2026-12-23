@@ -259,6 +259,39 @@ settings-folders = Ordner
 settings-sound-recordings = Tonaufnahmen
 settings-video-recordings = Videoaufnahmen
 settings-screenshots = Gespeicherte Frames
+settings-phone = Vom Smartphone
+settings-phone-sending = Vom Smartphone senden
+settings-phone-sending-note = Solange plaa geöffnet ist, kann ein Smartphone in diesem Netzwerk über eine Webseite Videos und Ton an plaa senden. Videos kommen in den Ordner für Videoaufnahmen, Ton in den Ordner für Tonaufnahmen. Jede Datei wird abgespielt, sobald sie ankommt.
+settings-phone-open = Öffnen Sie eine dieser Adressen auf dem Smartphone oder richten Sie seine Kamera auf den Code.
+settings-phone-copy = Kopieren
+settings-phone-certificate = Der Browser des Smartphones warnt, dass das Zertifikat der Seite nicht vertrauenswürdig ist, weil plaa es selbst erstellt hat. Rufen Sie die Seite trotzdem auf und setzen Sie ein Lesezeichen, um wiederzukommen.
+# Keep the command as it is.
+settings-phone-firewall = Die Firewall dieses Computers sperrt Port { $port } für Smartphones. Um ihn freizugeben, führen Sie aus: sudo ufw allow { $port }/tcp
+# Keep phone-port and plaa.toml as they are.
+settings-phone-not-started = plaa konnte die Seite nicht auf Port { $port } bereitstellen: { $reason }. Wenn ein anderes Programm diesen Port belegt, setzen Sie phone-port in plaa.toml auf einen anderen.
+settings-phone-receiving = { $name } wird empfangen: { $percent } %
+settings-phone-received = { $name } empfangen
+settings-phone-incomplete = { $name } ist nicht vollständig angekommen.
+settings-phone-new-address = Neue Adresse
+settings-phone-new-address-note = Mit einer neuen Adresse funktioniert die alte auf keinem Smartphone mehr, das sie gespeichert hat.
+# The page the phone opens. Short, since phone screens are narrow.
+phone-page-title = An plaa senden
+phone-page-intro = Wählen Sie Videos oder Ton zum Senden aus. plaa spielt sie auf dem Computer ab, sobald sie ankommen.
+phone-page-pick = Dateien auswählen
+phone-page-waiting = Wartet
+# $done and $total are sizes such as 12 MB.
+phone-page-sending = Wird gesendet: { $done } von { $total }
+phone-page-sent = Gesendet
+phone-page-keep-open = Lassen Sie diese Seite geöffnet, bis alle Dateien gesendet sind.
+phone-page-all-sent = Alles gesendet.
+phone-page-not-media = plaa spielt diese Art von Datei nicht ab.
+phone-page-too-big = Diese Datei ist zu groß zum Senden.
+phone-page-incomplete = Die Datei ist nicht vollständig angekommen. Senden Sie sie erneut.
+phone-page-unreachable = Der Computer ist nicht erreichbar. Prüfen Sie, ob das Smartphone im selben Netzwerk ist und plaa geöffnet ist.
+phone-page-not-saved = Der Computer konnte die Datei nicht speichern: { $reason }
+phone-page-wrong-key = Diese Adresse ist veraltet. Öffnen Sie die Adresse, die plaa unter Einstellungen, Speicher anzeigt.
+# The name a received file gets when the phone sent none.
+phone-file-name = Vom Smartphone
 
 settings-interface-language = Sprache der Oberfläche
 # The first entry of the language list.

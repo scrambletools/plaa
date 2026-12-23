@@ -129,6 +129,17 @@ Download it from [plaa.run](https://plaa.run#download) or the
   and rates; the recording itself is as the camera sees. Screen and
   camera recordings go to a folder apart from sound's, Videos (Movies
   on macOS) unless Settings choose another, and are named the same way.
+- **Send from a phone**: with Send from a Phone on in Settings, Storage,
+  plaa serves a page over HTTPS on the local network, shown there as
+  addresses and a QR code. A phone opens it and sends videos and sound:
+  videos and GIFs go to the video recordings folder, sound to the sound
+  recordings folder, and each plays in plaa as it arrives, the rest of
+  a batch joining the first file's playlist. The page has plaa's
+  colors, light or dark as plaa is. The address carries a key, which
+  New Address replaces. plaa makes the page's certificate itself,
+  so the phone's browser warns that it isn't trusted. The page is on
+  port 8444 unless phone-port in plaa.toml sets another, and where ufw
+  keeps that port closed, Settings show the command that opens it.
 - **Send what plays over AVB** (Milan): on Linux plaa sends through the
   computer's own entity, which avb-endpointd runs and names for the
   computer, with a stereo stream on gPTP time in the formats the avb

@@ -250,6 +250,39 @@ settings-folders = 文件夹
 settings-sound-recordings = 录音
 settings-video-recordings = 视频录制
 settings-screenshots = 已保存的帧
+settings-phone = 来自手机
+settings-phone-sending = 从手机发送
+settings-phone-sending-note = plaa 打开时，此网络上的手机可以通过网页向它发送视频和声音。视频存入“视频录制”文件夹，声音存入“录音”文件夹。每个文件一到达就开始播放。
+settings-phone-open = 在手机上打开以下任一地址，或用手机扫描二维码。
+settings-phone-copy = 拷贝
+settings-phone-certificate = 手机浏览器会提示此网页的证书不受信任，因为证书是 plaa 自己生成的。请继续访问该网页，并将其加入书签，以便再次打开。
+# Keep the command as it is.
+settings-phone-firewall = 这台电脑的防火墙阻止了手机访问端口 { $port }。如需允许，请运行：sudo ufw allow { $port }/tcp
+# Keep phone-port and plaa.toml as they are.
+settings-phone-not-started = plaa 无法在端口 { $port } 上提供网页：{ $reason }。如果其他程序正在使用该端口，请在 plaa.toml 中将 phone-port 设为其他端口。
+settings-phone-receiving = 正在接收 { $name }：{ $percent }%
+settings-phone-received = 已接收 { $name }
+settings-phone-incomplete = { $name } 未能完整送达。
+settings-phone-new-address = 新地址
+settings-phone-new-address-note = 生成新地址后，已保存旧地址的手机将无法再使用旧地址。
+# The page the phone opens. Short, since phone screens are narrow.
+phone-page-title = 发送到 plaa
+phone-page-intro = 选择要发送的视频或声音。文件一到达，就会在电脑上的 plaa 中播放。
+phone-page-pick = 选择文件
+phone-page-waiting = 等待中
+# $done and $total are sizes such as 12 MB.
+phone-page-sending = 正在发送：{ $done } / { $total }
+phone-page-sent = 已发送
+phone-page-keep-open = 请保持此页面打开，直到所有文件发送完毕。
+phone-page-all-sent = 全部已发送。
+phone-page-not-media = plaa 无法播放这种文件。
+phone-page-too-big = 此文件太大，无法发送。
+phone-page-incomplete = 文件未能完整送达。请重新发送。
+phone-page-unreachable = 无法连接到电脑。请确认手机与电脑在同一网络中，并且 plaa 已打开。
+phone-page-not-saved = 电脑无法保存该文件：{ $reason }
+phone-page-wrong-key = 此地址已失效。请打开 plaa 在“设置”的“存储”中显示的地址。
+# The name a received file gets when the phone sent none.
+phone-file-name = 来自手机
 
 settings-interface-language = 界面语言
 # The first entry of the language list.

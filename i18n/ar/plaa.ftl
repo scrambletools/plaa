@@ -270,6 +270,39 @@ settings-folders = المجلدات
 settings-sound-recordings = تسجيلات الصوت
 settings-video-recordings = تسجيلات الفيديو
 settings-screenshots = الإطارات المحفوظة
+settings-phone = من الهاتف
+settings-phone-sending = الإرسال من الهاتف
+settings-phone-sending-note = ما دام plaa مفتوحًا، يمكن لأي هاتف على هذه الشبكة أن يرسل إليه مقاطع فيديو وصوتًا من صفحة ويب. تذهب مقاطع الفيديو إلى مجلد تسجيلات الفيديو، والصوت إلى مجلد تسجيلات الصوت. ويُشغَّل كل ملف فور وصوله.
+settings-phone-open = افتح أحد هذه العناوين على الهاتف، أو وجّه كاميرته نحو الرمز.
+settings-phone-copy = نسخ
+settings-phone-certificate = يحذّر متصفح الهاتف من أن شهادة الصفحة غير موثوق بها، لأن plaa أنشأها بنفسه. تابع إلى الصفحة، وأضفها إلى الإشارات المرجعية لتعود إليها.
+# Keep the command as it is.
+settings-phone-firewall = يمنع جدار الحماية في هذا الكمبيوتر الهواتف من الوصول إلى المنفذ { $port }. للسماح لها بالوصول، شغّل: sudo ufw allow { $port }/tcp
+# Keep phone-port and plaa.toml as they are.
+settings-phone-not-started = تعذّر على plaa تقديم الصفحة على المنفذ { $port }: { $reason }. إذا كان برنامج آخر يستخدم هذا المنفذ، فاضبط phone-port في plaa.toml على منفذ آخر.
+settings-phone-receiving = جارٍ استلام { $name }: { $percent }%
+settings-phone-received = تم استلام { $name }
+settings-phone-incomplete = لم يصل { $name } كاملًا.
+settings-phone-new-address = عنوان جديد
+settings-phone-new-address-note = العنوان الجديد يوقف عمل العنوان القديم على كل هاتف حفظه.
+# The page the phone opens. Short, since phone screens are narrow.
+phone-page-title = الإرسال إلى plaa
+phone-page-intro = اختر مقاطع فيديو أو صوتًا لإرسالها. تُشغَّل في plaa على الكمبيوتر فور وصولها.
+phone-page-pick = اختيار الملفات
+phone-page-waiting = في الانتظار
+# $done and $total are sizes such as 12 MB.
+phone-page-sending = جارٍ الإرسال: { $done } من { $total }
+phone-page-sent = تم الإرسال
+phone-page-keep-open = أبقِ هذه الصفحة مفتوحة حتى يتم إرسال كل الملفات.
+phone-page-all-sent = تم إرسال كل الملفات.
+phone-page-not-media = لا يشغّل plaa هذا النوع من الملفات.
+phone-page-too-big = هذا الملف أكبر من أن يُرسَل.
+phone-page-incomplete = لم يصل كاملًا. أرسله مرة أخرى.
+phone-page-unreachable = تعذّر الوصول إلى الكمبيوتر. تحقّق من أن الهاتف على الشبكة نفسها وأن plaa مفتوح.
+phone-page-not-saved = تعذّر على الكمبيوتر حفظه: { $reason }
+phone-page-wrong-key = هذا العنوان قديم. افتح العنوان الذي يعرضه plaa في الإعدادات، التخزين.
+# The name a received file gets when the phone sent none.
+phone-file-name = من الهاتف
 
 settings-interface-language = لغة الواجهة
 # The first entry of the language list.

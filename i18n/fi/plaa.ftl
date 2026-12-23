@@ -259,6 +259,39 @@ settings-folders = Kansiot
 settings-sound-recordings = Äänitallenteet
 settings-video-recordings = Videotallenteet
 settings-screenshots = Tallennetut ruudut
+settings-phone = Puhelimesta
+settings-phone-sending = Lähetä puhelimesta
+settings-phone-sending-note = Kun plaa on auki, samassa verkossa oleva puhelin voi lähettää sille videoita ja ääntä verkkosivun kautta. Videot tallentuvat Videotallenteet-kansioon ja äänet Äänitallenteet-kansioon. Jokainen tiedosto toistetaan heti, kun se saapuu.
+settings-phone-open = Avaa jokin näistä osoitteista puhelimella tai suuntaa puhelimen kamera koodiin.
+settings-phone-copy = Kopioi
+settings-phone-certificate = Puhelimen selain varoittaa, ettei sivun varmenteeseen luoteta, koska plaa on tehnyt sen itse. Jatka silti sivulle ja tallenna se kirjanmerkiksi, niin löydät takaisin.
+# Keep the command as it is.
+settings-phone-firewall = Tämän tietokoneen palomuuri estää puhelimia pääsemästä porttiin { $port }. Päästä ne läpi suorittamalla: sudo ufw allow { $port }/tcp
+# Keep phone-port and plaa.toml as they are.
+settings-phone-not-started = plaa ei voinut tarjota sivua portissa { $port }: { $reason }. Jos portti on toisen ohjelman käytössä, anna tiedostossa plaa.toml asetukselle phone-port toinen arvo.
+settings-phone-receiving = Vastaanotetaan { $name }: { $percent } %
+settings-phone-received = Vastaanotettu: { $name }
+settings-phone-incomplete = { $name } ei tullut perille kokonaan.
+settings-phone-new-address = Uusi osoite
+settings-phone-new-address-note = Uuden osoitteen jälkeen vanha ei enää toimi puhelimissa, joihin se on tallennettu.
+# The page the phone opens. Short, since phone screens are narrow.
+phone-page-title = Lähetä plaalle
+phone-page-intro = Valitse lähetettävät videot tai äänet. Ne toistetaan plaassa tietokoneella, kun ne saapuvat.
+phone-page-pick = Valitse tiedostot
+phone-page-waiting = Odottaa
+# $done and $total are sizes such as 12 MB.
+phone-page-sending = Lähetetään: { $done }/{ $total }
+phone-page-sent = Lähetetty
+phone-page-keep-open = Pidä tämä sivu auki, kunnes kaikki tiedostot on lähetetty.
+phone-page-all-sent = Kaikki lähetetty.
+phone-page-not-media = plaa ei toista tällaisia tiedostoja.
+phone-page-too-big = Tiedosto on liian suuri lähetettäväksi.
+phone-page-incomplete = Se ei tullut perille kokonaan. Lähetä se uudelleen.
+phone-page-unreachable = Tietokoneeseen ei saada yhteyttä. Tarkista, että puhelin on samassa verkossa ja plaa on auki.
+phone-page-not-saved = Tietokone ei voinut tallentaa sitä: { $reason }
+phone-page-wrong-key = Tämä osoite on vanhentunut. Avaa osoite, jonka plaa näyttää Asetusten Tallennustila-välilehdellä.
+# The name a received file gets when the phone sent none.
+phone-file-name = Puhelimesta
 
 settings-interface-language = Käyttöliittymän kieli
 # The first entry of the language list.

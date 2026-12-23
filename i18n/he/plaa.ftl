@@ -261,6 +261,39 @@ settings-folders = תיקיות
 settings-sound-recordings = הקלטות שמע
 settings-video-recordings = הקלטות וידאו
 settings-screenshots = פריימים שנשמרו
+settings-phone = מהטלפון
+settings-phone-sending = שליחה מהטלפון
+settings-phone-sending-note = כל עוד plaa פתוח, טלפון ברשת הזו יכול לשלוח אליו סרטונים ושמע מדף אינטרנט. סרטונים נשמרים בתיקיית הקלטות הווידאו, ושמע בתיקיית הקלטות השמע. כל קובץ מתנגן ברגע שהוא מגיע.
+settings-phone-open = אפשר לפתוח בטלפון את אחת הכתובות האלה, או לכוון את המצלמה שלו אל הקוד.
+settings-phone-copy = העתקה
+settings-phone-certificate = הדפדפן בטלפון מזהיר שאישור האבטחה של הדף אינו מהימן, כי plaa יצר אותו בעצמו. אפשר להמשיך לדף ולשמור אותו בסימניות כדי לחזור אליו.
+# Keep the command as it is.
+settings-phone-firewall = חומת האש של המחשב הזה חוסמת טלפונים ביציאה { $port }. כדי לאפשר להם גישה, יש להריץ: sudo ufw allow { $port }/tcp
+# Keep phone-port and plaa.toml as they are.
+settings-phone-not-started = plaa לא הצליח להגיש את הדף ביציאה { $port }: { $reason }. אם תוכנה אחרת משתמשת ביציאה הזו, יש להגדיר את phone-port ב-plaa.toml ליציאה אחרת.
+settings-phone-receiving = מקבל את { $name }: { $percent }%
+settings-phone-received = התקבל { $name }
+settings-phone-incomplete = { $name } לא הגיע בשלמותו.
+settings-phone-new-address = כתובת חדשה
+settings-phone-new-address-note = כתובת חדשה מבטלת את הישנה בכל טלפון ששמר אותה.
+# The page the phone opens. Short, since phone screens are narrow.
+phone-page-title = שליחה ל-plaa
+phone-page-intro = אפשר לבחור סרטונים או שמע לשליחה. הם מתנגנים ב-plaa במחשב ברגע שהם מגיעים.
+phone-page-pick = בחירת קבצים
+phone-page-waiting = ממתין
+# $done and $total are sizes such as 12 MB.
+phone-page-sending = בשליחה: { $done } מתוך { $total }
+phone-page-sent = נשלח
+phone-page-keep-open = יש להשאיר את הדף הזה פתוח עד שכל הקבצים יישלחו.
+phone-page-all-sent = הכול נשלח.
+phone-page-not-media = plaa לא מנגן קבצים מהסוג הזה.
+phone-page-too-big = הקובץ הזה גדול מדי לשליחה.
+phone-page-incomplete = הקובץ לא הגיע בשלמותו. יש לשלוח אותו שוב.
+phone-page-unreachable = אין חיבור למחשב. כדאי לבדוק שהטלפון באותה רשת וש-plaa פתוח.
+phone-page-not-saved = המחשב לא הצליח לשמור את הקובץ: { $reason }
+phone-page-wrong-key = הכתובת הזו כבר לא בתוקף. יש לפתוח את הכתובת ש-plaa מציג תחת הגדרות, אחסון.
+# The name a received file gets when the phone sent none.
+phone-file-name = מהטלפון
 
 settings-interface-language = שפת הממשק
 # The first entry of the language list.

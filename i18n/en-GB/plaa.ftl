@@ -253,6 +253,39 @@ settings-folders = Folders
 settings-sound-recordings = Sound recordings
 settings-video-recordings = Video recordings
 settings-screenshots = Saved frames
+settings-phone = From a Phone
+settings-phone-sending = Send from a Phone
+settings-phone-sending-note = While plaa is open, a phone on this network can send it videos and sound from a web page. Videos go to the video recordings folder and sound to the sound recordings folder. Each file plays as it arrives.
+settings-phone-open = Open one of these addresses on the phone, or point its camera at the code.
+settings-phone-copy = Copy
+settings-phone-certificate = The phone's browser warns that the page's certificate isn't trusted, because plaa made it itself. Go on to the page, and bookmark it to come back.
+# Keep the command as it is.
+settings-phone-firewall = This computer's firewall keeps phones out of port { $port }. To let them in, run: sudo ufw allow { $port }/tcp
+# Keep phone-port and plaa.toml as they are.
+settings-phone-not-started = plaa couldn't serve the page on port { $port }: { $reason }. If another program has that port, set phone-port in plaa.toml to another one.
+settings-phone-receiving = Receiving { $name }: { $percent }%
+settings-phone-received = Received { $name }
+settings-phone-incomplete = { $name } didn't arrive whole.
+settings-phone-new-address = New Address
+settings-phone-new-address-note = A new address stops the old one working on any phone that saved it.
+# The page the phone opens. Short, since phone screens are narrow.
+phone-page-title = Send to plaa
+phone-page-intro = Pick videos or sound to send. They play in plaa on the computer as they arrive.
+phone-page-pick = Choose Files
+phone-page-waiting = Waiting
+# $done and $total are sizes such as 12 MB.
+phone-page-sending = Sending: { $done } of { $total }
+phone-page-sent = Sent
+phone-page-keep-open = Keep this page open until every file is sent.
+phone-page-all-sent = All sent.
+phone-page-not-media = plaa doesn't play this kind of file.
+phone-page-too-big = This file is too big to send.
+phone-page-incomplete = It didn't arrive whole. Send it again.
+phone-page-unreachable = Can't reach the computer. Check that the phone is on the same network and plaa is open.
+phone-page-not-saved = The computer couldn't save it: { $reason }
+phone-page-wrong-key = This address is out of date. Open the one plaa shows under Settings, Storage.
+# The name a received file gets when the phone sent none.
+phone-file-name = From a phone
 
 settings-interface-language = Interface language
 # The first entry of the language list.

@@ -252,6 +252,39 @@ settings-folders = Folder
 settings-sound-recordings = Rekaman suara
 settings-video-recordings = Rekaman video
 settings-screenshots = Bingkai tersimpan
+settings-phone = Dari Ponsel
+settings-phone-sending = Kirim dari Ponsel
+settings-phone-sending-note = Selama plaa terbuka, ponsel di jaringan ini dapat mengirim video dan suara ke plaa dari halaman web. Video masuk ke folder “Rekaman video” dan suara ke folder “Rekaman suara”. Setiap berkas langsung diputar begitu tiba.
+settings-phone-open = Buka salah satu alamat ini di ponsel, atau arahkan kamera ponsel ke kode QR.
+settings-phone-copy = Salin
+settings-phone-certificate = Browser ponsel akan memperingatkan bahwa sertifikat halaman ini tidak tepercaya, karena plaa membuatnya sendiri. Lanjutkan ke halaman itu, lalu simpan sebagai bookmark agar mudah kembali ke sana.
+# Keep the command as it is.
+settings-phone-firewall = Firewall komputer ini menghalangi ponsel mengakses port { $port }. Untuk mengizinkannya, jalankan: sudo ufw allow { $port }/tcp
+# Keep phone-port and plaa.toml as they are.
+settings-phone-not-started = plaa tidak dapat menyajikan halaman di port { $port }: { $reason }. Jika program lain memakai port itu, atur phone-port di plaa.toml ke port lain.
+settings-phone-receiving = Menerima { $name }: { $percent }%
+settings-phone-received = { $name } diterima
+settings-phone-incomplete = { $name } tidak tiba dengan utuh.
+settings-phone-new-address = Alamat Baru
+settings-phone-new-address-note = Alamat baru membuat alamat lama tidak lagi berfungsi di ponsel mana pun yang menyimpannya.
+# The page the phone opens. Short, since phone screens are narrow.
+phone-page-title = Kirim ke plaa
+phone-page-intro = Pilih video atau suara untuk dikirim. Berkas akan diputar oleh plaa di komputer begitu tiba.
+phone-page-pick = Pilih Berkas
+phone-page-waiting = Menunggu
+# $done and $total are sizes such as 12 MB.
+phone-page-sending = Mengirim: { $done } dari { $total }
+phone-page-sent = Terkirim
+phone-page-keep-open = Biarkan halaman ini terbuka sampai semua berkas terkirim.
+phone-page-all-sent = Semua terkirim.
+phone-page-not-media = plaa tidak memutar jenis berkas ini.
+phone-page-too-big = Berkas ini terlalu besar untuk dikirim.
+phone-page-incomplete = Berkas tidak tiba dengan utuh. Kirim lagi.
+phone-page-unreachable = Tidak dapat menjangkau komputer. Pastikan ponsel berada di jaringan yang sama dan plaa terbuka.
+phone-page-not-saved = Komputer tidak dapat menyimpannya: { $reason }
+phone-page-wrong-key = Alamat ini sudah kedaluwarsa. Buka alamat yang ditampilkan plaa di Penyimpanan pada Pengaturan.
+# The name a received file gets when the phone sent none.
+phone-file-name = Dari ponsel
 
 settings-interface-language = Bahasa antarmuka
 # The first entry of the language list.
