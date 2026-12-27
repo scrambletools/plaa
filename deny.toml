@@ -52,6 +52,13 @@ wildcards = "deny"
 yanked = "deny"
 # Only fail on unmaintained crates we depend on directly.
 unmaintained = "workspace"
+ignore = [
+    # A program on the same D-Bus can cut plaa off from it, and so its
+    # media keys and tray icon. Only zbus 6.9.0 fixes it, and keepawake
+    # and mundy still need zbus 5: remove this once they and plaa move to
+    # zbus 6.
+    { id = "RUSTSEC-2026-0724", reason = "no fixed zbus 5, which keepawake and mundy need" },
+]
 
 [sources]
 unknown-registry = "deny"
