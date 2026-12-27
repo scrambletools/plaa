@@ -29,6 +29,8 @@
   and offers to watch it in a format it has that plaa shows, which the
   camera switches to first.
 - Export is a button of its own beside Edit, no longer in the Edit menu.
+- Releases carry avb-endpointd 0.7.4's packages, and the Linux packages
+  need avb-endpointd 0.7.1 or later, the version plaa is built with.
 
 ### Fixed
 
