@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.9.0] - 2026-12-28
 
 ### Added
 
@@ -12,14 +12,20 @@
 - Export makes GIFs without sound, at most 15 pictures a second, with
   one palette for the whole GIF and ordered dithering. They play on a
   loop, and the Export dialog offers them 480, 360 or 240 lines tall.
+  The assistant can export them too.
 - plaa opens GIFs and edits and exports them as it does videos. A GIF
   opened on its own plays on a loop.
 - Send from a Phone, in Settings, Storage: plaa serves a page over
   HTTPS on the local network, shown as addresses and a QR code, and a
   phone sends videos and sound from it. Videos and GIFs go to the video
   recordings folder and sound to the sound recordings folder, and each
-  file plays as it arrives. The page has plaa's colors, light or dark.
-  The address carries a key, which New Address replaces.
+  file plays as it arrives, the rest of a batch joining the first file's
+  playlist. The page has plaa's colors, light or dark. The address
+  carries a key, which New Address replaces. plaa makes the page's
+  certificate itself, so the phone's browser warns that it isn't
+  trusted. The page is on port 8444, or phone-port in plaa.toml, and
+  where ufw keeps the port closed, Settings show the command that opens
+  it.
 
 ### Changed
 
