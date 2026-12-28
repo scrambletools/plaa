@@ -29,6 +29,8 @@
   and offers to watch it in a format it has that plaa shows, which the
   camera switches to first.
 - Export is a button of its own beside Edit, no longer in the Edit menu.
+- Settings shows its tabs as icons, with their names in tooltips.
+- About plaa on macOS names Scramble Tools LLC.
 
 ### Fixed
 

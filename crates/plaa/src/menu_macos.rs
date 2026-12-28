@@ -237,6 +237,8 @@ fn build() -> muda::Result<Menu> {
     let about = AboutMetadata {
         name: Some("plaa".into()),
         version: Some(env!("CARGO_PKG_VERSION").into()),
+        // macOS shows no license of its own, so it goes under the copyright.
+        copyright: Some(concat!("© 2026 Scramble Tools LLC\n", env!("CARGO_PKG_LICENSE")).into()),
         license: Some(env!("CARGO_PKG_LICENSE").into()),
         website: Some(env!("CARGO_PKG_REPOSITORY").into()),
         ..AboutMetadata::default()

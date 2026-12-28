@@ -146,7 +146,7 @@ pub fn chosen_accent(settings: &Settings) -> Color {
 
 /// How tall the dialog is at most, so it keeps one height across tabs.
 const DIALOG_HEIGHT: f32 = 640.0;
-/// How wide it is at most, room for its seven tabs.
+/// How wide it is at most.
 const DIALOG_WIDTH: f32 = 720.0;
 
 fn note<'a>(text: String) -> Element<'a, SettingsMessage> {
@@ -375,31 +375,54 @@ fn folder_row<'a>(
 
 impl Plaa {
     pub(crate) fn settings_dialog(&self, id: window::Id) -> Element<'_, SettingsMessage> {
-        let tab = |label: String, which: SettingsTab| component::Tab {
+        // Icons, named in their tooltips.
+        let tab = |icon: Icon, label: String, which: SettingsTab| component::Tab {
             label: crate::i18n::lasting(label),
-            icon: None,
+            icon: Some(icon),
             selected: self.settings_tab == which,
             on_press: SettingsMessage::Tab(which),
         };
         let mut tabs = vec![
             tab(
+                Icon::DarkMode,
                 crate::fl!("settings-tab-appearance"),
                 SettingsTab::Appearance,
             ),
-            tab(crate::fl!("settings-tab-playback"), SettingsTab::Playback),
-            tab(crate::fl!("settings-tab-storage"), SettingsTab::Storage),
+            tab(
+                Icon::PlayArrow,
+                crate::fl!("settings-tab-playback"),
+                SettingsTab::Playback,
+            ),
+            tab(
+                Icon::FolderOpen,
+                crate::fl!("settings-tab-storage"),
+                SettingsTab::Storage,
+            ),
         ];
         // Windows has no AVB yet, so no Network tab.
         if !cfg!(target_os = "windows") {
             tabs.push(tab(
+                Icon::Lan,
                 crate::fl!("settings-tab-network"),
                 SettingsTab::Network,
             ));
         }
         tabs.extend([
-            tab(crate::fl!("settings-tab-general"), SettingsTab::General),
-            tab(crate::fl!("settings-tab-agents"), SettingsTab::Agents),
-            tab(crate::fl!("settings-tab-assistant"), SettingsTab::Assistant),
+            tab(
+                Icon::Tune,
+                crate::fl!("settings-tab-general"),
+                SettingsTab::General,
+            ),
+            tab(
+                Icon::Hub,
+                crate::fl!("settings-tab-agents"),
+                SettingsTab::Agents,
+            ),
+            tab(
+                Icon::SmartToy,
+                crate::fl!("settings-tab-assistant"),
+                SettingsTab::Assistant,
+            ),
         ]);
         let tabs = component::tabs(tabs);
         let header = column![
