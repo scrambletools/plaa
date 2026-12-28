@@ -37,8 +37,10 @@
 - Export is a button of its own beside Edit, no longer in the Edit menu.
 - Settings shows its tabs as icons, with their names in tooltips.
 - About plaa on macOS names Scramble Tools LLC.
-- Releases carry avb-endpointd 0.7.4's packages, and the Linux packages
-  need avb-endpointd 0.7.1 or later, the version plaa is built with.
+- Releases carry avb-endpointd 0.7.4's packages and gptpd 0.2.5's, and
+  the Linux packages need avb-endpointd 0.7.1 or later, the version plaa
+  is built with. gptpd 0.2.5 no longer spins when a network port goes
+  down.
 
 ### Fixed
 
