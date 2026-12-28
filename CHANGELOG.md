@@ -45,6 +45,11 @@
   their pictures were lost.
 - plaa plays and records on sound devices whose default format is
   24-bit, such as some USB headsets. Before, it played nothing on them.
+- With hardware decoding on, AV1 from the network, such as HLS, also
+  plays on graphics cards that can't decode AV1. Before, its pictures
+  were lost.
+- An edit with its sound silenced or its picture made black no longer
+  stays buffering for good.
 
 ## [0.8.0] - 2026-12-12
 
