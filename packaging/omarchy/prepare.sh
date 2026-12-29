@@ -1,17 +1,5 @@
 #!/usr/bin/env bash
-# Prepares a release's packages for Omarchy, whose repository is
-# omacom/omarchy-pkgs: plaa's, and avb-endpointd's and gptpd's of the
-# versions the release carries, which no distribution has. Each one Omarchy
-# lacks, or has an older version of, gets a branch named PACKAGE-VERSION
-# with one commit, on Omarchy's master. Nothing is pushed or sent.
-#
-#   packaging/omarchy/prepare.sh TAG CHECKOUT OUT
-#
-# CHECKOUT is a clone of omacom/omarchy-pkgs. OUT gets each branch as a
-# patch, "branches" with their names in the order they have to go in, and
-# "summary.md" with a link for each, which opens its pull request filled in
-# once the branch is on the fork. It needs gh signed in, and Docker, as
-# Omarchy's list of who makes which package is written with makepkg.
+# Makes a branch and patch for each package of a release that Omarchy lacks; see docs/RELEASING.md.
 set -euo pipefail
 
 tag=${1:?usage: prepare.sh TAG CHECKOUT OUT}
@@ -27,7 +15,6 @@ out=$(readlink -f "$out")
 git() { command git -C "$checkout" "$@"; }
 base=$(git rev-parse origin/master)
 
-# The versions of the daemons this release carries, from its files' names.
 files=$(gh release view "$tag" -R scrambletools/plaa --json assets --jq '.assets[].name' 2>/dev/null ||
     gh api "repos/scrambletools/plaa/releases/tags/$tag" --jq '.assets[].name')
 carried() {
@@ -39,7 +26,6 @@ carried() {
 gptpd=$(carried gptpd)
 endpointd=$(carried avb-endpointd)
 
-# prepare PACKAGE VERSION REPOSITORY RELEASE ABOUT
 prepare() {
     local package=$1 version=$2 repository=$3 release=$4 about=$5
     local directory="pkgbuilds/$package" branch="$1-$2" has title body
@@ -51,8 +37,6 @@ prepare() {
 
     git checkout -q -B "$branch" "$base"
     mkdir -p "$checkout/$directory/.omarchy"
-    # The recipe the release carries, its checksum filled in. Omarchy
-    # builds for x86_64 and aarch64 alone.
     local url="https://github.com/scrambletools/$repository/releases/download/$release" install
     curl -sSLf "$url/PKGBUILD" | sed "/^arch=/s/ 'riscv64'//" >"$checkout/$directory/PKGBUILD"
     grep -qx "pkgver=$version" "$checkout/$directory/PKGBUILD" ||
@@ -61,7 +45,6 @@ prepare() {
         { echo "$release's PKGBUILD has no checksum" >&2; exit 1; }
     install=$(sed -n 's/^install=//p' "$checkout/$directory/PKGBUILD")
     [ -z "$install" ] || curl -sSLf "$url/$install" -o "$checkout/$directory/$install"
-    # What Omarchy has recorded there since, it keeps.
     [ -e "$checkout/$directory/.omarchy/package.json" ] ||
         cp "$here/$package.json" "$checkout/$directory/.omarchy/package.json"
     docker run --rm -v "$checkout:/work" -w /work archlinux:base-devel bash -c "
