@@ -2460,7 +2460,7 @@ dependencies = [
 [[package]]
 name = "iced_graphics"
 version = "0.14.0"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=c841fd52ce061af31dc87801da27458ca05e624c#c841fd52ce061af31dc87801da27458ca05e624c"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=5e570e7c7467a02902128fc37bd5af93444cd2fa#5e570e7c7467a02902128fc37bd5af93444cd2fa"
 dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
@@ -2555,7 +2555,7 @@ dependencies = [
 [[package]]
 name = "iced_widget"
 version = "0.14.2"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=c841fd52ce061af31dc87801da27458ca05e624c#c841fd52ce061af31dc87801da27458ca05e624c"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=5e570e7c7467a02902128fc37bd5af93444cd2fa#5e570e7c7467a02902128fc37bd5af93444cd2fa"
 dependencies = [
  "iced_renderer",
  "log",
@@ -2570,7 +2570,7 @@ dependencies = [
 [[package]]
 name = "iced_winit"
 version = "0.14.1"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=c841fd52ce061af31dc87801da27458ca05e624c#c841fd52ce061af31dc87801da27458ca05e624c"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=5e570e7c7467a02902128fc37bd5af93444cd2fa#5e570e7c7467a02902128fc37bd5af93444cd2fa"
 dependencies = [
  "iced_debug",
  "iced_program",
@@ -5253,7 +5253,7 @@ dependencies = [
 [[package]]
 name = "scramble-ui"
 version = "0.1.0"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=c841fd52ce061af31dc87801da27458ca05e624c#c841fd52ce061af31dc87801da27458ca05e624c"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=5e570e7c7467a02902128fc37bd5af93444cd2fa#5e570e7c7467a02902128fc37bd5af93444cd2fa"
 dependencies = [
  "ashpd",
  "fluent-bundle",
@@ -7308,7 +7308,7 @@ checksum = "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
 [[package]]
 name = "winit"
 version = "0.30.13"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=c841fd52ce061af31dc87801da27458ca05e624c#c841fd52ce061af31dc87801da27458ca05e624c"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=5e570e7c7467a02902128fc37bd5af93444cd2fa#5e570e7c7467a02902128fc37bd5af93444cd2fa"
 dependencies = [
  "ahash",
  "android-activity",
