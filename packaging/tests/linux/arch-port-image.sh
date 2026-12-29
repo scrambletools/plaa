@@ -1,12 +1,5 @@
 #!/usr/bin/env bash
-# Makes a Docker image of an Arch port, as Docker Hub's archlinux is for
-# x86_64 alone, for build-arch.sh and run.sh to work in:
-#
-#   packaging/tests/linux/arch-port-image.sh ARCH IMAGE
-#
-# ARCH is aarch64, for Arch Linux ARM, from the system it offers, checked
-# against the signature of its build key. It is for a machine of that
-# architecture. Its kernel and firmware are left out.
+# Makes a Docker image of an Arch port, which Docker Hub's archlinux does not cover.
 set -euo pipefail
 
 arch=${1:?usage: arch-port-image.sh ARCH IMAGE}
@@ -17,8 +10,6 @@ cd "$work"
 
 case $arch in
 aarch64)
-    # Arch Linux ARM Build System <builder@archlinuxarm.org>, whose
-    # fingerprint archlinuxarm.org's downloads page gives.
     key=68B3537F39A313B3E574D06777193F152BDBE6A6
     keyring=https://raw.githubusercontent.com/archlinuxarm/PKGBUILDs/master/core/archlinuxarm-keyring/archlinuxarm.gpg
     system=http://os.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz
@@ -40,10 +31,9 @@ aarch64)
 esac
 
 docker import --platform "$platform" system.tar.gz arch-port-system >/dev/null
-# CheckSpace cannot tell a container's file system.
 docker build --platform "$platform" -t "$image" - <<DOCKERFILE
 FROM arch-port-system
-RUN sed -i 's/^CheckSpace/#CheckSpace/' /etc/pacman.conf && \\
+RUN sed -i 's/^CheckSpace/#CheckSpace/; s/^\[options\]/&\\nDisableSandbox/' /etc/pacman.conf && \\
     pacman-key --init && pacman-key --populate $populate && \\
     { pacman -Qq | grep -E '^linux-(aarch64|firmware)' | xargs -r pacman -Rdd --noconfirm; } && \\
     pacman -Syu --noconfirm && rm -rf /var/cache/pacman/pkg/*

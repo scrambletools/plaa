@@ -580,9 +580,7 @@ jobs:
           retention-days: 7
 
   arch-install:
-    # The PKGBUILD, built from this tree in a fresh Arch container as
-    # someone building it would, and its package tested like the others,
-    # on Arch and on Arch Linux ARM.
+    # The PKGBUILD, built from this tree and tested on Arch and Arch Linux ARM.
     name: arch-install (${{ matrix.arch }})
     if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'linux' || inputs.only == 'arch' }}
     strategy:
@@ -768,10 +766,7 @@ jobs:
           if-no-files-found: ignore
 
   app-store-half:
-    # The edition for the Mac App Store, in Apple's sandbox, without AVB
-    # and with an FFmpeg under the LGPL, built by packaging/macos/
-    # ffmpeg.sh, once for Apple Silicon and once for Intel, whose
-    # libraries Homebrew builds from source, as for the job macos.
+    # The Mac App Store edition for each processor (docs/RELEASING.md).
     name: app-store-half (${{ matrix.arch }})
     if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'app-store' }}
     strategy:
@@ -787,7 +782,6 @@ jobs:
       FORMULAE: dav1d fontconfig freetype harfbuzz lame libass libvpx opus pkgconf srt svt-av1 zimg
     steps:
       - uses: actions/checkout@v4
-      # FFmpeg's assembly for Intel needs nasm to build.
       - if: matrix.arch == 'x86_64'
         run: echo "FORMULAE=$FORMULAE nasm" >>"$GITHUB_ENV"
       - name: Homebrew's formulae
@@ -806,16 +800,13 @@ jobs:
       - if: steps.kegs.outputs.cache-hit == 'true'
         name: Homebrew's builds, from the cache
         run: packaging/macos/homebrew-cache.sh restore ~/homebrew-kegs
-      # As in the job macos: the runner's own Python is in the way of the
-      # one brew builds.
       - if: matrix.arch == 'x86_64'
         name: The runner's Python out of Homebrew's way
         run: find /usr/local/bin -maxdepth 1 -lname '*Library/Frameworks/Python.framework/*' -print -delete
       - name: The libraries FFmpeg uses, and libass
         id: brew
         run: |
-          # On Intel some post-install steps fail, which do not matter
-          # here, so it is the formulae that are checked.
+          # Some post-install steps fail harmlessly on Intel.
           # shellcheck disable=SC2086
           brew install $FORMULAE || echo "::warning::brew install exited $?"
           for formula in $FORMULAE; do
@@ -864,9 +855,7 @@ jobs:
           path: dist/*.pkg
 
   app-store:
-    # The two halves joined into one app for every Mac. It is signed ad
-    # hoc, to be tried; app-store-upload signs it for the store
-    # (docs/RELEASING.md, "The App Store edition").
+    # The two joined into one app, signed ad hoc.
     needs: app-store-half
     runs-on: macos-15
     steps:
@@ -881,8 +870,6 @@ jobs:
         with:
           name: app-store
           path: dist/*.pkg
-      # Here as well as on the other Macs below, as GitHub's can be hours
-      # in coming.
       - name: Install, run, play and export in the sandbox
         run: packaging/tests/macos/test-app-store.sh dist/*.pkg
         env:

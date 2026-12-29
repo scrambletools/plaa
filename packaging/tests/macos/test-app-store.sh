@@ -64,7 +64,6 @@ section "What it carries"
 binaries=("$plaa" "$app"/Contents/Frameworks/*.dylib)
 for binary in "${binaries[@]}"; do
     lipo "$binary" -verify_arch arm64 x86_64 || problem "$(basename "$binary") is not for both processors"
-    # Both processors' parts, whose names otool gives in lines without a tab.
     otool -arch all -L "$binary" | awk '/^\t/ {print $1}' >"$work/links"
     if grep -vE '^(/usr/lib/|/System/Library/Frameworks/|@rpath/)' "$work/links"; then
         problem "$(basename "$binary") links what macOS does not have, or keeps to itself"

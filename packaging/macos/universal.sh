@@ -1,14 +1,5 @@
 #!/bin/bash
-# Joins the App Store edition's packages for Apple Silicon and for Intel,
-# which bundle.sh --app-store made of the same commit, into one package
-# whose app runs on both, as the App Store takes one app for every Mac:
-#
-#   packaging/macos/universal.sh ARM64_PACKAGE X86_64_PACKAGE OUT
-#
-# OUT gets the package, named as bundle.sh names it. Joining breaks the
-# signatures, so all of it is signed ad hoc again, with the entitlements
-# the app had. Each half must carry the same libraries: one that only one
-# of them has, as when Homebrew moved on between the two builds, stops it.
+# Joins the App Store edition for Apple Silicon and for Intel into one app for both.
 set -euo pipefail
 
 usage='usage: universal.sh ARM64_PACKAGE X86_64_PACKAGE OUT'
@@ -20,7 +11,6 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 fail() { echo "universal.sh: $*" >&2; exit 1; }
 
-# unpack PACKAGE ARCH: the app in it, which must be for ARCH.
 unpack() {
     pkgutil --expand-full "$1" "$work/$2"
     local app
@@ -47,13 +37,10 @@ while read -r file; do
     lipo "$app/$file" -verify_arch arm64 x86_64 || fail "$file is not for both"
 done < <(echo Contents/MacOS/plaa; cd "$arm" && find Contents/Frameworks -type f)
 
-# The newer of the macOS versions the two need.
 minimum=$(printf '%s\n' "$(info "$arm" LSMinimumSystemVersion)" "$(info "$intel" LSMinimumSystemVersion)" |
     sort -t. -k1,1n -k2,2n | tail -1)
 plutil -replace LSMinimumSystemVersion -string "$minimum" "$app/Contents/Info.plist"
 
-# The Intel half's libraries can be of other versions, with licenses of
-# their own.
 licenses=Contents/Resources/licenses
 diff -q "$arm/$licenses/libraries.txt" "$intel/$licenses/libraries.txt" >/dev/null ||
     cp "$intel/$licenses/libraries.txt" "$app/$licenses/libraries-intel.txt"
