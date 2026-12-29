@@ -996,7 +996,7 @@ impl Plaa {
             subtitle_languages: self.settings.subtitle_languages.clone(),
             audio_device: self.settings.audio_device.clone(),
             quality: opening.quality,
-            web: self.settings.web_pages,
+            web: self.settings.web_pages && !plaa_store::paths::APP_STORE,
             page: opening.page.clone(),
             live_wake: None,
         };
@@ -1982,8 +1982,10 @@ impl Plaa {
                 return self.quit();
             }
             Action::Settings => {
-                self.avb_interfaces = avb_media::interfaces();
-                self.yt_dlp_found = scramble_media::web::program().is_some();
+                if !plaa_store::paths::APP_STORE {
+                    self.avb_interfaces = avb_media::interfaces();
+                    self.yt_dlp_found = scramble_media::web::program().is_some();
+                }
                 if let Some(window) = self.windows.get_mut(&id) {
                     window.settings_open = true;
                 }

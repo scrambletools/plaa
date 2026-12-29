@@ -7,6 +7,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use iced::widget::{container, mouse_area, opaque, qr_code, space, toggler};
 use iced::window;
 use iced::{Center, Color, Element, Fill, Length, Task, Theme};
+use plaa_store::paths::APP_STORE;
 use plaa_store::settings::{Appearance, Settings, StreamQuality};
 use scramble_ui::button::Kind;
 use scramble_ui::component::{self, Backdrop};
@@ -35,6 +36,18 @@ pub enum Folder {
     SoundRecordings,
     VideoRecordings,
     Screenshots,
+}
+
+#[cfg(target_os = "macos")]
+impl Folder {
+    /// The setting's name, as in the settings file.
+    fn key(self) -> &'static str {
+        match self {
+            Self::SoundRecordings => "sound-recordings",
+            Self::VideoRecordings => "video-recordings",
+            Self::Screenshots => "screenshots",
+        }
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -399,8 +412,8 @@ impl Plaa {
                 SettingsTab::Storage,
             ),
         ];
-        // Windows has no AVB yet, so no Network tab.
-        if !cfg!(target_os = "windows") {
+        // Windows has no AVB yet, nor the App Store's plaa, so no Network tab.
+        if !cfg!(target_os = "windows") && !APP_STORE {
             tabs.push(tab(
                 Icon::Lan,
                 crate::fl!("settings-tab-network"),
@@ -642,7 +655,7 @@ impl Plaa {
 
     /// Decoding, resuming, folders played as lists, and streams.
     fn playback_settings(&self) -> iced::widget::Column<'_, SettingsMessage> {
-        column![
+        let mut content = column![
             switch_row(
                 crate::fl!("settings-hardware"),
                 crate::fl!("settings-hardware-note"),
@@ -664,20 +677,26 @@ impl Plaa {
             ),
             component::section(crate::fl!("settings-streams")),
             self.stream_quality_row(),
-            switch_row(
-                crate::fl!("settings-web-pages"),
-                if self.yt_dlp_found {
-                    crate::fl!("settings-web-pages-found")
-                } else {
-                    crate::fl!("settings-web-pages-missing")
-                },
-                self.settings.web_pages,
-                SettingsMessage::WebPages,
-            ),
-            component::section(crate::fl!("settings-default-app")),
-            self.default_app_view(),
         ]
-        .spacing(12)
+        .spacing(12);
+        // The App Store's plaa runs no other program, and macOS lets no
+        // app in its sandbox change the default apps.
+        if !APP_STORE {
+            content = content
+                .push(switch_row(
+                    crate::fl!("settings-web-pages"),
+                    if self.yt_dlp_found {
+                        crate::fl!("settings-web-pages-found")
+                    } else {
+                        crate::fl!("settings-web-pages-missing")
+                    },
+                    self.settings.web_pages,
+                    SettingsMessage::WebPages,
+                ))
+                .push(component::section(crate::fl!("settings-default-app")))
+                .push(self.default_app_view());
+        }
+        content
     }
 
     /// The button that makes plaa the system's default app, and how the
@@ -1271,7 +1290,8 @@ impl Plaa {
             general = general.push(self.camera_row());
         }
         general = general.push(self.language_settings());
-        if self.updater.shown() {
+        // The App Store updates the plaa it sells.
+        if self.updater.shown() && !APP_STORE {
             general = general.push(
                 column![
                     component::section(self.updater.title()),
@@ -1958,6 +1978,10 @@ impl Plaa {
             }
             SettingsMessage::FolderChosen(folder, result) => match result {
                 Ok(Some(path)) => {
+                    #[cfg(target_os = "macos")]
+                    if APP_STORE {
+                        crate::sandbox_macos::keep(folder.key(), &path);
+                    }
                     match folder {
                         Folder::SoundRecordings => self.settings.sound_recordings = path,
                         Folder::VideoRecordings => self.settings.video_recordings = path,

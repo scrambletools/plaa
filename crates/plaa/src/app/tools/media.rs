@@ -539,7 +539,8 @@ pub(super) fn tools() -> Vec<Tool> {
              filters are seconds of the edited movie; the picture is upright. Only filters that \
              change each frame as it comes are allowed: none that read or write files, reach \
              devices or the network, or change timing, which trim, cut and the other tools do. \
-             plaa checks them first and says why it will not run one.",
+             plaa checks them first and says why it will not run one. The App Store's plaa has \
+             no eq or hqdn3d; colorlevels, hue and atadenoise do much the same.",
             |app, apply: ApplyFilter, answer| apply_filter(app, apply, answer),
         ),
         tool(

@@ -6,7 +6,7 @@
 # Scramble Tools' Developer ID signatures and is notarized
 # (docs/RELEASING.md).
 #
-#   packaging/macos/bundle.sh [--pkg] [--out DIR]
+#   packaging/macos/bundle.sh [--pkg] [--app-store FFMPEG] [--out DIR]
 #
 # The libraries come from Homebrew (brew install ffmpeg libass): each one
 # plaa links or loads, and each one those need, outside macOS itself,
@@ -23,6 +23,15 @@
 # group. Its first page says so and why (welcome.html), and as it
 # opens, it warns when the Mac has no AVB Ethernet port
 # (distribution.xml).
+#
+# --app-store builds the edition for the Mac App Store instead, with the
+# FFmpeg that ffmpeg.sh put in the folder FFMPEG: in Apple's sandbox, as
+# app-store.entitlements opens it, without AVB, yt-dlp or a check for new
+# versions, and with no library under the GPL. Its package, from --pkg,
+# holds only the app, which app-store-upload.sh signs for the store.
+#
+# PLAA_BUILD is the build's number, the version unless given; the App
+# Store takes each number once.
 #
 # PLAA_PRODUCTION=1 makes a release build, as in CI; without it the app
 # is the development build, with its own settings and cache.
@@ -42,9 +51,11 @@ root=$(cd "$(dirname "$0")/../.." && pwd)
 here="$root/packaging/macos"
 out="$root/target/macos"
 pkg=false
+store=
 while [ $# -gt 0 ]; do
     case "$1" in
         --pkg) pkg=true ;;
+        --app-store) store=$(cd "$2" && pwd); shift ;;
         --out) out=$2; shift ;;
         *) echo "unknown option: $1" >&2; exit 2 ;;
     esac
@@ -59,12 +70,18 @@ else
 fi
 brew=$(brew --prefix)
 
-cargo build --release --locked -p plaa --manifest-path "$root/Cargo.toml"
+target="$root/target"
+if [ -n "$store" ]; then
+    # Apart from other builds, which link another FFmpeg.
+    target="$root/target/app-store"
+    export PLAA_APP_STORE=1 PKG_CONFIG_PATH="$store/lib/pkgconfig"
+fi
+cargo build --release --locked -p plaa --manifest-path "$root/Cargo.toml" --target-dir "$target"
 
 app="$out/$name.app"
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Frameworks" "$app/Contents/Resources/licenses/fonts"
-cp "$root/target/release/plaa" "$app/Contents/MacOS/"
+cp "$target/release/plaa" "$app/Contents/MacOS/"
 cp "$root/LICENSE" "$root/docs/THIRD-PARTY.md" "$app/Contents/Resources/licenses/"
 cp "$root"/packaging/licenses/* "$app/Contents/Resources/licenses/fonts/"
 
@@ -99,7 +116,7 @@ located() {
 frameworks="$app/Contents/Frameworks"
 queue=()
 while read -r library; do
-    system "$library" || queue+=("$(located "$library" "$root/target/release")")
+    system "$library" || queue+=("$(located "$library" "$target/release")")
 done < <(linked "$app/Contents/MacOS/plaa")
 queue+=("$brew/opt/libass/lib/libass.9.dylib")
 copied=()
@@ -174,10 +191,21 @@ done
 # license files.
 {
     echo "plaa.app carries these libraries, built by Homebrew (https://brew.sh)."
+    if [ -n "$store" ]; then
+        echo "FFmpeg is built by plaa's packaging/macos/ffmpeg.sh, with the options in ffmpeg/options.txt."
+    fi
     echo "Each one's source is at the address given, and with plaa's releases."
     echo
     for real in "${copied[@]}"; do
         keg=${real%/lib/*}
+        if [ -n "$store" ] && [ "$keg" = "$store" ]; then
+            ffmpeg=$(cat "$store/version.txt")
+            printf '%s %s (ffmpeg): %s\n    %s\n' "$(basename "$real")" "$ffmpeg" LGPL-2.1-or-later \
+                "https://ffmpeg.org/releases/ffmpeg-$ffmpeg.tar.xz"
+            mkdir -p "$app/Contents/Resources/licenses/ffmpeg"
+            cp "$store"/licenses/* "$store/options.txt" "$app/Contents/Resources/licenses/ffmpeg/"
+            continue
+        fi
         formula=$(basename "$(dirname "$keg")")
         info=$(brew info --json=v2 "$formula" 2>/dev/null || true)
         printf '%s %s (%s): %s\n    %s\n' "$(basename "$real")" "$(basename "$keg")" "$formula" \
@@ -188,6 +216,15 @@ done
             -o -iname 'NOTICE*' \) -exec cp {} "$app/Contents/Resources/licenses/$formula/" \;
     done
 } >"$app/Contents/Resources/licenses/libraries.txt"
+# The App Store's terms do not fit the GPL. Some formulae name it for
+# their tools, which the app leaves out, not for the library it carries:
+# gettext's libintl and fribidi's library are under the LGPL, and xz's
+# liblzma is 0BSD. graphite2 may be taken under the MIT license.
+if [ -n "$store" ] && grep -E '^[^ ].*[^L]GPL' "$app/Contents/Resources/licenses/libraries.txt" |
+    grep -vE '^(libintl|libfribidi|liblzma|libgraphite2)\.' >&2; then
+    echo "bundle.sh: the App Store edition cannot carry these libraries" >&2
+    exit 1
+fi
 
 # The icon: each size an .iconset asks for, from the PNGs the Linux
 # packages use and the 1024 one they are made from.
@@ -205,6 +242,10 @@ cp "$(png 512)" "$iconset/icon_256x256@2x.png"
 cp "$root/data/icons/plaa-1024.png" "$iconset/icon_512x512@2x.png"
 iconutil -c icns "$iconset" -o "$app/Contents/Resources/plaa.icns"
 
+copyright=GPL-3.0-or-later
+if [ -n "$store" ]; then
+    copyright="Copyright © 2026 Scramble Tools LLC"
+fi
 cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -217,14 +258,15 @@ cat > "$app/Contents/Info.plist" <<PLIST
     <key>CFBundleIconFile</key><string>plaa</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>$version</string>
-    <key>CFBundleVersion</key><string>$version</string>
+    <key>CFBundleVersion</key><string>${PLAA_BUILD:-$version}</string>
     <key>LSMinimumSystemVersion</key><string>$minimum</string>
     <key>LSApplicationCategoryType</key><string>public.app-category.video</string>
     <key>NSHighResolutionCapable</key><true/>
     <key>NSMicrophoneUsageDescription</key><string>plaa records sound from a microphone when you ask it to record sound, the screen or the camera.</string>
     <key>NSCameraUsageDescription</key><string>plaa records the camera when you ask it to.</string>
     <key>NSAudioCaptureUsageDescription</key><string>plaa records what the Mac plays when you record the screen with its sound.</string>
-    <key>NSHumanReadableCopyright</key><string>GPL-3.0-or-later</string>
+    <key>NSLocalNetworkUsageDescription</key><string>plaa finds TVs and speakers to cast to, plays streams on your network, and takes videos you send from a phone.</string>
+    <key>NSHumanReadableCopyright</key><string>$copyright</string>
     <key>CFBundleDocumentTypes</key>
     <array>
         <dict>
@@ -283,6 +325,19 @@ cat > "$app/Contents/Info.plist" <<PLIST
 </dict>
 </plist>
 PLIST
+if [ -n "$store" ]; then
+    # What Xcode writes about how an app was built, which the App Store
+    # reads.
+    sdk=$(xcrun --sdk macosx --show-sdk-version)
+    xcode=$(xcodebuild -version | awk 'NR == 1 {split($2, v, "."); printf "%02d%d%d", v[1], v[2], v[3]}')
+    for entry in "BuildMachineOSBuild=$(sw_vers -buildVersion)" DTPlatformName=macosx \
+        "DTPlatformVersion=$sdk" "DTSDKName=macosx$sdk" \
+        "DTSDKBuild=$(xcrun --sdk macosx --show-sdk-build-version)" "DTXcode=$xcode" \
+        "DTXcodeBuild=$(xcodebuild -version | awk 'NR == 2 {print $3}')"; do
+        plutil -insert "${entry%%=*}" -string "${entry#*=}" "$app/Contents/Info.plist"
+    done
+    plutil -insert CFBundleSupportedPlatforms -json '["MacOSX"]' "$app/Contents/Info.plist"
+fi
 plutil -lint "$app/Contents/Info.plist" >/dev/null
 
 # Extended attributes would go into the package as AppleDouble files.
@@ -305,20 +360,36 @@ done
 # The hardened runtime loads only libraries signed by the app's own team,
 # and an ad hoc signature names none, so an app signed ad hoc may load the
 # libraries it carries, signed ad hoc too.
-entitlements="$here/plaa.entitlements"
-if [ "${PLAA_SIGN_IDENTITY:--}" = - ]; then
-    entitlements=$(mktemp -d)/plaa.entitlements
-    sed 's#^</dict>#    <key>com.apple.security.cs.disable-library-validation</key>\
-    <true/>\
-</dict>#' "$here/plaa.entitlements" >"$entitlements"
-    plutil -lint "$entitlements" >/dev/null
+entitlements=$(mktemp -d)/plaa.entitlements
+if [ -n "$store" ]; then
+    cp "$here/app-store.entitlements" "$entitlements"
+else
+    cp "$here/plaa.entitlements" "$entitlements"
 fi
+if [ "${PLAA_SIGN_IDENTITY:--}" = - ]; then
+    sed -i '' 's#^</dict>#    <key>com.apple.security.cs.disable-library-validation</key>\
+    <true/>\
+</dict>#' "$entitlements"
+fi
+plutil -lint "$entitlements" >/dev/null
 codesign "${sign[@]}" --entitlements "$entitlements" "$app"
 codesign --verify --strict --deep "$app"
 "$app/Contents/MacOS/plaa" --version
 echo "$app, for macOS $minimum and later, with $(find "$frameworks" -name '*.dylib' | wc -l | tr -d ' ') libraries"
 
-if $pkg; then
+if $pkg && [ -n "$store" ]; then
+    package="$out/$name-$version-app-store.pkg"
+    rm -f "$package"
+    product=(--component "$app" /Applications)
+    if [ -n "${PLAA_INSTALLER_IDENTITY:-}" ]; then
+        product+=(--sign "$PLAA_INSTALLER_IDENTITY")
+        if [ -n "${PLAA_SIGN_KEYCHAIN:-}" ]; then
+            product+=(--keychain "$PLAA_SIGN_KEYCHAIN")
+        fi
+    fi
+    productbuild "${product[@]}" "$package" >/dev/null
+    echo "$package"
+elif $pkg; then
     payload=$(mktemp -d)
     mkdir -p "$payload/Applications" "$payload/Library/LaunchDaemons" \
         "$payload/Library/Application Support/plaa"

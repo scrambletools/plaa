@@ -35,6 +35,8 @@ mod phone;
 mod playlist;
 mod prism;
 mod recorder;
+#[cfg(target_os = "macos")]
+mod sandbox_macos;
 #[cfg(target_os = "linux")]
 mod screen_share;
 #[cfg(windows)]
@@ -386,6 +388,10 @@ fn main() -> iced::Result {
         dnd::set_drag_handler(|event| post(External::Drag(event)));
     }
 
+    #[cfg(target_os = "macos")]
+    if plaa_store::paths::APP_STORE {
+        sandbox_macos::restore();
+    }
     #[cfg(target_os = "macos")]
     {
         menu_macos::leave_out_system_full_screen();

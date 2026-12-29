@@ -233,6 +233,38 @@ match; the azure/login step prints the subject a run presents. The app
 holds the Artifact Signing Certificate Profile Signer role on the
 certificate profile.
 
+## The App Store edition
+
+`packaging/macos/bundle.sh --app-store FFMPEG` builds plaa for the Mac
+App Store, for Apple Silicon. It differs from plaa.run's:
+
+- It runs in Apple's sandbox, as `packaging/macos/app-store.entitlements`
+  opens it: the network, the microphone, the camera, the music, movies
+  and pictures folders, and files and folders the person chooses. A
+  folder chosen in Settings is kept by a security-scoped bookmark
+  (`sandbox_macos.rs`). Opening a file gives plaa that file alone, so
+  subtitles beside it are found only in those folders.
+- It has no AVB, whose raw Ethernet takes the BPF devices, root's alone;
+  no web pages through yt-dlp, a program of its own; no check for new
+  versions, which the App Store brings; and no Make Default, which the
+  sandbox does not allow. `plaa_store::paths::APP_STORE`, set by building
+  with `PLAA_APP_STORE`, leaves them out.
+- Its FFmpeg, built by `packaging/macos/ffmpeg.sh`, is under the LGPL,
+  without x264, x265 and FFmpeg's GPL filters, such as eq and hqdn3d.
+  VideoToolbox encodes H.264 and HEVC. `bundle.sh` stops if any library
+  the app carries is under the GPL.
+
+The release workflow builds it signed ad hoc, and
+`packaging/tests/macos/test-app-store.sh` installs it and plays and
+exports in the sandbox; run the workflow by hand with only app-store to
+try it. It does not go with the GitHub release. Once a run
+has passed, run it again with app-store-upload and that run's number, and
+`packaging/macos/app-store-upload.sh` has Xcode sign
+it with Apple's cloud-managed distribution certificates, through the App
+Store Connect API key, which makes the provisioning profile, and uploads
+it to App Store Connect. Nothing goes to review. The build's number is
+that run's count, as the App Store takes each number once.
+
 ## macOS signing
 
 As for triib: releases carry Scramble Tools' Developer ID signatures and
