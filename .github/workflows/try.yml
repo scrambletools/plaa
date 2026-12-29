@@ -6,11 +6,11 @@ jobs:
     timeout-minutes: 355
     env:
       IMAGE: plaa-test/archlinux:riscv64
-      DOCKER_DEFAULT_PLATFORM: linux/riscv64
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-qemu-action@v3
         with: {platforms: riscv64}
+      - run: echo DOCKER_DEFAULT_PLATFORM=linux/riscv64 >>"$GITHUB_ENV"
       - run: packaging/tests/linux/arch-port-image.sh riscv64 "$IMAGE"
       - name: Build
         run: |
