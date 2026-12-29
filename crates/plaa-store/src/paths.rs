@@ -191,6 +191,28 @@ pub fn abbreviate_home(path: &Path) -> PathBuf {
     }
 }
 
+/// `path` as people know it, to show: under the home folder with `~`,
+/// also in Apple's sandbox, whose home is a folder of the app's own with
+/// links to the person's folders in it.
+pub fn shown(path: &Path) -> PathBuf {
+    shown_from(home().as_deref(), path)
+}
+
+fn shown_from(home: Option<&Path>, path: &Path) -> PathBuf {
+    let Some(home) = home.filter(|home| *home != Path::new("/")) else {
+        return path.to_path_buf();
+    };
+    let outside = home
+        .ancestors()
+        .find(|folder| folder.ends_with("Library/Containers"))
+        .and_then(|containers| containers.ancestors().nth(2));
+    [Some(home), outside]
+        .into_iter()
+        .flatten()
+        .find_map(|home| path.strip_prefix(home).ok())
+        .map_or_else(|| path.to_path_buf(), |rest| Path::new("~").join(rest))
+}
+
 /// `path` made absolute with links resolved, as `std::fs::canonicalize`
 /// does, but in the form people know: on Windows without the `\\?\`
 /// prefix it adds. `path` itself when it cannot be resolved.
@@ -219,6 +241,25 @@ fn simplify(path: PathBuf) -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_sandbox_shows_the_persons_folders() {
+        let shown = |home: &str, path: &str| shown_from(Some(Path::new(home)), Path::new(path));
+        let sandbox = "/Users/ada/Library/Containers/run.plaa/Data";
+        for (home, path, wanted) in [
+            (sandbox, "/Users/ada/Movies/a.mp4", "~/Movies/a.mp4"),
+            (
+                sandbox,
+                "/Users/ada/Library/Containers/run.plaa/Data/Movies",
+                "~/Movies",
+            ),
+            (sandbox, "/Volumes/Films/a.mp4", "/Volumes/Films/a.mp4"),
+            ("/Users/ada", "/Users/ada/Movies", "~/Movies"),
+            ("/", "/Movies", "/Movies"),
+        ] {
+            assert_eq!(shown(home, path), Path::new(wanted));
+        }
+    }
 
     #[test]
     fn home_is_written_as_a_tilde_and_read_back() {

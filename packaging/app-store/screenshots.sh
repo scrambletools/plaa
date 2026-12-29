@@ -52,7 +52,8 @@ sudo installer -pkg "$package" -target /
 ask() { python3 "$here/../tests/macos/mcp.py" "$plaa" screenshots "$@" >"$work/answer" || { cat "$work/answer"; return 1; }; }
 keys() { osascript -e "tell application \"System Events\" to keystroke \"$1\" using command down"; }
 
-# Opens a file in plaa's only window, with the visualizer named.
+# Opens a file in plaa's only window, with the visualizer named and the
+# bars floating or not.
 show() {
     pkill -x plaa || true
     sleep 2
@@ -65,6 +66,7 @@ overlay-delay = 10.0
 resume = false
 folder-playlists = false
 visualizer = "$2"
+overlay = $3
 outside-control = true
 allowed-agents = ["screenshots"]
 
@@ -82,8 +84,9 @@ TOML
     sleep 3
     osascript -e 'tell application "System Events" to tell process "plaa"
         set frontmost to true
-        set size of window 1 to {1280, 760}
         set position of window 1 to {80, 76}
+        delay 1
+        set size of window 1 to {1280, 760}
     end tell'
     sleep 1
 }
@@ -93,36 +96,41 @@ take() {
     sips -g pixelWidth -g pixelHeight "$out/$1.png"
 }
 
-show "$film" spectrum
+show "$film" spectrum true
 ask pause
 ask seek '{"to": 290}'
 "$work/pointer" 700 400
 take 1-play 6
 
-ask split '{"at": 270}'
-ask split '{"at": 420}'
+ask seek '{"to": 420}'
+sleep 2
+keys y
+sleep 2
+ask seek '{"to": 270}'
+sleep 2
+keys y
+sleep 2
 ask seek '{"to": 400}'
-keys t
 take 2-edit 20
 
-show "$film" spectrum
+show "$film" spectrum true
 ask pause
 ask seek '{"to": 290}'
 keys e
 take 3-export 6
 
-show "$film" spectrum
+show "$film" spectrum true
 ask pause
 ask seek '{"to": 290}'
 keys i
 take 4-inspector 6
 
-show "$sound" prism
+show "$sound" prism true
 ask seek '{"to": 155}'
 "$work/pointer" 700 400
 take 5-prism 5
 
-show "$sound" spectrum
+show "$sound" spectrum false
 ask seek '{"to": 115}'
 "$work/pointer" 700 400
 take 6-sound 5
