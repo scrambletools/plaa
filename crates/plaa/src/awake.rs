@@ -1,9 +1,11 @@
 //! Keeps the screen on while video plays, and the computer awake while
 //! sound does.
 
+#[cfg(target_os = "ios")]
+pub use crate::awake_ios::*;
 #[cfg(not(mobile))]
 pub use desktop::*;
-#[cfg(mobile)]
+#[cfg(target_os = "android")]
 pub use mobile::*;
 
 /// What playback keeps awake.
@@ -51,8 +53,8 @@ mod desktop {
     }
 }
 
-/// Phones and tablets: not written yet, so nothing is held.
-#[cfg(mobile)]
+/// Android: not written yet, so nothing is held.
+#[cfg(target_os = "android")]
 mod mobile {
     use super::Awake;
 

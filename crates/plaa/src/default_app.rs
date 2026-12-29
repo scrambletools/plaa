@@ -17,7 +17,7 @@
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Outcome {
     /// plaa is now the default for this many file types.
-    #[cfg_attr(any(windows, target_os = "macos"), expect(dead_code))]
+    #[cfg_attr(any(windows, target_vendor = "apple"), expect(dead_code))]
     Set(usize),
     /// The system's own page for choosing opened, where the user chooses.
     #[cfg_attr(not(windows), expect(dead_code))]
@@ -33,7 +33,7 @@ pub enum Outcome {
 pub enum Failure {
     /// Linux: the desktop entry is not installed, so the system has
     /// nothing to open files with.
-    #[cfg_attr(any(windows, target_os = "macos"), expect(dead_code))]
+    #[cfg_attr(any(windows, target_vendor = "apple"), expect(dead_code))]
     NoDesktopEntry,
     /// macOS: plaa is not running from plaa.app.
     #[cfg_attr(not(target_os = "macos"), expect(dead_code))]
@@ -71,7 +71,21 @@ pub async fn status() -> Option<Status> {
     platform::status()
 }
 
-#[cfg(not(any(windows, target_os = "macos")))]
+/// iOS has no default apps for files.
+#[cfg(target_os = "ios")]
+mod platform {
+    use super::{Failure, Outcome, Status};
+
+    pub async fn make_default() -> Result<Outcome, Failure> {
+        Err(Failure::Other(String::new()))
+    }
+
+    pub fn status() -> Option<Status> {
+        None
+    }
+}
+
+#[cfg(not(any(windows, target_vendor = "apple")))]
 mod platform {
     use std::path::PathBuf;
 
@@ -530,7 +544,7 @@ mod tests {
         assert_eq!(registered, EXTENSIONS);
     }
 
-    #[cfg(not(any(windows, target_os = "macos")))]
+    #[cfg(not(any(windows, target_vendor = "apple")))]
     mod linux {
         use super::super::platform::{default_in, mime_types, set_defaults};
 

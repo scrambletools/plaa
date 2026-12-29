@@ -1,6 +1,7 @@
-//! What plays, told to macOS's Now Playing (Control Center and the menu
-//! bar's widget), and the media keys and those controls acting on plaa.
-//! AppKit calls the handlers on the main thread, where iced runs.
+//! What plays, told to Now Playing (Control Center and the menu bar's
+//! widget on macOS, the lock screen on iOS), and the media keys and those
+//! controls acting on plaa. The system calls the handlers on the main
+//! thread, where iced runs.
 
 #![allow(unsafe_code)]
 
@@ -13,7 +14,8 @@ use block2::RcBlock;
 use objc2::rc::Retained;
 use objc2::runtime::AnyObject;
 use objc2::{AllocAnyThread, MainThreadMarker};
-use objc2_app_kit::NSImage;
+#[cfg(target_os = "macos")]
+use objc2_app_kit::NSImage as Image;
 use objc2_core_foundation::CGSize;
 use objc2_foundation::{NSDictionary, NSNumber, NSString};
 use objc2_media_player::{
@@ -23,6 +25,8 @@ use objc2_media_player::{
     MPNowPlayingInfoPropertyPlaybackRate, MPNowPlayingPlaybackState, MPRemoteCommand,
     MPRemoteCommandCenter, MPRemoteCommandEvent, MPRemoteCommandHandlerStatus,
 };
+#[cfg(target_os = "ios")]
+use objc2_ui_kit::UIImage as Image;
 
 use crate::media::{Command, NowPlaying, Playback};
 
@@ -168,17 +172,32 @@ impl Service {
             return Some(artwork.clone());
         }
         let file = NSString::from_str(&path.to_string_lossy());
-        let image = NSImage::initWithContentsOfFile(NSImage::alloc(), &file)?;
+        let image = Image::initWithContentsOfFile(Image::alloc(), &file)?;
+        #[cfg(target_os = "macos")]
         let size: CGSize = image.size();
+        // SAFETY: a plain query of a picture just read.
+        #[cfg(target_os = "ios")]
+        let size: CGSize = unsafe { image.size() };
         let handler = RcBlock::new(move |_: CGSize| NonNull::from(&*image));
         // SAFETY: the block keeps the image, so the pointer it returns
         // stays good while the artwork asks for it.
+        #[cfg(target_os = "macos")]
         let artwork = unsafe {
             MPMediaItemArtwork::initWithBoundsSize_requestHandler(
                 MPMediaItemArtwork::alloc(),
                 size,
                 &handler,
             )
+        };
+        // The bindings have this only with AppKit's picture, not UIKit's.
+        // SAFETY: as above, with the types iOS's header gives.
+        #[cfg(target_os = "ios")]
+        let artwork: Retained<MPMediaItemArtwork> = unsafe {
+            objc2::msg_send![
+                MPMediaItemArtwork::alloc(),
+                initWithBoundsSize: size,
+                requestHandler: &*handler,
+            ]
         };
         *kept = Some((path.to_owned(), artwork.clone()));
         Some(artwork)
@@ -206,5 +225,24 @@ unsafe fn handle(
     unsafe {
         command.addTargetWithHandler(&block);
         command.setEnabled(true);
+    }
+}
+
+/// Tells iOS that plaa plays sound of its own, which the silent switch
+/// does not mute and which goes on with the screen locked, as the
+/// `audio` background mode in Info.plist lets it.
+#[cfg(target_os = "ios")]
+pub fn prepare_sound() {
+    use objc2_avf_audio::{AVAudioSession, AVAudioSessionCategoryPlayback};
+    // SAFETY: the shared session, set up as plaa starts, with a category
+    // of its own.
+    let set = unsafe {
+        let Some(category) = AVAudioSessionCategoryPlayback else {
+            return;
+        };
+        AVAudioSession::sharedInstance().setCategory_error(category)
+    };
+    if let Err(error) = set {
+        eprintln!("plaa: sound with the screen locked: {error}");
     }
 }

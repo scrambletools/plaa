@@ -1,5 +1,5 @@
 //! Where plaa keeps its own files: the XDG base directories, on Windows
-//! `%APPDATA%` and `%LOCALAPPDATA%`, and on macOS `~/Library`.
+//! `%APPDATA%` and `%LOCALAPPDATA%`, and on macOS and iOS `~/Library`.
 
 use std::env;
 use std::path::{Path, PathBuf};
@@ -14,11 +14,14 @@ pub const PRODUCTION: bool = option_env!("PLAA_PRODUCTION").is_some();
 /// helper opens, web videos, which yt-dlp reads, plaa's own updates, and
 /// Make Default. macOS also keeps this build in its sandbox, with files of
 /// its own and no others but those the person opens.
-pub const APP_STORE: bool = cfg!(target_os = "macos") && option_env!("PLAA_APP_STORE").is_some();
+///
+/// On iOS, where apps come from the store alone, it always is.
+pub const APP_STORE: bool =
+    cfg!(target_os = "ios") || cfg!(target_os = "macos") && option_env!("PLAA_APP_STORE").is_some();
 
 const APP_DIR: &str = if PRODUCTION { "plaa" } else { "plaa-dev" };
 
-#[cfg(not(any(windows, target_os = "macos")))]
+#[cfg(not(any(windows, target_vendor = "apple")))]
 fn xdg_dir(variable: &str, fallback_under_home: &str) -> Option<PathBuf> {
     env::var_os(variable)
         .map(PathBuf::from)
@@ -42,7 +45,7 @@ pub fn home() -> Option<PathBuf> {
 
 /// `$XDG_CONFIG_HOME/plaa.toml`, the settings file (`plaa-dev.toml` for
 /// development builds).
-#[cfg(not(any(windows, target_os = "macos")))]
+#[cfg(not(any(windows, target_vendor = "apple")))]
 pub fn config_file() -> Option<PathBuf> {
     xdg_dir("XDG_CONFIG_HOME", ".config").map(|dir| dir.join(format!("{APP_DIR}.toml")))
 }
@@ -54,13 +57,13 @@ pub fn config_file() -> Option<PathBuf> {
 }
 
 /// `~/Library/Application Support/plaa/plaa.toml`.
-#[cfg(target_os = "macos")]
+#[cfg(target_vendor = "apple")]
 pub fn config_file() -> Option<PathBuf> {
     application_support().map(|dir| dir.join(format!("{APP_DIR}.toml")))
 }
 
 /// `$XDG_STATE_HOME/plaa`, for where each file was left off.
-#[cfg(not(any(windows, target_os = "macos")))]
+#[cfg(not(any(windows, target_vendor = "apple")))]
 pub fn state_dir() -> Option<PathBuf> {
     xdg_dir("XDG_STATE_HOME", ".local/state").map(|dir| dir.join(APP_DIR))
 }
@@ -72,13 +75,13 @@ pub fn state_dir() -> Option<PathBuf> {
 }
 
 /// `~/Library/Application Support/plaa`.
-#[cfg(target_os = "macos")]
+#[cfg(target_vendor = "apple")]
 pub fn state_dir() -> Option<PathBuf> {
     application_support()
 }
 
 /// `$XDG_CACHE_HOME/plaa`, for thumbnails and files made for other apps.
-#[cfg(not(any(windows, target_os = "macos")))]
+#[cfg(not(any(windows, target_vendor = "apple")))]
 pub fn cache_dir() -> Option<PathBuf> {
     xdg_dir("XDG_CACHE_HOME", ".cache").map(|dir| dir.join(APP_DIR))
 }
@@ -90,7 +93,7 @@ pub fn cache_dir() -> Option<PathBuf> {
 }
 
 /// `~/Library/Caches/plaa`.
-#[cfg(target_os = "macos")]
+#[cfg(target_vendor = "apple")]
 pub fn cache_dir() -> Option<PathBuf> {
     home().map(|home| home.join("Library/Caches").join(APP_DIR))
 }
@@ -110,7 +113,7 @@ pub fn runtime_dir() -> Option<PathBuf> {
         .map(|dir| dir.join(APP_DIR))
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(target_vendor = "apple")]
 fn application_support() -> Option<PathBuf> {
     home().map(|home| home.join("Library/Application Support").join(APP_DIR))
 }
@@ -142,26 +145,32 @@ pub fn default_screenshots() -> PathBuf {
 /// folder when it exists, else the home folder itself.
 fn user_folder(variable: &str, name: &str) -> PathBuf {
     let home = home().unwrap_or_else(|| PathBuf::from("."));
-    #[cfg(not(any(windows, target_os = "macos")))]
+    #[cfg(not(any(windows, target_vendor = "apple")))]
     if let Some(folder) = user_dirs_entry(&home, variable) {
         return folder;
     }
-    #[cfg(any(windows, target_os = "macos"))]
+    #[cfg(any(windows, target_vendor = "apple"))]
     let _ = variable;
+    // What people see of plaa in Files, in one place.
+    #[cfg(target_os = "ios")]
+    let name = {
+        let _ = name;
+        "Documents"
+    };
     let folder = home.join(name);
     if folder.is_dir() { folder } else { home }
 }
 
 /// Reads `$XDG_CONFIG_HOME/user-dirs.dirs`, where desktops say which
 /// folder holds music, videos or pictures in the user's language.
-#[cfg(not(any(windows, target_os = "macos")))]
+#[cfg(not(any(windows, target_vendor = "apple")))]
 fn user_dirs_entry(home: &Path, variable: &str) -> Option<PathBuf> {
     let file = xdg_dir("XDG_CONFIG_HOME", ".config")?.join("user-dirs.dirs");
     let text = std::fs::read_to_string(file).ok()?;
     parse_user_dirs(&text, home, variable).filter(|folder| folder.is_dir())
 }
 
-#[cfg(not(any(windows, target_os = "macos")))]
+#[cfg(not(any(windows, target_vendor = "apple")))]
 fn parse_user_dirs(text: &str, home: &Path, variable: &str) -> Option<PathBuf> {
     text.lines().find_map(|line| {
         let value = line.trim().strip_prefix(variable)?.trim_start();
@@ -231,7 +240,7 @@ mod tests {
         assert_eq!(expand_home(&short), inside);
     }
 
-    #[cfg(not(any(windows, target_os = "macos")))]
+    #[cfg(not(any(windows, target_vendor = "apple")))]
     #[test]
     fn user_dirs_are_read_relative_to_home() {
         let text = "# comment\nXDG_VIDEOS_DIR=\"$HOME/Vidéos\"\nXDG_PICTURES_DIR=\"/srv/pics\"\n";
