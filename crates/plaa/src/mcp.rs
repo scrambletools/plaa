@@ -73,7 +73,15 @@ fn connect() -> io::Result<Client> {
 /// Starts plaa on its own, away from this command's stdin and stdout and
 /// its process group, so it outlives the agent.
 fn start_plaa() -> io::Result<()> {
-    let mut command = std::process::Command::new(std::env::current_exe()?);
+    // macOS ends an app in its sandbox that another one in it starts, so
+    // there Launch Services starts plaa.
+    let mut command = if plaa_store::paths::APP_STORE {
+        let mut open = std::process::Command::new("/usr/bin/open");
+        open.args(["-b", crate::app::APP_ID]);
+        open
+    } else {
+        std::process::Command::new(std::env::current_exe()?)
+    };
     command
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())

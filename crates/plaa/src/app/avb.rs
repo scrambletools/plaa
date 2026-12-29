@@ -31,8 +31,9 @@ impl Plaa {
         self.avb_error = None;
         self.avb_snapshot = Arc::new(Snapshot::default());
         self.avb_watched = (false, Vec::new());
-        // Windows has no AVB yet, whatever the settings file says.
-        if cfg!(target_os = "windows") {
+        // Windows has no AVB yet, nor the App Store's plaa, whatever the
+        // settings file says.
+        if cfg!(target_os = "windows") || plaa_store::paths::APP_STORE {
             return;
         }
         // On Linux, this computer's entity runs in avb-endpointd, which

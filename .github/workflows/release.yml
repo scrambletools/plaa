@@ -11,7 +11,7 @@ on:
       only:
         description: Packages to build
         type: choice
-        options: [all, linux, windows, macos]
+        options: [all, linux, windows, macos, app-store]
         default: all
 
 env:
@@ -706,6 +706,71 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: macos-install-${{ matrix.runner }}
+          path: ${{ runner.temp }}/kept
+          if-no-files-found: ignore
+
+  app-store:
+    # The edition for the Mac App Store, in Apple's sandbox, without AVB
+    # and with an FFmpeg under the LGPL, built by packaging/macos/
+    # ffmpeg.sh. It is signed ad hoc, to be tried; it does not go with the
+    # release (docs/RELEASING.md, "The App Store edition").
+    if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'app-store' }}
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: The libraries FFmpeg uses, and libass
+        id: brew
+        run: |
+          formulae="dav1d fontconfig freetype harfbuzz lame libass libvpx opus pkgconf srt svt-av1 zimg"
+          brew update
+          brew install $formulae
+          echo "versions=$( (brew list --versions $formulae; cat packaging/macos/ffmpeg.sh) | shasum -a 256 | cut -c1-16)" >>"$GITHUB_OUTPUT"
+      - id: ffmpeg
+        uses: actions/cache@v4
+        with:
+          path: ~/plaa-ffmpeg
+          key: ffmpeg-app-store-${{ steps.brew.outputs.versions }}
+      - if: steps.ffmpeg.outputs.cache-hit != 'true'
+        name: FFmpeg
+        run: packaging/macos/ffmpeg.sh ~/plaa-ffmpeg
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: app-store-${{ steps.brew.outputs.versions }}
+          cache-directories: target/app-store
+      - name: libclang for bindgen
+        run: echo "LIBCLANG_PATH=$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/lib" >>"$GITHUB_ENV"
+      - name: App and package
+        run: packaging/macos/bundle.sh --app-store ~/plaa-ffmpeg --pkg --out dist
+        env:
+          PLAA_PRODUCTION: '1'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-store
+          path: dist/*.pkg
+
+  app-store-install:
+    name: app-store-install (${{ matrix.runner }})
+    needs: app-store
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-26]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-store
+          path: packages
+      - name: Install, run, play and export in the sandbox
+        run: packaging/tests/macos/test-app-store.sh packages/*.pkg
+        env:
+          PLAA_TEST_KEEP: ${{ runner.temp }}/kept
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-store-install-${{ matrix.runner }}
           path: ${{ runner.temp }}/kept
           if-no-files-found: ignore
 
