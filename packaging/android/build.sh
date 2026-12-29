@@ -27,13 +27,12 @@ for abi in "$@"; do
     under=${target//-/_}
     upper=$(tr 'a-z-' 'A-Z_' <<<"$target")
     ffmpeg="$ffmpegs/$abi"
-    include=$(echo "$(dirname "$tools")"/lib/clang/*/include)
     env FFMPEG_DIR="$ffmpeg" \
         "CARGO_TARGET_${upper}_LINKER=$tools/$target$api-clang" \
         "CC_$under=$tools/$target$api-clang" \
         "CXX_$under=$tools/$target$api-clang++" \
         "AR_$under=$tools/llvm-ar" \
-        "BINDGEN_EXTRA_CLANG_ARGS_$under=--target=$target$api --sysroot=$sysroot -I$include" \
+        "BINDGEN_EXTRA_CLANG_ARGS_$under=--target=$target$api --sysroot=$sysroot" \
         cargo build --release --locked --manifest-path "$root/Cargo.toml" --target "$target" \
         -p plaa --example plaa_android --features android
     mkdir -p "$main/jniLibs/$abi"

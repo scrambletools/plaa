@@ -853,16 +853,29 @@ fn bars<'a>(
 }
 
 /// The playback controls in their bar, or on a phone in two: the timeline
-/// with its times, and the buttons under it. Editing has one bar.
+/// with its times, and the buttons under it. Editing has the same bars.
 fn playback<'a>(
     window: &'a PlayerWindow,
     context: &Context,
     bar: fn(Element<'a, Control>) -> Element<'a, Control>,
 ) -> Element<'a, Control> {
-    if !context.phone || window.editor.mode.is_some() {
+    if !context.phone {
         return bar(transport(window, context));
     }
-    let (time, buttons) = phone_transport(window, context);
+    let (time, buttons) = match window.editor.mode {
+        Some(mode) => {
+            let EditParts {
+                play,
+                timeline,
+                buttons,
+            } = edit_parts(window, mode);
+            let buttons = [play, space().width(Fill).into()]
+                .into_iter()
+                .chain(buttons);
+            (edit_row(timeline), edit_row(buttons))
+        }
+        None => phone_transport(window, context),
+    };
     let gap = if component::floating_bars_enabled() {
         component::FLOATING_GAP
     } else {
@@ -876,7 +889,12 @@ fn playback<'a>(
 /// and full screen.
 fn transport<'a>(window: &'a PlayerWindow, context: &Context) -> Element<'a, Control> {
     if let Some(mode) = window.editor.mode {
-        return edit_bar(window, mode);
+        let parts = edit_parts(window, mode);
+        return edit_row(
+            std::iter::once(parts.play)
+                .chain(parts.timeline)
+                .chain(parts.buttons),
+        );
     }
     let play = play_button(window);
     let (previous, next) = if window.playlist.is_list() {
@@ -1107,9 +1125,19 @@ fn play_button<'a>(window: &PlayerWindow) -> Element<'a, Control> {
     )
 }
 
-/// The bar in place of the playback controls while editing: the trim
-/// bar and its times, or the clips.
-fn edit_bar(window: &PlayerWindow, mode: Mode) -> Element<'_, Control> {
+/// What takes the place of the playback controls while editing.
+struct EditParts<'a> {
+    play: Element<'a, Control>,
+    /// The trim bar and its times, or the clips.
+    timeline: Vec<Element<'a, Control>>,
+    buttons: Vec<Element<'a, Control>>,
+}
+
+fn edit_row<'a>(items: impl IntoIterator<Item = Element<'a, Control>>) -> Element<'a, Control> {
+    row(items).spacing(8).align_y(Center).width(Fill).into()
+}
+
+fn edit_parts(window: &PlayerWindow, mode: Mode) -> EditParts<'_> {
     let duration = window
         .status
         .duration
@@ -1126,8 +1154,7 @@ fn edit_bar(window: &PlayerWindow, mode: Mode) -> Element<'_, Control> {
         .into()
     };
     let height = style::SLIDER_HEIGHT;
-    let mut items: Vec<Element<'_, Control>> = vec![play_button(window)];
-    match mode {
+    let (timeline, buttons) = match mode {
         Mode::Trim { clip, from, to } => {
             let span = match clip.and_then(|clip| {
                 let edit = window.editor.edit()?;
@@ -1137,7 +1164,7 @@ fn edit_bar(window: &PlayerWindow, mode: Mode) -> Element<'_, Control> {
                 Some(span) => span,
                 None => (0.0, duration),
             };
-            items.extend([
+            let timeline = vec![
                 time(from),
                 TrimBar::new(
                     &window.player,
@@ -1152,17 +1179,20 @@ fn edit_bar(window: &PlayerWindow, mode: Mode) -> Element<'_, Control> {
                 .height(height)
                 .into(),
                 time(to),
+            ];
+            let buttons = vec![
                 scramble_ui::button(button::Kind::Text, crate::fl!("edit-done"))
                     .on_press(Control::CancelTrim)
                     .into(),
                 scramble_ui::button(button::Kind::Filled, crate::fl!("edit-trim-apply"))
                     .on_press(Control::ApplyTrim)
                     .into(),
-            ]);
+            ];
+            (timeline, buttons)
         }
         Mode::Clips { selected } => {
             let clips = window.editor.clips().map_or(1, <[_]>::len);
-            items.push(
+            let timeline = vec![
                 ClipStrip::new(
                     &window.player,
                     &window.editor,
@@ -1175,25 +1205,30 @@ fn edit_bar(window: &PlayerWindow, mode: Mode) -> Element<'_, Control> {
                 )
                 .height(height)
                 .into(),
-            );
-            items.push(component::tool(
-                Icon::ContentCut,
-                crate::fl!("edit-split"),
-                Some(Control::Action(Action::Split)),
-            ));
-            items.push(component::tool(
-                Icon::Delete,
-                crate::fl!("edit-remove-clip"),
-                selected.filter(|_| clips > 1).map(Control::RemoveClip),
-            ));
-            items.push(
+            ];
+            let buttons = vec![
+                component::tool(
+                    Icon::ContentCut,
+                    crate::fl!("edit-split"),
+                    Some(Control::Action(Action::Split)),
+                ),
+                component::tool(
+                    Icon::Delete,
+                    crate::fl!("edit-remove-clip"),
+                    selected.filter(|_| clips > 1).map(Control::RemoveClip),
+                ),
                 scramble_ui::button(button::Kind::Filled, crate::fl!("edit-done"))
                     .on_press(Control::DoneEditing)
                     .into(),
-            );
+            ];
+            (timeline, buttons)
         }
+    };
+    EditParts {
+        play: play_button(window),
+        timeline,
+        buttons,
     }
-    row(items).spacing(8).align_y(Center).width(Fill).into()
 }
 
 /// The edit menu: trimming and splitting, turning and flipping, and

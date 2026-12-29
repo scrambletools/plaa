@@ -42,13 +42,18 @@ jobs:
           sudo apt-get install -y --no-install-recommends ffmpeg libclang-dev
           echo "version=$(cat packaging/android/{ffmpeg,ndk}.sh | sha256sum | cut -c1-16)" >>"$GITHUB_OUTPUT"
       - id: ffmpeg
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: ~/plaa-ffmpeg
           key: ffmpeg-android-${{ matrix.abi }}-${{ steps.ndk.outputs.version }}
       - if: steps.ffmpeg.outputs.cache-hit != 'true'
         name: FFmpeg
         run: packaging/android/ffmpeg.sh ${{ matrix.abi }} ~/plaa-ffmpeg/${{ matrix.abi }}
+      - if: steps.ffmpeg.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/plaa-ffmpeg
+          key: ${{ steps.ffmpeg.outputs.cache-primary-key }}
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
