@@ -10,7 +10,7 @@ each package, such as its languages, stays as the Store has it. Without
 
 The product has to exist, with a first submission made by hand in Partner
 Center; see docs/RELEASING.md. Reads STORE_TOKEN, a token for
-https://api.store.microsoft.com, STORE_PRODUCT_ID, STORE_SELLER_ID and
+https://api.store.microsoft.com, MSSTORE_PRODUCT_ID, MSSTORE_SELLER_ID and
 GITHUB_REPOSITORY. The API is described at
 https://learn.microsoft.com/windows/apps/publish/store-submission-api
 """
@@ -139,7 +139,7 @@ def main():
         fail(f"{args.tag} is not a release's tag")
     version = args.tag[1:]
     repository = setting("GITHUB_REPOSITORY")
-    store = Store(setting("STORE_PRODUCT_ID"), setting("STORE_SELLER_ID"), setting("STORE_TOKEN"))
+    store = Store(setting("MSSTORE_PRODUCT_ID"), setting("MSSTORE_SELLER_ID"), setting("STORE_TOKEN"))
 
     files = f"{GITHUB}/{repository}/releases/download/{args.tag}"
     urls = {arch: f"{files}/{args.app}-{version}-{arch}.msi" for arch in ARCHITECTURES}
