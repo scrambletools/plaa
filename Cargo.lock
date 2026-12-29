@@ -2548,8 +2548,7 @@ dependencies = [
 [[package]]
 name = "iced_winit"
 version = "0.14.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7589888c8e951899cc688247a69933bb7a0511f0b4b2e122ac3fcd5dacb37f72"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=361893dd41f3f9a6ab78a979771dc4d928c7a897#361893dd41f3f9a6ab78a979771dc4d928c7a897"
 dependencies = [
  "iced_debug",
  "iced_program",
@@ -3954,8 +3953,22 @@ dependencies = [
  "objc2-link-presentation",
  "objc2-quartz-core 0.2.2",
  "objc2-symbols",
- "objc2-uniform-type-identifiers",
+ "objc2-uniform-type-identifiers 0.2.2",
  "objc2-user-notifications",
+]
+
+[[package]]
+name = "objc2-ui-kit"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d87d638e33c06f577498cbcc50491496a3ed4246998a7fbba7ccb98b1e7eab22"
+dependencies = [
+ "bitflags 2.13.2",
+ "block2 0.6.2",
+ "objc2 0.6.5",
+ "objc2-core-foundation",
+ "objc2-foundation 0.3.2",
+ "objc2-uniform-type-identifiers 0.3.2",
 ]
 
 [[package]]
@@ -3967,6 +3980,16 @@ dependencies = [
  "block2 0.5.1",
  "objc2 0.5.3",
  "objc2-foundation 0.2.2",
+]
+
+[[package]]
+name = "objc2-uniform-type-identifiers"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7902ac02859fc1f7045f8b598c63f1ae0cc7efeaa06a9bc9f3d9a3c955974fa4"
+dependencies = [
+ "objc2 0.6.5",
+ "objc2-foundation 0.3.2",
 ]
 
 [[package]]
@@ -4203,6 +4226,7 @@ dependencies = [
  "avb-media",
  "base64 0.22.1",
  "block2 0.6.2",
+ "dispatch2",
  "i18n-embed",
  "i18n-embed-fl",
  "iced",
@@ -4214,9 +4238,12 @@ dependencies = [
  "naga",
  "objc2 0.6.5",
  "objc2-app-kit 0.3.2",
+ "objc2-avf-audio",
  "objc2-core-foundation",
  "objc2-foundation 0.3.2",
  "objc2-media-player",
+ "objc2-ui-kit 0.3.2",
+ "objc2-uniform-type-identifiers 0.3.2",
  "plaa-assist",
  "plaa-cast",
  "plaa-store",
@@ -4246,10 +4273,12 @@ dependencies = [
 name = "plaa-assist"
 version = "0.9.0"
 dependencies = [
+ "apple-native-keyring-store",
  "base64 0.22.1",
  "futures",
  "http",
  "keyring",
+ "keyring-core",
  "reqwest",
  "rig-core",
  "serde",
@@ -5153,7 +5182,7 @@ checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 [[package]]
 name = "scramble-media"
 version = "0.1.0"
-source = "git+https://github.com/scrambletools/scramble-media?rev=0edcef57440bb81c8471b4cb950be878b3dcef6a#0edcef57440bb81c8471b4cb950be878b3dcef6a"
+source = "git+https://github.com/scrambletools/scramble-media?rev=2543ba9f6e0d4fefe7df5e7f1e554e2055800d17#2543ba9f6e0d4fefe7df5e7f1e554e2055800d17"
 dependencies = [
  "block2 0.6.2",
  "cpal",
@@ -7168,7 +7197,7 @@ checksum = "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
 [[package]]
 name = "winit"
 version = "0.30.13"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=ccc437c5238a1331278dba28af6aa1282d33b77a#ccc437c5238a1331278dba28af6aa1282d33b77a"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=361893dd41f3f9a6ab78a979771dc4d928c7a897#361893dd41f3f9a6ab78a979771dc4d928c7a897"
 dependencies = [
  "ahash",
  "android-activity",
@@ -7190,7 +7219,7 @@ dependencies = [
  "objc2 0.5.3",
  "objc2-app-kit 0.2.2",
  "objc2-foundation 0.2.2",
- "objc2-ui-kit",
+ "objc2-ui-kit 0.2.2",
  "orbclient",
  "percent-encoding",
  "pin-project",

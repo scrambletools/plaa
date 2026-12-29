@@ -21,7 +21,14 @@ futures = "0.3"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 base64 = "0.22"
+
+[target.'cfg(not(target_os = "ios"))'.dependencies]
 keyring = "4"
+
+# iOS's keychain, which keyring leaves for the app to choose.
+[target.'cfg(target_os = "ios")'.dependencies]
+keyring-core = "1"
+apple-native-keyring-store = { version = "1", features = ["protected"] }
 
 [dev-dependencies]
 http = "1"

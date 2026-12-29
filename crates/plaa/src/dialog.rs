@@ -11,7 +11,10 @@ pub use portal::*;
 #[cfg(not(any(target_os = "linux", mobile)))]
 pub use native::*;
 
-#[cfg(mobile)]
+#[cfg(target_os = "ios")]
+pub use crate::dialog_ios::*;
+
+#[cfg(target_os = "android")]
 pub use mobile::*;
 
 /// Media types the open dialog offers. Wildcards cover what FFmpeg reads;
@@ -126,8 +129,8 @@ mod portal {
     }
 }
 
-/// Phones and tablets: their pickers are not written yet.
-#[cfg(mobile)]
+/// Android: its pickers are not written yet.
+#[cfg(target_os = "android")]
 mod mobile {
     use std::path::PathBuf;
 
@@ -240,6 +243,7 @@ pub fn file_uri_to_path(uri: &str) -> Option<PathBuf> {
 
 /// Opens `uri`, such as a link in the assistant's answer, in the browser
 /// or the program the system has for it.
+#[cfg(not(target_os = "ios"))]
 pub async fn open_link(uri: String) -> Result<(), String> {
     #[cfg(target_os = "linux")]
     {

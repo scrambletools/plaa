@@ -224,11 +224,20 @@ impl ModelChoice {
     }
 }
 
-/// API keys, kept in the system's keychain: the Keychain on macOS, the
+/// API keys, kept in the system's keychain: the Keychain on macOS and iOS, the
 /// Credential Manager on Windows, and the Secret Service on Linux. Each
 /// model's key is under its id, in `service`.
 pub mod keys {
+    #[cfg(target_os = "ios")]
+    use keyring_core as keyring;
+
     fn entry(service: &str, id: &str) -> Result<keyring::Entry, String> {
+        #[cfg(target_os = "ios")]
+        if keyring::get_default_store().is_none() {
+            let store = apple_native_keyring_store::protected::Store::new()
+                .map_err(|error| error.to_string())?;
+            keyring::set_default_store(store);
+        }
         keyring::Entry::new(service, id).map_err(|error| error.to_string())
     }
 

@@ -6,9 +6,13 @@ mod activation;
 
 mod app;
 mod awake;
+#[cfg(target_os = "ios")]
+mod awake_ios;
 mod control;
 mod default_app;
 mod dialog;
+#[cfg(target_os = "ios")]
+mod dialog_ios;
 mod edit_bar;
 mod editing;
 mod format;
@@ -27,8 +31,8 @@ mod menu_macos;
 #[cfg(target_os = "linux")]
 mod mpris;
 mod network;
-#[cfg(target_os = "macos")]
-mod now_playing_macos;
+#[cfg(target_vendor = "apple")]
+mod now_playing_apple;
 #[cfg(target_os = "macos")]
 mod open_macos;
 mod phone;
@@ -388,6 +392,8 @@ fn main() -> iced::Result {
         dnd::set_drag_handler(|event| post(External::Drag(event)));
     }
 
+    #[cfg(target_os = "ios")]
+    now_playing_apple::prepare_sound();
     #[cfg(target_os = "macos")]
     if plaa_store::paths::APP_STORE {
         sandbox_macos::restore();

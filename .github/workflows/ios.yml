@@ -1,0 +1,73 @@
+name: iOS
+
+# plaa for iPhone and iPad: built for a device, and built for and tried in
+# Apple's simulators of both.
+on:
+  push:
+    branches: [ios]
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  ios:
+    name: ios (${{ matrix.sdk }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - sdk: iphonesimulator
+            target: aarch64-apple-ios-sim
+          - sdk: iphoneos
+            target: aarch64-apple-ios
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      # The App Store takes only builds of iOS 26's SDK or later.
+      - name: Xcode
+        id: xcode
+        run: |
+          xcode=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          sudo xcode-select -s "$xcode"
+          xcodebuild -version
+          echo "version=$( (xcodebuild -version; cat packaging/ios/ffmpeg.sh) | shasum -a 256 | cut -c1-16)" >>"$GITHUB_OUTPUT"
+          echo "LIBCLANG_PATH=$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/lib" >>"$GITHUB_ENV"
+      - id: ffmpeg
+        uses: actions/cache@v4
+        with:
+          path: ~/plaa-ffmpeg
+          key: ffmpeg-${{ matrix.sdk }}-${{ steps.xcode.outputs.version }}
+      - if: steps.ffmpeg.outputs.cache-hit != 'true'
+        name: FFmpeg
+        run: packaging/ios/ffmpeg.sh ${{ matrix.sdk }} ~/plaa-ffmpeg
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.sdk }}-${{ steps.xcode.outputs.version }}
+          cache-on-failure: true
+      - name: App
+        run: packaging/ios/bundle.sh ${{ matrix.sdk }} ~/plaa-ffmpeg --out dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.sdk }}
+          path: dist/
+      - if: matrix.sdk == 'iphonesimulator'
+        name: Open plaa and play a video on an iPhone and an iPad
+        run: packaging/tests/ios.sh dist/iphonesimulator/*.app shots
+      - if: always() && matrix.sdk == 'iphonesimulator'
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: shots/
+          if-no-files-found: ignore

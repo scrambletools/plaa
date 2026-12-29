@@ -11,7 +11,7 @@ use iced::advanced::graphics::Viewport;
 use iced::wgpu;
 
 /// A Mac's decoded pictures straight from the decoder's buffers.
-#[cfg(target_os = "macos")]
+#[cfg(target_vendor = "apple")]
 #[path = "video_metal.rs"]
 mod video_metal;
 use iced::widget::shader::{self, Action};
@@ -477,7 +477,7 @@ impl shader::Primitive for Primitive {
                 &pipeline.layout,
                 &pipeline.sampler,
                 &pipeline.blank,
-                #[cfg(target_os = "macos")]
+                #[cfg(target_vendor = "apple")]
                 pipeline.metal.as_ref(),
             );
         }
@@ -526,7 +526,7 @@ struct Surface {
     imported: bool,
     /// What the last pictures shown from the decoder's buffers keep alive
     /// while the card may read them.
-    #[cfg(target_os = "macos")]
+    #[cfg(target_vendor = "apple")]
     kept: std::collections::VecDeque<video_metal::Kept>,
 }
 
@@ -600,7 +600,7 @@ impl Surface {
             frame: 0,
             used: Instant::now(),
             imported: false,
-            #[cfg(target_os = "macos")]
+            #[cfg(target_vendor = "apple")]
             kept: std::collections::VecDeque::new(),
         }
     }
@@ -731,11 +731,11 @@ impl Surface {
         layout: &wgpu::BindGroupLayout,
         sampler: &wgpu::Sampler,
         blank: &wgpu::TextureView,
-        #[cfg(target_os = "macos")] metal: Option<&video_metal::Cache>,
+        #[cfg(target_vendor = "apple")] metal: Option<&video_metal::Cache>,
     ) {
         let formats = plane_formats(frame.layout);
-        // On a Mac, the decoder's own buffer as the planes, with no copy.
-        #[cfg(target_os = "macos")]
+        // On Apple systems, the decoder's own buffer as the planes, with no copy.
+        #[cfg(target_vendor = "apple")]
         if let Some(cache) = metal
             && let Some((planes, kept)) = video_metal::import(device, cache, frame, formats)
         {
@@ -944,7 +944,7 @@ pub struct Pipeline {
     surfaces: HashMap<u64, Surface>,
     /// On a Mac running wgpu on Metal, Core Video's cache of textures over
     /// the decoder's buffers.
-    #[cfg(target_os = "macos")]
+    #[cfg(target_vendor = "apple")]
     metal: Option<video_metal::Cache>,
 }
 
@@ -1081,7 +1081,7 @@ impl shader::Pipeline for Pipeline {
             no_subtitle,
             srgb: format.is_srgb(),
             surfaces: HashMap::new(),
-            #[cfg(target_os = "macos")]
+            #[cfg(target_vendor = "apple")]
             metal: video_metal::Cache::new(device),
         }
     }
