@@ -94,4 +94,4 @@ jobs:
           for shot in shots/*.png; do
             echo "shot $(basename "$shot" .png) $(ffmpeg -v error -i "$shot" -vf scale=-2:900 -q:v 5 -f mjpeg - | base64 -w0)"
           done
-          grep -E ' [EF] |plaa|DEBUG' shots/log.txt | tail -n 300 || true
+          grep -A 25 'plaa_android\|android_main' shots/threads.txt | head -n 200 || true

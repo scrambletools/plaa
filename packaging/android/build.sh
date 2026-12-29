@@ -5,7 +5,9 @@
 #   packaging/android/build.sh apk|aab FFMPEG ABI...
 #
 # An APK is for trying it, signed with this computer's debug key; an AAB
-# is for Google Play, and is not signed. ANDROID_HOME is the Android SDK
+# is for Google Play, signed with the upload key in the file
+# ANDROID_KEYSTORE, with ANDROID_KEYSTORE_PASSWORD and ANDROID_KEY_ALIAS, or
+# not signed without it. ANDROID_HOME is the Android SDK
 # and ANDROID_NDK_HOME the NDK. PLAA_BUILD is which build of the version it
 # is, and PLAA_PRODUCTION=1 makes a release build; without it the app is the
 # development build, with a name and settings of its own.

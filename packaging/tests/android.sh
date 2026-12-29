@@ -27,6 +27,15 @@ echo no | "$bin/avdmanager" create avd --force --name plaa --package "$image" --
 emulator=$!
 finish() {
     timeout 20 "$adb" logcat -d >"$shots/log.txt" 2>/dev/null || true
+    # Where plaa's threads are, in case it hangs, and what it said.
+    pid=$(timeout 5 "$adb" shell pidof "$app" | tr -d '\r') || true
+    if [ -n "${pid:-}" ]; then
+        timeout 20 "$adb" root >/dev/null 2>&1 || true
+        sleep 2
+        timeout 30 "$adb" shell debuggerd -b "$pid" >"$shots/threads.txt" 2>&1 || true
+        echo "plaa's log:"
+        grep -E " +$pid +[0-9]+ [A-Z] " "$shots/log.txt" | grep -v 'gralloc\|HWUI\|EGL_emul' | tail -n 80 || true
+    fi
     tail -n 20 "$shots/emulator.txt"
     kill "$emulator" 2>/dev/null || true
 }
@@ -64,8 +73,8 @@ id=$("$adb" shell content query --uri content://media/external/video/media \
     -n "$app/run.plaa.PlaaActivity"
 sleep 8
 shot video
-"$adb" shell input tap 540 1200
-sleep 1
+"$adb" shell input tap 540 1800
+sleep 2
 shot controls
 
 # Behind the home screen it plays on, and Android has its controls.
@@ -90,6 +99,25 @@ shot again
 "$adb" shell input keyevent KEYCODE_BACK
 sleep 2
 shot back
+
+# Files to open, and recording, with leave to use what it needs.
+"$adb" shell input tap 540 1184
+sleep 4
+shot picker
+"$adb" shell input keyevent KEYCODE_BACK
+sleep 2
+"$adb" shell pm grant "$app" android.permission.RECORD_AUDIO
+"$adb" shell pm grant "$app" android.permission.CAMERA
+"$adb" shell input tap 540 1541
+sleep 4
+shot sound
+"$adb" shell input keyevent KEYCODE_BACK
+sleep 2
+"$adb" shell input tap 540 1720
+sleep 8
+shot camera
+"$adb" shell input keyevent KEYCODE_BACK
+sleep 2
 
 # The picture's middle, left and right of its seam.
 colors=$(ffmpeg -v error -i "$shots/video.png" -vf \

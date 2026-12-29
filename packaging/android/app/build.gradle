@@ -27,6 +27,24 @@ android {
         versionName "$major.$minor.$patch"
     }
 
+    // The upload key, which Google Play knows plaa's bundles by; Google signs
+    // what phones install with a key it keeps.
+    def keystore = System.getenv('ANDROID_KEYSTORE')
+    if (keystore) {
+        signingConfigs {
+            upload {
+                storeFile file(keystore)
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('ANDROID_KEY_PASSWORD') ?: System.getenv('ANDROID_KEYSTORE_PASSWORD')
+            }
+        }
+        buildTypes.release.signingConfig signingConfigs.upload
+    }
+    // The names of functions, for the crash reports Google Play shows.
+    ndkVersion '28.2.13676358'
+    buildTypes.release.ndk.debugSymbolLevel 'SYMBOL_TABLE'
+
     // The Java half of iced_android, from wherever Cargo keeps it.
     sourceSets.main.java.srcDirs += icedAndroidJava(root)
 

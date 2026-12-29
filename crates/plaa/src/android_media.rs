@@ -82,7 +82,7 @@ impl Service {
     fn tell(&self, now: &NowPlaying) {
         let art = now.art.as_ref().map(|path| path.display().to_string());
         with_context(|env, context| {
-            let mut text = |text: Option<&str>| match text {
+            let text = |text: Option<&str>| match text {
                 Some(text) => env.new_string(text).map(JObject::from),
                 None => Ok(JObject::null()),
             };
