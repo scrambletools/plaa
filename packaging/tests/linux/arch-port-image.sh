@@ -28,8 +28,8 @@ aarch64)
     "${fetch[@]}" -o keyring.gpg "$keyring"
     mkdir -m 700 gnupg
     gpg --homedir gnupg -q --import keyring.gpg
-    gpg --homedir gnupg --status-fd 1 --verify system.tar.gz.sig system.tar.gz 2>/dev/null |
-        grep -Eq "^\[GNUPG:\] VALIDSIG .*$key" || { echo "$system is not signed by $key" >&2; exit 1; }
+    status=$(gpg --homedir gnupg --status-fd 1 --verify system.tar.gz.sig system.tar.gz 2>/dev/null || true)
+    grep -Eq "^\[GNUPG:\] VALIDSIG .*$key" <<<"$status" || { echo "$system is not signed by $key" >&2; exit 1; }
     platform=linux/arm64
     populate=archlinuxarm
     ;;

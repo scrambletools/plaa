@@ -4,8 +4,8 @@
 
 ### Added
 
-- An edition for the Mac App Store, for Apple Silicon, in Apple's
-  sandbox. It leaves out AVB, web pages through yt-dlp, the check for new
+- An edition for the Mac App Store, for Apple Silicon and Intel, in
+  Apple's sandbox. It leaves out AVB, web pages through yt-dlp, the check for new
   versions and Make Default, and encodes H.264 and HEVC with the Mac's
   own encoders. The download from plaa.run keeps everything.
 - An edition for the Microsoft Store, for x64 and ARM64, which the Store
