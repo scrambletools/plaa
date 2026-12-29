@@ -9,6 +9,13 @@ use std::path::{Path, PathBuf};
 /// never disturbs the installed copy.
 pub const PRODUCTION: bool = option_env!("PLAA_PRODUCTION").is_some();
 
+/// Set when built for the Mac App Store, whose rules leave out what needs
+/// the installer or other programs: AVB, whose network access a system
+/// helper opens, web videos, which yt-dlp reads, plaa's own updates, and
+/// Make Default. macOS also keeps this build in its sandbox, with files of
+/// its own and no others but those the person opens.
+pub const APP_STORE: bool = cfg!(target_os = "macos") && option_env!("PLAA_APP_STORE").is_some();
+
 const APP_DIR: &str = if PRODUCTION { "plaa" } else { "plaa-dev" };
 
 #[cfg(not(any(windows, target_os = "macos")))]
