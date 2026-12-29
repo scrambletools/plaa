@@ -5,7 +5,9 @@
 #   packaging/tests/android.sh APK SHOTS
 #
 # ANDROID_HOME is the Android SDK. SHOTS is a folder for the screenshots
-# and the phone's log.
+# and the phone's log. With a film in PLAA_STORE_FILM and its sound, with a
+# cover, in PLAA_STORE_SOUND, it also takes the pictures for Google Play, into
+# SHOTS/store.
 set -euo pipefail
 
 apk=${1:?usage: android.sh APK SHOTS}
@@ -147,7 +149,7 @@ tap 540 1184 4 picker
 
 fresh
 tap 1005 208 4 settings
-tap 885 653 4 assistant
+tap 854 653 4 assistant
 
 fresh
 tap 540 1541 4 sound
@@ -219,6 +221,58 @@ else
     echo "the video does not show" >&2
     exit 1
 fi
+# Google Play takes pictures at most twice as tall as wide.
+if [ -n "${PLAA_STORE_FILM:-}" ]; then
+    mkdir -p "$shots/store"
+    "$adb" shell wm size 1080x1920
+    "$adb" shell settings put secure immersive_mode_confirmations confirmed
+    "$adb" shell settings put global sysui_demo_allowed 1
+    demo() { "$adb" shell am broadcast -a com.android.systemui.demo "$@" >/dev/null; }
+    demo -e command enter
+    demo -e command clock -e hhmm 1000
+    demo -e command notifications -e visible false
+    demo -e command battery -e level 100 -e plugged false
+    demo -e command network -e wifi show -e level 4 -e mobile hide
+    "$adb" push "$PLAA_STORE_FILM" "/sdcard/Movies/Big Buck Bunny.mp4" >/dev/null
+    "$adb" push "$PLAA_STORE_SOUND" "/sdcard/Music/Big Buck Bunny.m4a" >/dev/null
+    "$adb" shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null
+    # media KIND NAME: the address of that file, as Files gives it.
+    media() {
+        echo "content://media/external/$1/media/$("$adb" shell content query \
+            --uri "content://media/external/$1/media" --projection _id:_display_name |
+            grep "$2" | sed -n 's/.*_id=\([0-9]*\).*/\1/p' | head -1)"
+    }
+    # show KIND NAME SECONDS: plays that file for so long, then pauses it.
+    show() {
+        fresh
+        "$adb" shell am start -W -a android.intent.action.VIEW -t "$1/mp4" \
+            -d "$(media "$1" "$2")" --grant-read-uri-permission \
+            -n "$app/run.plaa.PlaaActivity" >/dev/null
+        sleep "$3"
+        [ "$1" = audio ] || "$adb" shell cmd media_session dispatch pause
+        sleep 2
+    }
+    fresh
+    shot store/6-start
+    show video 'Big Buck Bunny' 9
+    tap 540 1350 2 store/1-playing
+    tap 954 1726 5 store/2-full-screen
+    show video 'Big Buck Bunny' 12
+    tap 540 1350 2 paused
+    tap 436 261 3 store/4-export
+    "$adb" shell input keyevent KEYCODE_BACK
+    sleep 1
+    tap 322 261 3 edits
+    tap 440 397 5 trimming
+    "$adb" shell input swipe 852 1541 640 1541 800
+    "$adb" shell input swipe 235 1541 330 1541 800
+    sleep 2
+    shot store/3-trimming
+    show audio 'Big Buck Bunny' 12
+    shot store/5-sound
+    demo -e command exit
+fi
+
 if "$adb" logcat -d | grep 'a call to Java'; then
     failed=1
 fi
