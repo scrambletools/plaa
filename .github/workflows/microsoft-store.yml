@@ -1,0 +1,59 @@
+name: Microsoft Store
+
+# Sends a published release to the Microsoft Store: its MSIs' addresses as
+# an update of plaa's product there, which Microsoft then certifies.
+# Running it by hand shows what a release would change, or submits it too,
+# such as after a failure.
+#
+# The product, its first submission and the variables STORE_PRODUCT_ID and
+# STORE_SELLER_ID are made by hand; see docs/RELEASING.md. Until then a
+# release only leaves a warning here.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release to use, such as v0.9.0
+        required: true
+      submit:
+        description: Submit the update to the Store
+        type: boolean
+        default: false
+
+jobs:
+  store:
+    if: github.event_name != 'release' || !github.event.release.prerelease
+    runs-on: ubuntu-24.04
+    # Azure trusts this environment's runs, as for signing.
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      STORE_PRODUCT_ID: ${{ vars.STORE_PRODUCT_ID }}
+      STORE_SELLER_ID: ${{ vars.STORE_SELLER_ID }}
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      SUBMIT: ${{ github.event_name == 'release' || inputs.submit }}
+    steps:
+      - if: env.STORE_PRODUCT_ID == ''
+        run: |
+          echo "::warning::Not sent to the Microsoft Store: STORE_PRODUCT_ID is not set; see docs/RELEASING.md"
+          [ "$GITHUB_EVENT_NAME" = release ]
+      - uses: actions/checkout@v4
+      - if: env.STORE_PRODUCT_ID != ''
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Update the Store's packages
+        if: env.STORE_PRODUCT_ID != ''
+        run: |
+          STORE_TOKEN=$(az account get-access-token --scope https://api.store.microsoft.com/.default \
+            --query accessToken --output tsv)
+          echo "::add-mask::$STORE_TOKEN"
+          export STORE_TOKEN
+          options=()
+          if [ "$SUBMIT" = true ]; then options+=(--submit); fi
+          scripts/store-submit.py plaa "$TAG" "${options[@]}"
