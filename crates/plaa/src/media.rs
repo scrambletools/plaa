@@ -12,6 +12,21 @@ pub use crate::now_playing_macos::Service;
 #[cfg(windows)]
 pub use crate::smtc_windows::Service;
 
+/// Phones and tablets: not written yet, so the system is told nothing.
+#[cfg(mobile)]
+pub enum Service {}
+
+#[cfg(mobile)]
+impl Service {
+    pub fn start(_name: &str, _commands: impl Fn(Command) + Send + Sync + 'static) -> Option<Self> {
+        None
+    }
+
+    pub fn update(&self, _now: NowPlaying) {
+        match *self {}
+    }
+}
+
 /// What the system asks of the player.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Command {

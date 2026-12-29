@@ -5,6 +5,7 @@
 mod activation;
 
 mod app;
+mod awake;
 mod control;
 mod default_app;
 mod dialog;

@@ -403,7 +403,7 @@ impl Plaa {
         let before = std::mem::replace(&mut self.video_followed, bound);
         let showing = before.and_then(|talker| self.window_watching(talker));
         let Some(talker) = bound else {
-            return showing.map_or_else(Task::none, window::close);
+            return showing.map_or_else(Task::none, |id| self.close_window(id));
         };
         if self.window_watching(talker).is_some() {
             return Task::none();
@@ -426,8 +426,8 @@ impl Plaa {
     /// window opening in its place where it was plaa's only one, so plaa
     /// stays open.
     fn let_go_of_video(&mut self, id: window::Id) -> Task<Message> {
-        let close = window::close(id);
-        if self.windows.len() == 1 {
+        let close = self.close_window(id);
+        if self.windows.len() == 1 && !super::one_window() {
             return Task::batch([self.open_window(None), close]);
         }
         close

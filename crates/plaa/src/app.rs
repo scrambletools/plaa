@@ -19,6 +19,7 @@ use scramble_ui::component::{self, Backdrop};
 use scramble_ui::{Icon, Type, button, column, icon, omarchy, row, style};
 
 use crate::External;
+use crate::awake::{self, Awake};
 use crate::editing::Mode;
 use crate::playlist::{self, Playlist};
 use crate::settings_view::{self, SettingsMessage, SettingsTab};
@@ -172,7 +173,7 @@ pub struct Plaa {
     pub(crate) avb_interfaces: Vec<avb_media::Interface>,
     /// What is kept awake while something plays, and the hold on it when
     /// the system gave one.
-    awake: Option<(Awake, Option<keepawake::KeepAwake>)>,
+    awake: Option<(Awake, Option<awake::Hold>)>,
     /// The window media keys and the desktop's controls act on: the one
     /// last played or used.
     media_window: Option<window::Id>,
@@ -191,44 +192,6 @@ pub struct Plaa {
     /// The model being added in Settings' Assistant tab.
     pub(crate) model_form: assistant::ModelForm,
     next_surface: u64,
-}
-
-/// Holds the screen on for video, or the computer for sound. Where the
-/// screen saver's service is missing, as on some tiling desktops, the
-/// computer's idle hold still keeps idle daemons such as hypridle off.
-fn hold_awake(kind: Awake) -> Option<keepawake::KeepAwake> {
-    let hold = |display: bool| {
-        keepawake::Builder::default()
-            .display(display)
-            .idle(true)
-            .reason(match kind {
-                Awake::Screen => "Playing video",
-                Awake::Computer => "Playing sound",
-            })
-            .app_name("plaa")
-            .app_reverse_domain(APP_ID)
-            .create()
-    };
-    let held = match kind {
-        Awake::Screen => hold(true).or_else(|_| hold(false)),
-        Awake::Computer => hold(false),
-    };
-    match held {
-        Ok(held) => Some(held),
-        Err(error) => {
-            eprintln!("plaa: keeping the screen on: {error}");
-            None
-        }
-    }
-}
-
-/// What playback keeps awake.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Awake {
-    /// The screen, as video plays.
-    Screen,
-    /// The computer, not the screen, as sound plays.
-    Computer,
 }
 
 pub(crate) struct Window {
@@ -372,6 +335,16 @@ fn window_icon() -> Option<window::Icon> {
     }
     pixels.truncate(frame.buffer_size());
     window::icon::from_rgba(pixels, frame.width, frame.height).ok()
+}
+
+/// Whether plaa has one window, as phones and tablets give an app: what
+/// opens takes the place of what shows. `PLAA_ONE_WINDOW` asks a
+/// development build for it on a computer, to try it there.
+pub(crate) fn one_window() -> bool {
+    static ASKED: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| {
+        !plaa_store::paths::PRODUCTION && std::env::var_os("PLAA_ONE_WINDOW").is_some()
+    });
+    cfg!(mobile) || *ASKED
 }
 
 impl Plaa {
@@ -592,6 +565,14 @@ impl Plaa {
         let Some(list) = self.playlist_for(sources) else {
             return Task::none();
         };
+        // In the one window, what opens takes the place of an edit, which
+        // is asked about first.
+        if one_window()
+            && let Some(id) = self.windows.keys().next().copied()
+            && self.ask_before_closing(id, export::Closing::Window)
+        {
+            return Task::none();
+        }
         let into = into.filter(|id| {
             self.windows
                 .get(id)
@@ -820,11 +801,71 @@ impl Plaa {
         }
         let (opened, task) = self.new_window(PLAYER_WINDOW);
         self.play_in(opened, list, false);
-        Task::batch([task, window::close(id), window::gain_focus(opened)])
+        let close = self.close_replaced(id, opened);
+        Task::batch([task, close, window::gain_focus(opened)])
+    }
+
+    /// Keeps what is to be kept of what window `id` showed, as it goes.
+    fn put_away(&mut self, id: window::Id, content: Content) {
+        match content {
+            Content::Player(player) => {
+                remember_position(&mut self.positions, &player);
+                if let Some(path) = &self.positions_path {
+                    let _ = self.positions.save(path);
+                }
+            }
+            Content::Recorder(recorder) if recorder.hiding => self.hide_recording(id, recorder),
+            Content::Start | Content::Recorder(_) => {}
+        }
+    }
+
+    /// Shows the start view in window `id` instead of what it showed,
+    /// where plaa has one window. False when it showed the start view.
+    fn back_to_start(&mut self, id: window::Id) -> bool {
+        let Some(window) = self.windows.get_mut(&id) else {
+            return false;
+        };
+        let content = std::mem::replace(&mut window.content, Content::Start);
+        if matches!(content, Content::Start) {
+            return false;
+        }
+        window.export = None;
+        window.closing = None;
+        window.work = None;
+        window.assistant = None;
+        self.avb_window_closed(id);
+        self.agents_window_gone(id);
+        self.put_away(id, content);
+        true
+    }
+
+    /// Closes window `id`. Where plaa has one window, what it shows gives
+    /// way to the start view, and closing that leaves plaa.
+    fn close_window(&mut self, id: window::Id) -> Task<Message> {
+        if one_window() && self.back_to_start(id) {
+            return Task::none();
+        }
+        window::close(id)
+    }
+
+    /// Closes window `id`, whose place `opened` takes, unless they are the
+    /// one window plaa has.
+    fn close_replaced(&mut self, id: window::Id, opened: window::Id) -> Task<Message> {
+        if id == opened {
+            return Task::none();
+        }
+        window::close(id)
     }
 
     /// Opens a window `size` big, showing the start view to begin with.
+    /// Where plaa has one window, that one shows it.
     fn new_window(&mut self, size: Size) -> (window::Id, Task<Message>) {
+        if one_window()
+            && let Some(id) = self.windows.keys().next().copied()
+        {
+            self.back_to_start(id);
+            return (id, Task::none());
+        }
         let (id, opened) = window::open(window::Settings {
             size,
             min_size: Some(Size::new(360.0, 240.0)),
@@ -1169,7 +1210,7 @@ impl Plaa {
         }
         // Tried once for each change, held or not, so a system without the
         // services is not asked again on every message.
-        self.awake = wanted.map(|kind| (kind, hold_awake(kind)));
+        self.awake = wanted.map(|kind| (kind, awake::hold(kind)));
     }
 
     fn handle(&mut self, message: Message) -> Task<Message> {
@@ -1197,17 +1238,8 @@ impl Plaa {
             Message::WindowClosed(id) => {
                 self.avb_window_closed(id);
                 self.agents_window_gone(id);
-                match self.windows.remove(&id).map(|window| window.content) {
-                    Some(Content::Player(player)) => {
-                        remember_position(&mut self.positions, &player);
-                        if let Some(path) = &self.positions_path {
-                            let _ = self.positions.save(path);
-                        }
-                    }
-                    Some(Content::Recorder(recorder)) if recorder.hiding => {
-                        self.hide_recording(id, recorder);
-                    }
-                    _ => {}
+                if let Some(window) = self.windows.remove(&id) {
+                    self.put_away(id, window.content);
                 }
                 if self.windows.is_empty() && self.hidden.is_none() {
                     return exit();
@@ -1218,7 +1250,7 @@ impl Plaa {
                 if self.ask_before_closing(id, export::Closing::Window) {
                     Task::none()
                 } else {
-                    window::close(id)
+                    self.close_window(id)
                 }
             }
             Message::External(External::Work(id, share)) => {
@@ -1933,7 +1965,7 @@ impl Plaa {
                 if self.ask_before_closing(id, export::Closing::Window) {
                     return Task::none();
                 }
-                return window::close(id);
+                return self.close_window(id);
             }
             Action::Quit => {
                 // Asked in the window that would lose something, if any.
@@ -2247,7 +2279,7 @@ impl Plaa {
             }
             Control::Open => return self.perform(id, Action::Open),
             Control::Settings => return self.perform(id, Action::Settings),
-            Control::Close => return window::close(id),
+            Control::Close => return self.close_window(id),
             Control::ToggleFullScreen => return self.perform(id, Action::FullScreen),
             Control::Action(action) => return self.perform(id, action),
             Control::TrimTo(..)

@@ -8,8 +8,11 @@ use std::path::PathBuf;
 #[cfg(target_os = "linux")]
 pub use portal::*;
 
-#[cfg(not(target_os = "linux"))]
+#[cfg(not(any(target_os = "linux", mobile)))]
 pub use native::*;
+
+#[cfg(mobile)]
+pub use mobile::*;
 
 /// Media types the open dialog offers. Wildcards cover what FFmpeg reads;
 /// the rest are containers registered under other types.
@@ -28,7 +31,7 @@ const MIME_TYPES: &[&str] = &[
 ];
 
 /// File name extensions the open dialog offers where it filters by them.
-#[cfg(not(target_os = "linux"))]
+#[cfg(not(any(target_os = "linux", mobile)))]
 const EXTENSIONS: &[&str] = &[
     "3g2", "3gp", "aac", "ac3", "aif", "aiff", "alac", "amr", "ape", "asf", "avi", "caf", "dts",
     "dv", "eac3", "f4v", "flac", "flv", "gif", "m2ts", "m2v", "m3u8", "m4a", "m4b", "m4v", "mka",
@@ -123,7 +126,34 @@ mod portal {
     }
 }
 
-#[cfg(not(target_os = "linux"))]
+/// Phones and tablets: their pickers are not written yet.
+#[cfg(mobile)]
+mod mobile {
+    use std::path::PathBuf;
+
+    const MISSING: &str = "Choosing files does not work on this device yet";
+
+    pub async fn open_files() -> Result<Vec<PathBuf>, String> {
+        Err(MISSING.to_owned())
+    }
+
+    pub async fn save_file(
+        _title: String,
+        _name: String,
+        _folder: Option<PathBuf>,
+    ) -> Result<Option<PathBuf>, String> {
+        Err(MISSING.to_owned())
+    }
+
+    pub async fn choose_folder(
+        _title: String,
+        _current: Option<PathBuf>,
+    ) -> Result<Option<PathBuf>, String> {
+        Err(MISSING.to_owned())
+    }
+}
+
+#[cfg(not(any(target_os = "linux", mobile)))]
 mod native {
     use std::path::PathBuf;
 

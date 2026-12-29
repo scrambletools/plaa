@@ -203,7 +203,8 @@ impl Plaa {
             window.content = Content::Recorder(recorder);
         }
         if start {
-            return (opened, Task::batch([task, window::close(id)]));
+            let close = self.close_replaced(id, opened);
+            return (opened, Task::batch([task, close]));
         }
         (opened, task)
     }
@@ -442,7 +443,7 @@ impl Plaa {
     ) -> Task<Message> {
         match control {
             RecorderControl::Settings => return self.perform(id, Action::Settings),
-            RecorderControl::Close => return window::close(id),
+            RecorderControl::Close => return self.close_window(id),
             RecorderControl::Window(control) => return self.recorder_menu(id, control),
             RecorderControl::Rename => return self.named(id, false),
             RecorderControl::KeepName => return self.named(id, true),

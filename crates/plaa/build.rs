@@ -68,6 +68,15 @@ fn main() {
     ] {
         println!("cargo:rerun-if-changed={path}");
     }
+    // `cfg(mobile)`: phones and tablets, where plaa has one window, is used
+    // by touch, and reaches the system through its app frameworks.
+    println!("cargo:rustc-check-cfg=cfg(mobile)");
+    if matches!(
+        std::env::var("CARGO_CFG_TARGET_OS").as_deref(),
+        Ok("android" | "ios")
+    ) {
+        println!("cargo:rustc-cfg=mobile");
+    }
     // The translations are embedded when plaa compiles; a new or changed
     // language file must rebuild it.
     println!("cargo:rerun-if-changed=../../i18n");

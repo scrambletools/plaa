@@ -788,7 +788,7 @@ static TOOLS: LazyLock<Vec<Tool>> = LazyLock::new(|| {
                         Task::none()
                     } else {
                         answer.send(Ok(Output::Text(format!("Closed window {}.", number(id)))));
-                        window::close(id)
+                        app.close_window(id)
                     }
                 }
                 Err(error) => reply(answer, Err(error)),

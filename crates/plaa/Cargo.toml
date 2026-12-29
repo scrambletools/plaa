@@ -26,10 +26,6 @@ i18n-embed = { version = "0.16", features = ["desktop-requester", "fluent-system
 i18n-embed-fl = "0.10"
 rust-embed = { version = "8", features = ["debug-embed"] }
 toml = "1"
-# Keeps the screen on while video plays: the screen saver's D-Bus service
-# and logind on Linux, power assertions on macOS, execution state on
-# Windows.
-keepawake = "0.6"
 # Outside control: the control channel other programs call the running
 # plaa over (JSON-RPC on a local socket or named pipe), and `plaa --mcp`,
 # which serves MCP to agents and relays their calls to it.
@@ -59,8 +55,14 @@ raw-window-handle = "0.6"
 # avb-endpointd's settings and status, for sharing the camera through it.
 avb-endpointd.workspace = true
 
-[target.'cfg(not(target_os = "linux"))'.dependencies]
+[target.'cfg(not(any(target_os = "linux", target_os = "android", target_os = "ios")))'.dependencies]
 rfd = { version = "0.15", default-features = false }
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+# Keeps the screen on while video plays: the screen saver's D-Bus service
+# and logind on Linux, power assertions on macOS, execution state on
+# Windows.
+keepawake = "0.6"
 
 # SIGTERM and its kin, as at logout or shutdown, quit plaa as its Quit
 # does, so it says goodbye to the network.

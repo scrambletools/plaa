@@ -411,7 +411,7 @@ impl Plaa {
             return Task::none();
         };
         match closing {
-            Closing::Window => window::close(id),
+            Closing::Window => self.close_window(id),
             Closing::Quit => self.quit(),
         }
     }
