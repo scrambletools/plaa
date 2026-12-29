@@ -257,12 +257,13 @@ App Store, for Apple Silicon. It differs from plaa.run's:
 The release workflow builds it signed ad hoc, and
 `packaging/tests/macos/test-app-store.sh` installs it and plays and
 exports in the sandbox; run the workflow by hand with only app-store to
-try it. It does not go with the GitHub release. With upload ticked too,
-once the tests pass `packaging/macos/app-store-upload.sh` has Xcode sign
+try it. It does not go with the GitHub release. Once a run
+has passed, run it again with app-store-upload and that run's number, and
+`packaging/macos/app-store-upload.sh` has Xcode sign
 it with Apple's cloud-managed distribution certificates, through the App
 Store Connect API key, which makes the provisioning profile, and uploads
 it to App Store Connect. Nothing goes to review. The build's number is
-the workflow run's, as the App Store takes each number once.
+that run's count, as the App Store takes each number once.
 
 ## macOS signing
 

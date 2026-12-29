@@ -11,12 +11,11 @@ on:
       only:
         description: Packages to build
         type: choice
-        options: [all, linux, windows, macos, app-store]
+        options: [all, linux, windows, macos, app-store, app-store-upload]
         default: all
-      upload:
-        description: Sign the App Store edition and upload it to App Store Connect
-        type: boolean
-        default: false
+      run:
+        description: For app-store-upload, the number in the address of the run that built and tested it
+        type: string
 
 env:
   CARGO_TERM_COLOR: always
@@ -792,18 +791,28 @@ jobs:
           if-no-files-found: ignore
 
   app-store-upload:
-    # The edition that passed, signed for the App Store and uploaded to
-    # App Store Connect, when asked for by hand. Nothing goes to review.
-    needs: [app-store, app-store-install]
-    if: ${{ inputs.upload }}
+    # The edition an earlier run built and that passed its tests, signed
+    # for the App Store and uploaded to App Store Connect, when asked for
+    # by hand. Nothing goes to review.
+    if: ${{ inputs.only == 'app-store-upload' }}
     environment: release
     runs-on: macos-15
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: app-store
           path: packages
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
+      - name: Its tests passed
+        run: '[ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" --jq .conclusion)" = success ]'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.run }}
       - name: Sign and upload
         run: packaging/macos/app-store-upload.sh packages/*.pkg dist
         env:
