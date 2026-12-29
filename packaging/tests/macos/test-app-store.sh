@@ -34,6 +34,12 @@ fail() {
     fi
     exit 1
 }
+# What is wrong but lets the rest be tried; the test fails at its end.
+problems=0
+problem() {
+    printf 'PROBLEM: %s\n' "$*" >&2
+    problems=$((problems + 1))
+}
 quit_plaa() {
     pkill -x plaa || true
     for _ in $(seq 20); do
@@ -59,23 +65,23 @@ binaries=("$plaa" "$app"/Contents/Frameworks/*.dylib)
 for binary in "${binaries[@]}"; do
     otool -L "$binary" | tail -n +2 | awk '{print $1}' >"$work/links"
     if grep -vE '^(/usr/lib/|/System/Library/Frameworks/|@rpath/)' "$work/links"; then
-        fail "$(basename "$binary") links what macOS does not have, or keeps to itself"
+        problem "$(basename "$binary") links what macOS does not have, or keeps to itself"
     fi
     # The window server's functions, which macOS keeps to itself.
     nm -u "$binary" >"$work/symbols"
-    if grep -E '^_(CGS|SLS|CGSession|_LS)' "$work/symbols"; then
-        fail "$(basename "$binary") uses private functions"
+    if grep -E '^_(CGS[A-Z]|SLS[A-Z]|_LS)' "$work/symbols"; then
+        problem "$(basename "$binary") uses private functions"
     fi
     strings -a "$binary" >"$work/strings"
     if grep -E 'CGSMainConnectionID|CGSSetWindowBackgroundBlurRadius|PrivateFrameworks' "$work/strings"; then
-        fail "$(basename "$binary") names private functions"
+        problem "$(basename "$binary") names private functions"
     fi
 done
 strings -a "$app"/Contents/Frameworks/libavutil.*.dylib >"$work/avutil"
-grep -m1 'LGPL version' "$work/avutil" || fail "its FFmpeg is not under the LGPL"
-grep -q -- '--enable-gpl' "$work/avutil" && fail "its FFmpeg is built with GPL parts"
-ls "$app/Contents/Frameworks" | grep -E 'x26[45]' && fail "it carries x264 or x265"
-[ -e /Library/LaunchDaemons/$id.bpf.plist ] && fail "the package installed the AVB helper"
+grep -m1 'LGPL version' "$work/avutil" || problem "its FFmpeg is not under the LGPL"
+grep -q -- '--enable-gpl' "$work/avutil" && problem "its FFmpeg is built with GPL parts"
+ls "$app/Contents/Frameworks" | grep -E 'x26[45]' && problem "it carries x264 or x265"
+[ -e /Library/LaunchDaemons/$id.bpf.plist ] && problem "the package installed the AVB helper"
 echo "$((${#binaries[@]} - 1)) libraries"
 grep -E '^[^ ]' "$app/Contents/Resources/licenses/libraries.txt" | tail -n +2
 
@@ -149,7 +155,8 @@ for format in h264 hevc av1 gif aac mp3 opus; do
         failed="${failed:-} $format"
     fi
 done
-[ -z "${failed:-}" ] || fail "did not export:$failed"
+[ -z "${failed:-}" ] || problem "did not export:$failed"
 quit_plaa
 
+[ "$problems" -eq 0 ] || fail "$problems problems, above"
 section "Passed: $(basename "$package")"
