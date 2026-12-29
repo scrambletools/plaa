@@ -715,8 +715,8 @@ jobs:
   app-store:
     # The edition for the Mac App Store, in Apple's sandbox, without AVB
     # and with an FFmpeg under the LGPL, built by packaging/macos/
-    # ffmpeg.sh. It is signed ad hoc, to be tried; it does not go with the
-    # release (docs/RELEASING.md, "The App Store edition").
+    # ffmpeg.sh. It is signed ad hoc, to be tried; app-store-upload signs
+    # it for the store (docs/RELEASING.md, "The App Store edition").
     if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'app-store' }}
     runs-on: macos-15
     steps:
@@ -827,10 +827,14 @@ jobs:
           path: screenshots
 
   app-store-upload:
-    # The edition an earlier run built and that passed its tests, signed
-    # for the App Store and uploaded to App Store Connect, when asked for
-    # by hand. Nothing goes to review.
-    if: ${{ inputs.only == 'app-store-upload' }}
+    # The edition, once it passed its tests, signed for the App Store and
+    # uploaded to App Store Connect: each tag's, or by hand, one an earlier
+    # run built. Nothing goes to review. The GitHub release does not wait
+    # for it.
+    needs: [app-store, app-store-install]
+    if: >-
+      ${{ !cancelled() && (inputs.only == 'app-store-upload' || (github.ref_type == 'tag' && !inputs.only
+      && needs.app-store.result == 'success' && needs.app-store-install.result == 'success')) }}
     environment: release
     runs-on: macos-15
     permissions:
@@ -838,25 +842,42 @@ jobs:
       actions: read
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      # Without the key that may sign for the store, a release goes on
+      # without it, and says so.
+      - name: The App Store's key
+        id: key
+        run: |
+          if [ -n "$KEY_ID" ] || [ "$BY_HAND" = true ]; then
+            echo "ready=true" >>"$GITHUB_OUTPUT"
+          else
+            echo "::warning title=Not in the App Store::APP_STORE_API_KEY and APP_STORE_API_KEY_ID are not set, so this version was not uploaded to App Store Connect. Set them and rerun this job."
+          fi
+        env:
+          KEY_ID: ${{ vars.APP_STORE_API_KEY_ID }}
+          BY_HAND: ${{ inputs.only == 'app-store-upload' }}
+      - if: steps.key.outputs.ready
+        uses: actions/download-artifact@v4
         with:
           name: app-store
           path: packages
-          run-id: ${{ inputs.run }}
+          run-id: ${{ inputs.run || github.run_id }}
           github-token: ${{ github.token }}
-      - name: Its tests passed
+      - if: inputs.run
+        name: Its tests passed
         run: '[ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" --jq .conclusion)" = success ]'
         env:
           GH_TOKEN: ${{ github.token }}
           RUN: ${{ inputs.run }}
-      - name: Sign and upload
+      - if: steps.key.outputs.ready
+        name: Sign and upload
         run: packaging/macos/app-store-upload.sh packages/*.pkg dist
         env:
           APP_IDENTITY: ${{ vars.MACOS_APP_IDENTITY }}
           API_KEY: ${{ secrets.APP_STORE_API_KEY || secrets.APPLE_API_KEY }}
           API_KEY_ID: ${{ vars.APP_STORE_API_KEY_ID || vars.APPLE_API_KEY_ID }}
           API_ISSUER: ${{ vars.APPLE_API_ISSUER }}
-      - uses: actions/upload-artifact@v4
+      - if: steps.key.outputs.ready
+        uses: actions/upload-artifact@v4
         with:
           name: app-store-signed
           path: dist/*.pkg

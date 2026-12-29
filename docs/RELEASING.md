@@ -319,16 +319,18 @@ App Store, for Apple Silicon. It differs from plaa.run's:
 The release workflow builds it signed ad hoc, and
 `packaging/tests/macos/test-app-store.sh` installs it and plays and
 exports in the sandbox; run the workflow by hand with only app-store to
-try it. It does not go with the GitHub release. Once a run
-has passed, run it again with app-store-upload and that run's number, and
-`packaging/macos/app-store-upload.sh` has Xcode sign
-it with Apple's cloud-managed distribution certificates, through the App
+try it. Each tag's edition goes to App Store Connect once it has passed
+its tests, beside the download for plaa.run, whose release does not wait
+for it. A build an earlier run made is sent by hand: run the workflow
+with app-store-upload and that run's number. Either way
+`packaging/macos/app-store-upload.sh` has Xcode sign it with Apple's cloud-managed distribution certificates, through the App
 Store Connect API key, which makes the provisioning profile, and uploads
 it to App Store Connect. Nothing goes to review. The build's number is
 that run's count, as the App Store takes each number once.
 Apple lets only an API key with the Admin role use those certificates: it
 is the secret `APP_STORE_API_KEY`, the .p8 file's text, and the variable
-`APP_STORE_API_KEY_ID`, both in the environment `release`.
+`APP_STORE_API_KEY_ID`, both in the environment `release`. Until they are
+there, a tag's run warns that it left the App Store out.
 
 Run by hand with only app-store-screenshots and the number of a run that
 built the edition, the workflow has `packaging/app-store/screenshots.sh`
