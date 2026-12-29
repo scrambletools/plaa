@@ -116,7 +116,8 @@ tap() {
 }
 # saved FOLDER STREAMS: the newest file plaa saved there, with those streams.
 saved() {
-    local folder name streams
+    local folder name
+    streams=
     folder="/sdcard/$1/plaa-dev"
     name=$("$adb" shell "ls -t $folder" | head -1 | tr -d '\r') || true
     "$adb" shell ls -l "$folder" || true
@@ -165,18 +166,34 @@ play() {
     sleep 2
 }
 
-play
-tap 540 1800 2 paused
-tap 436 261 3 export
-tap 843 1643 3 exporting
-sleep 20
-shot exported
-saved Movies "h264 aac"
-
+# Trimmed to about its first half, then exported.
 play
 tap 540 1800 2 paused
 tap 322 261 3 edits
 tap 440 397 3 trimming
+"$adb" shell input swipe 852 2021 560 2021 800
+sleep 2
+shot shorter
+tap 940 2210 3 trimmed
+tap 540 1800 2 again-paused
+tap 436 261 3 export
+tap 843 1643 3 exporting
+for _ in $(seq 30); do
+    # plaa writes beside it, and gives the file its name once whole.
+    if "$adb" shell ls /sdcard/Movies/plaa-dev | grep -q '^plaa-test edited.mp4'; then
+        break
+    fi
+    sleep 3
+done
+sleep 1
+shot exported
+saved Movies "h264 aac"
+if awk -F, '/h264/ { exit !($4 > 20 && $4 < 45) }' <<<"$streams"; then
+    echo "the export is as long as it was trimmed"
+else
+    echo "the export is not as long as it was trimmed" >&2
+    failed=1
+fi
 
 play
 tap 540 1800 2 paused

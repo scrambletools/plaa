@@ -4,7 +4,7 @@
 //! window with changes not exported.
 
 use std::collections::HashMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use iced::widget::{container, progress_bar, space, text};
 use iced::{Center, Element, Fill, Task, Theme, window};
@@ -180,7 +180,8 @@ impl Plaa {
         let Source::File(path) = player.source() else {
             return Task::none();
         };
-        let stem = path
+        // By its name, as an Android file's address may only have a number.
+        let stem = Path::new(&player.source().name())
             .file_stem()
             .map(|stem| stem.to_string_lossy().into_owned())
             .unwrap_or_default();
