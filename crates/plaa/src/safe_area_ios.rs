@@ -7,7 +7,10 @@ use std::cell::Cell;
 
 use objc2::rc::Retained;
 use objc2::{MainThreadMarker, msg_send};
-use objc2_ui_kit::{UIApplication, UIInterfaceOrientationMask, UIStatusBarStyle, UIWindow};
+use objc2_ui_kit::{
+    UIApplication, UIDevice, UIInterfaceOrientationMask, UIStatusBarStyle, UIUserInterfaceIdiom,
+    UIWindow,
+};
 
 /// plaa's window. It has one scene, and these are the windows in it.
 fn window(main: MainThreadMarker) -> Option<Retained<UIWindow>> {
@@ -28,11 +31,46 @@ pub fn safe_area() -> iced::Padding {
         return iced::Padding::ZERO;
     };
     let room = window.safeAreaInsets();
-    iced::Padding {
+    let room = iced::Padding {
         top: room.top as f32,
         right: room.right as f32,
         bottom: room.bottom as f32,
         left: room.left as f32,
+    };
+    let size = window.bounds().size;
+    if UIDevice::currentDevice(main).userInterfaceIdiom() == UIUserInterfaceIdiom::Phone {
+        as_held(room, size.width > size.height)
+    } else {
+        room
+    }
+}
+
+/// An iPhone's room, for the way it is held. UIKit goes on giving plaa's
+/// window the room of the way the iPhone was held when the window was made,
+/// so where that is for the other way, it is turned: the camera's end is to
+/// one side of the screen or the other, and both keep the same room.
+fn as_held(room: iced::Padding, sideways: bool) -> iced::Padding {
+    /// The home bar's, upright and sideways.
+    const HOME: (f32, f32) = (34.0, 21.0);
+    let beside = room.left > 0.0 && room.right > 0.0;
+    if sideways && !beside {
+        // An iPhone with a home button keeps no room at all on its side.
+        let camera = if room.bottom > 0.0 { room.top } else { 0.0 };
+        iced::Padding {
+            top: 0.0,
+            right: camera,
+            bottom: if room.bottom > 0.0 { HOME.1 } else { 0.0 },
+            left: camera,
+        }
+    } else if !sideways && beside {
+        iced::Padding {
+            top: room.left,
+            right: 0.0,
+            bottom: HOME.0,
+            left: 0.0,
+        }
+    } else {
+        room
     }
 }
 
