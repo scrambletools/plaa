@@ -495,6 +495,7 @@ fn runs_on(encoder: Encoder, format: Format) -> String {
         ("_qsv", "Quick Sync"),
         ("_vaapi", "VAAPI"),
         ("_videotoolbox", "VideoToolbox"),
+        ("_mediacodec", "MediaCodec"),
     ]
     .into_iter()
     .find(|(ending, _)| encoder.name.ends_with(ending))

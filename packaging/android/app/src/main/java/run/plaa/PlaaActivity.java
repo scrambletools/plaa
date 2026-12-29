@@ -5,7 +5,9 @@ import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ContentResolver;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.database.Cursor;
+import android.hardware.display.DisplayManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.OpenableColumns;
@@ -28,14 +30,50 @@ public class PlaaActivity extends IcedActivity {
     /** Files or an address another app opened plaa with, in pairs as above. */
     static native void nativeOpened(String[] pairs);
 
+    /** How far the display is turned, a Surface.ROTATION_ value. */
+    static native void nativeTurned(int rotation);
+
+    /** The question about permissions was answered. */
+    static native void nativeAnswered();
+
     private static final int CHOOSE_FILES = 1;
+    private static final int ASK = 2;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        getSystemService(DisplayManager.class).registerDisplayListener(turning, null);
+        turned();
         // Only as it first starts: turned or brought back, it opened them.
         if (state == null) {
             open(getIntent());
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        getSystemService(DisplayManager.class).unregisterDisplayListener(turning);
+        super.onDestroy();
+    }
+
+    /** Hears each turn, also from one side to the other, which is no
+     * change of configuration. */
+    private final DisplayManager.DisplayListener turning = new DisplayManager.DisplayListener() {
+        @Override
+        public void onDisplayAdded(int display) {}
+
+        @Override
+        public void onDisplayRemoved(int display) {}
+
+        @Override
+        public void onDisplayChanged(int display) {
+            turned();
+        }
+    };
+
+    private void turned() {
+        if (getDisplay() != null) {
+            nativeTurned(getDisplay().getRotation());
         }
     }
 
@@ -89,6 +127,29 @@ public class PlaaActivity extends IcedActivity {
             }
         }
         nativeChosen(pairs(files));
+    }
+
+    /** Whether plaa may use all of these, such as the microphone. */
+    boolean allowed(String[] permissions) {
+        for (String permission : permissions) {
+            if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Asks for these permissions; nativeAnswered follows. */
+    void ask(String[] permissions) {
+        runOnUiThread(() -> requestPermissions(permissions, ASK));
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(request, permissions, results);
+        if (request == ASK) {
+            nativeAnswered();
+        }
     }
 
     private String[] pairs(List<Uri> files) {

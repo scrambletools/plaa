@@ -367,6 +367,11 @@ fn folder_row<'a>(
     path: &std::path::Path,
     folder: Folder,
 ) -> Element<'a, SettingsMessage> {
+    // Android lets apps add files to its own folders for them alone.
+    let choose = (!cfg!(target_os = "android")).then(|| {
+        scramble_ui::button(Kind::Outlined, crate::fl!("settings-choose"))
+            .on_press(SettingsMessage::ChooseFolder(folder))
+    });
     row![
         column![
             scramble_ui::styled(title, Type::BodyLarge),
@@ -378,8 +383,7 @@ fn folder_row<'a>(
         ]
         .spacing(2)
         .width(Fill),
-        scramble_ui::button(Kind::Outlined, crate::fl!("settings-choose"))
-            .on_press(SettingsMessage::ChooseFolder(folder)),
+        choose,
     ]
     .spacing(16)
     .align_y(Center)

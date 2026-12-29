@@ -5,6 +5,8 @@
 mod activation;
 #[cfg(target_os = "android")]
 mod android;
+#[cfg(target_os = "android")]
+mod android_media;
 
 mod app;
 mod awake;

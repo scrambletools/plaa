@@ -1,6 +1,7 @@
 //! What plays, told to the system's media controls: MPRIS on Linux, Now
-//! Playing on macOS and iOS, the System Media Transport Controls on Windows. Media
-//! keys and the system's panels control plaa through the same.
+//! Playing on macOS and iOS, a media session on Android, the System Media
+//! Transport Controls on Windows. Media keys and the system's panels
+//! control plaa through the same.
 
 use std::path::PathBuf;
 use std::time::Duration;
@@ -12,20 +13,8 @@ pub use crate::now_playing_apple::Service;
 #[cfg(windows)]
 pub use crate::smtc_windows::Service;
 
-/// Android: not written yet, so the system is told nothing.
 #[cfg(target_os = "android")]
-pub enum Service {}
-
-#[cfg(target_os = "android")]
-impl Service {
-    pub fn start(_name: &str, _commands: impl Fn(Command) + Send + Sync + 'static) -> Option<Self> {
-        None
-    }
-
-    pub fn update(&self, _now: NowPlaying) {
-        match *self {}
-    }
-}
+pub use crate::android_media::Service;
 
 /// What the system asks of the player.
 #[derive(Debug, Clone, PartialEq)]

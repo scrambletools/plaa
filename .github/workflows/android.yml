@@ -61,6 +61,10 @@ jobs:
         with:
           key: ${{ matrix.abi }}
           cache-on-failure: true
+      # The runner's own is too new for the Android plugin.
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.3"
       - name: App
         run: |
           packaging/android/build.sh apk ~/plaa-ffmpeg ${{ matrix.abi }}

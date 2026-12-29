@@ -153,10 +153,35 @@ fn record_screen(
     })
 }
 
+/// Asks for `permissions` where plaa does not have them all, to do `action`
+/// in window `id` after.
+#[cfg(target_os = "android")]
+fn ask_first(
+    id: window::Id,
+    action: Action,
+    permissions: &'static [&'static str],
+) -> Option<Task<Message>> {
+    (!crate::android::allowed(permissions)).then(|| {
+        Task::perform(crate::android::ask(permissions), move |()| {
+            Message::Answered(id, action)
+        })
+    })
+}
+
 impl Plaa {
     /// Opens a recording window: a new one, which takes the place of
     /// window `id` where that shows the start view.
     pub(super) fn open_recorder(&mut self, id: window::Id) -> Task<Message> {
+        #[cfg(target_os = "android")]
+        if let Some(ask) = ask_first(id, Action::RecordSound, &[crate::android::MICROPHONE]) {
+            return ask;
+        }
+        self.open_sound_recorder(id)
+    }
+
+    /// The same once Android's question was answered, whichever way: the
+    /// recorder says what is wrong without a microphone.
+    pub(super) fn open_sound_recorder(&mut self, id: window::Id) -> Task<Message> {
         let recorder = Recorder::open(self.settings.microphone.as_deref());
         self.show_recorder(id, recorder, RECORDER_SIZE).1
     }
@@ -284,6 +309,23 @@ impl Plaa {
     /// Opens a camera recording window: the camera Settings chose, or the
     /// first there is, showing its picture.
     pub(super) fn open_camera_recorder(&mut self, id: window::Id) -> Task<Message> {
+        #[cfg(target_os = "android")]
+        {
+            use crate::android::{CAMERA, MICROPHONE};
+            let permissions: &'static [&'static str] = if self.settings.camera_sound {
+                &[CAMERA, MICROPHONE]
+            } else {
+                &[CAMERA]
+            };
+            if let Some(ask) = ask_first(id, Action::RecordCamera, permissions) {
+                return ask;
+            }
+        }
+        self.show_camera_recorder(id)
+    }
+
+    /// The same once Android's question was answered, whichever way.
+    pub(super) fn show_camera_recorder(&mut self, id: window::Id) -> Task<Message> {
         self.cameras = scramble_media::capture::cameras();
         let chosen = self
             .settings
