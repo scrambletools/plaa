@@ -15,7 +15,12 @@ Everything a release ships is built from this repository:
 | `packaging/windows/` | Windows MSI (WiX 5) and zip, made by `build.ps1`, carrying FFmpeg's DLLs and libass's, which `libass.ps1` builds with vcpkg; `ffmpeg-sources.sh` gathers the sources of the FFmpeg build |
 | `packaging/macos/` | plaa.app, carrying FFmpeg and libass, and its installer package, made by `bundle.sh --pkg` around `distribution.xml`, signed and notarized as [macOS signing](#macos-signing) says, with the BPF access helper |
 | `.github/workflows/release.yml` | Builds all of them for a tag and drafts the GitHub release once the installer tests pass |
+<<<<<<< Updated upstream
 | `.github/workflows/winget.yml`, `.github/workflows/store.yml`, `scripts/store-submit.py` | Prepare a published release for winget and the Microsoft Store, and submit it once the owner approves, as [winget and the Microsoft Store](#winget-and-the-microsoft-store) says |
+=======
+| `.github/workflows/winget.yml`, `.github/workflows/store.yml`, `scripts/store-submit.py` | Send a published release to winget and the Microsoft Store, as [winget and the Microsoft Store](#winget-and-the-microsoft-store) says |
+| `packaging/omarchy/`, `.github/workflows/omarchy.yml` | Prepare a published release for Omarchy, as [Omarchy](#omarchy) says |
+>>>>>>> Stashed changes
 | `packaging/tests/` | The installer tests: each package installed, upgraded, run, made to play a video and removed in a clean system, as [Installer tests](#installer-tests) says |
 | `site/`, `.github/workflows/site.yml` | The website, plaa.run, published to GitHub Pages whenever it changes on main and when a release is published, its download table filled in from the latest release |
 | `BUILD`, `.gitattributes` | The commit, which `git archive` and GitHub's source archives write into `BUILD` for the version line of a build without `.git`, as the AUR's |
@@ -169,6 +174,49 @@ x264 and x265 encoders, as other free players' downloads do
    commit and push.
 6. winget and the Microsoft Store: publishing prepares both and submits to
    neither. Submit each by hand, as the next section says.
+
+7. Publishing it also prepares it for Omarchy, without sending it: open the
+   pull requests from the links in the Omarchy run's summary, which
+   approves the version for Omarchy.
+
+## Omarchy
+
+Omarchy installs apps from its own package repository, whose recipes are in
+[omacom/omarchy-pkgs](https://github.com/omacom/omarchy-pkgs); new ones and
+updates go in as pull requests, which its maintainers accept or not. plaa
+needs avb-endpointd there, which needs gptpd, so there are three packages,
+each with a pull request of its own, gptpd's first.
+
+Publishing a release runs `.github/workflows/omarchy.yml`.
+`packaging/omarchy/prepare.sh` takes the `PKGBUILD`s of the release and of
+the avb-endpointd and gptpd it carries, and for each that Omarchy lacks or
+has an older version of makes a branch on Omarchy's master. The workflow
+builds them with Omarchy's own tools for x86_64 and ARM64, puts the
+branches on our fork, `scrambletools/omarchy-pkgs`, and lists a link for
+each in the run's summary that opens its pull request filled in. Nothing
+is sent to Omarchy until someone opens it. Open the next one once the one
+before is merged and published. Prepare a release again with
+`gh workflow run omarchy.yml -f tag=vX.Y.Z -f push=true`; without `push`,
+the branches are only patches in the artifact `omarchy`.
+
+The packages carry `"sync": false` in `packaging/omarchy/*.json`, which
+Omarchy keeps beside each recipe. Without it, Omarchy's bot would follow
+our GitHub releases and publish each one by itself. Omarchy still rebuilds
+plaa by itself when FFmpeg moves (`rebuild_on`). A merged package is in
+Omarchy's `edge` channel within minutes, and reaches everyone with the next
+Omarchy release.
+
+The workflow pushes with `OMARCHY_PKGS_KEY`, a secret of the environment
+`release`: the private half of a deploy key of the fork with write access,
+which reaches nothing else. Without it, the run warns and leaves the
+patches in its artifact. To make one:
+
+```
+ssh-keygen -t ed25519 -N '' -C plaa-releases -f omarchy-pkgs
+gh repo deploy-key add omarchy-pkgs.pub -R scrambletools/omarchy-pkgs -w -t 'plaa releases'
+gh secret set OMARCHY_PKGS_KEY -R scrambletools/plaa --env release <omarchy-pkgs
+rm omarchy-pkgs omarchy-pkgs.pub
+```
 
 ## winget and the Microsoft Store
 
