@@ -8,8 +8,9 @@
 use std::path::PathBuf;
 use std::sync::OnceLock;
 
+use objc2::rc::Retained;
 use objc2::runtime::{NSObject, NSObjectProtocol};
-use objc2::{ClassType, MainThreadOnly, define_class};
+use objc2::{ClassType, MainThreadOnly, define_class, msg_send};
 use objc2_foundation::NSSet;
 use objc2_ui_kit::{
     UIOpenURLContext, UIResponder, UIScene, UISceneConnectionOptions, UISceneDelegate,
@@ -38,7 +39,14 @@ define_class!(
             _session: &UISceneSession,
             options: &UISceneConnectionOptions,
         ) {
-            open(&options.URLContexts());
+            // Null where plaa is opened with nothing, though UIKit's header
+            // says it never is.
+            // SAFETY: the property's own type, but for that.
+            let contexts: Option<Retained<NSSet<UIOpenURLContext>>> =
+                unsafe { msg_send![options, URLContexts] };
+            if let Some(contexts) = contexts {
+                open(&contexts);
+            }
         }
 
         #[unsafe(method(scene:openURLContexts:))]

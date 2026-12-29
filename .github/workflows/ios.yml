@@ -69,3 +69,16 @@ jobs:
           name: shots
           path: shots/
           if-no-files-found: ignore
+      # Small enough to read from the log, which needs no download.
+      - if: always() && matrix.sdk == 'iphonesimulator'
+        name: Pictures and logs, in the log
+        run: |
+          shopt -s nullglob
+          for shot in shots/*.png; do
+            sips -Z 1000 -s format jpeg -s formatOptions 60 "$shot" --out "$shot.jpg" >/dev/null
+            echo "shot $(basename "$shot" .png) $(base64 -i "$shot.jpg" | tr -d '\n')"
+          done
+          tail -n 60 shots/*.log
+          for crash in shots/*.ips; do
+            echo "crash $(basename "$crash") $(gzip -c "$crash" | base64 | tr -d '\n')"
+          done
