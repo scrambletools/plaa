@@ -215,10 +215,12 @@ done
             -o -iname 'NOTICE*' \) -exec cp {} "$app/Contents/Resources/licenses/$formula/" \;
     done
 } >"$app/Contents/Resources/licenses/libraries.txt"
-# The App Store's terms do not fit the GPL. gettext's tools are under it,
-# and libintl, all the app carries of gettext, is under the LGPL.
+# The App Store's terms do not fit the GPL. Some formulae name it for
+# their tools, which the app leaves out, not for the library it carries:
+# gettext's libintl and fribidi's library are under the LGPL, and xz's
+# liblzma is 0BSD. graphite2 may be taken under the MIT license.
 if [ -n "$store" ] && grep -E '^[^ ].*[^L]GPL' "$app/Contents/Resources/licenses/libraries.txt" |
-    grep -vE '^libintl\.' >&2; then
+    grep -vE '^(libintl|libfribidi|liblzma|libgraphite2)\.' >&2; then
     echo "bundle.sh: the App Store edition cannot carry these libraries" >&2
     exit 1
 fi
