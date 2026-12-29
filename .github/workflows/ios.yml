@@ -44,7 +44,9 @@ jobs:
           key: ffmpeg-${{ matrix.sdk }}-${{ steps.xcode.outputs.version }}
       - if: steps.ffmpeg.outputs.cache-hit != 'true'
         name: FFmpeg
-        run: packaging/ios/ffmpeg.sh ${{ matrix.sdk }} ~/plaa-ffmpeg
+        run: |
+          brew install --quiet meson ninja pkgconf
+          packaging/ios/ffmpeg.sh ${{ matrix.sdk }} ~/plaa-ffmpeg
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}

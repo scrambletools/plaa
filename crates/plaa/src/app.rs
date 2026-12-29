@@ -274,6 +274,9 @@ pub enum Message {
     Recorder(window::Id, crate::recorder::RecorderControl),
     /// Time for the recording windows' meters to move.
     MeterTick,
+    /// Android's question about what this action records from was answered.
+    #[cfg(target_os = "android")]
+    Answered(window::Id, Action),
     ExportFormat(window::Id, scramble_media::export::Format),
     /// The Export dialog's size: the picture's shorter side, or its own.
     ExportSize(window::Id, Option<u32>),
@@ -1071,6 +1074,8 @@ impl Plaa {
     pub fn update(&mut self, message: Message) -> Task<Message> {
         let task = self.handle(message);
         self.keep_awake();
+        #[cfg(target_os = "android")]
+        self.dress_screen();
         self.hold_updates();
         self.tell_desktop();
         self.watch_avb();
@@ -1207,6 +1212,31 @@ impl Plaa {
         Task::none()
     }
 
+    /// Has Android's own bars fit what shows: light over a picture, gone in
+    /// full screen, where a wide video lies on its side.
+    #[cfg(target_os = "android")]
+    fn dress_screen(&self) {
+        let Some(window) = self.windows.values().next() else {
+            return;
+        };
+        let player = window.player().filter(|player| player.fills_window());
+        let wide = player.and_then(|player| {
+            let track = player.picture()?;
+            let turns = player.transform().after_turns(track.quarter_turns).turns;
+            let aspect = if turns % 2 == 1 {
+                1.0 / track.aspect
+            } else {
+                track.aspect
+            };
+            Some(aspect > 1.0)
+        });
+        crate::android::dress_screen(crate::android::Screen {
+            full: window.fullscreen,
+            sideways: window.fullscreen && wide == Some(true),
+            dark: player.is_some() || self.theme.extended_palette().is_dark,
+        });
+    }
+
     /// Keeps the screen on while video or the prism plays, and the computer
     /// from sleeping while sound does; lets go once nothing plays.
     fn keep_awake(&mut self) {
@@ -1295,6 +1325,10 @@ impl Plaa {
                 self.encoders.insert(encoding, found);
                 Task::none()
             }
+            #[cfg(target_os = "android")]
+            Message::Answered(id, Action::RecordCamera) => return self.show_camera_recorder(id),
+            #[cfg(target_os = "android")]
+            Message::Answered(id, _) => return self.open_sound_recorder(id),
             Message::ExportFormat(id, format) => {
                 self.choose_format(id, format);
                 self.find_encoder(id);
@@ -1502,7 +1536,9 @@ impl Plaa {
             Message::Pointer(id, inside) => {
                 let delay = self.settings.overlay_delay();
                 if let Some(player) = self.player_mut(id) {
-                    player.pointer_inside = inside;
+                    // A finger lifted leaves, and the bars it showed stay as
+                    // long as after a pointer's last move.
+                    player.pointer_inside = inside || cfg!(mobile);
                     if inside {
                         player.activity.touch();
                     }

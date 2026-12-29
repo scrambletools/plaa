@@ -15,18 +15,32 @@ image="system-images;android-35;google_apis;x86_64"
 bin="$ANDROID_HOME/cmdline-tools/latest/bin"
 adb="$ANDROID_HOME/platform-tools/adb"
 app=run.plaa.dev
+# One place for both the tool that makes the phone and the emulator.
+export ANDROID_AVD_HOME="$HOME/.android/avd"
+mkdir -p "$ANDROID_AVD_HOME"
 
-yes | "$bin/sdkmanager" --install emulator platform-tools "$image" >/dev/null
+# Yes to each license.
+printf 'y\n%.0s' {1..50} | "$bin/sdkmanager" --install emulator platform-tools "$image" >/dev/null
 echo no | "$bin/avdmanager" create avd --force --name plaa --package "$image" --device pixel_7
 "$ANDROID_HOME/emulator/emulator" -avd plaa -no-window -no-audio -no-snapshot \
     -no-boot-anim -gpu swiftshader_indirect >"$shots/emulator.txt" 2>&1 &
 emulator=$!
 finish() {
-    "$adb" logcat -d >"$shots/log.txt" 2>/dev/null || true
+    timeout 20 "$adb" logcat -d >"$shots/log.txt" 2>/dev/null || true
+    # Where plaa's threads are, in case it hangs, and what it said.
+    pid=$(timeout 5 "$adb" shell pidof "$app" | tr -d '\r') || true
+    if [ -n "${pid:-}" ]; then
+        timeout 20 "$adb" root >/dev/null 2>&1 || true
+        sleep 2
+        timeout 30 "$adb" shell debuggerd -b "$pid" >"$shots/threads.txt" 2>&1 || true
+        echo "plaa's log:"
+        grep -E " +$pid +[0-9]+ [A-Z] " "$shots/log.txt" | grep -v 'MESA\|gralloc\|HWUI\|EGL_emul' | tail -n 80 || true
+    fi
+    tail -n 20 "$shots/emulator.txt"
     kill "$emulator" 2>/dev/null || true
 }
 trap finish EXIT
-timeout 300 "$adb" wait-for-device
+timeout 300 "$adb" wait-for-device || { echo "the emulator did not start" >&2; exit 1; }
 for _ in $(seq 150); do
     [ "$("$adb" shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break
     sleep 2
@@ -59,12 +73,109 @@ id=$("$adb" shell content query --uri content://media/external/video/media \
     -n "$app/run.plaa.PlaaActivity"
 sleep 8
 shot video
-"$adb" shell input tap 540 1200
-sleep 1
+"$adb" shell input tap 540 1800
+sleep 2
 shot controls
+
+# Behind the home screen it plays on, and Android has its controls.
+"$adb" shell input keyevent KEYCODE_HOME
+sleep 3
+session() { "$adb" shell dumpsys media_session | grep -A 25 "plaa $app" | grep -m1 'state=PlaybackState'; }
+playing=$(session) || { echo "Android has no media session of plaa's" >&2; exit 1; }
+echo "behind the home screen: $playing"
+grep -qE 'state=(PLAYING|3)' <<<"$playing" || { echo "plaa does not play on" >&2; exit 1; }
+"$adb" shell cmd statusbar expand-notifications
+sleep 2
+shot notification
+"$adb" shell cmd media_session dispatch pause
+sleep 2
+paused=$(session)
+echo "paused: $paused"
+grep -qE 'state=(PAUSED|2)' <<<"$paused" || { echo "plaa did not pause" >&2; exit 1; }
+"$adb" shell cmd statusbar collapse
+"$adb" shell am start -W -n "$app/run.plaa.PlaaActivity"
+sleep 3
+shot again
 "$adb" shell input keyevent KEYCODE_BACK
 sleep 2
 shot back
+
+"$adb" shell pm grant "$app" android.permission.RECORD_AUDIO
+"$adb" shell pm grant "$app" android.permission.CAMERA
+# fresh: plaa started over, at its start view.
+fresh() {
+    "$adb" shell am force-stop "$app"
+    "$adb" shell am start -W -n "$app/run.plaa.PlaaActivity" >/dev/null
+    sleep 5
+}
+# tap X Y WAIT NAME: taps there, on this phone's 1080x2400, waits and shoots.
+tap() {
+    "$adb" shell input tap "$1" "$2"
+    sleep "$3"
+    shot "$4"
+}
+# saved FOLDER STREAMS: the newest file plaa saved there, with those streams.
+saved() {
+    local folder name streams
+    folder="/sdcard/$1/plaa-dev"
+    name=$("$adb" shell "ls -t $folder" | head -1 | tr -d '\r') || true
+    "$adb" shell ls -l "$folder" || true
+    if [ -z "$name" ] || ! "$adb" pull "$folder/$name" "$shots/saved" >/dev/null; then
+        echo "nothing was saved in $folder" >&2
+        failed=1
+        return
+    fi
+    streams=$(ffprobe -v error -show_entries stream=codec_name,width,height,duration -of csv=p=0 "$shots/saved")
+    echo "$folder/$name: $(tr '\n' ' ' <<<"$streams")"
+    for stream in $2; do
+        grep -q "$stream" <<<"$streams" || { echo "$name has no $stream" >&2; failed=1; }
+    done
+    rm "$shots/saved"
+    # Gone, so it is not taken for what is saved next.
+    "$adb" shell "rm $folder/*"
+}
+failed=0
+
+fresh
+tap 540 1184 4 picker
+
+fresh
+tap 540 1541 4 sound
+tap 540 1740 4 recording
+tap 540 1740 4 recorded
+saved Music aac
+
+fresh
+tap 540 1720 8 camera
+tap 540 1670 6 filming
+tap 540 1670 5 filmed
+saved Movies "h264 aac"
+
+# play: plaa started over with the test video, its bars staying as it is
+# paused.
+play() {
+    fresh
+    "$adb" shell am start -W -a android.intent.action.VIEW -t video/mp4 \
+        -d "content://media/external/video/media/$id" --grant-read-uri-permission \
+        -n "$app/run.plaa.PlaaActivity" >/dev/null
+    sleep 5
+    "$adb" shell cmd media_session dispatch pause
+    sleep 2
+}
+
+play
+tap 540 1800 2 paused
+tap 436 261 3 export
+tap 843 1633 20 exported
+saved Movies "h264 aac"
+
+play
+tap 540 1800 2 paused
+tap 322 261 3 trimming
+
+play
+tap 540 1800 2 paused
+tap 954 2206 4 full
 
 # The picture's middle, left and right of its seam.
 colors=$(ffmpeg -v error -i "$shots/video.png" -vf \
@@ -77,3 +188,4 @@ else
     echo "the video does not show" >&2
     exit 1
 fi
+exit "$failed"

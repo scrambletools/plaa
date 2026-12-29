@@ -5,10 +5,15 @@ import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ContentResolver;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
+import android.content.pm.PackageManager;
 import android.database.Cursor;
+import android.hardware.display.DisplayManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.OpenableColumns;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.view.WindowManager;
 
 import io.github.santuzius.icedandroid.IcedActivity;
@@ -28,14 +33,57 @@ public class PlaaActivity extends IcedActivity {
     /** Files or an address another app opened plaa with, in pairs as above. */
     static native void nativeOpened(String[] pairs);
 
+    /** How far the display is turned, a Surface.ROTATION_ value. */
+    static native void nativeTurned(int rotation);
+
+    /** The question about permissions was answered. */
+    static native void nativeAnswered();
+
+    /** How plaa last had the screen, for an activity that follows another. */
+    private static boolean awake;
+    private static boolean full;
+    private static boolean sideways;
+    private static boolean dark;
+
     private static final int CHOOSE_FILES = 1;
+    private static final int ASK = 2;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        getSystemService(DisplayManager.class).registerDisplayListener(turning, null);
+        turned();
+        dress();
         // Only as it first starts: turned or brought back, it opened them.
         if (state == null) {
             open(getIntent());
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        getSystemService(DisplayManager.class).unregisterDisplayListener(turning);
+        super.onDestroy();
+    }
+
+    /** Hears each turn, also from one side to the other, which is no
+     * change of configuration. */
+    private final DisplayManager.DisplayListener turning = new DisplayManager.DisplayListener() {
+        @Override
+        public void onDisplayAdded(int display) {}
+
+        @Override
+        public void onDisplayRemoved(int display) {}
+
+        @Override
+        public void onDisplayChanged(int display) {
+            turned();
+        }
+    };
+
+    private void turned() {
+        if (getDisplay() != null) {
+            nativeTurned(getDisplay().getRotation());
         }
     }
 
@@ -91,6 +139,29 @@ public class PlaaActivity extends IcedActivity {
         nativeChosen(pairs(files));
     }
 
+    /** Whether plaa may use all of these, such as the microphone. */
+    boolean allowed(String[] permissions) {
+        for (String permission : permissions) {
+            if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Asks for these permissions; nativeAnswered follows. */
+    void ask(String[] permissions) {
+        runOnUiThread(() -> requestPermissions(permissions, ASK));
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(request, permissions, results);
+        if (request == ASK) {
+            nativeAnswered();
+        }
+    }
+
     private String[] pairs(List<Uri> files) {
         String[] pairs = new String[files.size() * 2];
         for (int index = 0; index < files.size(); index++) {
@@ -127,11 +198,42 @@ public class PlaaActivity extends IcedActivity {
 
     void keepScreenOn(boolean on) {
         runOnUiThread(() -> {
-            if (on) {
-                getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-            } else {
-                getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-            }
+            awake = on;
+            dress();
         });
+    }
+
+    void dressScreen(boolean full, boolean sideways, boolean dark) {
+        runOnUiThread(() -> {
+            PlaaActivity.full = full;
+            PlaaActivity.sideways = sideways;
+            PlaaActivity.dark = dark;
+            dress();
+        });
+    }
+
+    private void dress() {
+        if (awake) {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        } else {
+            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        }
+        setRequestedOrientation(sideways
+                ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+        WindowInsetsController bars = getWindow().getInsetsController();
+        if (bars == null) {
+            return;
+        }
+        bars.setSystemBarsBehavior(
+                WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        if (full) {
+            bars.hide(WindowInsets.Type.systemBars());
+        } else {
+            bars.show(WindowInsets.Type.systemBars());
+        }
+        int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+        bars.setSystemBarsAppearance(dark ? 0 : light, light);
     }
 }

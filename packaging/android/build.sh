@@ -5,7 +5,9 @@
 #   packaging/android/build.sh apk|aab FFMPEG ABI...
 #
 # An APK is for trying it, signed with this computer's debug key; an AAB
-# is for Google Play, and is not signed. ANDROID_HOME is the Android SDK
+# is for Google Play, signed with the upload key in the file
+# ANDROID_KEYSTORE, with ANDROID_KEYSTORE_PASSWORD and ANDROID_KEY_ALIAS, or
+# not signed without it. ANDROID_HOME is the Android SDK
 # and ANDROID_NDK_HOME the NDK. PLAA_BUILD is which build of the version it
 # is, and PLAA_PRODUCTION=1 makes a release build; without it the app is the
 # development build, with a name and settings of its own.
@@ -27,13 +29,12 @@ for abi in "$@"; do
     under=${target//-/_}
     upper=$(tr 'a-z-' 'A-Z_' <<<"$target")
     ffmpeg="$ffmpegs/$abi"
-    include=$(echo "$(dirname "$tools")"/lib/clang/*/include)
     env FFMPEG_DIR="$ffmpeg" \
         "CARGO_TARGET_${upper}_LINKER=$tools/$target$api-clang" \
         "CC_$under=$tools/$target$api-clang" \
         "CXX_$under=$tools/$target$api-clang++" \
         "AR_$under=$tools/llvm-ar" \
-        "BINDGEN_EXTRA_CLANG_ARGS_$under=--target=$target$api --sysroot=$sysroot -I$include" \
+        "BINDGEN_EXTRA_CLANG_ARGS_$under=--target=$target$api --sysroot=$sysroot" \
         cargo build --release --locked --manifest-path "$root/Cargo.toml" --target "$target" \
         -p plaa --example plaa_android --features android
     mkdir -p "$main/jniLibs/$abi"

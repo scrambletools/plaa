@@ -34,8 +34,8 @@ pub struct Still {
 /// The trim handles' width, and the frame's thickness between them.
 const GRIP: f32 = 14.0;
 const FRAME: f32 = 3.0;
-/// How near a handle a press takes it.
-const GRIP_REACH: f32 = 6.0;
+/// How near a handle a press takes it: farther for a finger, 48 in all.
+const GRIP_REACH: f32 = if cfg!(mobile) { 17.0 } else { 6.0 };
 /// The gap between clips, and the narrowest a clip is drawn.
 const CLIP_GAP: f32 = 8.0;
 const NARROWEST_CLIP: f32 = 16.0;
@@ -282,9 +282,11 @@ impl<'a, Message> TrimBar<'a, Message> {
     fn grip_at(&self, track: Rectangle, x: f32) -> Grip {
         let (from, to) = self.kept;
         let (from_x, to_x) = (self.x_of(track, from), self.x_of(track, to));
-        if x <= from_x + GRIP_REACH && x >= from_x - GRIP - GRIP_REACH {
+        // Handles near each other split what is between them.
+        let reach = GRIP_REACH.min((to_x - from_x) / 2.0);
+        if x <= from_x + reach && x >= from_x - GRIP - GRIP_REACH {
             Grip::From
-        } else if x >= to_x - GRIP_REACH && x <= to_x + GRIP + GRIP_REACH {
+        } else if x >= to_x - reach && x <= to_x + GRIP + GRIP_REACH {
             Grip::To
         } else {
             Grip::Playhead

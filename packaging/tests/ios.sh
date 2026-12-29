@@ -22,6 +22,17 @@ found.sort(key=lambda r: [int(n) for n in r["version"].split(".")])
 print(found[-1]["identifier"])')
 echo "$runtime"
 
+# The newest iPhone or the largest iPad the runtime has a simulator for.
+newest() {
+    xcrun simctl list runtimes -j | python3 -c '
+import json, re, sys
+runtime, kind = sys.argv[1:]
+types = next(r for r in json.load(sys.stdin)["runtimes"] if r["identifier"] == runtime)["supportedDeviceTypes"]
+name = re.compile(r"iPhone (\d+) Pro$" if kind == "iPhone" else r"iPad Pro 13-inch \(M(\d+)\)")
+named = [(int(name.match(t["name"])[1]), t["identifier"]) for t in types if name.match(t["name"])]
+print(max(named)[1] if named else [t["identifier"] for t in types if t["productFamily"] == kind][-1])' "$runtime" "$1"
+}
+
 problems=0
 problem() {
     printf 'PROBLEM: %s\n' "$*" >&2
@@ -30,10 +41,7 @@ problem() {
 
 try() {
     local kind=$1 device seen=0 data
-    device=$(xcrun simctl list devicetypes -j | python3 -c '
-import json, sys
-types = [t for t in json.load(sys.stdin)["devicetypes"] if t["productFamily"] == sys.argv[1]]
-print(types[-1]["identifier"])' "$kind")
+    device=$(newest "$kind")
     echo "== $kind: $device"
     device=$(xcrun simctl create "plaa-$kind" "$device" "$runtime")
     xcrun simctl bootstatus "$device" -b >/dev/null

@@ -125,9 +125,9 @@ pub fn default_sound_recordings() -> PathBuf {
 }
 
 /// The folder screen and camera recordings go to by default: the user's
-/// videos folder (`Movies` on macOS), else the home folder.
+/// videos folder (`Movies` on macOS and Android), else the home folder.
 pub fn default_video_recordings() -> PathBuf {
-    let videos = if cfg!(target_os = "macos") {
+    let videos = if cfg!(any(target_os = "macos", target_os = "android")) {
         "Movies"
     } else {
         "Videos"
@@ -143,6 +143,7 @@ pub fn default_screenshots() -> PathBuf {
 
 /// A folder from `user-dirs.dirs` on Linux, or `name` under the home
 /// folder when it exists, else the home folder itself.
+#[cfg(not(target_os = "android"))]
 fn user_folder(variable: &str, name: &str) -> PathBuf {
     let home = home().unwrap_or_else(|| PathBuf::from("."));
     #[cfg(not(any(windows, target_vendor = "apple")))]
@@ -161,16 +162,29 @@ fn user_folder(variable: &str, name: &str) -> PathBuf {
     if folder.is_dir() { folder } else { home }
 }
 
+/// plaa's folder in the phone's own music, videos or pictures, where every
+/// app may add files and the phone's apps show them.
+#[cfg(target_os = "android")]
+fn user_folder(_variable: &str, name: &str) -> PathBuf {
+    storage().join(name).join(APP_DIR)
+}
+
+/// Where Android keeps the user's files.
+#[cfg(target_os = "android")]
+fn storage() -> PathBuf {
+    env::var_os("EXTERNAL_STORAGE").map_or_else(|| "/sdcard".into(), PathBuf::from)
+}
+
 /// Reads `$XDG_CONFIG_HOME/user-dirs.dirs`, where desktops say which
 /// folder holds music, videos or pictures in the user's language.
-#[cfg(not(any(windows, target_vendor = "apple")))]
+#[cfg(not(any(windows, target_vendor = "apple", target_os = "android")))]
 fn user_dirs_entry(home: &Path, variable: &str) -> Option<PathBuf> {
     let file = xdg_dir("XDG_CONFIG_HOME", ".config")?.join("user-dirs.dirs");
     let text = std::fs::read_to_string(file).ok()?;
     parse_user_dirs(&text, home, variable).filter(|folder| folder.is_dir())
 }
 
-#[cfg(not(any(windows, target_vendor = "apple")))]
+#[cfg(not(any(windows, target_vendor = "apple", target_os = "android")))]
 fn parse_user_dirs(text: &str, home: &Path, variable: &str) -> Option<PathBuf> {
     text.lines().find_map(|line| {
         let value = line.trim().strip_prefix(variable)?.trim_start();
@@ -198,6 +212,20 @@ pub fn abbreviate_home(path: &Path) -> PathBuf {
         }
         _ => path.to_path_buf(),
     }
+}
+
+/// `path` as plaa shows it: with `~`, or on Android as Files does, from the
+/// phone's own folders on, and on iOS in the folder of plaa's that Files has.
+pub fn shown(path: &Path) -> PathBuf {
+    #[cfg(target_os = "ios")]
+    if let Some(inside) = home().and_then(|home| path.strip_prefix(home.join("Documents")).ok()) {
+        return Path::new("plaa").join(inside);
+    }
+    #[cfg(target_os = "android")]
+    if let Ok(inside) = path.strip_prefix(storage()) {
+        return inside.to_path_buf();
+    }
+    abbreviate_home(path)
 }
 
 /// `path` made absolute with links resolved, as `std::fs::canonicalize`

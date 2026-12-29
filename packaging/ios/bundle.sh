@@ -38,8 +38,8 @@ export IPHONEOS_DEPLOYMENT_TARGET=$minimum FFMPEG_DIR="$ffmpeg"
 # bindgen reads FFmpeg's headers with the SDK's.
 export "BINDGEN_EXTRA_CLANG_ARGS_${target//-/_}=-isysroot $path"
 # What FFmpeg's static libraries use of iOS, which nothing else names.
-flags=
-for library in bz2 iconv z; do flags="$flags -l$library"; done
+flags="-L$ffmpeg/lib"
+for library in bz2 dav1d iconv z; do flags="$flags -l$library"; done
 for framework in AudioToolbox CoreMedia CoreVideo Security VideoToolbox; do
     flags="$flags -framework $framework"
 done
