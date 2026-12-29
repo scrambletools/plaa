@@ -134,13 +134,25 @@ for _ in $(seq 40); do
 done
 [ "$seen" -ge 100 ] || { tail -n 40 "$work/plaa.log"; fail "the video's pictures did not show"; }
 echo "it played"
-ask list_windows || fail "plaa --mcp did not reach plaa"
+ask list_windows >"$work/windows.json" || fail "plaa --mcp did not reach plaa"
+# What list_windows says of the window playing the file named.
+of_file() {
+    python3 -c 'import json, sys
+for window in json.load(open(sys.argv[1]))["windows"]:
+    if window["source"].endswith("/" + sys.argv[2]):
+        print(window[sys.argv[3]])' "$work/windows.json" "$1" "$2"
+}
+window=$(of_file test-clip.webm window)
+[ -n "$window" ] || fail "plaa does not say it plays the video"
 
 section "The sandbox keeps other files out"
 cp "$clip" "$HOME/Desktop/plaa-test-other.webm"
 ask open "{\"source\": \"$HOME/Desktop/plaa-test-other.webm\"}" || true
 sleep 2
-ask list_windows | tee "$work/windows.json"
+ask list_windows >"$work/windows.json"
+state=$(of_file plaa-test-other.webm state)
+echo "a file nobody chose: $state"
+[ "$state" = failed ] || problem "plaa opened a file outside what the sandbox gives it"
 rm -f "$HOME/Desktop/plaa-test-other.webm"
 
 section "Exports into Movies"
@@ -148,7 +160,7 @@ for format in h264 hevc av1 gif aac mp3 opus; do
     case $format in gif) end=gif ;; h264 | hevc | av1) end=mp4 ;; aac) end=m4a ;; *) end=$format ;; esac
     file="$HOME/Movies/plaa-test-$format.$end"
     rm -f "$file"
-    if ask export "{\"window\": 1, \"file\": \"$file\", \"format\": \"$format\"}" && [ -s "$file" ]; then
+    if ask export "{\"window\": $window, \"file\": \"$file\", \"format\": \"$format\"}" && [ -s "$file" ]; then
         echo "$format: $(stat -f %z "$file") bytes"
         rm -f "$file"
     else
