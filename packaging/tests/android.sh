@@ -15,6 +15,9 @@ image="system-images;android-35;google_apis;x86_64"
 bin="$ANDROID_HOME/cmdline-tools/latest/bin"
 adb="$ANDROID_HOME/platform-tools/adb"
 app=run.plaa.dev
+# One place for both the tool that makes the phone and the emulator.
+export ANDROID_AVD_HOME="$HOME/.android/avd"
+mkdir -p "$ANDROID_AVD_HOME"
 
 # Yes to each license.
 printf 'y\n%.0s' {1..50} | "$bin/sdkmanager" --install emulator platform-tools "$image" >/dev/null
@@ -23,11 +26,12 @@ echo no | "$bin/avdmanager" create avd --force --name plaa --package "$image" --
     -no-boot-anim -gpu swiftshader_indirect >"$shots/emulator.txt" 2>&1 &
 emulator=$!
 finish() {
-    "$adb" logcat -d >"$shots/log.txt" 2>/dev/null || true
+    timeout 20 "$adb" logcat -d >"$shots/log.txt" 2>/dev/null || true
+    tail -n 20 "$shots/emulator.txt"
     kill "$emulator" 2>/dev/null || true
 }
 trap finish EXIT
-timeout 300 "$adb" wait-for-device
+timeout 300 "$adb" wait-for-device || { echo "the emulator did not start" >&2; exit 1; }
 for _ in $(seq 150); do
     [ "$("$adb" shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break
     sleep 2

@@ -76,6 +76,7 @@ jobs:
           path: dist/
       - if: matrix.abi == 'x86_64'
         name: Open plaa and play a video in an emulator
+        timeout-minutes: 15
         run: |
           sudo chmod 666 /dev/kvm
           packaging/tests/android.sh dist/plaa-x86_64.apk shots
