@@ -1,0 +1,27 @@
+name: Try Arch RISC-V
+on: {push: {branches: [try-arch-riscv]}}
+jobs:
+  arch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    env:
+      IMAGE: plaa-test/archlinux:riscv64
+      DOCKER_DEFAULT_PLATFORM: linux/riscv64
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+        with: {platforms: riscv64}
+      - run: packaging/tests/linux/arch-port-image.sh riscv64 "$IMAGE"
+      - name: Build
+        run: |
+          pkgver=$(sed -n 's/^pkgver=//p' packaging/arch/plaa/PKGBUILD)
+          git archive --prefix="plaa-$pkgver/" -o "plaa-$pkgver.tar.gz" HEAD
+          docker run --rm -v "$PWD:/work" -w /work "$IMAGE" packaging/tests/linux/build-arch.sh "plaa-$pkgver.tar.gz" dist-arch
+      - uses: actions/upload-artifact@v4
+        with: {name: arch-riscv64, path: dist-arch}
+      - run: |
+          gh release download avb-endpointd-v0.7.4 -R scrambletools/Linux-AVB-Endpoint -D endpointd-arch -p PKGBUILD -p avb-endpointd.install
+          docker run --rm -v "$PWD:/work" -w /work "$IMAGE" packaging/tests/linux/build-arch-first.sh endpointd-arch first
+        env: {GH_TOKEN: '${{ github.token }}'}
+      - run: packaging/tests/linux/run.sh "$IMAGE" dist-arch/plaa-[0-9]*.pkg.tar.zst
+        env: {PLAA_TEST_FIRST: first}

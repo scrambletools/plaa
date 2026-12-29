@@ -33,6 +33,14 @@ aarch64)
     platform=linux/arm64
     populate=archlinuxarm
     ;;
+riscv64)
+    base=https://archriscv.felixc.at/images
+    name=$(curl -sSLf --retry 5 "$base/" | grep -oE 'archriscv-[0-9-]+\.tar\.zst' | sort | tail -1)
+    echo "system: $name"
+    curl -sSLf --retry 5 --retry-all-errors "$base/$name" | zstd -d | gzip -1 >system.tar.gz
+    platform=linux/riscv64
+    populate=archlinux
+    ;;
 *)
     echo "arch-port-image.sh: no Arch port for $arch" >&2
     exit 2
@@ -43,7 +51,7 @@ docker import --platform "$platform" system.tar.gz arch-port-system >/dev/null
 # CheckSpace cannot tell a container's file system.
 docker build --platform "$platform" -t "$image" - <<DOCKERFILE
 FROM arch-port-system
-RUN sed -i 's/^CheckSpace/#CheckSpace/' /etc/pacman.conf && \\
+RUN sed -i 's/^CheckSpace/#CheckSpace/; s/^\[options\]/[options]\\nDisableSandbox/' /etc/pacman.conf && \\
     pacman-key --init && pacman-key --populate $populate && \\
     { pacman -Qq | grep -E '^linux-(aarch64|firmware)' | xargs -r pacman -Rdd --noconfirm; } && \\
     pacman -Syu --noconfirm && rm -rf /var/cache/pacman/pkg/*
