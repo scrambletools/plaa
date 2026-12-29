@@ -817,8 +817,8 @@ jobs:
         run: packaging/macos/app-store-upload.sh packages/*.pkg dist
         env:
           APP_IDENTITY: ${{ vars.MACOS_APP_IDENTITY }}
-          API_KEY: ${{ secrets.APPLE_API_KEY }}
-          API_KEY_ID: ${{ vars.APPLE_API_KEY_ID }}
+          API_KEY: ${{ secrets.APP_STORE_API_KEY || secrets.APPLE_API_KEY }}
+          API_KEY_ID: ${{ vars.APP_STORE_API_KEY_ID || vars.APPLE_API_KEY_ID }}
           API_ISSUER: ${{ vars.APPLE_API_ISSUER }}
       - uses: actions/upload-artifact@v4
         with:

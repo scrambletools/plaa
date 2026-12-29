@@ -7,7 +7,8 @@
 # PACKAGE is bundle.sh --app-store's, signed ad hoc. Xcode signs it anew
 # with the team's cloud-managed distribution certificates, making the
 # provisioning profile where there is none, through the App Store Connect
-# API key: API_KEY, its .p8 file in Base64, API_KEY_ID and API_ISSUER.
+# API key: API_KEY, its .p8 file, as it is or in Base64, API_KEY_ID and
+# API_ISSUER. Apple lets only a key with the Admin role sign so.
 # APP_IDENTITY, the Developer ID identity, names the team. The signed
 # package goes to OUT.
 set -euo pipefail
@@ -24,7 +25,10 @@ keys="$HOME/.appstoreconnect/private_keys"
 key="$keys/AuthKey_${API_KEY_ID:?}.p8"
 trap 'rm -rf "$work" "$key"' EXIT
 mkdir -p "$keys"
-(umask 077 && printf '%s' "${API_KEY:?}" | base64 --decode >"$key")
+case ${API_KEY:?} in
+    *BEGIN*) (umask 077 && printf '%s\n' "$API_KEY" >"$key") ;;
+    *) (umask 077 && printf '%s' "$API_KEY" | base64 --decode >"$key") ;;
+esac
 
 # The app, in an archive as Xcode makes them.
 pkgutil --expand-full "$package" "$work/package"
