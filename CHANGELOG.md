@@ -1,5 +1,19 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- An edition for the Mac App Store, for Apple Silicon, in Apple's
+  sandbox. It leaves out AVB, web pages through yt-dlp, the check for new
+  versions and Make Default, and encodes H.264 and HEVC with the Mac's
+  own encoders. The download from plaa.run keeps everything.
+
+### Fixed
+
+- On a Mac whose FFmpeg has no x264 or x265, Export still offers H.264
+  and HEVC with graphics cards turned off.
+
 ## [0.9.0] - 2026-12-28
 
 ### Added

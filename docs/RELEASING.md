@@ -233,6 +233,36 @@ match; the azure/login step prints the subject a run presents. The app
 holds the Artifact Signing Certificate Profile Signer role on the
 certificate profile.
 
+## The App Store edition
+
+`packaging/macos/bundle.sh --app-store FFMPEG` builds plaa for the Mac
+App Store, for Apple Silicon. It differs from plaa.run's:
+
+- It runs in Apple's sandbox, as `packaging/macos/app-store.entitlements`
+  opens it: the network, the microphone, the camera, the music, movies
+  and pictures folders, and files and folders the person chooses. A
+  folder chosen in Settings is kept by a security-scoped bookmark
+  (`sandbox_macos.rs`). Opening a file gives plaa that file alone, so
+  subtitles beside it are found only in those folders.
+- It has no AVB, whose raw Ethernet takes the BPF devices, root's alone;
+  no web pages through yt-dlp, a program of its own; no check for new
+  versions, which the App Store brings; and no Make Default, which the
+  sandbox does not allow. `plaa_store::paths::APP_STORE`, set by building
+  with `PLAA_APP_STORE`, leaves them out.
+- Its FFmpeg, built by `packaging/macos/ffmpeg.sh`, is under the LGPL,
+  without x264, x265 and FFmpeg's GPL filters, such as eq and hqdn3d.
+  VideoToolbox encodes H.264 and HEVC. `bundle.sh` stops if any library
+  the app carries is under the GPL.
+
+The release workflow builds it signed ad hoc, and
+`packaging/tests/macos/test-app-store.sh` installs it and plays and
+exports in the sandbox; run the workflow by hand with only app-store to
+try it. It does not go with the GitHub release. For the App Store,
+`bundle.sh` signs it with an Apple Distribution identity in
+`PLAA_SIGN_IDENTITY`, the package with a Mac Installer Distribution one in
+`PLAA_INSTALLER_IDENTITY`, and takes the Mac App Store provisioning
+profile for `run.plaa` in `PLAA_PROFILE`.
+
 ## macOS signing
 
 As for triib: releases carry Scramble Tools' Developer ID signatures and
