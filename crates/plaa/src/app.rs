@@ -347,6 +347,22 @@ pub(crate) fn one_window() -> bool {
     cfg!(mobile) || *ASKED
 }
 
+/// Below this width, plaa's one window is laid out for a phone.
+const PHONE_MOST: f32 = 600.0;
+
+/// Whether a window this wide is laid out as on a phone.
+pub(crate) fn phone(width: f32) -> bool {
+    one_window() && width < PHONE_MOST
+}
+
+/// Makes window `id` this big, where plaa sizes its windows itself.
+fn resize(id: window::Id, size: Size) -> Task<Message> {
+    if one_window() {
+        return Task::none();
+    }
+    window::resize(id, size)
+}
+
 impl Plaa {
     /// plaa as it starts, with what it was asked to play. `woken` by the
     /// bus to show a stream connected to this computer, or started in the
@@ -675,6 +691,10 @@ impl Plaa {
     /// brings it back. Wayland lets apps do neither of the last two: there
     /// it only shrinks, and a compositor rule can pin it.
     fn toggle_pip(&mut self, id: window::Id) -> Task<Message> {
+        // The one window is the system's to size.
+        if one_window() {
+            return Task::none();
+        }
         let overlay = self.settings.overlay;
         let Some(window) = self.windows.get_mut(&id) else {
             return Task::none();
@@ -1760,7 +1780,7 @@ impl Plaa {
                 if fullscreen || !player.fit_window {
                     Task::none()
                 } else {
-                    window::resize(id, size)
+                    resize(id, size)
                 }
             }
             PlayerEvent::Failed(error) => {
@@ -2615,11 +2635,18 @@ impl Plaa {
         let Some(window) = self.windows.get(&id) else {
             return space().into();
         };
-        let close_button = !scramble_ui::desktop::draws_title_bars();
+        // The one window has no close button of the system's either; plaa's
+        // goes back to the start view, which needs none.
+        let close_button = if one_window() {
+            !matches!(window.content, Content::Start)
+        } else {
+            !scramble_ui::desktop::draws_title_bars()
+        };
         let player_context = player_window::Context {
             fullscreen: window.fullscreen,
             pip: window.pip.is_some(),
             width: window.size.width,
+            phone: phone(window.size.width),
             scale: window.scale,
             close_button,
             avb: self.avb.as_ref().map(|_| self.avb_snapshot.clone()),
@@ -2659,6 +2686,11 @@ impl Plaa {
                     .padding(iced::Padding {
                         bottom: if docked {
                             component::TOOLBAR_HEIGHT
+                        } else {
+                            0.0
+                        } + if player.is_some() && phone(window.size.width) {
+                            // The timeline's bar and the gap, above the controls'.
+                            component::FLOATING_TOOLBAR_HEIGHT + component::FLOATING_GAP
                         } else {
                             0.0
                         },
@@ -3172,6 +3204,13 @@ fn start_view(
                     .into()
             })
             .collect();
+        // One under the other on a phone, as wide as each other.
+        if phone(width) {
+            return iced::widget::column(shown)
+                .spacing(12)
+                .align_x(Center)
+                .into();
+        }
         scramble_ui::dir::row(shown).spacing(12).into()
     };
     // Opening, then recording, each a row, so they fit a small window.
@@ -3222,7 +3261,7 @@ fn start_view(
         shown.extend(network);
         scramble_ui::dir::row(shown).spacing(12).into()
     };
-    let recording = buttons(vec![
+    let mut recordings = vec![
         (
             button::Kind::Tonal,
             Icon::Mic,
@@ -3241,24 +3280,37 @@ fn start_view(
             crate::fl!("start-record-camera"),
             Action::RecordCamera,
         ),
-    ]);
+    ];
+    // Phones and tablets have a screen recorder of their own.
+    if one_window() {
+        recordings.retain(|(.., action)| *action != Action::RecordScreen);
+    }
+    let recording = buttons(recordings);
+    // Shortcuts help where there is a keyboard, and room for them.
+    let shortcuts: Element<'static, Message> = if one_window() {
+        space().into()
+    } else {
+        column![
+            hints(&[Action::Open, Action::OpenAddress, Action::Settings]),
+            hints(&[
+                Action::RecordSound,
+                Action::RecordScreen,
+                Action::RecordCamera
+            ]),
+        ]
+        .spacing(8)
+        .align_x(Center)
+        .into()
+    };
     let content = container(
         column![
             icon::filled(Icon::Movie, 64).style(style::primary_text),
             scramble_ui::styled(crate::fl!("app-name"), Type::DisplaySmall),
             scramble_ui::styled(crate::fl!("start-hint"), Type::BodyLarge)
-                .style(style::on_surface_variant),
+                .style(style::on_surface_variant)
+                .center(),
             column![opening, recording].spacing(12).align_x(Center),
-            column![
-                hints(&[Action::Open, Action::OpenAddress, Action::Settings]),
-                hints(&[
-                    Action::RecordSound,
-                    Action::RecordScreen,
-                    Action::RecordCamera
-                ]),
-            ]
-            .spacing(8)
-            .align_x(Center),
+            shortcuts,
         ]
         .spacing(16)
         .align_x(Center),

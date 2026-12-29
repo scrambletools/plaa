@@ -192,7 +192,7 @@ impl Plaa {
             }
         {
             window.content = Content::Recorder(recorder);
-            return (id, window::resize(id, size));
+            return (id, super::resize(id, size));
         }
         let start = self
             .windows
@@ -803,7 +803,7 @@ impl Plaa {
 
 /// Window `id` `by` wider, or narrower when negative, from `size`.
 fn widen(id: window::Id, size: Size, by: f32) -> Task<Message> {
-    window::resize(id, Size::new((size.width + by).max(1.0), size.height))
+    super::resize(id, Size::new((size.width + by).max(1.0), size.height))
 }
 
 /// Characters no file name can have on some system plaa runs on.

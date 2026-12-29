@@ -233,7 +233,7 @@ impl Plaa {
             overlay,
             WINDOW_ROOM,
         );
-        window::resize(id, size)
+        super::resize(id, size)
     }
 }
 

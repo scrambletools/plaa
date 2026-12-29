@@ -563,6 +563,9 @@ pub struct Context {
     /// In picture in picture.
     pub pip: bool,
     pub width: f32,
+    /// The window is laid out as on a phone: the timeline in a bar of its
+    /// own, above the controls.
+    pub phone: bool,
     /// The window's scale factor.
     pub scale: f32,
     /// The window manager draws no title bar, so the toolbar ends with a
@@ -625,7 +628,7 @@ pub fn view<'a>(window: &'a PlayerWindow, context: &Context) -> Element<'a, Cont
     let body = with_spinner(with_subtitles, window);
     component::window_bars(
         component::toolbar(toolbar(window, context)),
-        Some(component::toolbar(transport(window, context))),
+        Some(playback(window, context, component::toolbar)),
         body,
         window.overlay_shown,
     )
@@ -730,7 +733,7 @@ fn toolbar<'a>(window: &'a PlayerWindow, context: &Context) -> Element<'a, Contr
         2,
         Some(7),
     ));
-    if window.is_video() {
+    if window.is_video() && !crate::app::one_window() {
         slots.push((
             component::toggle_tool(
                 Icon::PictureInPicture,
@@ -834,6 +837,25 @@ fn group_divider<'a>() -> Element<'a, Control> {
         .into()
 }
 
+/// The playback controls in their bar, or on a phone in two: the timeline
+/// with its times, and the buttons under it. Editing has one bar.
+fn playback<'a>(
+    window: &'a PlayerWindow,
+    context: &Context,
+    bar: fn(Element<'a, Control>) -> Element<'a, Control>,
+) -> Element<'a, Control> {
+    if !context.phone || window.editor.mode.is_some() {
+        return bar(transport(window, context));
+    }
+    let (time, buttons) = phone_transport(window, context);
+    let gap = if component::floating_bars_enabled() {
+        component::FLOATING_GAP
+    } else {
+        0.0
+    };
+    column![bar(time), bar(buttons)].spacing(gap).into()
+}
+
 /// The playback controls: play, between the list's previous and next
 /// items when there is a list, skip, the timeline, speed, volume, tracks
 /// and full screen.
@@ -841,7 +863,6 @@ fn transport<'a>(window: &'a PlayerWindow, context: &Context) -> Element<'a, Con
     if let Some(mode) = window.editor.mode {
         return edit_bar(window, mode);
     }
-    let status = &window.status;
     let play = play_button(window);
     let (previous, next) = if window.playlist.is_list() {
         (
@@ -870,7 +891,69 @@ fn transport<'a>(window: &'a PlayerWindow, context: &Context) -> Element<'a, Con
         crate::fl!("action-forward", seconds = (SKIP as i64)),
         seekable.then_some(Control::SkipBy(SKIP)),
     );
-    let duration = status.duration.map(|duration| duration.as_secs_f64());
+    let [elapsed, timeline, remaining] = timeline_parts(window, context, seekable);
+    let volume_glyph = if window.muted || window.volume == 0.0 {
+        Icon::VolumeOff
+    } else if window.volume < 0.5 {
+        Icon::VolumeDown
+    } else {
+        Icon::VolumeUp
+    };
+    let mute = component::toggle_tool(
+        volume_glyph,
+        if window.muted {
+            crate::fl!("action-unmute")
+        } else {
+            crate::fl!("action-mute")
+        },
+        window.muted,
+        Control::ToggleMute,
+    );
+    let volume = slider(0.0..=1.0, window.volume, Control::Volume)
+        .step(0.01_f32)
+        .on_release(Control::VolumeReleased)
+        .width(96)
+        .height(style::SLIDER_HEIGHT)
+        .style(|theme: &Theme, status| style::slider(timeline_backdrop(theme))(theme, status));
+    let mut controls: Vec<Element<'a, Control>> = Vec::new();
+    controls.extend(previous);
+    controls.push(play);
+    controls.extend(next);
+    controls.extend([back, forward, elapsed, timeline, remaining]);
+    // A stream plaa listens to plays as it comes.
+    if !window.source().is_live() {
+        controls.push(speed_menu(window));
+    }
+    controls.push(mute);
+    // Narrow windows keep the mute button and lose the slider.
+    if context.width >= 640.0 {
+        controls.push(volume.into());
+    }
+    if let Some(menu) = chapters_menu(window) {
+        controls.push(menu);
+    }
+    if let Some(menu) = quality_menu(window) {
+        controls.push(menu);
+    }
+    if let Some(menu) = tracks_menu(window) {
+        controls.push(menu);
+    }
+    if window.fills_window() {
+        controls.push(full_screen_button(context));
+    }
+    row(controls).spacing(4).align_y(Center).width(Fill).into()
+}
+
+/// The time played, the timeline and the time left.
+fn timeline_parts<'a>(
+    window: &'a PlayerWindow,
+    context: &Context,
+    seekable: bool,
+) -> [Element<'a, Control>; 3] {
+    let duration = window
+        .status
+        .duration
+        .map(|duration| duration.as_secs_f64());
     let position = window.shown_position();
     let long = duration.unwrap_or(position) >= 3600.0;
     let elapsed = format::time(position, long);
@@ -907,74 +990,81 @@ fn transport<'a>(window: &'a PlayerWindow, context: &Context) -> Element<'a, Con
             .font(Type::LabelLarge.font(false))
             .wrapping(text::Wrapping::None)
     };
-    let volume_glyph = if window.muted || window.volume == 0.0 {
-        Icon::VolumeOff
-    } else if window.volume < 0.5 {
-        Icon::VolumeDown
-    } else {
-        Icon::VolumeUp
-    };
-    let mute = component::toggle_tool(
-        volume_glyph,
-        if window.muted {
-            crate::fl!("action-unmute")
-        } else {
-            crate::fl!("action-mute")
-        },
-        window.muted,
-        Control::ToggleMute,
-    );
-    let volume = slider(0.0..=1.0, window.volume, Control::Volume)
-        .step(0.01_f32)
-        .on_release(Control::VolumeReleased)
-        .width(96)
-        .height(style::SLIDER_HEIGHT)
-        .style(|theme: &Theme, status| style::slider(timeline_backdrop(theme))(theme, status));
-    let mut controls: Vec<Element<'a, Control>> = Vec::new();
-    controls.extend(previous);
-    controls.push(play);
-    controls.extend(next);
-    controls.extend([
-        back,
-        forward,
+    [
         container(time(elapsed)).padding([0, 4]).into(),
         timeline,
         container(time(remaining)).padding([0, 4]).into(),
-    ]);
-    // A stream plaa listens to plays as it comes.
+    ]
+}
+
+/// The playback controls on a phone: the timeline with its times, and the
+/// buttons, play in their middle. The phone's own buttons turn the sound
+/// up and down.
+fn phone_transport<'a>(
+    window: &'a PlayerWindow,
+    context: &Context,
+) -> (Element<'a, Control>, Element<'a, Control>) {
+    let seekable = window.info.as_ref().is_some_and(|info| info.seekable);
+    let time = row(timeline_parts(window, context, seekable))
+        .spacing(4)
+        .align_y(Center)
+        .width(Fill)
+        .into();
+    // A list moves by its items, one file alone by seconds; there is no
+    // room for both.
+    let (before, after) = if window.playlist.is_list() {
+        (
+            component::tool(
+                Icon::SkipPrevious,
+                crate::fl!("action-previous"),
+                Some(Control::Previous),
+            ),
+            component::tool(
+                Icon::SkipNext,
+                crate::fl!("action-next"),
+                window.playlist.next().map(|_| Control::Next),
+            ),
+        )
+    } else {
+        (
+            component::tool(
+                Icon::Replay10,
+                crate::fl!("action-back", seconds = (SKIP as i64)),
+                seekable.then_some(Control::SkipBy(-SKIP)),
+            ),
+            component::tool(
+                Icon::Forward10,
+                crate::fl!("action-forward", seconds = (SKIP as i64)),
+                seekable.then_some(Control::SkipBy(SKIP)),
+            ),
+        )
+    };
+    let mut controls = vec![
+        before,
+        play_button(window),
+        after,
+        space().width(Fill).into(),
+    ];
     if !window.source().is_live() {
         controls.push(speed_menu(window));
     }
-    controls.push(mute);
-    // Narrow windows keep the mute button and lose the slider.
-    if context.width >= 640.0 {
-        controls.push(volume.into());
-    }
-    if let Some(menu) = chapters_menu(window) {
-        controls.push(menu);
-    }
-    if let Some(menu) = quality_menu(window) {
-        controls.push(menu);
-    }
-    if let Some(menu) = tracks_menu(window) {
-        controls.push(menu);
-    }
+    controls.extend(chapters_menu(window));
+    controls.extend(quality_menu(window));
+    controls.extend(tracks_menu(window));
     if window.fills_window() {
-        controls.push(component::tool(
-            if context.fullscreen {
-                Icon::FullscreenExit
-            } else {
-                Icon::Fullscreen
-            },
-            if context.fullscreen {
-                crate::fl!("action-exit-full-screen")
-            } else {
-                crate::fl!("action-full-screen")
-            },
-            Some(Control::ToggleFullScreen),
-        ));
+        controls.push(full_screen_button(context));
     }
-    row(controls).spacing(4).align_y(Center).width(Fill).into()
+    let buttons = row(controls).spacing(4).align_y(Center).width(Fill).into();
+    (time, buttons)
+}
+
+fn full_screen_button<'a>(context: &Context) -> Element<'a, Control> {
+    let (glyph, label) = if context.fullscreen {
+        (Icon::FullscreenExit, crate::fl!("action-exit-full-screen"))
+    } else {
+        (Icon::Fullscreen, crate::fl!("action-full-screen"))
+    };
+    component::tool(glyph, label, Some(Control::ToggleFullScreen))
 }
 
 /// The play button, filled as the bars' main action.
@@ -1192,9 +1282,14 @@ fn visualizer_menu(window: &PlayerWindow) -> Element<'_, Control> {
 /// What a window can open or record, the menu `open` or not; a recording
 /// window has it too.
 pub fn open_menu<'a>(open: bool) -> Element<'a, Control> {
+    let screen = Entry::item(
+        crate::fl!("open-record-screen"),
+        Control::Action(Action::RecordScreen),
+    )
+    .icon(Icon::ScreenRecord);
     dropdown::icon_menu(
         Icon::FolderOpen,
-        vec![
+        [
             Entry::item(crate::fl!("open-file"), Control::Open).icon(Icon::FileOpen),
             Entry::item(
                 crate::fl!("open-address"),
@@ -1208,16 +1303,15 @@ pub fn open_menu<'a>(open: bool) -> Element<'a, Control> {
             )
             .icon(Icon::Mic),
             Entry::item(
-                crate::fl!("open-record-screen"),
-                Control::Action(Action::RecordScreen),
-            )
-            .icon(Icon::ScreenRecord),
-            Entry::item(
                 crate::fl!("open-record-camera"),
                 Control::Action(Action::RecordCamera),
             )
             .icon(Icon::Videocam),
-        ],
+        ]
+        .into_iter()
+        // Phones and tablets have a screen recorder of their own.
+        .chain((!crate::app::one_window()).then_some(screen))
+        .collect(),
     )
     .size(button::Size::Small)
     .tip(crate::fl!("action-open"))
@@ -1468,7 +1562,12 @@ fn subtitle_view<'a>(
 ) -> Element<'a, Control> {
     let size = (context.width * 0.028).clamp(16.0, 44.0);
     let lifted = if window.overlay_shown {
-        component::floating_room(true) + 8.0
+        let timeline = if context.phone {
+            component::FLOATING_TOOLBAR_HEIGHT + component::FLOATING_GAP
+        } else {
+            0.0
+        };
+        component::floating_room(true) + timeline + 8.0
     } else {
         32.0
     };
@@ -1578,7 +1677,7 @@ fn audio_view<'a>(window: &'a PlayerWindow, context: &Context) -> Element<'a, Co
         return column![
             docked(toolbar(window, context)),
             body,
-            docked(transport(window, context))
+            playback(window, context, docked)
         ]
         .into();
     }
@@ -1586,7 +1685,7 @@ fn audio_view<'a>(window: &'a PlayerWindow, context: &Context) -> Element<'a, Co
     let body = crate::watch::watch(body, window.activity.clone(), Control::Activity);
     component::window_bars(
         component::toolbar(toolbar(window, context)),
-        Some(component::toolbar(transport(window, context))),
+        Some(playback(window, context, component::toolbar)),
         body,
         window.overlay_shown,
     )
@@ -1658,7 +1757,7 @@ fn prism_view<'a>(window: &'a PlayerWindow, context: &Context) -> Element<'a, Co
     let body = with_spinner(stack![scene, tag].into(), window);
     component::window_bars(
         component::toolbar(toolbar(window, context)),
-        Some(component::toolbar(transport(window, context))),
+        Some(playback(window, context, component::toolbar)),
         body,
         window.overlay_shown,
     )
