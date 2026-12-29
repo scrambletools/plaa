@@ -16,6 +16,7 @@ Everything a release ships is built from this repository:
 | `packaging/macos/` | plaa.app, carrying FFmpeg and libass, and its installer package, made by `bundle.sh --pkg` around `distribution.xml`, signed and notarized as [macOS signing](#macos-signing) says, with the BPF access helper |
 | `.github/workflows/release.yml` | Builds all of them for a tag and drafts the GitHub release once the installer tests pass |
 | `.github/workflows/winget.yml`, `.github/workflows/store.yml`, `scripts/store-submit.py` | Send a published release to winget and the Microsoft Store, as [winget and the Microsoft Store](#winget-and-the-microsoft-store) says |
+| `packaging/android/`, `.github/workflows/google-play.yml`, `scripts/play-draft.py` | plaa for Android, and its draft in Google Play and download on plaa.run for each release, as [Google Play](#google-play) says |
 | `packaging/tests/` | The installer tests: each package installed, upgraded, run, made to play a video and removed in a clean system, as [Installer tests](#installer-tests) says |
 | `site/`, `.github/workflows/site.yml` | The website, plaa.run, published to GitHub Pages whenever it changes on main and when a release is published, its download table filled in from the latest release |
 | `BUILD`, `.gitattributes` | The commit, which `git archive` and GitHub's source archives write into `BUILD` for the version line of a build without `.git`, as the AUR's |
@@ -357,13 +358,57 @@ Pushing to `mobile` builds the app for phones, and tries it in Google's
 emulator with `packaging/tests/android.sh`, which plays, trims, exports and
 records.
 
-The release workflow builds the bundle and signs it with plaa's upload
-key; run it by hand with only google-play to have the bundle alone, which
-is the run's artifact google-play-signed. The secrets are ANDROID_KEYSTORE,
-the keystore in base64, ANDROID_KEYSTORE_PASSWORD and ANDROID_KEY_ALIAS, in
-the release environment. Google Play refuses a key that another app of the
-account uses. Upload the bundle in the Play Console; its version code ends
-in that run's count, as Google Play takes each once.
+The release workflow builds the bundle for each tag and signs it with
+plaa's upload key; run it by hand with only google-play to have the bundle
+alone. It is the run's artifact google-play-signed.
+
+Publishing a release runs `.github/workflows/google-play.yml`, whose
+`scripts/play-draft.py` uploads that bundle and leaves it as a draft on the
+production track. Nobody gets it until it is released by hand in the Play
+Console, under Production, and that is only for Scramble Tools' owner to
+do: neither the workflow nor the script can. The workflow then takes back
+the universal APK, which Google signed with the key phones know plaa by,
+adds it to the GitHub release as `plaa-X.Y.Z-android.apk`, and has plaa.run
+built again, whose download table offers it. As both have one key, a copy
+from plaa.run and one from Google Play can each update the other. The one
+from plaa.run does not look for new versions itself. After a failure, run
+it again with `gh workflow run google-play.yml -f tag=vX.Y.Z -f submit=true`;
+without `submit` it shows what Google Play has.
+
+Google Play's API can only update an app, so the first upload is made by
+hand. Until it is and the variables below are set, a release leaves a
+warning in the workflow. To set it up:
+
+1. Make plaa's upload key, a keystore no other app uses, as Google Play
+   refuses a key that another app of the account has. Set the secrets
+   `ANDROID_KEYSTORE`, the keystore in base64,
+   `ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_ALIAS` in the environment
+   `release`.
+2. In the [Play Console](https://play.google.com/console), under Scramble
+   Tools LLC, make the app plaa, with Google making its app signing key.
+   Fill in the store's page and the forms from `packaging/android/listing`,
+   and upload the bundle of a run by hand.
+3. Turn on Managed publishing under Publishing overview, so that what a
+   review lets through still waits for a person.
+4. In a Google Cloud project, turn on the Google Play Android Developer
+   API and the IAM Service Account Credentials API, and make a service
+   account, without a key. Make a workload identity pool with a provider for
+   `https://token.actions.githubusercontent.com`, mapping `google.subject`
+   to `assertion.sub` and `attribute.repository` to `assertion.repository`,
+   with the condition `assertion.repository_owner == 'scrambletools'`. Give
+   the repository's `release` environment, the principal
+   `principal://iam.googleapis.com/projects/NUMBER/locations/global/workloadIdentityPools/POOL/subject/SUBJECT`,
+   the role Workload Identity User on the service account. SUBJECT is the
+   one GitHub puts in its tokens, as for Azure under Windows signing. Other
+   repositories can use the same account.
+5. In the Play Console, under Users and permissions, invite the service
+   account's address with access to plaa alone, to view app information and
+   to release apps to testing tracks and edit draft apps. Leave out
+   releasing to production, if Google Play takes the draft without it.
+6. Set the repository variables `GOOGLE_PLAY_ACCOUNT`, the service
+   account's address, and `GOOGLE_PLAY_PROVIDER`, the provider's full name,
+   `projects/NUMBER/locations/global/workloadIdentityPools/POOL/providers/PROVIDER`.
+7. Run the workflow by hand without `submit`, to try it.
 
 ## macOS signing
 
