@@ -429,7 +429,12 @@ Publishing a release runs `.github/workflows/google-play.yml`, whose
 `scripts/play-draft.py` uploads that bundle and leaves it as a draft on the
 production track. Nobody gets it until it is released by hand in the Play
 Console, under Production, and that is only for Scramble Tools' owner to
-do: neither the workflow nor the script can. The workflow then takes back
+do: neither the workflow nor the script can. Sending changes to Google for
+review needs the owner's approval too, on test tracks as well. The script
+asks Google Play to hold its changes back from review, and where Google
+Play won't, or a review is under way, it stops and changes nothing. Then
+make the draft by hand, or run the workflow with `-f may-review=true` once
+the owner approves. The workflow then takes back
 the universal APK, which Google signed with the key phones know plaa by,
 adds it to the GitHub release as `plaa-X.Y.Z-android.apk`, and has plaa.run
 built again, whose download table offers it. As both have one key, a copy
@@ -452,7 +457,8 @@ warning in the workflow. To set it up:
    Decide on its price first: an app once offered for free can never cost
    something under the same package name.
    Fill in the store's page and the forms from `packaging/android/listing`,
-   and upload the bundle of a run by hand.
+   and upload the bundle of a run by hand. Save the release as a draft, and
+   leave Send for review under Publishing overview to the owner.
 3. Turn on Managed publishing under Publishing overview, so that what a
    review lets through still waits for a person.
 4. In a Google Cloud project, turn on the Google Play Android Developer

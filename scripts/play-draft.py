@@ -2,13 +2,18 @@
 """Puts a release's bundle in Google Play as a draft, and brings back the
 APK that Google signed.
 
-  scripts/play-draft.py PACKAGE VERSION BUNDLE APK [--submit]
+  scripts/play-draft.py PACKAGE VERSION BUNDLE APK [--submit [--may-review]]
 
 The draft waits on the production track, where nobody gets it until a
-person releases it in the Play Console. This script has no way to do that. APK is where the universal APK goes, signed by
-Google with the key phones know the app by, so a copy from a website and
-one from Google Play update each other. Without --submit it only shows
-what Google Play has.
+person releases it in the Play Console. This script has no way to do that.
+Nor does it send anything for review: it asks Google Play to hold the
+changes until they are sent in the Play Console, and where Google Play
+won't, or a review is under way, it stops and changes nothing. Only
+--may-review, which needs the owner's approval, goes on without the hold.
+
+APK is where the universal APK goes, signed by Google with the key phones
+know the app by, so a copy from a website and one from Google Play update
+each other. Without --submit it only shows what Google Play has.
 
 The app has to exist, with a first bundle uploaded by hand in the Play
 Console; see docs/RELEASING.md. Reads PLAY_TOKEN, a token for
@@ -40,6 +45,7 @@ class Refused(Exception):
     def __init__(self, code, message):
         super().__init__(f"Google Play answered {code}: {message}")
         self.code = code
+        self.message = message
 
 
 class Play:
@@ -79,7 +85,7 @@ class Play:
             return json.loads(answer.read())
 
 
-def draft(play, version, bundle):
+def draft(play, version, bundle, may_review):
     """Leaves the bundle as a draft on the track; its version code."""
     edit = play.call("POST", "edits", {})["id"]
     try:
@@ -104,13 +110,21 @@ def draft(play, version, bundle):
         kept = [one for one in kept if one.get("status") != "draft"]
         kept.append({"name": version, "versionCodes": [str(code)], "status": "draft"})
         play.call("PUT", f"edits/{edit}/tracks/{TRACK}", {"track": TRACK, "releases": kept})
+        # Left unsaid, a commit takes back a review under way and sends all
+        # changes again.
+        commit = f"edits/{edit}:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW"
         try:
-            play.call("POST", f"edits/{edit}:commit?changesNotSentForReview=true")
+            play.call("POST", f"{commit}&changesNotSentForReview=true")
         except Refused as error:
-            # Where nothing waits for a review, Google Play wants it unsaid.
+            # Google Play can refuse to hold changes. Without the hold, others
+            # waiting in the Play Console could go for review as well.
             if "changesNotSentForReview" not in str(error):
                 raise
-            play.call("POST", f"edits/{edit}:commit")
+            if not may_review:
+                raise Refused(error.code, f"{error.message}\nNothing was changed, as this could have gone "
+                              "for review. Make the draft by hand in the Play Console, or run this with "
+                              "--may-review once the owner approves") from None
+            play.call("POST", commit)
     except Refused:
         # Nothing of it stays.
         try:
@@ -154,6 +168,7 @@ def main():
     parser.add_argument("bundle")
     parser.add_argument("apk")
     parser.add_argument("--submit", action="store_true")
+    parser.add_argument("--may-review", action="store_true")
     options = parser.parse_args()
     play = Play(options.package, os.environ.get("PLAY_TOKEN") or fail("PLAY_TOKEN is not set"))
     try:
@@ -164,7 +179,7 @@ def main():
             return
         with open(options.bundle, "rb") as file:
             bundle = file.read()
-        fetch(play, draft(play, options.version, bundle), options.apk)
+        fetch(play, draft(play, options.version, bundle, options.may_review), options.apk)
     except Refused as error:
         fail(str(error))
 

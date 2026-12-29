@@ -5,7 +5,8 @@ name: Google Play
 # the GitHub release, for plaa.run. Until the repository variable
 # GOOGLE_PLAY_ACCOUNT is set, a release only leaves a warning here; see
 # docs/RELEASING.md. Running it by hand shows what Google Play has, or
-# makes the draft too, such as after a failure.
+# makes the draft too, such as after a failure. Nothing goes to Google for
+# review, unless it is run by hand with may-review, the owner's approval.
 on:
   release:
     types: [published]
@@ -16,6 +17,10 @@ on:
         required: true
       submit:
         description: Make the draft and add the APK to the release
+        type: boolean
+        default: false
+      may-review:
+        description: Go on if Google Play won't hold the changes back from review (needs the owner's approval)
         type: boolean
         default: false
 
@@ -34,6 +39,7 @@ jobs:
     env:
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
       SUBMIT: ${{ github.event_name == 'release' || inputs.submit }}
+      MAY_REVIEW: ${{ github.event_name == 'workflow_dispatch' && inputs.may-review }}
       GOOGLE_PLAY_ACCOUNT: ${{ vars.GOOGLE_PLAY_ACCOUNT }}
       GOOGLE_PLAY_PROVIDER: ${{ vars.GOOGLE_PLAY_PROVIDER }}
       GH_TOKEN: ${{ github.token }}
@@ -72,6 +78,7 @@ jobs:
         run: |
           options=(run.plaa "${TAG#v}" bundle/plaa.aab "plaa-${TAG#v}-android.apk")
           [ "$SUBMIT" != true ] || options+=(--submit)
+          [ "$MAY_REVIEW" != true ] || options+=(--may-review)
           scripts/play-draft.py "${options[@]}"
         env:
           PLAY_TOKEN: ${{ steps.google.outputs.access_token }}
