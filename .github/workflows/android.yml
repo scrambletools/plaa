@@ -81,7 +81,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/store-film
-          key: store-film-1
+          key: store-film-2
       - if: matrix.abi == 'x86_64' && steps.film.outputs.cache-hit != 'true'
         name: A minute of film
         continue-on-error: true
@@ -93,7 +93,7 @@ jobs:
           unzip -q -o -j film.zip "*$film"
           ffmpeg -v error -y -ss 145 -t 60 -i "$film" -c:v libx264 -pix_fmt yuv420p \
             -c:a aac -ac 2 store.mp4
-          ffmpeg -v error -y -ss 40 -i "$film" -frames:v 1 -vf 'crop=ih:ih,scale=720:720' cover.jpg
+          ffmpeg -v error -y -ss 160 -i "$film" -frames:v 1 -vf 'crop=ih:ih,scale=720:720' cover.jpg
           ffmpeg -v error -y -i store.mp4 -i cover.jpg -map 0:a -map 1:v -c:a copy -c:v copy \
             -disposition:v attached_pic -metadata title='Big Buck Bunny' \
             -metadata artist='Jan Morgenstern' store.m4a

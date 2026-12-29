@@ -232,7 +232,7 @@ if [ -n "${PLAA_STORE_FILM:-}" ]; then
     demo -e command clock -e hhmm 1000
     demo -e command notifications -e visible false
     demo -e command battery -e level 100 -e plugged false
-    demo -e command network -e wifi show -e level 4 -e mobile hide
+    demo -e command network -e wifi show -e fully true -e level 4 -e mobile hide
     "$adb" push "$PLAA_STORE_FILM" "/sdcard/Movies/Big Buck Bunny.mp4" >/dev/null
     "$adb" push "$PLAA_STORE_SOUND" "/sdcard/Music/Big Buck Bunny.m4a" >/dev/null
     "$adb" shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null
