@@ -22,7 +22,7 @@ scramble-media = { git = "https://github.com/scrambletools/scramble-media", rev 
 # Material Design 3 for iced, shared by Scramble Tools apps. A git-ignored
 # .cargo/scramble-ui-local.toml can point it at a local checkout while
 # changing both (see the README).
-scramble-ui = { git = "https://github.com/scrambletools/scramble-ui", rev = "245bd3f2394c4b9353a32fcabfaf607b3e81b653", version = "0.1.0" }
+scramble-ui = { git = "https://github.com/scrambletools/scramble-ui", rev = "8adbe60c307a7d1b21020fbab58dc3ff058f9002", version = "0.1.0" }
 
 [workspace.lints.rust]
 unsafe_code = "deny"
@@ -35,15 +35,13 @@ lto = "thin"
 codegen-units = 1
 strip = true
 
-# Right to left text in text inputs and the keyboard layout in use; the
-# copies live with scramble-ui, see its vendor/PATCHES.md.
+# Right to left text in text inputs, the keyboard layout in use, touch, and
+# phones and tablets; the copies live with scramble-ui, see its vendor/PATCHES.md.
 [patch.crates-io]
-iced_graphics = { git = "https://github.com/scrambletools/scramble-ui", rev = "245bd3f2394c4b9353a32fcabfaf607b3e81b653" }
-iced_widget = { git = "https://github.com/scrambletools/scramble-ui", rev = "245bd3f2394c4b9353a32fcabfaf607b3e81b653" }
-# A later copy than the rest, for its macOS part without private functions,
-# which the Mac App Store refuses.
-winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "361893dd41f3f9a6ab78a979771dc4d928c7a897" }
-iced_winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "361893dd41f3f9a6ab78a979771dc4d928c7a897" }
+iced_graphics = { git = "https://github.com/scrambletools/scramble-ui", rev = "8adbe60c307a7d1b21020fbab58dc3ff058f9002" }
+iced_widget = { git = "https://github.com/scrambletools/scramble-ui", rev = "8adbe60c307a7d1b21020fbab58dc3ff058f9002" }
+winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "8adbe60c307a7d1b21020fbab58dc3ff058f9002" }
+iced_winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "8adbe60c307a7d1b21020fbab58dc3ff058f9002" }
 # Drag and drop on Wayland, on the data device iced's clipboard makes; see
 # vendor/PATCHES.md.
 smithay-clipboard = { path = "vendor/smithay-clipboard" }
