@@ -137,11 +137,17 @@ saved() {
 }
 failed=0
 
+# The assistant's keys, in Android's Keystore.
+keys=$("$adb" shell am instrument -w "$app/run.plaa.TryKeys" | tr -d '\r')
+echo "$keys"
+grep -q 'keys=good$' <<<"$keys" || { echo "keys are not kept" >&2; failed=1; }
+
 fresh
 tap 540 1184 4 picker
 
 fresh
 tap 1005 208 4 settings
+tap 885 653 4 assistant
 
 fresh
 tap 540 1541 4 sound
@@ -212,5 +218,8 @@ if [ "$r1" -gt 150 ] && [ "$b1" -lt 90 ] && [ "$b2" -gt 150 ] && [ "$r2" -lt 90 
 else
     echo "the video does not show" >&2
     exit 1
+fi
+if "$adb" logcat -d | grep 'a call to Java'; then
+    failed=1
 fi
 exit "$failed"
