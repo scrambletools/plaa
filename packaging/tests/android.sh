@@ -150,6 +150,8 @@ tap 540 1720 8 camera
 tap 540 1670 6 filming
 tap 540 1670 5 filmed
 saved Movies "h264 aac"
+# What the phone's encoder said, for when it fails.
+"$adb" logcat -d | grep -i 'RustStd\|avc.enc\|h264.enc\| E .*[cC]odec' | tail -n 30 || true
 
 # play: plaa started over with the test video, its bars staying as it is
 # paused.
@@ -166,12 +168,15 @@ play() {
 play
 tap 540 1800 2 paused
 tap 436 261 3 export
-tap 843 1633 20 exported
+tap 843 1643 3 exporting
+sleep 20
+shot exported
 saved Movies "h264 aac"
 
 play
 tap 540 1800 2 paused
-tap 322 261 3 trimming
+tap 322 261 3 edits
+tap 440 397 3 trimming
 
 play
 tap 540 1800 2 paused
