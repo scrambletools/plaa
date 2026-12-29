@@ -141,6 +141,9 @@ fresh
 tap 540 1184 4 picker
 
 fresh
+tap 1005 208 4 settings
+
+fresh
 tap 540 1541 4 sound
 tap 540 1740 4 recording
 tap 540 1740 4 recorded

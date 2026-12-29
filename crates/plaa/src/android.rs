@@ -62,6 +62,7 @@ fn android_main(app: AndroidApp) {
         };
         Ok(())
     });
+    plaa_assist::keys::keep_in(Box::new(Keystore));
     // Swiped away while it plays, plaa goes on; opened again, it is as it
     // was.
     app.set_outlive_activity(true);
@@ -172,6 +173,88 @@ fn with_java<T>(f: impl FnOnce(&mut JNIEnv) -> jni::errors::Result<T>) -> Option
             eprintln!("plaa: a call to Java: {error}");
             None
         }
+    }
+}
+
+/// plaa's own class `name`, which only the app's loader finds from a
+/// thread that Java did not start.
+pub(crate) fn class<'a>(
+    env: &mut JNIEnv<'a>,
+    context: &JObject,
+    name: &str,
+) -> jni::errors::Result<JClass<'a>> {
+    let loader = env
+        .call_method(context, "getClassLoader", "()Ljava/lang/ClassLoader;", &[])?
+        .l()?;
+    let name = env.new_string(name)?;
+    let class = env
+        .call_method(
+            loader,
+            "loadClass",
+            "(Ljava/lang/String;)Ljava/lang/Class;",
+            &[JValue::Object(&name)],
+        )?
+        .l()?;
+    Ok(class.into())
+}
+
+/// Keeps the assistant's API keys, encrypted by Android's Keystore.
+struct Keystore;
+
+impl plaa_assist::keys::Store for Keystore {
+    fn set(&self, name: &str, key: &str) -> Result<(), String> {
+        with_context(|env, context| {
+            let class = class(env, context, "run.plaa.Keys")?;
+            let name = env.new_string(name)?;
+            let key = env.new_string(key)?;
+            env.call_static_method(
+                class,
+                "set",
+                "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V",
+                &[
+                    JValue::Object(context),
+                    JValue::Object(&name),
+                    JValue::Object(&key),
+                ],
+            )?;
+            Ok(())
+        })
+        .ok_or_else(|| "Android did not keep the key".to_owned())
+    }
+
+    fn get(&self, name: &str) -> Result<Option<String>, String> {
+        with_context(|env, context| {
+            let class = class(env, context, "run.plaa.Keys")?;
+            let name = env.new_string(name)?;
+            let key = env
+                .call_static_method(
+                    class,
+                    "get",
+                    "(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;",
+                    &[JValue::Object(context), JValue::Object(&name)],
+                )?
+                .l()?;
+            if key.is_null() {
+                return Ok(None);
+            }
+            Ok(Some(env.get_string(&key.into())?.into()))
+        })
+        .ok_or_else(|| "Android did not give the key back".to_owned())
+    }
+
+    fn delete(&self, name: &str) -> Result<(), String> {
+        with_context(|env, context| {
+            let class = class(env, context, "run.plaa.Keys")?;
+            let name = env.new_string(name)?;
+            env.call_static_method(
+                class,
+                "delete",
+                "(Landroid/content/Context;Ljava/lang/String;)V",
+                &[JValue::Object(context), JValue::Object(&name)],
+            )?;
+            Ok(())
+        })
+        .ok_or_else(|| "Android did not remove the key".to_owned())
     }
 }
 

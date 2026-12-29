@@ -28,19 +28,7 @@ impl Service {
     pub fn start(_name: &str, commands: impl Fn(Command) + Send + Sync + 'static) -> Option<Self> {
         let _ = COMMANDS.set(Box::new(commands));
         let class = with_context(|env, context| {
-            let loader = env
-                .call_method(context, "getClassLoader", "()Ljava/lang/ClassLoader;", &[])?
-                .l()?;
-            let name = env.new_string("run.plaa.Playing")?;
-            let class = env
-                .call_method(
-                    loader,
-                    "loadClass",
-                    "(Ljava/lang/String;)Ljava/lang/Class;",
-                    &[JValue::Object(&name)],
-                )?
-                .l()?;
-            let class = JClass::from(class);
+            let class = crate::android::class(env, context, "run.plaa.Playing")?;
             let labels = strings(
                 env,
                 &[

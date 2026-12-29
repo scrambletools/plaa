@@ -227,6 +227,7 @@ impl ModelChoice {
 /// API keys, kept in the system's keychain: the Keychain on macOS and iOS, the
 /// Credential Manager on Windows, and the Secret Service on Linux. Each
 /// model's key is under its id, in `service`.
+#[cfg(not(target_os = "android"))]
 pub mod keys {
     #[cfg(target_os = "ios")]
     use keyring_core as keyring;
@@ -261,6 +262,50 @@ pub mod keys {
             Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
             Err(error) => Err(error.to_string()),
         }
+    }
+}
+
+/// API keys, kept by what the app hands in, as Android's Keystore is only
+/// reached through Java.
+#[cfg(target_os = "android")]
+pub mod keys {
+    use std::sync::OnceLock;
+
+    pub trait Store: Send + Sync {
+        fn set(&self, name: &str, key: &str) -> Result<(), String>;
+        fn get(&self, name: &str) -> Result<Option<String>, String>;
+        fn delete(&self, name: &str) -> Result<(), String>;
+    }
+
+    static STORE: OnceLock<Box<dyn Store>> = OnceLock::new();
+
+    /// Keeps keys in `store` from now on.
+    pub fn keep_in(store: Box<dyn Store>) {
+        let _ = STORE.set(store);
+    }
+
+    fn store() -> Result<&'static dyn Store, String> {
+        STORE
+            .get()
+            .map(Box::as_ref)
+            .ok_or_else(|| "there is nowhere to keep keys".to_owned())
+    }
+
+    fn name(service: &str, id: &str) -> String {
+        format!("{service}/{id}")
+    }
+
+    pub fn set(service: &str, id: &str, key: &str) -> Result<(), String> {
+        store()?.set(&name(service, id), key)
+    }
+
+    /// The key kept for `id`, or `None` when there is none.
+    pub fn get(service: &str, id: &str) -> Result<Option<String>, String> {
+        store()?.get(&name(service, id))
+    }
+
+    pub fn delete(service: &str, id: &str) -> Result<(), String> {
+        store()?.delete(&name(service, id))
     }
 }
 
