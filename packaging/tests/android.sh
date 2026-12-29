@@ -16,7 +16,8 @@ bin="$ANDROID_HOME/cmdline-tools/latest/bin"
 adb="$ANDROID_HOME/platform-tools/adb"
 app=run.plaa.dev
 
-yes | "$bin/sdkmanager" --install emulator platform-tools "$image" >/dev/null
+# Yes to each license.
+printf 'y\n%.0s' {1..50} | "$bin/sdkmanager" --install emulator platform-tools "$image" >/dev/null
 echo no | "$bin/avdmanager" create avd --force --name plaa --package "$image" --device pixel_7
 "$ANDROID_HOME/emulator/emulator" -avd plaa -no-window -no-audio -no-snapshot \
     -no-boot-anim -gpu swiftshader_indirect >"$shots/emulator.txt" 2>&1 &
