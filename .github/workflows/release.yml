@@ -792,9 +792,14 @@ jobs:
 
   app-store-screenshots:
     # The App Store's screenshots, of the edition an earlier run built,
-    # when asked for by hand.
+    # when asked for by hand, on two macOS versions, as GitHub's Macs can be
+    # hours in coming.
     if: ${{ inputs.only == 'app-store-screenshots' }}
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-26]
+    runs-on: ${{ matrix.runner }}
     permissions:
       contents: read
       actions: read
@@ -818,7 +823,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: app-store-screenshots
+          name: app-store-screenshots-${{ matrix.runner }}
           path: screenshots
 
   app-store-upload:
