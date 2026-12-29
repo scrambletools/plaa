@@ -434,12 +434,14 @@ RELEASE_FILES = {
     "msi": r"plaa-{v}-(?P<arch>[^-]+)\.msi",
     "zip": r"plaa-{v}-(?P<arch>[^-]+)-windows\.zip",
     "pkg": r"plaa-{v}-(?P<arch>[^-]+)\.pkg",
+    "apk": r"plaa-{v}-(?P<arch>android)\.apk",
     "deb": r"plaa_{v}-1\.(?P<distro>[^_]+)_(?P<arch>[^.]+)\.deb",
     "rpm": r"plaa-{v}-1\.(?P<distro>[^.]+)\.(?P<arch>[^.]+)\.rpm",
 }
 # What each processor is called, and in what order, in a row of each kind.
 PROCESSORS = {"x64": "x64", "x86_64": "x86_64", "amd64": "x86_64",
-              "arm64": "ARM64", "aarch64": "ARM64", "riscv64": "RISC-V"}
+              "arm64": "ARM64", "aarch64": "ARM64", "riscv64": "RISC-V",
+              "android": "ARM64, x86_64"}
 MAC_PROCESSORS = {"arm64": "Apple Silicon", "x86_64": "Intel"}
 # The Arch port that runs on each processor the PKGBUILD names.
 ARCH_PORTS = {"x86_64": "Arch Linux", "aarch64": "Arch Linux ARM",

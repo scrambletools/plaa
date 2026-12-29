@@ -1,9 +1,3 @@
-//! iOS's file picker, over plaa's window, and links opened in Safari.
-//!
-//! A file or folder picked stays where it is, in iCloud Drive or another
-//! app's space, and iOS lets plaa read it until plaa quits. What plaa
-//! saves goes to its own folder in Files, which needs no asking.
-
 #![allow(unsafe_code)]
 
 use std::cell::RefCell;
@@ -27,9 +21,7 @@ struct Ivars {
 }
 
 define_class!(
-    /// Takes what is picked, or that nothing was.
-    // SAFETY: NSObject asks nothing of its subclasses, and this one has no
-    // Drop.
+    // SAFETY: NSObject asks nothing of its subclasses, and this has no Drop.
     #[unsafe(super(NSObject))]
     #[thread_kind = MainThreadOnly]
     #[name = "PlaaPicked"]
@@ -70,23 +62,19 @@ impl Picked {
 }
 
 thread_local! {
-    /// The last picker's delegate, which the picker itself does not keep.
+    /// The picker itself does not keep its delegate.
     static PICKED: RefCell<Option<Retained<Picked>>> = const { RefCell::new(None) };
 }
 
-/// The path of a file picked, or sent from another app, which iOS lets
-/// plaa use until it quits.
+/// iOS lets plaa use the file until it quits.
 pub fn open(url: &NSURL) -> Option<PathBuf> {
-    // SAFETY: a URL iOS itself gave. It is false for a file plaa needs no
-    // leave for, such as one in its own folder.
+    // SAFETY: a URL iOS gave; false only means no leave was needed.
     unsafe { url.startAccessingSecurityScopedResource() };
     url.path().map(|path| PathBuf::from(path.to_string()))
 }
 
-/// What is in front in plaa's window, to show the picker over.
 fn front(main: MainThreadMarker) -> Option<Retained<UIViewController>> {
     let app = UIApplication::sharedApplication(main);
-    // plaa has one scene, and these are the windows in it.
     #[allow(deprecated)]
     let windows = app.windows();
     let mut front = windows
@@ -98,7 +86,6 @@ fn front(main: MainThreadMarker) -> Option<Retained<UIViewController>> {
     Some(front)
 }
 
-/// Shows the picker for one kind of thing, and waits for the answer.
 async fn pick(folder: bool, several: bool) -> Result<Vec<PathBuf>, String> {
     let (answer, answered) = oneshot::channel();
     DispatchQueue::main().exec_async(move || {
@@ -108,9 +95,7 @@ async fn pick(folder: bool, several: bool) -> Result<Vec<PathBuf>, String> {
         let Some(front) = front(main) else {
             return;
         };
-        // Every file, as iOS knows no type for some that FFmpeg reads,
-        // such as Matroska.
-        // SAFETY: the system's own constants.
+        // SAFETY: the system's own constants, for any file, as iOS has no type for some, such as Matroska.
         let kind: &UTType = unsafe { if folder { UTTypeFolder } else { UTTypeItem } };
         let picker = UIDocumentPickerViewController::initForOpeningContentTypes(
             UIDocumentPickerViewController::alloc(main),
@@ -127,13 +112,10 @@ async fn pick(folder: bool, several: bool) -> Result<Vec<PathBuf>, String> {
         .map_err(|_| "the file picker did not open".to_owned())
 }
 
-/// Asks the user for files to play. Cancelling yields an empty list.
 pub async fn open_files() -> Result<Vec<PathBuf>, String> {
     pick(false, true).await
 }
 
-/// Where to save a file called `name`: in `folder`, else in plaa's own
-/// folder in Files, beside any file of that name already there.
 pub async fn save_file(
     _title: String,
     name: String,
@@ -145,7 +127,6 @@ pub async fn save_file(
     Ok(Some(unused(&folder, &name)))
 }
 
-/// `name` in `folder`, numbered where it is taken.
 fn unused(folder: &Path, name: &str) -> PathBuf {
     let name = Path::new(name);
     let stem = name.file_stem().unwrap_or_default().to_string_lossy();
@@ -162,7 +143,6 @@ fn unused(folder: &Path, name: &str) -> PathBuf {
     path
 }
 
-/// Asks for a folder. Cancelling yields `None`.
 pub async fn choose_folder(
     _title: String,
     _current: Option<PathBuf>,
@@ -170,8 +150,6 @@ pub async fn choose_folder(
     Ok(pick(true, false).await?.into_iter().next())
 }
 
-/// Opens `uri`, such as a link in the assistant's answer, in Safari or the
-/// app iOS has for it.
 pub async fn open_link(uri: String) -> Result<(), String> {
     DispatchQueue::main().exec_async(move || {
         let Some(main) = MainThreadMarker::new() else {

@@ -1212,8 +1212,6 @@ impl Plaa {
         Task::none()
     }
 
-    /// Has the system's own bars fit what shows: light over a picture, gone
-    /// in full screen, where a wide video lies on its side.
     #[cfg(mobile)]
     fn dress_screen(&self) {
         let Some(window) = self.windows.values().next() else {

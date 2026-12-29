@@ -11,10 +11,10 @@ on:
       only:
         description: Packages to build
         type: choice
-        options: [all, linux, windows, macos, app-store, app-store-upload, ios-upload, google-play]
+        options: [all, linux, windows, macos, app-store, app-store-screenshots, app-store-upload, ios-upload, google-play]
         default: all
       run:
-        description: For app-store-upload and ios-upload, the number in the address of the run that built and tested it
+        description: For app-store-screenshots, app-store-upload and ios-upload, the number in the address of the run that built and tested it
         type: string
 
 env:
@@ -715,8 +715,8 @@ jobs:
   app-store:
     # The edition for the Mac App Store, in Apple's sandbox, without AVB
     # and with an FFmpeg under the LGPL, built by packaging/macos/
-    # ffmpeg.sh. It is signed ad hoc, to be tried; it does not go with the
-    # release (docs/RELEASING.md, "The App Store edition").
+    # ffmpeg.sh. It is signed ad hoc, to be tried; app-store-upload signs
+    # it for the store (docs/RELEASING.md, "The App Store edition").
     if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'app-store' }}
     runs-on: macos-15
     steps:
@@ -790,13 +790,16 @@ jobs:
           path: ${{ runner.temp }}/kept
           if-no-files-found: ignore
 
-  app-store-upload:
-    # The edition an earlier run built and that passed its tests, signed
-    # for the App Store and uploaded to App Store Connect, when asked for
-    # by hand. Nothing goes to review.
-    if: ${{ inputs.only == 'app-store-upload' }}
-    environment: release
-    runs-on: macos-15
+  app-store-screenshots:
+    # The App Store's screenshots, of the edition an earlier run built,
+    # when asked for by hand, on two macOS versions, as GitHub's Macs can be
+    # hours in coming.
+    if: ${{ inputs.only == 'app-store-screenshots' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-26]
+    runs-on: ${{ matrix.runner }}
     permissions:
       contents: read
       actions: read
@@ -808,27 +811,78 @@ jobs:
           path: packages
           run-id: ${{ inputs.run }}
           github-token: ${{ github.token }}
-      - name: Its tests passed
+      - run: which ffmpeg || brew install ffmpeg
+      - run: packaging/app-store/screenshots.sh packages/*.pkg screenshots
+      - if: always()
+        name: Pictures of the whole film, to choose from
+        run: |
+          mkdir -p screenshots
+          ffmpeg -v error -skip_frame nokey -i "$HOME/Movies/Big Buck Bunny.mp4" \
+            -vf "fps=1/8,scale=240:-1,drawtext=text='%{pts}':fontcolor=white:box=1:boxcolor=black,tile=8x10" \
+            -frames:v 1 screenshots/film.jpg || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-store-screenshots-${{ matrix.runner }}
+          path: screenshots
+
+  app-store-upload:
+    # The edition, once it passed its tests, signed for the App Store and
+    # uploaded to App Store Connect: each tag's, or by hand, one an earlier
+    # run built. Nothing goes to review. The GitHub release does not wait
+    # for it.
+    needs: [app-store, app-store-install]
+    if: >-
+      ${{ !cancelled() && (inputs.only == 'app-store-upload' || (github.ref_type == 'tag' && !inputs.only
+      && needs.app-store.result == 'success' && needs.app-store-install.result == 'success')) }}
+    environment: release
+    runs-on: macos-15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      # Without the key that may sign for the store, a release goes on
+      # without it, and says so.
+      - name: The App Store's key
+        id: key
+        run: |
+          if [ -n "$KEY_ID" ] || [ "$BY_HAND" = true ]; then
+            echo "ready=true" >>"$GITHUB_OUTPUT"
+          else
+            echo "::warning title=Not in the App Store::APP_STORE_API_KEY and APP_STORE_API_KEY_ID are not set, so this version was not uploaded to App Store Connect. Set them and rerun this job."
+          fi
+        env:
+          KEY_ID: ${{ vars.APP_STORE_API_KEY_ID }}
+          BY_HAND: ${{ inputs.only == 'app-store-upload' }}
+      - if: steps.key.outputs.ready
+        uses: actions/download-artifact@v4
+        with:
+          name: app-store
+          path: packages
+          run-id: ${{ inputs.run || github.run_id }}
+          github-token: ${{ github.token }}
+      - if: inputs.run
+        name: Its tests passed
         run: '[ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" --jq .conclusion)" = success ]'
         env:
           GH_TOKEN: ${{ github.token }}
           RUN: ${{ inputs.run }}
-      - name: Sign and upload
+      - if: steps.key.outputs.ready
+        name: Sign and upload
         run: packaging/macos/app-store-upload.sh packages/*.pkg dist
         env:
           APP_IDENTITY: ${{ vars.MACOS_APP_IDENTITY }}
-          API_KEY: ${{ secrets.APPLE_API_KEY }}
-          API_KEY_ID: ${{ vars.APPLE_API_KEY_ID }}
+          API_KEY: ${{ secrets.APP_STORE_API_KEY || secrets.APPLE_API_KEY }}
+          API_KEY_ID: ${{ vars.APP_STORE_API_KEY_ID || vars.APPLE_API_KEY_ID }}
           API_ISSUER: ${{ vars.APPLE_API_ISSUER }}
-      - uses: actions/upload-artifact@v4
+      - if: steps.key.outputs.ready
+        uses: actions/upload-artifact@v4
         with:
           name: app-store-signed
           path: dist/*.pkg
 
   ios-upload:
-    # The iOS app an earlier run of the iOS workflow built and tested, signed
-    # for the App Store and uploaded to App Store Connect, for TestFlight,
-    # when asked for by hand. Nothing goes to review.
     if: ${{ inputs.only == 'ios-upload' }}
     environment: release
     runs-on: macos-15
@@ -854,8 +908,8 @@ jobs:
         run: packaging/ios/app-store-upload.sh "$(find app -name plaa.app | head -1)" dist
         env:
           APP_IDENTITY: ${{ vars.MACOS_APP_IDENTITY }}
-          API_KEY: ${{ secrets.APPLE_API_KEY }}
-          API_KEY_ID: ${{ vars.APPLE_API_KEY_ID }}
+          API_KEY: ${{ secrets.APP_STORE_API_KEY || secrets.APPLE_API_KEY }}
+          API_KEY_ID: ${{ vars.APP_STORE_API_KEY_ID || vars.APPLE_API_KEY_ID }}
           API_ISSUER: ${{ vars.APPLE_API_ISSUER }}
       - uses: actions/upload-artifact@v4
         with:
@@ -864,8 +918,8 @@ jobs:
 
   google-play:
     # The bundle for Google Play, for phones and tablets, and for
-    # Chromebooks. It is not signed; it does not go with the release
-    # (docs/RELEASING.md, "Google Play").
+    # Chromebooks. google-play-sign signs it, and google-play.yml sends it
+    # once the release is published (docs/RELEASING.md, "Google Play").
     if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'google-play' }}
     runs-on: ubuntu-24.04
     steps:
@@ -914,7 +968,7 @@ jobs:
           path: dist/
 
   google-play-sign:
-    # Signed with plaa's upload key, to be uploaded in the Play Console.
+    # Signed with plaa's upload key, for google-play.yml.
     needs: google-play
     environment: release
     runs-on: ubuntu-24.04
@@ -924,12 +978,23 @@ jobs:
         with:
           name: google-play
           path: packages
-      - name: Sign
+      # Without the key a release goes on without it, and says so.
+      - name: The upload key
+        id: key
         run: |
-          if [ -z "$KEYSTORE" ]; then
-            echo "The upload key is not among the secrets, so the bundle stays unsigned." >&2
+          if [ -n "$KEYSTORE" ]; then
+            echo "ready=true" >>"$GITHUB_OUTPUT"
+          elif [ "$GITHUB_REF_TYPE" = tag ]; then
+            echo "::warning title=Not for Google Play::ANDROID_KEYSTORE is not set, so this version's bundle is not signed. Set it and rerun this job."
+          else
+            echo "ANDROID_KEYSTORE is not set; see docs/RELEASING.md" >&2
             exit 1
           fi
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+      - if: steps.key.outputs.ready
+        name: Sign
+        run: |
           export ANDROID_KEYSTORE="$RUNNER_TEMP/upload.jks"
           base64 -d <<<"$KEYSTORE" >"$ANDROID_KEYSTORE"
           mkdir -p dist
@@ -939,7 +1004,8 @@ jobs:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-      - uses: actions/upload-artifact@v4
+      - if: steps.key.outputs.ready
+        uses: actions/upload-artifact@v4
         with:
           name: google-play-signed
           path: dist/

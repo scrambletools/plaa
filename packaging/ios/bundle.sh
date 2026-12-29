@@ -1,15 +1,5 @@
 #!/bin/bash
-# Builds plaa.app for iPhone and iPad, on a Mac with Xcode, linked with the
-# FFmpeg that ffmpeg.sh put in the folder FFMPEG for the same SDK:
-#
-#   packaging/ios/bundle.sh iphoneos|iphonesimulator FFMPEG [--out DIR]
-#
-# The simulator's app is signed ad hoc, which is all it needs. A device's
-# is not signed: it has to carry a provisioning profile.
-#
-# PLAA_BUILD is the build's number, the version unless given.
-# PLAA_PRODUCTION=1 makes a release build, as in CI; without it the app is
-# the development build, with a name and settings of its own.
+# bundle.sh iphoneos|iphonesimulator FFMPEG [--out DIR]: plaa.app, a device's unsigned.
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -35,9 +25,7 @@ fi
 
 path=$(xcrun --sdk "$sdk" --show-sdk-path)
 export IPHONEOS_DEPLOYMENT_TARGET=$minimum FFMPEG_DIR="$ffmpeg"
-# bindgen reads FFmpeg's headers with the SDK's.
 export "BINDGEN_EXTRA_CLANG_ARGS_${target//-/_}=-isysroot $path"
-# What FFmpeg's static libraries use of iOS, which nothing else names.
 flags="-L$ffmpeg/lib"
 for library in bz2 dav1d iconv z; do flags="$flags -l$library"; done
 for framework in AudioToolbox CoreMedia CoreVideo Security VideoToolbox; do
@@ -56,8 +44,7 @@ cp "$root/LICENSE" "$root/docs/THIRD-PARTY.md" "$app/licenses/"
 cp "$root"/packaging/licenses/* "$app/licenses/fonts/"
 cp "$ffmpeg"/licenses/* "$ffmpeg/options.txt" "$app/licenses/ffmpeg/"
 
-# The icon, which Xcode makes every size of from one, without the
-# transparency the App Store refuses.
+# The App Store refuses an icon with transparency.
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 icon="$work/Assets.xcassets/AppIcon.appiconset"
@@ -190,7 +177,6 @@ cat >"$app/Info.plist" <<PLIST
 </plist>
 PLIST
 /usr/libexec/PlistBuddy -c "Merge $work/icon.plist" "$app/Info.plist"
-# What Xcode writes about how an app was built, which the App Store reads.
 info() { plutil -replace "$1" -string "$2" "$app/Info.plist"; }
 info DTPlatformName "$sdk"
 info DTSDKName "$sdk$(xcrun --sdk "$sdk" --show-sdk-version)"

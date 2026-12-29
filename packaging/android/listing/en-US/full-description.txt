@@ -32,6 +32,6 @@ YOURS ALONE
 • No ads, no accounts and no tracking
 • Your files stay on your phone unless you send them somewhere
 • The microphone and camera are used only for recording, once you allow it
-• Free software under the GNU GPL 3.0, with its source at github.com/scrambletools/plaa
+• Open source under the GNU GPL 3.0, at github.com/scrambletools/plaa
 
 plaa is also there for Linux, Windows and macOS, at plaa.run.

@@ -1,12 +1,5 @@
 #!/bin/bash
-# Runs plaa.app, built for the simulator, on an iPhone and an iPad, and
-# checks that it opens, that a video's pictures show, and, by touch, that it
-# trims, exports and records:
-#
-#   packaging/tests/ios.sh APP SHOTS
-#
-# The folder SHOTS gets a picture of each screen, and plaa's log. It takes
-# ffmpeg and xcodegen.
+# ios.sh APP SHOTS: tries plaa.app in the iPhone and iPad simulators; needs ffmpeg and xcodegen.
 set -euo pipefail
 
 app=$(cd "$1" && pwd)
@@ -24,7 +17,6 @@ found.sort(key=lambda r: [int(n) for n in r["version"].split(".")])
 print(found[-1]["identifier"])')
 echo "$runtime"
 
-# The newest iPhone or the largest iPad the runtime has a simulator for.
 newest() {
     xcrun simctl list runtimes -j | python3 -c '
 import json, re, sys
@@ -41,14 +33,12 @@ problem() {
     problems=$((problems + 1))
 }
 
-# Bars of the test picture: red to the left, blue to the right.
 ffmpeg -v error -y -f lavfi -i "color=red:s=320x360:r=30:d=60" \
     -f lavfi -i "color=blue:s=320x360:r=30:d=60" -f lavfi -i "sine=440:d=60" \
     -filter_complex "[0][1]hstack" -c:v libx264 -pix_fmt yuv420p -c:a aac "$work/touch.mp4"
 cp -R "$here/ios" "$work/by-touch"
 xcodegen generate --quiet --spec "$work/by-touch/project.yml"
 
-# saved KIND FILE STREAMS: what plaa saved in its folder, with those streams.
 saved() {
     local streams stream
     if [ ! -f "$2" ]; then
@@ -62,7 +52,6 @@ saved() {
     done
 }
 
-# by_touch KIND DEVICE DATA: ios/Touch.swift.
 by_touch() {
     local kind=$1 device=$2 documents="$3/Documents" length
     cp "$work/touch.mp4" "$documents/"
@@ -89,7 +78,6 @@ try() {
     xcrun simctl bootstatus "$device" -b >/dev/null
     xcrun simctl install "$device" "$app"
 
-    # As it opens, with nothing to play.
     xcrun simctl launch --terminate-running-process \
         --stdout="$shots/$kind-first.log" --stderr="$shots/$kind-first.log" "$device" "$id"
     sleep 12

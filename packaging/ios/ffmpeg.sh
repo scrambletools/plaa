@@ -1,17 +1,5 @@
 #!/bin/bash
-# Builds the FFmpeg plaa carries on iOS, into PREFIX, on a Mac with Xcode:
-#
-#   packaging/ios/ffmpeg.sh iphoneos|iphonesimulator PREFIX
-#
-# It is under the LGPL, version 2.1 or later, as the App Store edition's on
-# macOS is (packaging/macos/ffmpeg.sh): H.264 and HEVC are encoded by
-# VideoToolbox, and HTTPS goes through Secure Transport. dav1d decodes the
-# AV1 a device does not; it is built with meson and ninja. The libraries are
-# static, linked into plaa, whose own source and build are public, so
-# anyone can link plaa with another FFmpeg, as the license asks.
-#
-# The sources are the projects' own releases, checked against their hashes,
-# unchanged, and stay beside the build.
+# ffmpeg.sh iphoneos|iphonesimulator PREFIX: a static FFmpeg under the LGPL.
 set -euo pipefail
 
 version=9.1
@@ -30,7 +18,6 @@ esac
 mkdir -p "$prefix"
 prefix=$(cd "$prefix" && pwd)
 
-# fetch FILE SHA256 URL: downloads FILE beside the build, if it is not there.
 fetch() {
     [ -f "$prefix/$1" ] || curl -sSLf --retry 3 --retry-all-errors -o "$prefix/$1" "$3"
     echo "$2  $prefix/$1" | shasum -a 256 -c - >/dev/null || {
@@ -70,8 +57,6 @@ ninja -C build install
 
 cd "$work/ffmpeg-$version"
 
-# Only what is named goes in. The camera goes through AVFoundation in
-# plaa itself, so FFmpeg's input for it stays out.
 options=(
     --disable-autodetect
     --disable-debug

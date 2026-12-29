@@ -15,6 +15,9 @@ Everything a release ships is built from this repository:
 | `packaging/windows/` | Windows MSI (WiX 5) and zip, made by `build.ps1`, carrying FFmpeg's DLLs and libass's, which `libass.ps1` builds with vcpkg; `ffmpeg-sources.sh` gathers the sources of the FFmpeg build |
 | `packaging/macos/` | plaa.app, carrying FFmpeg and libass, and its installer package, made by `bundle.sh --pkg` around `distribution.xml`, signed and notarized as [macOS signing](#macos-signing) says, with the BPF access helper |
 | `.github/workflows/release.yml` | Builds all of them for a tag and drafts the GitHub release once the installer tests pass |
+| `.github/workflows/winget.yml`, `.github/workflows/store.yml`, `scripts/store-submit.py` | Prepare a published release for winget and the Microsoft Store, and submit it once the owner approves, as [winget and the Microsoft Store](#winget-and-the-microsoft-store) says |
+| `packaging/omarchy/`, `.github/workflows/omarchy.yml` | Prepare a published release for Omarchy, as [Omarchy](#omarchy) says |
+| `packaging/android/`, `.github/workflows/google-play.yml`, `scripts/play-draft.py` | plaa for Android, and its draft in Google Play and download on plaa.run for each release, as [Google Play](#google-play) says |
 | `packaging/tests/` | The installer tests: each package installed, upgraded, run, made to play a video and removed in a clean system, as [Installer tests](#installer-tests) says |
 | `site/`, `.github/workflows/site.yml` | The website, plaa.run, published to GitHub Pages whenever it changes on main and when a release is published, its download table filled in from the latest release |
 | `BUILD`, `.gitattributes` | The commit, which `git archive` and GitHub's source archives write into `BUILD` for the version line of a build without `.git`, as the AUR's |
@@ -166,6 +169,123 @@ x264 and x265 encoders, as other free players' downloads do
    `packaging/arch/plaa/plaa.install`, run
    `makepkg --printsrcinfo >.SRCINFO`, build it once with `makepkg`,
    commit and push.
+6. winget and the Microsoft Store: publishing prepares both and submits to
+   neither. Submit each by hand, as the section on them says.
+7. Publishing it also prepares it for Omarchy, without sending it: open the
+   pull requests from the links in the Omarchy run's summary, which
+   approves the version for Omarchy.
+
+## Omarchy
+
+Omarchy installs apps from its own package repository, whose recipes are in
+[omacom/omarchy-pkgs](https://github.com/omacom/omarchy-pkgs); new ones and
+updates go in as pull requests, which its maintainers accept or not. plaa
+needs avb-endpointd there, which needs gptpd, so there are three packages,
+each with a pull request of its own, gptpd's first.
+
+Publishing a release runs `.github/workflows/omarchy.yml`.
+`packaging/omarchy/prepare.sh` takes the `PKGBUILD`s of the release and of
+the avb-endpointd and gptpd it carries, and for each that Omarchy lacks or
+has an older version of makes a branch on Omarchy's master. The workflow
+builds them with Omarchy's own tools for x86_64 and ARM64, puts the
+branches on our fork, `scrambletools/omarchy-pkgs`, and lists a link for
+each in the run's summary that opens its pull request filled in. Nothing
+is sent to Omarchy until someone opens it. Open the next one once the one
+before is merged and published. Prepare a release again with
+`gh workflow run omarchy.yml -f tag=vX.Y.Z -f push=true`; without `push`,
+the branches are only patches in the artifact `omarchy`.
+
+The packages carry `"sync": false` in `packaging/omarchy/*.json`, which
+Omarchy keeps beside each recipe. Without it, Omarchy's bot would follow
+our GitHub releases and publish each one by itself. Omarchy still rebuilds
+plaa by itself when FFmpeg moves (`rebuild_on`). A merged package is in
+Omarchy's `edge` channel within minutes, and reaches everyone with the next
+Omarchy release.
+
+The workflow pushes with `OMARCHY_PKGS_KEY`, a secret of the environment
+`release`: the private half of a deploy key of the fork with write access,
+which reaches nothing else. Without it, the run warns and leaves the
+patches in its artifact. To make one:
+
+```
+ssh-keygen -t ed25519 -N '' -C plaa-releases -f omarchy-pkgs
+gh repo deploy-key add omarchy-pkgs.pub -R scrambletools/omarchy-pkgs -w -t 'plaa releases'
+gh secret set OMARCHY_PKGS_KEY -R scrambletools/plaa --env release <omarchy-pkgs
+rm omarchy-pkgs omarchy-pkgs.pub
+```
+
+## winget and the Microsoft Store
+
+Nothing goes to a store without the owner's own approval. Publishing a
+release only runs the two workflows below as a trial. The owner approves a
+submission by opening the workflow under Actions, choosing Run workflow,
+giving the release's tag and ticking the submit box, or with the command
+given below. No workflow or script may do that step by itself.
+
+**winget**: publishing a release runs `.github/workflows/winget.yml`,
+which has Microsoft's `wingetcreate` write the manifests of
+`ScrambleTools.plaa` for the release's MSIs, as an artifact to look at.
+Once approved,
+`gh workflow run winget.yml -f tag=vX.Y.Z -f submit=true` opens a pull
+request with them in `microsoft/winget-pkgs`, where winget's own checks
+and reviewers take over and merging makes the version public. The
+description, file types and other details are carried over from the
+version winget has, so when they change, such as with a new file type,
+edit the manifests in that pull request. It needs plaa to be on winget
+already: its first version is winget-pkgs' pull request 485660, made by
+hand, and until that is merged the workflow fails.
+
+It submits with `WINGET_TOKEN`, a secret of the environment `release`: a
+classic GitHub token with only the scope `public_repo`, as winget-pkgs
+takes no pull requests from fine-grained ones. The pull requests come from
+the token's account and its fork of winget-pkgs. When the token expires
+submitting fails; set a new one and submit again. A trial warns when the
+secret is missing.
+
+**The Microsoft Store**: publishing a release runs
+`.github/workflows/store.yml`, which checks that the MSIs and every
+program and DLL in them are signed, as the Store requires, and shows what
+it would send. Once approved,
+`gh workflow run store.yml -f tag=vX.Y.Z -f submit=true` has
+`scripts/store-submit.py` give plaa's product in the Store the addresses of
+the release's MSIs, wait for the Store to check them and submit the
+update, which Microsoft certifies over a few days and may then publish
+without another stop. The Store installs those same signed MSIs from the
+GitHub release, so a published MSI must never be replaced or removed: a
+fix takes a new version. The listing's text and pictures stay as Partner
+Center has them. It submits nothing while an earlier submission is still
+being certified.
+
+The Store's API can only update a product, so the first submission is made
+by hand. Until it is and the variables below are set, the workflow only
+checks the signatures and leaves a warning. To set it up:
+
+1. Register Scramble Tools LLC as a company at
+   [storedeveloper.microsoft.com](https://storedeveloper.microsoft.com), if
+   it is not yet; prev uses the same account. Then, in
+   [Partner Center](https://partner.microsoft.com/dashboard), make a new
+   product of the type "EXE or MSI app" and reserve its name.
+2. Fill in its first submission and send it for certification: the age
+   ratings, the listing, and a package for each of x64 and ARM64, of the
+   type MSI, whose addresses are the ones of the latest release's MSIs,
+   such as
+   `https://github.com/scrambletools/plaa/releases/download/vX.Y.Z/plaa-X.Y.Z-x64.msi`.
+   Partner Center has no field for a review contact: the company's contact
+   details are under Properties, and the name, email address and phone
+   number for reviewers go in the notes for certification, which are not
+   for customers. Keep them out of this repository, which is public.
+   An MSI product can be marked Paid, but Partner Center seems to have no
+   amount to set for one, and the Store does not seem to collect the money;
+   only an MSIX package has a base price there. Settle the price before
+   making the product.
+3. Under Account settings, link the Microsoft Entra directory that
+   `AZURE_TENANT_ID` names, then under User management, Microsoft Entra
+   applications, add the app `AZURE_CLIENT_ID` names with the role
+   Manager. The workflow signs in as it with GitHub's OpenID Connect
+   token, as code signing does, so no secret is stored.
+4. Set the repository variables `MSSTORE_PRODUCT_ID`, the product's ID, and
+   `MSSTORE_SELLER_ID`, the Seller ID under Account settings, Identifiers.
+5. Once the first submission is through, try it by hand without `submit`.
 
 ## Installer tests
 
@@ -257,13 +377,29 @@ App Store, for Apple Silicon. It differs from plaa.run's:
 The release workflow builds it signed ad hoc, and
 `packaging/tests/macos/test-app-store.sh` installs it and plays and
 exports in the sandbox; run the workflow by hand with only app-store to
-try it. It does not go with the GitHub release. Once a run
-has passed, run it again with app-store-upload and that run's number, and
-`packaging/macos/app-store-upload.sh` has Xcode sign
-it with Apple's cloud-managed distribution certificates, through the App
+try it. Each tag's edition goes to App Store Connect once it has passed
+its tests, beside the download for plaa.run, whose release does not wait
+for it. A build an earlier run made is sent by hand: run the workflow
+with app-store-upload and that run's number. Either way
+`packaging/macos/app-store-upload.sh` has Xcode sign it with Apple's cloud-managed distribution certificates, through the App
 Store Connect API key, which makes the provisioning profile, and uploads
 it to App Store Connect. Nothing goes to review. The build's number is
 that run's count, as the App Store takes each number once.
+Apple lets only an API key with the Admin role use those certificates: it
+is the secret `APP_STORE_API_KEY`, the .p8 file's text, and the variable
+`APP_STORE_API_KEY_ID`, both in the environment `release`. Until they are
+there, a tag's run warns that it left the App Store out.
+
+An upload reaches nobody by itself. Submitting a version for review is
+done by hand in App Store Connect, with "Manually release this version"
+chosen there, so that an approved version waits until Scramble Tools
+releases it. Do not automate either step so that a version can go public
+without that approval.
+
+Run by hand with only app-store-screenshots and the number of a run that
+built the edition, the workflow has `packaging/app-store/screenshots.sh`
+take the store's screenshots, 2880x1800, on a Mac, and keeps them as an
+artifact.
 
 ## Google Play
 
@@ -285,13 +421,65 @@ Pushing to `mobile` builds the app for phones, and tries it in Google's
 emulator with `packaging/tests/android.sh`, which plays, trims, exports and
 records.
 
-The release workflow builds the bundle and signs it with plaa's upload
-key; run it by hand with only google-play to have the bundle alone, which
-is the run's artifact google-play-signed. The secrets are ANDROID_KEYSTORE,
-the keystore in base64, ANDROID_KEYSTORE_PASSWORD and ANDROID_KEY_ALIAS, in
-the release environment. Google Play refuses a key that another app of the
-account uses. Upload the bundle in the Play Console; its version code ends
-in that run's count, as Google Play takes each once.
+The release workflow builds the bundle for each tag and signs it with
+plaa's upload key; run it by hand with only google-play to have the bundle
+alone. It is the run's artifact google-play-signed.
+
+Publishing a release runs `.github/workflows/google-play.yml`, whose
+`scripts/play-draft.py` uploads that bundle and leaves it as a draft on the
+production track. Nobody gets it until it is released by hand in the Play
+Console, under Production, and that is only for Scramble Tools' owner to
+do: neither the workflow nor the script can. Sending changes to Google for
+review needs the owner's approval too, on test tracks as well. The script
+asks Google Play to hold its changes back from review, and where Google
+Play won't, or a review is under way, it stops and changes nothing. Then
+make the draft by hand, or run the workflow with `-f may-review=true` once
+the owner approves. The workflow then takes back
+the universal APK, which Google signed with the key phones know plaa by,
+adds it to the GitHub release as `plaa-X.Y.Z-android.apk`, and has plaa.run
+built again, whose download table offers it. As both have one key, a copy
+from plaa.run and one from Google Play can each update the other. The one
+from plaa.run does not look for new versions itself. After a failure, run
+it again with `gh workflow run google-play.yml -f tag=vX.Y.Z -f submit=true`;
+without `submit` it shows what Google Play has.
+
+Google Play's API can only update an app, so the first upload is made by
+hand. Until it is and the variables below are set, a release leaves a
+warning in the workflow. To set it up:
+
+1. Make plaa's upload key, a keystore no other app uses, as Google Play
+   refuses a key that another app of the account has. Set the secrets
+   `ANDROID_KEYSTORE`, the keystore in base64,
+   `ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_ALIAS` in the environment
+   `release`.
+2. In the [Play Console](https://play.google.com/console), under Scramble
+   Tools LLC, make the app plaa, with Google making its app signing key.
+   Decide on its price first: an app once offered for free can never cost
+   something under the same package name.
+   Fill in the store's page and the forms from `packaging/android/listing`,
+   and upload the bundle of a run by hand. Save the release as a draft, and
+   leave Send for review under Publishing overview to the owner.
+3. Turn on Managed publishing under Publishing overview, so that what a
+   review lets through still waits for a person.
+4. In a Google Cloud project, turn on the Google Play Android Developer
+   API and the IAM Service Account Credentials API, and make a service
+   account, without a key. Make a workload identity pool with a provider for
+   `https://token.actions.githubusercontent.com`, mapping `google.subject`
+   to `assertion.sub` and `attribute.repository` to `assertion.repository`,
+   with the condition `assertion.repository_owner == 'scrambletools'`. Give
+   the repository's `release` environment, the principal
+   `principal://iam.googleapis.com/projects/NUMBER/locations/global/workloadIdentityPools/POOL/subject/SUBJECT`,
+   the role Workload Identity User on the service account. SUBJECT is the
+   one GitHub puts in its tokens, as for Azure under Windows signing. Other
+   repositories can use the same account.
+5. In the Play Console, under Users and permissions, invite the service
+   account's address with access to plaa alone, to view app information and
+   to release apps to testing tracks and edit draft apps. Leave out
+   releasing to production, if Google Play takes the draft without it.
+6. Set the repository variables `GOOGLE_PLAY_ACCOUNT`, the service
+   account's address, and `GOOGLE_PLAY_PROVIDER`, the provider's full name,
+   `projects/NUMBER/locations/global/workloadIdentityPools/POOL/providers/PROVIDER`.
+7. Run the workflow by hand without `submit`, to try it.
 
 ## The iOS app
 
@@ -302,6 +490,17 @@ release workflow with ios-upload and that run's number:
 `packaging/ios/app-store-upload.sh` has Xcode sign the app as it does the
 Mac's and uploads it to App Store Connect, for TestFlight. Nothing goes to
 review.
+
+`packaging/ios/bundle.sh` takes the build's number from `PLAA_BUILD`, the
+version unless given. With `PLAA_PRODUCTION=1` it makes plaa itself, as CI
+does, and without it the development build, with a name and settings of
+its own. Its FFmpeg, built by `packaging/ios/ffmpeg.sh`, is under the LGPL,
+version 2.1 or later: H.264 and HEVC are encoded by VideoToolbox, and
+dav1d decodes the AV1 a device does not. The libraries are linked into
+plaa, whose source and build are public, so anyone can link it with
+another FFmpeg, as the license asks. `packaging/ios/app-store-upload.sh`
+uses the team's cloud-managed distribution certificate through the App
+Store Connect key the Mac's upload uses.
 
 ## macOS signing
 

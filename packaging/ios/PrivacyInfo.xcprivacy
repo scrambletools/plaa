@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- What Apple asks an app to say of itself: plaa tracks no one and collects
-     nothing, and why it uses the calls Apple wants a reason for. -->
 <plist version="1.0">
 <dict>
     <key>NSPrivacyTracking</key><false/>
@@ -9,12 +7,10 @@
     <key>NSPrivacyCollectedDataTypes</key><array/>
     <key>NSPrivacyAccessedAPITypes</key>
     <array>
-        <!-- Dates and sizes of files in plaa's own folder, and of those picked. -->
         <dict>
             <key>NSPrivacyAccessedAPIType</key><string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
             <key>NSPrivacyAccessedAPITypeReasons</key><array><string>C617.1</string><string>3B52.1</string></array>
         </dict>
-        <!-- Time gone by, to play and record in step. -->
         <dict>
             <key>NSPrivacyAccessedAPIType</key><string>NSPrivacyAccessedAPICategorySystemBootTime</string>
             <key>NSPrivacyAccessedAPITypeReasons</key><array><string>35F9.1</string></array>

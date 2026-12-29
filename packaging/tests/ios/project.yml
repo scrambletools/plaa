@@ -1,4 +1,3 @@
-# The project of Touch.swift, which xcodegen makes for Xcode.
 name: Touch
 options:
   bundleIdPrefix: run.plaa

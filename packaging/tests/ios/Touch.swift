@@ -1,6 +1,4 @@
-// Uses plaa by touch in Apple's simulator, for ios.sh, which installs plaa
-// and looks at what it saves. plaa draws its own controls, so they are
-// found by where they are: in points, on an iPhone of 402 by 874.
+// plaa draws its own controls, so they are found by place, in points, on an iPhone of 402 by 874.
 import XCTest
 
 final class Touch: XCTestCase {
@@ -13,7 +11,6 @@ final class Touch: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
     }
 
-    // The simulator writes to the Mac's own disk.
     func shot(_ name: String) {
         let file = "\(given["SHOTS"]!)/\(given["KIND"]!)-\(name).png"
         try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: file))
@@ -37,8 +34,6 @@ final class Touch: XCTestCase {
         Thread.sleep(forTimeInterval: 5)
     }
 
-    // Any size of screen: the bars a tap shows, both ways up, and plaa
-    // back from behind the home screen.
     func testPlaying() {
         open([given["VIDEO"]!])
         plaa.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75)).tap()
@@ -59,7 +54,6 @@ final class Touch: XCTestCase {
         shot("back")
     }
 
-    // Trims a video of a minute to about its first half, and exports it.
     func testTrimming() throws {
         try XCTSkipIf(given["KIND"] != "iPhone")
         open([given["VIDEO"]!])
@@ -77,7 +71,6 @@ final class Touch: XCTestCase {
         shot("exported")
     }
 
-    // Full screen, where a wide video lies on its side.
     func testFullScreen() throws {
         try XCTSkipIf(given["KIND"] != "iPhone")
         open([given["VIDEO"]!])

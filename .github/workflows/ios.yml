@@ -1,7 +1,5 @@
 name: iOS
 
-# plaa for iPhone and iPad: built for a device, and built for and tried in
-# Apple's simulators of both.
 on:
   push:
     branches: [ios]
@@ -57,7 +55,6 @@ jobs:
       - name: App
         run: packaging/ios/bundle.sh ${{ matrix.sdk }} ~/plaa-ffmpeg --out dist
         env:
-          # The device's is plaa itself, as the App Store gets it.
           PLAA_PRODUCTION: ${{ matrix.sdk == 'iphoneos' && '1' || '' }}
           PLAA_BUILD: ${{ github.run_number }}
       - uses: actions/upload-artifact@v4
@@ -75,7 +72,6 @@ jobs:
           name: shots
           path: shots/
           if-no-files-found: ignore
-      # Small enough to read from the log, which needs no download.
       - if: always() && matrix.sdk == 'iphonesimulator'
         name: Pictures and logs, in the log
         run: |

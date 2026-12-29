@@ -1,14 +1,5 @@
 #!/bin/bash
-# Signs plaa's iOS app for the App Store and uploads it to App Store Connect,
-# where it can go to testers in TestFlight. Nothing goes to review:
-#
-#   packaging/ios/app-store-upload.sh APP OUT
-#
-# APP is bundle.sh iphoneos's plaa.app, unsigned. Xcode signs it with the
-# team's cloud-managed distribution certificate, making the provisioning
-# profile where there is none, through the App Store Connect API key:
-# API_KEY, its .p8 file in Base64, API_KEY_ID and API_ISSUER. APP_IDENTITY,
-# the Developer ID identity, names the team. The signed app goes to OUT.
+# app-store-upload.sh APP OUT, with APP_IDENTITY, API_KEY (the .p8 in Base64), API_KEY_ID and API_ISSUER set.
 set -euo pipefail
 
 source=$(cd "$1" && pwd)
@@ -24,7 +15,6 @@ trap 'rm -rf "$work" "$key"' EXIT
 mkdir -p "$keys"
 (umask 077 && printf '%s' "${API_KEY:?}" | base64 --decode >"$key")
 
-# The app, in an archive as Xcode makes them.
 archive="$work/plaa.xcarchive"
 mkdir -p "$archive/Products/Applications"
 app="$archive/Products/Applications/plaa.app"
