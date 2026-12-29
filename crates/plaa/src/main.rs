@@ -3,6 +3,8 @@
 
 #[cfg(target_os = "linux")]
 mod activation;
+#[cfg(target_os = "android")]
+mod android;
 
 mod app;
 mod awake;
@@ -39,6 +41,7 @@ mod phone;
 mod playlist;
 mod prism;
 mod recorder;
+mod safe_area;
 #[cfg(target_os = "macos")]
 mod sandbox_macos;
 #[cfg(target_os = "linux")]
@@ -166,6 +169,12 @@ pub(crate) fn holds_bus_name() -> bool {
 /// entity and the binding in a few seconds.
 const WOKEN_WAIT: std::time::Duration = std::time::Duration::from_secs(30);
 
+/// Whether `post` reaches the app yet.
+#[cfg(target_os = "android")]
+pub fn running() -> bool {
+    EXTERNAL_SENDER.get().is_some()
+}
+
 /// Sends `event` to the app from any thread.
 pub fn post(event: External) {
     if let Some(sender) = EXTERNAL_SENDER.get() {
@@ -283,6 +292,18 @@ fn print_interfaces() {
     }
 }
 
+/// What plaa was started with, after its own name.
+fn arguments() -> impl Iterator<Item = std::ffi::OsString> {
+    // Android's are its app process's own.
+    let own = if cfg!(target_os = "android") {
+        usize::MAX
+    } else {
+        1
+    };
+    std::env::args_os().skip(own)
+}
+
+#[cfg_attr(target_os = "android", allow(dead_code))]
 fn main() -> iced::Result {
     if let Some(code) = scramble_ui::update::run_helper(&update::APP) {
         std::process::exit(code);
@@ -301,7 +322,7 @@ fn main() -> iced::Result {
     let mut background = false;
     #[cfg(not(target_os = "macos"))]
     let background = false;
-    for argument in std::env::args_os().skip(1) {
+    for argument in arguments() {
         let text = argument.to_string_lossy().into_owned();
         // As a launcher passes for a field it left empty.
         if text.is_empty() {
@@ -360,6 +381,8 @@ fn main() -> iced::Result {
 
     let (sender, receiver) = mpsc::unbounded();
     let _ = EXTERNAL_SENDER.set(sender);
+    #[cfg(target_os = "android")]
+    sources.extend(android::take_early());
 
     #[cfg(unix)]
     if let Some(socket) =

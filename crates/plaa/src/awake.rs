@@ -1,12 +1,12 @@
 //! Keeps the screen on while video plays, and the computer awake while
 //! sound does.
 
+#[cfg(target_os = "android")]
+pub use crate::android::{Hold, hold};
 #[cfg(target_os = "ios")]
 pub use crate::awake_ios::*;
 #[cfg(not(mobile))]
 pub use desktop::*;
-#[cfg(target_os = "android")]
-pub use mobile::*;
 
 /// What playback keeps awake.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -50,17 +50,5 @@ mod desktop {
                 None
             }
         }
-    }
-}
-
-/// Android: not written yet, so nothing is held.
-#[cfg(target_os = "android")]
-mod mobile {
-    use super::Awake;
-
-    pub enum Hold {}
-
-    pub fn hold(_kind: Awake) -> Option<Hold> {
-        None
     }
 }

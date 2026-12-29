@@ -10,6 +10,18 @@ repository.workspace = true
 [lints]
 workspace = true
 
+[features]
+# Builds the library Android's activity loads; see packaging/android.
+android = []
+
+# plaa as a library, as Android loads an app, from the same source. An
+# example is built only when asked for.
+[[example]]
+name = "plaa_android"
+path = "src/main.rs"
+crate-type = ["cdylib"]
+required-features = ["android"]
+
 [dependencies]
 iced = { version = "0.14", features = ["advanced", "image-without-codecs", "markdown", "qr_code"] }
 # Redraws asked from other threads, which iced itself does not offer.
@@ -97,6 +109,12 @@ objc2-foundation = { version = "0.3", default-features = false, features = ["std
 objc2-media-player = { version = "0.3", default-features = false, features = ["std", "block2", "MPMediaItem", "MPNowPlayingInfoCenter", "MPRemoteCommand", "MPRemoteCommandCenter", "MPRemoteCommandEvent", "objc2-core-foundation"] }
 objc2-ui-kit = { version = "0.3", default-features = false, features = ["std", "block2", "UIApplication", "UIDocumentPickerViewController", "UIImage", "UIResponder", "UIViewController", "UIWindow", "UIView", "objc2-core-foundation", "objc2-uniform-type-identifiers"] }
 objc2-uniform-type-identifiers = { version = "0.3", default-features = false, features = ["std", "UTType", "UTCoreTypes"] }
+
+# Android: what only Java reaches, and what scramble-ui gets there from
+# iced_android.
+[target.'cfg(target_os = "android")'.dependencies]
+iced_android = { git = "https://github.com/Santuzius/iced_android", tag = "v0.1.2" }
+jni = "0.21"
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_System_Console", "Win32_System_LibraryLoader", "Win32_UI_WindowsAndMessaging"] }

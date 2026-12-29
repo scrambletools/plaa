@@ -589,7 +589,10 @@ pub fn view<'a>(window: &'a PlayerWindow, context: &Context) -> Element<'a, Cont
             error.as_str(),
         ))
         .style(style::surface);
-        return column![docked(toolbar(window, context)), body].into();
+        return container(column![docked(toolbar(window, context)), body])
+            .padding(crate::safe_area::safe_area())
+            .style(style::chrome)
+            .into();
     }
     if window.info.is_some() && !window.is_video() {
         return if window.fills_window() {
@@ -626,12 +629,7 @@ pub fn view<'a>(window: &'a PlayerWindow, context: &Context) -> Element<'a, Cont
         None => picture.into(),
     };
     let body = with_spinner(with_subtitles, window);
-    component::window_bars(
-        component::toolbar(toolbar(window, context)),
-        Some(playback(window, context, component::toolbar)),
-        body,
-        window.overlay_shown,
-    )
+    bars(window, context, body)
 }
 
 /// The toolbar: open, and connect while on an AVB network, and the
@@ -835,6 +833,23 @@ fn group_divider<'a>() -> Element<'a, Control> {
     container(component::toolbar_divider())
         .padding([0, 4])
         .into()
+}
+
+/// The toolbar and the playback controls around `body`, or over it where
+/// they float, out of the room the system keeps at the edges.
+fn bars<'a>(
+    window: &'a PlayerWindow,
+    context: &Context,
+    body: Element<'a, Control>,
+) -> Element<'a, Control> {
+    let safe = crate::safe_area::safe_area();
+    let top = container(component::toolbar(toolbar(window, context))).padding(iced::Padding {
+        bottom: 0.0,
+        ..safe
+    });
+    let bottom = container(playback(window, context, component::toolbar))
+        .padding(iced::Padding { top: 0.0, ..safe });
+    component::window_bars(top.into(), Some(bottom.into()), body, window.overlay_shown)
 }
 
 /// The playback controls in their bar, or on a phone in two: the timeline
@@ -1674,21 +1689,18 @@ fn audio_view<'a>(window: &'a PlayerWindow, context: &Context) -> Element<'a, Co
     let body = container(middle).center(Fill).style(style::surface);
     let body = with_spinner(body.into(), window);
     if !component::floating_bars_enabled() {
-        return column![
+        return container(column![
             docked(toolbar(window, context)),
             body,
             playback(window, context, docked)
-        ]
+        ])
+        .padding(crate::safe_area::safe_area())
+        .style(style::chrome)
         .into();
     }
     // Floating, the bars come and go as over a picture.
     let body = crate::watch::watch(body, window.activity.clone(), Control::Activity);
-    component::window_bars(
-        component::toolbar(toolbar(window, context)),
-        Some(playback(window, context, component::toolbar)),
-        body,
-        window.overlay_shown,
-    )
+    bars(window, context, body)
 }
 
 /// A sound file with the prism filling the window, the bars floating over
@@ -1755,12 +1767,7 @@ fn prism_view<'a>(window: &'a PlayerWindow, context: &Context) -> Element<'a, Co
         .height(Fill)
         .align_bottom(Fill);
     let body = with_spinner(stack![scene, tag].into(), window);
-    component::window_bars(
-        component::toolbar(toolbar(window, context)),
-        Some(playback(window, context, component::toolbar)),
-        body,
-        window.overlay_shown,
-    )
+    bars(window, context, body)
 }
 
 /// The cover's size beside the title over the prism.

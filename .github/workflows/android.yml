@@ -1,0 +1,78 @@
+name: Android
+
+# plaa for Android: built for phones, and built for and tried in Google's
+# emulator.
+on:
+  push:
+    branches: [mobile]
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  android:
+    name: android (${{ matrix.abi }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - abi: x86_64
+            target: x86_64-linux-android
+          - abi: arm64-v8a
+            target: aarch64-linux-android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: NDK
+        id: ndk
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
+            "ndk;28.2.13676358" "platforms;android-36" >/dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >>"$GITHUB_ENV"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg libclang-dev
+          echo "version=$(cat packaging/android/{ffmpeg,ndk}.sh | sha256sum | cut -c1-16)" >>"$GITHUB_OUTPUT"
+      - id: ffmpeg
+        uses: actions/cache@v4
+        with:
+          path: ~/plaa-ffmpeg
+          key: ffmpeg-android-${{ matrix.abi }}-${{ steps.ndk.outputs.version }}
+      - if: steps.ffmpeg.outputs.cache-hit != 'true'
+        name: FFmpeg
+        run: packaging/android/ffmpeg.sh ${{ matrix.abi }} ~/plaa-ffmpeg/${{ matrix.abi }}
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.abi }}
+          cache-on-failure: true
+      - name: App
+        run: |
+          packaging/android/build.sh apk ~/plaa-ffmpeg ${{ matrix.abi }}
+          mkdir -p dist
+          cp packaging/android/app/build/outputs/apk/debug/*.apk dist/plaa-${{ matrix.abi }}.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plaa-${{ matrix.abi }}
+          path: dist/
+      - if: matrix.abi == 'x86_64'
+        name: Open plaa and play a video in an emulator
+        run: |
+          sudo chmod 666 /dev/kvm
+          packaging/tests/android.sh dist/plaa-x86_64.apk shots
+      - if: always() && matrix.abi == 'x86_64'
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: shots/
+          if-no-files-found: ignore

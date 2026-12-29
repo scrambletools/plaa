@@ -1854,7 +1854,48 @@ impl Plaa {
         self.feed_avb();
     }
 
+    fn go_back(&mut self, id: window::Id) -> Task<Message> {
+        let asked = self.shows_agent_prompt(id);
+        let Some(window) = self.windows.get(&id) else {
+            return Task::none();
+        };
+        let leaves = asked
+            || window.settings_open
+            || window.address.is_some()
+            || window.closing.is_some()
+            || window.export.is_some()
+            || window.fullscreen
+            || match &window.content {
+                Content::Start => false,
+                Content::Player(player) => {
+                    player.menu.is_some()
+                        || player.overflow_open
+                        || player.sheet.is_some()
+                        || player.editor.mode.is_some()
+                }
+                Content::Recorder(recorder) => recorder.menu.is_some() || recorder.naming.is_some(),
+            };
+        if leaves {
+            let escape = Key::Named(keyboard::key::Named::Escape);
+            return self.key(id, escape, Modifiers::empty());
+        }
+        if matches!(window.content, Content::Start) {
+            #[cfg(target_os = "android")]
+            crate::android::move_to_background();
+            return Task::none();
+        }
+        if self.ask_before_closing(id, export::Closing::Window) {
+            return Task::none();
+        }
+        self.close_window(id)
+    }
+
     fn key(&mut self, id: window::Id, key: Key, modifiers: Modifiers) -> Task<Message> {
+        // Android's way back does as Escape while that has something to
+        // leave, then goes back to the start view, then leaves plaa.
+        if one_window() && matches!(key, Key::Named(keyboard::key::Named::BrowserBack)) {
+            return self.go_back(id);
+        }
         // An agent's prompt takes the keys: Escape turns it down.
         if self.shows_agent_prompt(id) {
             if shortcuts::is_escape(&key) {
@@ -2591,7 +2632,12 @@ impl Plaa {
         };
         #[cfg(not(target_os = "linux"))]
         let sharing_looks = Subscription::none();
+        #[cfg(target_os = "android")]
+        let safe_area = crate::android::safe_area_changes().map(|()| Message::Nothing);
+        #[cfg(not(target_os = "android"))]
+        let safe_area = Subscription::none();
         Subscription::batch([
+            safe_area,
             ticks,
             meter_ticks,
             sharing_looks,
@@ -2612,6 +2658,10 @@ impl Plaa {
                     Event::Keyboard(keyboard::Event::KeyPressed { key, modifiers, .. }),
                     event::Status::Ignored,
                 ) => Some(Message::Key(id, key, modifiers)),
+                // A tap shows the bars, as the pointer moving does.
+                (Event::Touch(iced::touch::Event::FingerPressed { .. }), _) => {
+                    Some(Message::Pointer(id, true))
+                }
                 (Event::Mouse(iced::mouse::Event::CursorEntered), _) => {
                     Some(Message::Pointer(id, true))
                 }
@@ -2657,6 +2707,8 @@ impl Plaa {
         };
         let body: Element<'_, Message> = match &window.content {
             Content::Start => {
+                // The start view and the recorder keep out of the system's
+                // room; the player lays itself out around it.
                 let connect = self
                     .avb
                     .as_ref()
@@ -2666,6 +2718,12 @@ impl Plaa {
             Content::Recorder(recorder) => self.recorder_view(id, recorder, close_button),
             Content::Player(player) => player_window::view(player, &player_context)
                 .map(move |control| Message::Control(id, control)),
+        };
+        let safe = crate::safe_area::safe_area();
+        let body: Element<'_, Message> = if matches!(window.content, Content::Player(_)) {
+            body
+        } else {
+            container(body).padding(safe).style(style::surface).into()
         };
         // Layers over the window are always in the tree, empty when not
         // shown, so opening one keeps the state underneath.
@@ -2771,8 +2829,7 @@ impl Plaa {
             None => body,
         };
         let prompt = self.agent_prompt(id).unwrap_or_else(full);
-        scramble_ui::smooth::smooth(stack![
-            body,
+        let layers = stack![
             exporting,
             notice,
             address,
@@ -2780,7 +2837,8 @@ impl Plaa {
             settings,
             closing,
             prompt
-        ])
+        ];
+        scramble_ui::smooth::smooth(stack![body, container(layers).padding(safe)])
     }
 }
 
