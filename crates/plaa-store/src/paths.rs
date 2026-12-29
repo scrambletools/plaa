@@ -1,5 +1,4 @@
-//! Where plaa keeps its own files: the XDG base directories, on Windows
-//! `%APPDATA%` and `%LOCALAPPDATA%`, and on macOS and iOS `~/Library`.
+//! Where plaa keeps its own files.
 
 use std::env;
 use std::path::{Path, PathBuf};
@@ -9,13 +8,7 @@ use std::path::{Path, PathBuf};
 /// never disturbs the installed copy.
 pub const PRODUCTION: bool = option_env!("PLAA_PRODUCTION").is_some();
 
-/// Set when built for the Mac App Store, whose rules leave out what needs
-/// the installer or other programs: AVB, whose network access a system
-/// helper opens, web videos, which yt-dlp reads, plaa's own updates, and
-/// Make Default. macOS also keeps this build in its sandbox, with files of
-/// its own and no others but those the person opens.
-///
-/// On iOS and Android it always is, as Google Play's rules ask the same.
+/// Built for an app store, without AVB, web videos, updates and Make Default.
 pub const APP_STORE: bool = cfg!(any(target_os = "ios", target_os = "android"))
     || cfg!(target_os = "macos") && option_env!("PLAA_APP_STORE").is_some();
 
@@ -124,8 +117,7 @@ pub fn default_sound_recordings() -> PathBuf {
     user_folder("XDG_MUSIC_DIR", "Music")
 }
 
-/// The folder screen and camera recordings go to by default: the user's
-/// videos folder (`Movies` on macOS and Android), else the home folder.
+/// The user's videos folder, else the home folder.
 pub fn default_video_recordings() -> PathBuf {
     let videos = if cfg!(any(target_os = "macos", target_os = "android")) {
         "Movies"
@@ -152,7 +144,6 @@ fn user_folder(variable: &str, name: &str) -> PathBuf {
     }
     #[cfg(any(windows, target_vendor = "apple"))]
     let _ = variable;
-    // What people see of plaa in Files, in one place.
     #[cfg(target_os = "ios")]
     let name = {
         let _ = name;
@@ -162,14 +153,11 @@ fn user_folder(variable: &str, name: &str) -> PathBuf {
     if folder.is_dir() { folder } else { home }
 }
 
-/// plaa's folder in the phone's own music, videos or pictures, where every
-/// app may add files and the phone's apps show them.
 #[cfg(target_os = "android")]
 fn user_folder(_variable: &str, name: &str) -> PathBuf {
     storage().join(name).join(APP_DIR)
 }
 
-/// Where Android keeps the user's files.
 #[cfg(target_os = "android")]
 fn storage() -> PathBuf {
     env::var_os("EXTERNAL_STORAGE").map_or_else(|| "/sdcard".into(), PathBuf::from)

@@ -1,13 +1,5 @@
 #!/bin/bash
-# Opens plaa in Google's Android emulator, from its start view and with a
-# video, and checks that it stays up and that the video's pictures show:
-#
-#   packaging/tests/android.sh APK SHOTS
-#
-# ANDROID_HOME is the Android SDK. SHOTS is a folder for the screenshots
-# and the phone's log. With a film in PLAA_STORE_FILM and its sound, with a
-# cover, in PLAA_STORE_SOUND, it also takes the pictures for Google Play, into
-# SHOTS/store.
+# PLAA_STORE_FILM and PLAA_STORE_SOUND also make Google Play's pictures, in SHOTS/store.
 set -euo pipefail
 
 apk=${1:?usage: android.sh APK SHOTS}
@@ -17,11 +9,9 @@ image="system-images;android-35;google_apis;x86_64"
 bin="$ANDROID_HOME/cmdline-tools/latest/bin"
 adb="$ANDROID_HOME/platform-tools/adb"
 app=run.plaa.dev
-# One place for both the tool that makes the phone and the emulator.
 export ANDROID_AVD_HOME="$HOME/.android/avd"
 mkdir -p "$ANDROID_AVD_HOME"
 
-# Yes to each license.
 printf 'y\n%.0s' {1..50} | "$bin/sdkmanager" --install emulator platform-tools "$image" >/dev/null
 echo no | "$bin/avdmanager" create avd --force --name plaa --package "$image" --device pixel_7
 "$ANDROID_HOME/emulator/emulator" -avd plaa -no-window -no-audio -no-snapshot \
@@ -29,7 +19,6 @@ echo no | "$bin/avdmanager" create avd --force --name plaa --package "$image" --
 emulator=$!
 finish() {
     timeout 20 "$adb" logcat -d >"$shots/log.txt" 2>/dev/null || true
-    # Where plaa's threads are, in case it hangs, and what it said.
     pid=$(timeout 5 "$adb" shell pidof "$app" | tr -d '\r') || true
     if [ -n "${pid:-}" ]; then
         timeout 20 "$adb" root >/dev/null 2>&1 || true
@@ -51,7 +40,6 @@ done
 "$adb" install "$apk"
 "$adb" logcat -c || true
 
-# Bars of the test picture: red to the left, blue to the right.
 ffmpeg -v error -y -f lavfi -i "color=red:s=320x360:r=30:d=60" \
     -f lavfi -i "color=blue:s=320x360:r=30:d=60" -f lavfi -i "sine=440:d=60" \
     -filter_complex "[0][1]hstack" -c:v libx264 -pix_fmt yuv420p -c:a aac "$shots/video.mp4"
@@ -79,7 +67,6 @@ shot video
 sleep 2
 shot controls
 
-# Behind the home screen it plays on, and Android has its controls.
 "$adb" shell input keyevent KEYCODE_HOME
 sleep 3
 session() { "$adb" shell dumpsys media_session | grep -A 25 "plaa $app" | grep -m1 'state=PlaybackState'; }
@@ -104,19 +91,16 @@ shot back
 
 "$adb" shell pm grant "$app" android.permission.RECORD_AUDIO
 "$adb" shell pm grant "$app" android.permission.CAMERA
-# fresh: plaa started over, at its start view.
 fresh() {
     "$adb" shell am force-stop "$app"
     "$adb" shell am start -W -n "$app/run.plaa.PlaaActivity" >/dev/null
     sleep 5
 }
-# tap X Y WAIT NAME: taps there, on this phone's 1080x2400, waits and shoots.
 tap() {
     "$adb" shell input tap "$1" "$2"
     sleep "$3"
     shot "$4"
 }
-# saved FOLDER STREAMS: the newest file plaa saved there, with those streams.
 saved() {
     local folder name
     streams=
@@ -134,12 +118,10 @@ saved() {
         grep -q "$stream" <<<"$streams" || { echo "$name has no $stream" >&2; failed=1; }
     done
     rm "$shots/saved"
-    # Gone, so it is not taken for what is saved next.
     "$adb" shell "rm $folder/*"
 }
 failed=0
 
-# The assistant's keys, in Android's Keystore.
 keys=$("$adb" shell am instrument -w "$app/run.plaa.TryKeys" | tr -d '\r')
 echo "$keys"
 grep -q 'keys=good$' <<<"$keys" || { echo "keys are not kept" >&2; failed=1; }
@@ -162,11 +144,8 @@ tap 540 1720 8 camera
 tap 540 1670 6 filming
 tap 540 1670 5 filmed
 saved Movies "h264 aac"
-# What the phone's encoder said, for when it fails.
 "$adb" logcat -d | grep -i 'RustStd\|avc.enc\|h264.enc\| E .*[cC]odec' | tail -n 30 || true
 
-# play: plaa started over with the test video, its bars staying as it is
-# paused.
 play() {
     fresh
     "$adb" shell am start -W -a android.intent.action.VIEW -t video/mp4 \
@@ -177,7 +156,6 @@ play() {
     sleep 2
 }
 
-# Trimmed to about its first half, then exported.
 play
 tap 540 1800 2 paused
 tap 322 261 3 edits
@@ -190,7 +168,6 @@ tap 540 1800 2 again-paused
 tap 436 261 3 export
 tap 843 1643 3 exporting
 for _ in $(seq 30); do
-    # plaa writes beside it, and gives the file its name once whole.
     if "$adb" shell ls /sdcard/Movies/plaa-dev | grep -q '^plaa-test edited.mp4'; then
         break
     fi
@@ -210,7 +187,6 @@ play
 tap 540 1800 2 paused
 tap 954 2206 4 full
 
-# The picture's middle, left and right of its seam.
 colors=$(ffmpeg -v error -i "$shots/video.png" -vf \
     "crop=iw/2:20:iw/4:(ih-20)/2,scale=2:1:flags=area,format=rgb24" -f rawvideo - | od -An -tu1)
 echo "colors: $colors"
@@ -221,7 +197,6 @@ else
     echo "the video does not show" >&2
     exit 1
 fi
-# Google Play takes pictures at most twice as tall as wide.
 if [ -n "${PLAA_STORE_FILM:-}" ]; then
     mkdir -p "$shots/store"
     "$adb" shell wm size 1080x1920
@@ -236,13 +211,11 @@ if [ -n "${PLAA_STORE_FILM:-}" ]; then
     "$adb" push "$PLAA_STORE_FILM" "/sdcard/Movies/Big Buck Bunny.mp4" >/dev/null
     "$adb" push "$PLAA_STORE_SOUND" "/sdcard/Music/Big Buck Bunny.m4a" >/dev/null
     "$adb" shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null
-    # media KIND NAME: the address of that file, as Files gives it.
     media() {
         echo "content://media/external/$1/media/$("$adb" shell content query \
             --uri "content://media/external/$1/media" --projection _id:_display_name |
             grep "$2" | sed -n 's/.*_id=\([0-9]*\).*/\1/p' | head -1)"
     }
-    # show KIND NAME SECONDS: plays that file for so long, then pauses it.
     show() {
         fresh
         "$adb" shell am start -W -a android.intent.action.VIEW -t "$1/mp4" \

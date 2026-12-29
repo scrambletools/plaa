@@ -1,6 +1,3 @@
-//! What plays, told to Android through packaging/android's Playing: the
-//! notification, the lock screen and headphones control plaa, and it goes
-//! on while another app shows.
 #![allow(unsafe_code)]
 
 use std::cell::RefCell;
@@ -14,12 +11,9 @@ use crate::media::{Command, NowPlaying, Playback};
 
 type Commands = Box<dyn Fn(Command) + Send + Sync>;
 
-/// Who hears what the controls ask.
 static COMMANDS: OnceLock<Commands> = OnceLock::new();
 
 pub struct Service {
-    /// The Java class, found through the app: a thread of plaa's own
-    /// finds only the system's.
     class: GlobalRef,
     told: RefCell<NowPlaying>,
 }
@@ -51,8 +45,6 @@ impl Service {
         })
     }
 
-    /// Tells Android what plays where that changed: it counts the time on
-    /// by itself.
     pub fn update(&self, now: NowPlaying) {
         let mut told = self.told.borrow_mut();
         let news = now.item_changed(&told)
@@ -78,8 +70,7 @@ impl Service {
             let artist = text(now.artist.as_deref())?;
             let album = text(now.album.as_deref())?;
             let art = text(art.as_deref())?;
-            // SAFETY: the reference is to the class, and stays this
-            // service's.
+            // SAFETY: the reference is to the class, and stays this service's.
             let class = unsafe { JClass::from_raw(self.class.as_obj().as_raw()) };
             env.call_static_method(
                 class,
@@ -107,8 +98,6 @@ impl Service {
     }
 }
 
-/// What the notification, the lock screen or headphones ask, or Android
-/// itself, as for a call.
 #[unsafe(no_mangle)]
 extern "system" fn Java_run_plaa_Playing_nativeCommand(
     _: JNIEnv,

@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- plaa's icon in the one color of a themed home screen, from data/icons/hicolor/scalable/apps/run.plaa.svg. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <!-- The 112 across it takes, brought within the 66 every mask shows. -->
     <group android:scaleX="0.59" android:scaleY="0.59"
         android:translateX="16.24" android:translateY="16.24">
         <path android:strokeColor="#ffffff" android:strokeWidth="7"

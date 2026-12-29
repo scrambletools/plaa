@@ -14,11 +14,6 @@ import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;
 import javax.crypto.spec.GCMParameterSpec;
 
-/**
- * The assistant's API keys, for crates/plaa/src/android.rs: in plaa's own
- * preferences, encrypted with a key that Android's Keystore makes and never
- * lets out.
- */
 final class Keys {
     private static final String STORE = "AndroidKeyStore";
     private static final String ALIAS = "plaa";
@@ -68,7 +63,6 @@ final class Keys {
         }
     }
 
-    /** The secret kept as name, or null when there is none. */
     static synchronized String get(Context context, String name) throws Exception {
         String text = kept(context).getString(name, null);
         if (text == null) {

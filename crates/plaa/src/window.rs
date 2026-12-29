@@ -563,8 +563,6 @@ pub struct Context {
     /// In picture in picture.
     pub pip: bool,
     pub width: f32,
-    /// The window is laid out as on a phone: the timeline in a bar of its
-    /// own, above the controls.
     pub phone: bool,
     /// The window's scale factor.
     pub scale: f32,
@@ -835,8 +833,6 @@ fn group_divider<'a>() -> Element<'a, Control> {
         .into()
 }
 
-/// The toolbar and the playback controls around `body`, or over it where
-/// they float, out of the room the system keeps at the edges.
 fn bars<'a>(
     window: &'a PlayerWindow,
     context: &Context,
@@ -852,8 +848,6 @@ fn bars<'a>(
     component::window_bars(top.into(), Some(bottom.into()), body, window.overlay_shown)
 }
 
-/// The playback controls in their bar, or on a phone in two: the timeline
-/// with its times, and the buttons under it. Editing has the same bars.
 fn playback<'a>(
     window: &'a PlayerWindow,
     context: &Context,
@@ -977,7 +971,6 @@ fn transport<'a>(window: &'a PlayerWindow, context: &Context) -> Element<'a, Con
     row(controls).spacing(4).align_y(Center).width(Fill).into()
 }
 
-/// The time played, the timeline and the time left.
 fn timeline_parts<'a>(
     window: &'a PlayerWindow,
     context: &Context,
@@ -1011,7 +1004,6 @@ fn timeline_parts<'a>(
         .height(style::SLIDER_HEIGHT)
         .style(|theme: &Theme, status| style::slider(timeline_backdrop(theme))(theme, status))
         .into(),
-        // Live streams: no timeline, only the time played.
         _ => space().width(Fill).into(),
     };
     let remaining = duration.map_or_else(String::new, |duration| {
@@ -1030,9 +1022,6 @@ fn timeline_parts<'a>(
     ]
 }
 
-/// The playback controls on a phone: the timeline with its times, and the
-/// buttons, play in their middle. The phone's own buttons turn the sound
-/// up and down.
 fn phone_transport<'a>(
     window: &'a PlayerWindow,
     context: &Context,
@@ -1043,8 +1032,6 @@ fn phone_transport<'a>(
         .align_y(Center)
         .width(Fill)
         .into();
-    // A list moves by its items, one file alone by seconds; there is no
-    // room for both.
     let (before, after) = if window.playlist.is_list() {
         (
             component::tool(
@@ -1125,10 +1112,8 @@ fn play_button<'a>(window: &PlayerWindow) -> Element<'a, Control> {
     )
 }
 
-/// What takes the place of the playback controls while editing.
 struct EditParts<'a> {
     play: Element<'a, Control>,
-    /// The trim bar and its times, or the clips.
     timeline: Vec<Element<'a, Control>>,
     buttons: Vec<Element<'a, Control>>,
 }
@@ -1359,7 +1344,6 @@ pub fn open_menu<'a>(open: bool) -> Element<'a, Control> {
             .icon(Icon::Videocam),
         ]
         .into_iter()
-        // Phones and tablets have a screen recorder of their own.
         .chain((!crate::app::one_window()).then_some(screen))
         .collect(),
     )

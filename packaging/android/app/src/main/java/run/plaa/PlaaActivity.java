@@ -21,25 +21,16 @@ import io.github.santuzius.icedandroid.IcedActivity;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * plaa's activity: what only Java reaches, for crates/plaa/src/android.rs.
- *
- * Methods without "native" are called from Rust, on plaa's own thread.
- */
+/** Methods without "native" are called from Rust, on plaa's own thread. */
 public class PlaaActivity extends IcedActivity {
-    /** The files chosen, each address followed by its name; none when left. */
     static native void nativeChosen(String[] pairs);
 
-    /** Files or an address another app opened plaa with, in pairs as above. */
     static native void nativeOpened(String[] pairs);
 
-    /** How far the display is turned, a Surface.ROTATION_ value. */
     static native void nativeTurned(int rotation);
 
-    /** The question about permissions was answered. */
     static native void nativeAnswered();
 
-    /** How plaa last had the screen, for an activity that follows another. */
     private static boolean awake;
     private static boolean full;
     private static boolean sideways;
@@ -54,7 +45,6 @@ public class PlaaActivity extends IcedActivity {
         getSystemService(DisplayManager.class).registerDisplayListener(turning, null);
         turned();
         dress();
-        // Only as it first starts: turned or brought back, it opened them.
         if (state == null) {
             open(getIntent());
         }
@@ -66,8 +56,6 @@ public class PlaaActivity extends IcedActivity {
         super.onDestroy();
     }
 
-    /** Hears each turn, also from one side to the other, which is no
-     * change of configuration. */
     private final DisplayManager.DisplayListener turning = new DisplayManager.DisplayListener() {
         @Override
         public void onDisplayAdded(int display) {}
@@ -103,7 +91,6 @@ public class PlaaActivity extends IcedActivity {
         nativeOpened(pairs(files));
     }
 
-    /** Shows Android's file picker, for sound and video. */
     void chooseFiles() {
         runOnUiThread(() -> {
             Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT)
@@ -139,7 +126,6 @@ public class PlaaActivity extends IcedActivity {
         nativeChosen(pairs(files));
     }
 
-    /** Whether plaa may use all of these, such as the microphone. */
     boolean allowed(String[] permissions) {
         for (String permission : permissions) {
             if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
@@ -149,7 +135,6 @@ public class PlaaActivity extends IcedActivity {
         return true;
     }
 
-    /** Asks for these permissions; nativeAnswered follows. */
     void ask(String[] permissions) {
         runOnUiThread(() -> requestPermissions(permissions, ASK));
     }
@@ -172,7 +157,6 @@ public class PlaaActivity extends IcedActivity {
         return pairs;
     }
 
-    /** What a file is called, or null where its app does not say. */
     private String name(Uri file) {
         if (!ContentResolver.SCHEME_CONTENT.equals(file.getScheme())) {
             return null;
@@ -181,7 +165,6 @@ public class PlaaActivity extends IcedActivity {
         try (Cursor cursor = getContentResolver().query(file, columns, null, null, null)) {
             return cursor != null && cursor.moveToFirst() ? cursor.getString(0) : null;
         } catch (RuntimeException error) {
-            // Another app's provider may fail in any way it likes.
             return null;
         }
     }
@@ -191,7 +174,6 @@ public class PlaaActivity extends IcedActivity {
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(address)));
             } catch (ActivityNotFoundException ignored) {
-                // No browser: there is nothing to open it with.
             }
         });
     }

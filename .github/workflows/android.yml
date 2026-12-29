@@ -1,7 +1,5 @@
 name: Android
 
-# plaa for Android: built for phones, and built for and tried in Google's
-# emulator.
 on:
   push:
     branches: [mobile]
@@ -61,7 +59,6 @@ jobs:
         with:
           key: ${{ matrix.abi }}
           cache-on-failure: true
-      # The runner's own is too new for the Android plugin.
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.14.3"
@@ -74,8 +71,7 @@ jobs:
         with:
           name: plaa-${{ matrix.abi }}
           path: dist/
-      # For the store's pictures: Big Buck Bunny, (c) 2008 Blender Foundation,
-      # CC BY 3.0. Without it the rest is still tried.
+      # Big Buck Bunny, (c) 2008 Blender Foundation, CC BY 3.0.
       - if: matrix.abi == 'x86_64'
         id: film
         uses: actions/cache@v4
@@ -114,7 +110,6 @@ jobs:
           name: shots
           path: shots/
           if-no-files-found: ignore
-      # Small enough to read from the log, which needs no download.
       - if: always() && matrix.abi == 'x86_64'
         name: Screenshots in the log
         run: |
@@ -122,7 +117,6 @@ jobs:
           for shot in shots/*.png; do
             echo "shot $(basename "$shot" .png) $(ffmpeg -v error -i "$shot" -vf scale=-2:900 -q:v 5 -f mjpeg - | base64 -w0)"
           done
-          # Those for the store whole, in lines a log takes.
           for shot in shots/store/*.png; do
             ffmpeg -v error -i "$shot" -q:v 2 -f mjpeg - | base64 -w 4000 |
               sed "s|^|store $(basename "$shot" .png) |"

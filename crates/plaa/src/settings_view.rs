@@ -367,7 +367,6 @@ fn folder_row<'a>(
     path: &std::path::Path,
     folder: Folder,
 ) -> Element<'a, SettingsMessage> {
-    // Android lets apps add files to its own folders for them alone.
     let choose = (!cfg!(target_os = "android")).then(|| {
         scramble_ui::button(Kind::Outlined, crate::fl!("settings-choose"))
             .on_press(SettingsMessage::ChooseFolder(folder))
@@ -425,7 +424,6 @@ impl Plaa {
             crate::fl!("settings-tab-general"),
             SettingsTab::General,
         ));
-        // Agents come in through plaa's command line, which phones lack.
         if !cfg!(mobile) {
             tabs.push(tab(
                 Icon::Hub,

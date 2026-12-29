@@ -1,7 +1,4 @@
-//! What plays, told to Now Playing (Control Center and the menu bar's
-//! widget on macOS, the lock screen on iOS), and the media keys and those
-//! controls acting on plaa. The system calls the handlers on the main
-//! thread, where iced runs.
+//! What plays, told to Now Playing; the system calls the handlers on the main thread, where iced runs.
 
 #![allow(unsafe_code)]
 
@@ -189,7 +186,6 @@ impl Service {
                 &handler,
             )
         };
-        // The bindings have this only with AppKit's picture, not UIKit's.
         // SAFETY: as above, with the types iOS's header gives.
         #[cfg(target_os = "ios")]
         let artwork: Retained<MPMediaItemArtwork> = unsafe {
@@ -228,14 +224,11 @@ unsafe fn handle(
     }
 }
 
-/// Tells iOS that plaa plays sound of its own, which the silent switch
-/// does not mute and which goes on with the screen locked, as the
-/// `audio` background mode in Info.plist lets it.
+/// The `audio` background mode in Info.plist lets it go on with the screen locked.
 #[cfg(target_os = "ios")]
 pub fn prepare_sound() {
     use objc2_avf_audio::{AVAudioSession, AVAudioSessionCategoryPlayback};
-    // SAFETY: the shared session, set up as plaa starts, with a category
-    // of its own.
+    // SAFETY: the shared session, set up as plaa starts, with a category of its own.
     let set = unsafe {
         let Some(category) = AVAudioSessionCategoryPlayback else {
             return;

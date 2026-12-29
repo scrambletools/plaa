@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- For packaging/tests/android.sh; not in what Google Play gets. -->
     <instrumentation
         android:name="run.plaa.TryKeys"
         android:targetPackage="run.plaa.dev" />

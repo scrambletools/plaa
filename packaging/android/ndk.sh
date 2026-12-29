@@ -1,8 +1,4 @@
-# The NDK's tools for an ABI, sourced by the scripts here after `abi` is set.
-# ANDROID_NDK_HOME is the NDK, r28 or later, whose libraries suit phones
-# with 16 KB pages, as Google Play asks.
-# Android 11, the first where files saved among the phone's videos, music
-# and pictures need no permission.
+# Sourced after `abi` is set; NDK r28 or later, for 16 KB pages.
 api=30
 case $abi in
     arm64-v8a) target=aarch64-linux-android; arch=aarch64 ;;

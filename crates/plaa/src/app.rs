@@ -274,7 +274,6 @@ pub enum Message {
     Recorder(window::Id, crate::recorder::RecorderControl),
     /// Time for the recording windows' meters to move.
     MeterTick,
-    /// Android's question about what this action records from was answered.
     #[cfg(target_os = "android")]
     Answered(window::Id, Action),
     ExportFormat(window::Id, scramble_media::export::Format),
@@ -340,9 +339,7 @@ fn window_icon() -> Option<window::Icon> {
     window::icon::from_rgba(pixels, frame.width, frame.height).ok()
 }
 
-/// Whether plaa has one window, as phones and tablets give an app: what
-/// opens takes the place of what shows. `PLAA_ONE_WINDOW` asks a
-/// development build for it on a computer, to try it there.
+/// `PLAA_ONE_WINDOW` asks a development build for the phone's one window on a computer.
 pub(crate) fn one_window() -> bool {
     static ASKED: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| {
         !plaa_store::paths::PRODUCTION && std::env::var_os("PLAA_ONE_WINDOW").is_some()
@@ -350,15 +347,12 @@ pub(crate) fn one_window() -> bool {
     cfg!(mobile) || *ASKED
 }
 
-/// Below this width, plaa's one window is laid out for a phone.
 const PHONE_MOST: f32 = 600.0;
 
-/// Whether a window this wide is laid out as on a phone.
 pub(crate) fn phone(width: f32) -> bool {
     one_window() && width < PHONE_MOST
 }
 
-/// Makes window `id` this big, where plaa sizes its windows itself.
 fn resize(id: window::Id, size: Size) -> Task<Message> {
     if one_window() {
         return Task::none();
@@ -584,8 +578,6 @@ impl Plaa {
         let Some(list) = self.playlist_for(sources) else {
             return Task::none();
         };
-        // In the one window, what opens takes the place of an edit, which
-        // is asked about first.
         if one_window()
             && let Some(id) = self.windows.keys().next().copied()
             && self.ask_before_closing(id, export::Closing::Window)
@@ -694,7 +686,6 @@ impl Plaa {
     /// brings it back. Wayland lets apps do neither of the last two: there
     /// it only shrinks, and a compositor rule can pin it.
     fn toggle_pip(&mut self, id: window::Id) -> Task<Message> {
-        // The one window is the system's to size.
         if one_window() {
             return Task::none();
         }
@@ -828,7 +819,6 @@ impl Plaa {
         Task::batch([task, close, window::gain_focus(opened)])
     }
 
-    /// Keeps what is to be kept of what window `id` showed, as it goes.
     fn put_away(&mut self, id: window::Id, content: Content) {
         match content {
             Content::Player(player) => {
@@ -842,8 +832,6 @@ impl Plaa {
         }
     }
 
-    /// Shows the start view in window `id` instead of what it showed,
-    /// where plaa has one window. False when it showed the start view.
     fn back_to_start(&mut self, id: window::Id) -> bool {
         let Some(window) = self.windows.get_mut(&id) else {
             return false;
@@ -862,8 +850,6 @@ impl Plaa {
         true
     }
 
-    /// Closes window `id`. Where plaa has one window, what it shows gives
-    /// way to the start view, and closing that leaves plaa.
     fn close_window(&mut self, id: window::Id) -> Task<Message> {
         if one_window() && self.back_to_start(id) {
             return Task::none();
@@ -871,8 +857,6 @@ impl Plaa {
         window::close(id)
     }
 
-    /// Closes window `id`, whose place `opened` takes, unless they are the
-    /// one window plaa has.
     fn close_replaced(&mut self, id: window::Id, opened: window::Id) -> Task<Message> {
         if id == opened {
             return Task::none();
@@ -880,8 +864,7 @@ impl Plaa {
         window::close(id)
     }
 
-    /// Opens a window `size` big, showing the start view to begin with.
-    /// Where plaa has one window, that one shows it.
+    /// Where plaa has one window, that one shows the start view instead.
     fn new_window(&mut self, size: Size) -> (window::Id, Task<Message>) {
         if one_window()
             && let Some(id) = self.windows.keys().next().copied()
@@ -1534,8 +1517,6 @@ impl Plaa {
             Message::Pointer(id, inside) => {
                 let delay = self.settings.overlay_delay();
                 if let Some(player) = self.player_mut(id) {
-                    // A finger lifted leaves, and the bars it showed stay as
-                    // long as after a pointer's last move.
                     player.pointer_inside = inside || cfg!(mobile);
                     if inside {
                         player.activity.touch();
@@ -1925,8 +1906,6 @@ impl Plaa {
     }
 
     fn key(&mut self, id: window::Id, key: Key, modifiers: Modifiers) -> Task<Message> {
-        // Android's way back does as Escape while that has something to
-        // leave, then goes back to the start view, then leaves plaa.
         if one_window() && matches!(key, Key::Named(keyboard::key::Named::BrowserBack)) {
             return self.go_back(id);
         }
@@ -2692,7 +2671,6 @@ impl Plaa {
                     Event::Keyboard(keyboard::Event::KeyPressed { key, modifiers, .. }),
                     event::Status::Ignored,
                 ) => Some(Message::Key(id, key, modifiers)),
-                // A tap shows the bars, as the pointer moving does.
                 (Event::Touch(iced::touch::Event::FingerPressed { .. }), _) => {
                     Some(Message::Pointer(id, true))
                 }
@@ -2721,8 +2699,6 @@ impl Plaa {
         let Some(window) = self.windows.get(&id) else {
             return space().into();
         };
-        // The one window has no close button of the system's either; plaa's
-        // goes back to the start view, which needs none.
         let close_button = if one_window() {
             !matches!(window.content, Content::Start)
         } else {
@@ -2741,8 +2717,6 @@ impl Plaa {
         };
         let body: Element<'_, Message> = match &window.content {
             Content::Start => {
-                // The start view and the recorder keep out of the system's
-                // room; the player lays itself out around it.
                 let connect = self
                     .avb
                     .as_ref()
@@ -2783,7 +2757,6 @@ impl Plaa {
                         } else {
                             0.0
                         } + if player.is_some() && phone(window.size.width) {
-                            // The timeline's bar and the gap, above the controls'.
                             component::FLOATING_TOOLBAR_HEIGHT + component::FLOATING_GAP
                         } else {
                             0.0
@@ -3298,7 +3271,6 @@ fn start_view(
                     .into()
             })
             .collect();
-        // One under the other on a phone, as wide as each other.
         if phone(width) {
             return iced::widget::column(shown)
                 .spacing(12)
@@ -3375,12 +3347,10 @@ fn start_view(
             Action::RecordCamera,
         ),
     ];
-    // Phones and tablets have a screen recorder of their own.
     if one_window() {
         recordings.retain(|(.., action)| *action != Action::RecordScreen);
     }
     let recording = buttons(recordings);
-    // Shortcuts help where there is a keyboard, and room for them.
     let shortcuts: Element<'static, Message> = if one_window() {
         space().into()
     } else {

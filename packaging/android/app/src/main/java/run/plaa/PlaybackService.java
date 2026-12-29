@@ -8,16 +8,13 @@ import android.content.Intent;
 import android.content.pm.ServiceInfo;
 import android.os.IBinder;
 
-/** Keeps plaa playing while another app shows or the screen is off. */
 public class PlaybackService extends Service {
     static final String PLAY = "run.plaa.PLAY";
     static final String PAUSE = "run.plaa.PAUSE";
 
-    /** The service while it runs, on the main thread as everything here. */
     private static PlaybackService running;
     private boolean foreground;
 
-    /** Shows what plays, and holds plaa up while it does. */
     static void show(Context context, boolean on) {
         if (running != null) {
             running.show(on);
@@ -25,7 +22,6 @@ public class PlaybackService extends Service {
             try {
                 context.startForegroundService(new Intent(context, PlaybackService.class));
             } catch (RuntimeException error) {
-                // Android refuses one started from behind another app.
                 Playing.failed(error);
             }
         }
@@ -55,7 +51,6 @@ public class PlaybackService extends Service {
         }
         getSystemService(NotificationManager.class).notify(Playing.NOTIFICATION, notification);
         if (!on && foreground) {
-            // It can be swiped away while nothing plays.
             stopForeground(STOP_FOREGROUND_DETACH);
             foreground = false;
         }
@@ -73,8 +68,7 @@ public class PlaybackService extends Service {
         if (PLAY.equals(action) || PAUSE.equals(action)) {
             Playing.command(PLAY.equals(action));
         } else {
-            // Started to hold plaa up, it must show within seconds, even
-            // if the playing ended meanwhile.
+            // Android ends plaa if this does not show within seconds.
             show(true);
         }
         return START_NOT_STICKY;
@@ -82,7 +76,6 @@ public class PlaybackService extends Service {
 
     @Override
     public void onTaskRemoved(Intent root) {
-        // Swiped away while paused, plaa is done; while it plays, it goes on.
         if (!foreground) {
             getSystemService(NotificationManager.class).cancel(Playing.NOTIFICATION);
             stopSelf();
