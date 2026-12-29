@@ -332,6 +332,12 @@ is the secret `APP_STORE_API_KEY`, the .p8 file's text, and the variable
 `APP_STORE_API_KEY_ID`, both in the environment `release`. Until they are
 there, a tag's run warns that it left the App Store out.
 
+An upload reaches nobody by itself. Submitting a version for review is
+done by hand in App Store Connect, with "Manually release this version"
+chosen there, so that an approved version waits until Scramble Tools
+releases it. Do not automate either step so that a version can go public
+without that approval.
+
 Run by hand with only app-store-screenshots and the number of a run that
 built the edition, the workflow has `packaging/app-store/screenshots.sh`
 take the store's screenshots, 2880x1800, on a Mac, and keeps them as an
