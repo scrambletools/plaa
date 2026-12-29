@@ -1074,7 +1074,7 @@ impl Plaa {
     pub fn update(&mut self, message: Message) -> Task<Message> {
         let task = self.handle(message);
         self.keep_awake();
-        #[cfg(target_os = "android")]
+        #[cfg(mobile)]
         self.dress_screen();
         self.hold_updates();
         self.tell_desktop();
@@ -1212,9 +1212,9 @@ impl Plaa {
         Task::none()
     }
 
-    /// Has Android's own bars fit what shows: light over a picture, gone in
-    /// full screen, where a wide video lies on its side.
-    #[cfg(target_os = "android")]
+    /// Has the system's own bars fit what shows: light over a picture, gone
+    /// in full screen, where a wide video lies on its side.
+    #[cfg(mobile)]
     fn dress_screen(&self) {
         let Some(window) = self.windows.values().next() else {
             return;
@@ -1230,7 +1230,7 @@ impl Plaa {
             };
             Some(aspect > 1.0)
         });
-        crate::android::dress_screen(crate::android::Screen {
+        crate::safe_area::dress_screen(crate::safe_area::Screen {
             full: window.fullscreen,
             sideways: window.fullscreen && wide == Some(true),
             dark: player.is_some() || self.theme.extended_palette().is_dark,
