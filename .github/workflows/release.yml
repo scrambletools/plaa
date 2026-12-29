@@ -11,10 +11,10 @@ on:
       only:
         description: Packages to build
         type: choice
-        options: [all, linux, windows, macos, app-store, app-store-upload]
+        options: [all, linux, windows, macos, app-store, app-store-screenshots, app-store-upload]
         default: all
       run:
-        description: For app-store-upload, the number in the address of the run that built and tested it
+        description: For app-store-screenshots and app-store-upload, the number in the address of the run that built and tested it
         type: string
 
 env:
@@ -789,6 +789,37 @@ jobs:
           name: app-store-install-${{ matrix.runner }}
           path: ${{ runner.temp }}/kept
           if-no-files-found: ignore
+
+  app-store-screenshots:
+    # The App Store's screenshots, of the edition an earlier run built,
+    # when asked for by hand.
+    if: ${{ inputs.only == 'app-store-screenshots' }}
+    runs-on: macos-15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-store
+          path: packages
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
+      - run: which ffmpeg || brew install ffmpeg
+      - run: packaging/app-store/screenshots.sh packages/*.pkg screenshots
+      - if: always()
+        name: Pictures of the whole film, to choose from
+        run: |
+          mkdir -p screenshots
+          ffmpeg -v error -skip_frame nokey -i "$HOME/Movies/Big Buck Bunny.mp4" \
+            -vf "fps=1/8,scale=240:-1,drawtext=text='%{pts}':fontcolor=white:box=1:boxcolor=black,tile=8x10" \
+            -frames:v 1 screenshots/film.jpg || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-store-screenshots
+          path: screenshots
 
   app-store-upload:
     # The edition an earlier run built and that passed its tests, signed
