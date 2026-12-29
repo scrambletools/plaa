@@ -1,0 +1,37 @@
+plaa plays your videos and music, and lets you trim, export and record them, in one simple app.
+
+PLAYS ALMOST ANYTHING
+• MP4, MKV, WebM, MOV, AVI, MP3, FLAC, AAC, Opus and many more, decoded by your phone's own hardware where it can
+• Subtitles of every kind, with styled ASS subtitles shown as they were made
+• The file's chapters, and its sound and subtitle tracks in the languages you prefer
+• Streams: HTTP, HLS, DASH, RTSP and SRT addresses
+• Goes on playing behind other apps and with the screen off, with controls in your notifications, on the lock screen and on headphones
+
+EDIT AND EXPORT
+• Trim a video, or cut it into clips and reorder them
+• Turn and flip the picture
+• Export to H.264, HEVC or AV1 where your phone encodes it, make a GIF, or save the sound alone
+
+RECORD
+• Your microphone, with a level meter
+• Your camera, front or back, with sound
+• Recordings are saved with your phone's other music and movies
+
+SEE YOUR SOUND
+• The cover with a live spectrum or the waveform
+• Prism, a scene in three dimensions that moves with the music
+
+CAST
+• Send what you play to a Chromecast, or to a TV or speaker that plays DLNA, on your network
+
+AN ASSISTANT, IF YOU WANT ONE
+• Add a model from a provider you have an account with, or one on your own server, and ask about what plays, or have it seek, edit and export for you
+• Off until you set it up; your key is encrypted on your phone
+
+YOURS ALONE
+• No ads, no accounts and no tracking
+• Your files stay on your phone unless you send them somewhere
+• The microphone and camera are used only for recording, once you allow it
+• Free software under the GNU GPL 3.0, with its source at github.com/scrambletools/plaa
+
+plaa is also there for Linux, Windows and macOS, at plaa.run.

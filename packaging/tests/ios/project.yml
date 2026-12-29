@@ -1,0 +1,22 @@
+# The project of Touch.swift, which xcodegen makes for Xcode.
+name: Touch
+options:
+  bundleIdPrefix: run.plaa
+targets:
+  Touch:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [Touch.swift]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: run.plaa.touch
+        SWIFT_VERSION: "5"
+schemes:
+  Touch:
+    build:
+      targets:
+        Touch: [test]
+    test:
+      targets: [Touch]

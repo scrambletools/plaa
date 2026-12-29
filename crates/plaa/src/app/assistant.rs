@@ -131,7 +131,12 @@ pub(crate) struct ModelForm {
 impl Default for ModelForm {
     fn default() -> Self {
         Self {
-            provider: Provider::Ollama,
+            // A phone runs no model server of its own.
+            provider: if cfg!(mobile) {
+                Provider::ALL[0]
+            } else {
+                Provider::Ollama
+            },
             key: String::new(),
             key_kept: None,
             changing_key: false,

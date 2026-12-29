@@ -5,7 +5,9 @@
 #   packaging/tests/android.sh APK SHOTS
 #
 # ANDROID_HOME is the Android SDK. SHOTS is a folder for the screenshots
-# and the phone's log.
+# and the phone's log. With a film in PLAA_STORE_FILM and its sound, with a
+# cover, in PLAA_STORE_SOUND, it also takes the pictures for Google Play, into
+# SHOTS/store.
 set -euo pipefail
 
 apk=${1:?usage: android.sh APK SHOTS}
@@ -116,7 +118,8 @@ tap() {
 }
 # saved FOLDER STREAMS: the newest file plaa saved there, with those streams.
 saved() {
-    local folder name streams
+    local folder name
+    streams=
     folder="/sdcard/$1/plaa-dev"
     name=$("$adb" shell "ls -t $folder" | head -1 | tr -d '\r') || true
     "$adb" shell ls -l "$folder" || true
@@ -136,8 +139,17 @@ saved() {
 }
 failed=0
 
+# The assistant's keys, in Android's Keystore.
+keys=$("$adb" shell am instrument -w "$app/run.plaa.TryKeys" | tr -d '\r')
+echo "$keys"
+grep -q 'keys=good$' <<<"$keys" || { echo "keys are not kept" >&2; failed=1; }
+
 fresh
 tap 540 1184 4 picker
+
+fresh
+tap 1005 208 4 settings
+tap 854 653 4 assistant
 
 fresh
 tap 540 1541 4 sound
@@ -150,6 +162,8 @@ tap 540 1720 8 camera
 tap 540 1670 6 filming
 tap 540 1670 5 filmed
 saved Movies "h264 aac"
+# What the phone's encoder said, for when it fails.
+"$adb" logcat -d | grep -i 'RustStd\|avc.enc\|h264.enc\| E .*[cC]odec' | tail -n 30 || true
 
 # play: plaa started over with the test video, its bars staying as it is
 # paused.
@@ -163,15 +177,34 @@ play() {
     sleep 2
 }
 
+# Trimmed to about its first half, then exported.
 play
 tap 540 1800 2 paused
+tap 322 261 3 edits
+tap 440 397 3 trimming
+"$adb" shell input swipe 852 2021 560 2021 800
+sleep 2
+shot shorter
+tap 940 2210 3 trimmed
+tap 540 1800 2 again-paused
 tap 436 261 3 export
-tap 843 1633 20 exported
+tap 843 1643 3 exporting
+for _ in $(seq 30); do
+    # plaa writes beside it, and gives the file its name once whole.
+    if "$adb" shell ls /sdcard/Movies/plaa-dev | grep -q '^plaa-test edited.mp4'; then
+        break
+    fi
+    sleep 3
+done
+sleep 1
+shot exported
 saved Movies "h264 aac"
-
-play
-tap 540 1800 2 paused
-tap 322 261 3 trimming
+if awk -F, '/h264/ { exit !($4 > 20 && $4 < 45) }' <<<"$streams"; then
+    echo "the export is as long as it was trimmed"
+else
+    echo "the export is not as long as it was trimmed" >&2
+    failed=1
+fi
 
 play
 tap 540 1800 2 paused
@@ -187,5 +220,60 @@ if [ "$r1" -gt 150 ] && [ "$b1" -lt 90 ] && [ "$b2" -gt 150 ] && [ "$r2" -lt 90 
 else
     echo "the video does not show" >&2
     exit 1
+fi
+# Google Play takes pictures at most twice as tall as wide.
+if [ -n "${PLAA_STORE_FILM:-}" ]; then
+    mkdir -p "$shots/store"
+    "$adb" shell wm size 1080x1920
+    "$adb" shell settings put secure immersive_mode_confirmations confirmed
+    "$adb" shell settings put global sysui_demo_allowed 1
+    demo() { "$adb" shell am broadcast -a com.android.systemui.demo "$@" >/dev/null; }
+    demo -e command enter
+    demo -e command clock -e hhmm 1000
+    demo -e command notifications -e visible false
+    demo -e command battery -e level 100 -e plugged false
+    demo -e command network -e wifi show -e level 4 -e mobile hide
+    "$adb" push "$PLAA_STORE_FILM" "/sdcard/Movies/Big Buck Bunny.mp4" >/dev/null
+    "$adb" push "$PLAA_STORE_SOUND" "/sdcard/Music/Big Buck Bunny.m4a" >/dev/null
+    "$adb" shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null
+    # media KIND NAME: the address of that file, as Files gives it.
+    media() {
+        echo "content://media/external/$1/media/$("$adb" shell content query \
+            --uri "content://media/external/$1/media" --projection _id:_display_name |
+            grep "$2" | sed -n 's/.*_id=\([0-9]*\).*/\1/p' | head -1)"
+    }
+    # show KIND NAME SECONDS: plays that file for so long, then pauses it.
+    show() {
+        fresh
+        "$adb" shell am start -W -a android.intent.action.VIEW -t "$1/mp4" \
+            -d "$(media "$1" "$2")" --grant-read-uri-permission \
+            -n "$app/run.plaa.PlaaActivity" >/dev/null
+        sleep "$3"
+        [ "$1" = audio ] || "$adb" shell cmd media_session dispatch pause
+        sleep 2
+    }
+    fresh
+    shot store/6-start
+    show video 'Big Buck Bunny' 9
+    tap 540 1350 2 store/1-playing
+    tap 954 1726 5 store/2-full-screen
+    show video 'Big Buck Bunny' 12
+    tap 540 1350 2 paused
+    tap 436 261 3 store/4-export
+    "$adb" shell input keyevent KEYCODE_BACK
+    sleep 1
+    tap 322 261 3 edits
+    tap 440 397 5 trimming
+    "$adb" shell input swipe 852 1541 640 1541 800
+    "$adb" shell input swipe 235 1541 330 1541 800
+    sleep 2
+    shot store/3-trimming
+    show audio 'Big Buck Bunny' 12
+    shot store/5-sound
+    demo -e command exit
+fi
+
+if "$adb" logcat -d | grep 'a call to Java'; then
+    failed=1
 fi
 exit "$failed"

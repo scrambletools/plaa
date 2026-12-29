@@ -420,23 +420,24 @@ impl Plaa {
                 SettingsTab::Network,
             ));
         }
-        tabs.extend([
-            tab(
-                Icon::Tune,
-                crate::fl!("settings-tab-general"),
-                SettingsTab::General,
-            ),
-            tab(
+        tabs.push(tab(
+            Icon::Tune,
+            crate::fl!("settings-tab-general"),
+            SettingsTab::General,
+        ));
+        // Agents come in through plaa's command line, which phones lack.
+        if !cfg!(mobile) {
+            tabs.push(tab(
                 Icon::Hub,
                 crate::fl!("settings-tab-agents"),
                 SettingsTab::Agents,
-            ),
-            tab(
-                Icon::SmartToy,
-                crate::fl!("settings-tab-assistant"),
-                SettingsTab::Assistant,
-            ),
-        ]);
+            ));
+        }
+        tabs.push(tab(
+            Icon::SmartToy,
+            crate::fl!("settings-tab-assistant"),
+            SettingsTab::Assistant,
+        ));
         let tabs = component::tabs(tabs);
         let header = column![
             row![

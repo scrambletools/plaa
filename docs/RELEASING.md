@@ -265,6 +265,34 @@ Store Connect API key, which makes the provisioning profile, and uploads
 it to App Store Connect. Nothing goes to review. The build's number is
 that run's count, as the App Store takes each number once.
 
+## Google Play
+
+`packaging/android/build.sh aab FFMPEG ABI...` builds plaa for Google Play,
+for Android 11 and later. It differs from plaa.run's downloads:
+
+- It shows one thing at a time, laid out for touch on phones. What plays
+  goes on behind other apps, with its controls in the notifications.
+- Files come through Android's own picker, and recordings and exports go
+  in a folder called plaa in the phone's Music, Movies or Pictures.
+- As on the Mac App Store it has no AVB, no web pages through yt-dlp and
+  no check for new versions.
+- Its FFmpeg, built by `packaging/android/ffmpeg.sh`, is under the LGPL.
+  The phone's own encoders make H.264, HEVC and AV1, through MediaCodec.
+- The assistant's API keys are encrypted by Android's Keystore
+  (`Keys.java`).
+
+Pushing to `mobile` builds the app for phones, and tries it in Google's
+emulator with `packaging/tests/android.sh`, which plays, trims, exports and
+records.
+
+The release workflow builds the bundle and signs it with plaa's upload
+key; run it by hand with only google-play to have the bundle alone, which
+is the run's artifact google-play-signed. The secrets are ANDROID_KEYSTORE,
+the keystore in base64, ANDROID_KEYSTORE_PASSWORD and ANDROID_KEY_ALIAS, in
+the release environment. Google Play refuses a key that another app of the
+account uses. Upload the bundle in the Play Console; its version code ends
+in that run's count, as Google Play takes each once.
+
 ## macOS signing
 
 As for triib: releases carry Scramble Tools' Developer ID signatures and

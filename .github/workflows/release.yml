@@ -11,7 +11,7 @@ on:
       only:
         description: Packages to build
         type: choice
-        options: [all, linux, windows, macos, app-store, app-store-upload]
+        options: [all, linux, windows, macos, app-store, app-store-upload, google-play]
         default: all
       run:
         description: For app-store-upload, the number in the address of the run that built and tested it
@@ -824,6 +824,88 @@ jobs:
         with:
           name: app-store-signed
           path: dist/*.pkg
+
+  google-play:
+    # The bundle for Google Play, for phones and tablets, and for
+    # Chromebooks. It is not signed; it does not go with the release
+    # (docs/RELEASING.md, "Google Play").
+    if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'google-play' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: NDK
+        id: ndk
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
+            "ndk;28.2.13676358" "platforms;android-36" >/dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >>"$GITHUB_ENV"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libclang-dev meson ninja-build
+          echo "version=$(cat packaging/android/{ffmpeg,ndk}.sh | sha256sum | cut -c1-16)" >>"$GITHUB_OUTPUT"
+      - id: ffmpeg
+        uses: actions/cache@v4
+        with:
+          path: ~/plaa-ffmpeg
+          key: ffmpeg-google-play-${{ steps.ndk.outputs.version }}
+      - if: steps.ffmpeg.outputs.cache-hit != 'true'
+        name: FFmpeg
+        run: |
+          for abi in arm64-v8a x86_64; do
+            packaging/android/ffmpeg.sh $abi ~/plaa-ffmpeg/$abi
+          done
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,x86_64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: google-play
+      # The runner's own is too new for the Android plugin.
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.3"
+      - name: Bundle
+        run: |
+          packaging/android/build.sh aab ~/plaa-ffmpeg arm64-v8a x86_64
+          mkdir -p dist
+          cp packaging/android/app/build/outputs/bundle/release/*.aab dist/plaa.aab
+        env:
+          PLAA_PRODUCTION: '1'
+          PLAA_BUILD: ${{ github.run_number }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: google-play
+          path: dist/
+
+  google-play-sign:
+    # Signed with plaa's upload key, to be uploaded in the Play Console.
+    needs: google-play
+    environment: release
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: google-play
+          path: packages
+      - name: Sign
+        run: |
+          if [ -z "$KEYSTORE" ]; then
+            echo "The upload key is not among the secrets, so the bundle stays unsigned." >&2
+            exit 1
+          fi
+          export ANDROID_KEYSTORE="$RUNNER_TEMP/upload.jks"
+          base64 -d <<<"$KEYSTORE" >"$ANDROID_KEYSTORE"
+          mkdir -p dist
+          packaging/android/sign.sh packages/plaa.aab dist/plaa.aab
+          rm "$ANDROID_KEYSTORE"
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: google-play-signed
+          path: dist/
 
   aur:
     # The AUR package builds from GitHub's source archive of the tag; its
