@@ -15,6 +15,7 @@ Everything a release ships is built from this repository:
 | `packaging/windows/` | Windows MSI (WiX 5) and zip, made by `build.ps1`, carrying FFmpeg's DLLs and libass's, which `libass.ps1` builds with vcpkg; `ffmpeg-sources.sh` gathers the sources of the FFmpeg build |
 | `packaging/macos/` | plaa.app, carrying FFmpeg and libass, and its installer package, made by `bundle.sh --pkg` around `distribution.xml`, signed and notarized as [macOS signing](#macos-signing) says, with the BPF access helper |
 | `.github/workflows/release.yml` | Builds all of them for a tag and drafts the GitHub release once the installer tests pass |
+| `.github/workflows/winget.yml`, `.github/workflows/store.yml`, `scripts/store-submit.py` | Send a published release to winget and the Microsoft Store, as [winget and the Microsoft Store](#winget-and-the-microsoft-store) says |
 | `packaging/tests/` | The installer tests: each package installed, upgraded, run, made to play a video and removed in a clean system, as [Installer tests](#installer-tests) says |
 | `site/`, `.github/workflows/site.yml` | The website, plaa.run, published to GitHub Pages whenever it changes on main and when a release is published, its download table filled in from the latest release |
 | `BUILD`, `.gitattributes` | The commit, which `git archive` and GitHub's source archives write into `BUILD` for the version line of a build without `.git`, as the AUR's |
@@ -166,6 +167,67 @@ x264 and x265 encoders, as other free players' downloads do
    `packaging/arch/plaa/plaa.install`, run
    `makepkg --printsrcinfo >.SRCINFO`, build it once with `makepkg`,
    commit and push.
+6. Every release goes to winget and the Microsoft Store too. Publishing it
+   starts both, but check that each has it. Publish it as yourself rather
+   than from a workflow, whose publishing starts no other workflow.
+
+## winget and the Microsoft Store
+
+**winget**: publishing a release runs `.github/workflows/winget.yml`,
+which has Microsoft's `wingetcreate` write the manifests of
+`ScrambleTools.plaa` for the release's MSIs and open a pull request with
+them in `microsoft/winget-pkgs`, where winget's own checks and reviewers
+take over. The description, file types and other details are carried over
+from the version winget has, so when they change, such as with a new file
+type, edit the manifests in that pull request. It needs plaa to be on
+winget already: its first version is winget-pkgs' pull request 485660,
+made by hand, and until that is merged the workflow fails and a new
+release's manifests go into that pull request instead.
+
+It submits with `WINGET_TOKEN`, a secret of the environment `release`: a
+classic GitHub token with only the scope `public_repo`, as winget-pkgs
+takes no pull requests from fine-grained ones. The pull requests come from
+the token's account and its fork of winget-pkgs. When the token expires
+the workflow fails; set a new one and submit the release again with
+`gh workflow run winget.yml -f tag=vX.Y.Z -f submit=true`. Without
+`submit`, it only writes the manifests, as an artifact to look at, and
+warns when the secret is missing.
+
+**The Microsoft Store**: publishing a release runs
+`.github/workflows/store.yml`, whose `scripts/store-submit.py`
+gives plaa's product in the Store the addresses of the release's MSIs,
+waits for the Store to check them and submits the update, which Microsoft
+then certifies over a few days. The Store installs those same signed MSIs
+from the GitHub release, so a published MSI must never be replaced or
+removed: a fix takes a new version. The listing's text and pictures stay
+as Partner Center has them. Nothing is submitted if a program or DLL in an
+MSI is unsigned, as the Store requires all of them signed, or while an
+earlier submission is still being certified; submit the release again with
+`gh workflow run store.yml -f tag=vX.Y.Z -f submit=true`.
+Without `submit`, it checks the signatures and shows what it would send.
+
+The Store's API can only update a product, so the first submission is made
+by hand. Until it is and the variables below are set, a release leaves a
+warning in the workflow and nothing goes to the Store. To set it up:
+
+1. Register Scramble Tools LLC as a company at
+   [storedeveloper.microsoft.com](https://storedeveloper.microsoft.com), if
+   it is not yet; prev uses the same account. Then, in
+   [Partner Center](https://partner.microsoft.com/dashboard), make a new
+   product of the type "EXE or MSI app" and reserve its name.
+2. Fill in its first submission and send it for certification: the age
+   ratings, the listing, and a package for each of x64 and ARM64, of the
+   type MSI, whose addresses are the ones of the latest release's MSIs,
+   such as
+   `https://github.com/scrambletools/plaa/releases/download/vX.Y.Z/plaa-X.Y.Z-x64.msi`.
+3. Under Account settings, link the Microsoft Entra directory that
+   `AZURE_TENANT_ID` names, then under User management, Microsoft Entra
+   applications, add the app `AZURE_CLIENT_ID` names with the role
+   Manager. The workflow signs in as it with GitHub's OpenID Connect
+   token, as code signing does, so no secret is stored.
+4. Set the repository variables `MSSTORE_PRODUCT_ID`, the product's ID, and
+   `MSSTORE_SELLER_ID`, the Seller ID under Account settings, Identifiers.
+5. Once the first submission is through, try it by hand without `submit`.
 
 ## Installer tests
 
@@ -257,13 +319,23 @@ App Store, for Apple Silicon. It differs from plaa.run's:
 The release workflow builds it signed ad hoc, and
 `packaging/tests/macos/test-app-store.sh` installs it and plays and
 exports in the sandbox; run the workflow by hand with only app-store to
-try it. It does not go with the GitHub release. Once a run
-has passed, run it again with app-store-upload and that run's number, and
-`packaging/macos/app-store-upload.sh` has Xcode sign
-it with Apple's cloud-managed distribution certificates, through the App
+try it. Each tag's edition goes to App Store Connect once it has passed
+its tests, beside the download for plaa.run, whose release does not wait
+for it. A build an earlier run made is sent by hand: run the workflow
+with app-store-upload and that run's number. Either way
+`packaging/macos/app-store-upload.sh` has Xcode sign it with Apple's cloud-managed distribution certificates, through the App
 Store Connect API key, which makes the provisioning profile, and uploads
 it to App Store Connect. Nothing goes to review. The build's number is
 that run's count, as the App Store takes each number once.
+Apple lets only an API key with the Admin role use those certificates: it
+is the secret `APP_STORE_API_KEY`, the .p8 file's text, and the variable
+`APP_STORE_API_KEY_ID`, both in the environment `release`. Until they are
+there, a tag's run warns that it left the App Store out.
+
+Run by hand with only app-store-screenshots and the number of a run that
+built the edition, the workflow has `packaging/app-store/screenshots.sh`
+take the store's screenshots, 2880x1800, on a Mac, and keeps them as an
+artifact.
 
 ## Google Play
 
