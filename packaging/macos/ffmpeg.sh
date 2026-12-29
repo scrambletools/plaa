@@ -69,10 +69,12 @@ options=(
     --enable-libxml2
     --enable-libzimg
 )
-# lame has no pkg-config file, so its folders are named; room is left for
+# lame has no pkg-config file, so its folders are named; configure finds
+# iconv without its library, so that is named too; room is left for
 # bundle.sh to write other library paths.
 ./configure --prefix="$prefix" --cc=clang "${options[@]}" \
     --extra-cflags="-I$brew/include" \
+    --extra-libs=-liconv \
     --extra-ldflags="-L$brew/lib -Wl,-headerpad_max_install_names" ||
     { tail -n 40 ffbuild/config.log >&2; exit 1; }
 make -j"$(sysctl -n hw.ncpu)"
