@@ -1,10 +1,11 @@
 name: winget
 
-# Sends a published release to winget: its MSIs' new manifests for
-# ScrambleTools.plaa, as a pull request to microsoft/winget-pkgs. What the
+# Prepares a published release for winget: its MSIs' new manifests for
+# ScrambleTools.plaa, kept as an artifact. Only running it by hand with
+# submit ticked, which is the owner's approval, sends them as a pull
+# request to microsoft/winget-pkgs; publishing a release never does. What the
 # files don't say, such as the description and file types, is carried over
-# from the manifests winget has. Running it by hand writes the manifests of
-# a release as an artifact, or submits them too, such as after a failure.
+# from the manifests winget has.
 # See docs/RELEASING.md.
 on:
   release:
@@ -15,7 +16,7 @@ on:
         description: Release to use, such as v0.9.0
         required: true
       submit:
-        description: Submit the manifests to winget
+        description: Submit the manifests to winget (needs the owner's approval)
         type: boolean
         default: false
 
@@ -33,7 +34,7 @@ jobs:
       WINGETCREATE_VERSION: 1.28.1.0
       WINGETCREATE_SHA256: 63d980ba79e97042395bd6eb5992c2db9e01e9e7a8a22958a95c288f27310413
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
-      SUBMIT: ${{ github.event_name == 'release' || inputs.submit }}
+      SUBMIT: ${{ github.event_name == 'workflow_dispatch' && inputs.submit }}
     steps:
       - name: Get wingetcreate
         run: |
@@ -69,6 +70,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+      - name: How to submit it
+        if: env.SUBMIT != 'true'
+        run: |
+          "Nothing was submitted. To send $env:TAG to winget, the owner runs [this workflow]($env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/workflows/winget.yml) with that tag and **Submit the manifests to winget** ticked." >> $env:GITHUB_STEP_SUMMARY
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:

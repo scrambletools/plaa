@@ -1,11 +1,11 @@
 name: Microsoft Store
 
-# Sends a published release to the Microsoft Store: its MSIs, at their
-# addresses on the release, as an update to the listing, which was made by
-# hand. Until the repository variable MSSTORE_PRODUCT_ID is set, a release
-# only leaves a warning here; see docs/RELEASING.md. Running it by hand
-# checks a release and shows what would be sent, or submits it too, such
-# as after a failure.
+# Checks a published release for the Microsoft Store and shows what would
+# be sent: its MSIs, at their addresses on the release, as an update to the
+# listing, which was made by hand. Only running it by hand with submit
+# ticked, which is the owner's approval, sends it; publishing a release
+# never does. Until the repository variable MSSTORE_PRODUCT_ID is set, a release
+# only leaves a warning here; see docs/RELEASING.md.
 on:
   release:
     types: [published]
@@ -15,7 +15,7 @@ on:
         description: Release to use, such as v0.9.0
         required: true
       submit:
-        description: Submit the release to the Store
+        description: Submit the release to the Store (needs the owner's approval)
         type: boolean
         default: false
 
@@ -32,7 +32,7 @@ jobs:
     environment: release
     env:
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
-      SUBMIT: ${{ github.event_name == 'release' || inputs.submit }}
+      SUBMIT: ${{ github.event_name == 'workflow_dispatch' && inputs.submit }}
       MSSTORE_PRODUCT_ID: ${{ vars.MSSTORE_PRODUCT_ID }}
       MSSTORE_SELLER_ID: ${{ vars.MSSTORE_SELLER_ID }}
     steps:
@@ -67,7 +67,7 @@ jobs:
           }
           if ($unsigned) {
             $message = "The Store would refuse this release, as these are not signed: $($unsigned -join ', ')"
-            if ($env:SUBMIT -eq 'true' -and $env:MSSTORE_PRODUCT_ID) { throw $message }
+            if ($env:SUBMIT -eq 'true') { throw $message }
             Write-Host "::warning::$message"
           }
         env:
@@ -82,7 +82,7 @@ jobs:
         run: |
           if (!$env:MSSTORE_PRODUCT_ID -or !$env:MSSTORE_SELLER_ID) {
             $message = 'MSSTORE_PRODUCT_ID and MSSTORE_SELLER_ID are not set; see docs/RELEASING.md'
-            if ($env:GITHUB_EVENT_NAME -ne 'release' -and $env:SUBMIT -eq 'true') { throw $message }
+            if ($env:SUBMIT -eq 'true') { throw $message }
             Write-Host "::warning::Not sent to the Microsoft Store: $message"
             exit 0
           }
@@ -93,3 +93,7 @@ jobs:
           if ($env:SUBMIT -eq 'true') { $options += '--submit' }
           python scripts\store-submit.py @options
           if ($LASTEXITCODE) { throw 'The release was not sent to the Store' }
+      - name: How to submit it
+        if: env.SUBMIT != 'true'
+        run: |
+          "Nothing was submitted. To send $env:TAG to the Microsoft Store, the owner runs [this workflow]($env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/workflows/store.yml) with that tag and **Submit the release to the Store** ticked." >> $env:GITHUB_STEP_SUMMARY
