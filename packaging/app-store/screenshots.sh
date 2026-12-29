@@ -92,7 +92,9 @@ TOML
 }
 take() {
     sleep "${2:-3}"
-    screencapture -x -D 1 "$out/$1.png"
+    screencapture -x -D 1 "$work/shot.png"
+    # The App Store takes no transparency.
+    ffmpeg -v error -y -i "$work/shot.png" -pix_fmt rgb24 "$out/$1.png"
     sips -g pixelWidth -g pixelHeight "$out/$1.png"
 }
 

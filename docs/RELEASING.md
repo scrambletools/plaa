@@ -268,6 +268,11 @@ Apple lets only an API key with the Admin role use those certificates: it
 is the secret `APP_STORE_API_KEY`, the .p8 file's text, and the variable
 `APP_STORE_API_KEY_ID`, both in the environment `release`.
 
+Run by hand with only app-store-screenshots and the number of a run that
+built the edition, the workflow has `packaging/app-store/screenshots.sh`
+take the store's screenshots, 2880x1800, on a Mac, and keeps them as an
+artifact.
+
 ## macOS signing
 
 As for triib: releases carry Scramble Tools' Developer ID signatures and
