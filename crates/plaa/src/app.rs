@@ -1536,7 +1536,9 @@ impl Plaa {
             Message::Pointer(id, inside) => {
                 let delay = self.settings.overlay_delay();
                 if let Some(player) = self.player_mut(id) {
-                    player.pointer_inside = inside;
+                    // A finger lifted leaves, and the bars it showed stay as
+                    // long as after a pointer's last move.
+                    player.pointer_inside = inside || cfg!(mobile);
                     if inside {
                         player.activity.touch();
                     }
