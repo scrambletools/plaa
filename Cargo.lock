@@ -2460,7 +2460,7 @@ dependencies = [
 [[package]]
 name = "iced_graphics"
 version = "0.14.0"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=cc576358ee27ebed7fad7bb28375009d0fa7985d#cc576358ee27ebed7fad7bb28375009d0fa7985d"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=7657c487e194bb3f6de09b89d46b667d4e22caf1#7657c487e194bb3f6de09b89d46b667d4e22caf1"
 dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
@@ -2555,7 +2555,7 @@ dependencies = [
 [[package]]
 name = "iced_widget"
 version = "0.14.2"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=cc576358ee27ebed7fad7bb28375009d0fa7985d#cc576358ee27ebed7fad7bb28375009d0fa7985d"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=7657c487e194bb3f6de09b89d46b667d4e22caf1#7657c487e194bb3f6de09b89d46b667d4e22caf1"
 dependencies = [
  "iced_renderer",
  "log",
@@ -2570,7 +2570,7 @@ dependencies = [
 [[package]]
 name = "iced_winit"
 version = "0.14.1"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=cc576358ee27ebed7fad7bb28375009d0fa7985d#cc576358ee27ebed7fad7bb28375009d0fa7985d"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=7657c487e194bb3f6de09b89d46b667d4e22caf1#7657c487e194bb3f6de09b89d46b667d4e22caf1"
 dependencies = [
  "iced_debug",
  "iced_program",
@@ -5223,7 +5223,7 @@ checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 [[package]]
 name = "scramble-media"
 version = "0.1.0"
-source = "git+https://github.com/scrambletools/scramble-media?rev=6d4c163d2bf02c60061327a011c0cb95238be507#6d4c163d2bf02c60061327a011c0cb95238be507"
+source = "git+https://github.com/scrambletools/scramble-media?rev=9fe533d76e1a2ea45d1b9f160f02df37a65236b6#9fe533d76e1a2ea45d1b9f160f02df37a65236b6"
 dependencies = [
  "block2 0.6.2",
  "cpal",
@@ -5251,7 +5251,7 @@ dependencies = [
 [[package]]
 name = "scramble-ui"
 version = "0.1.0"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=cc576358ee27ebed7fad7bb28375009d0fa7985d#cc576358ee27ebed7fad7bb28375009d0fa7985d"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=7657c487e194bb3f6de09b89d46b667d4e22caf1#7657c487e194bb3f6de09b89d46b667d4e22caf1"
 dependencies = [
  "ashpd",
  "fluent-bundle",
@@ -7306,7 +7306,7 @@ checksum = "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
 [[package]]
 name = "winit"
 version = "0.30.13"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=cc576358ee27ebed7fad7bb28375009d0fa7985d#cc576358ee27ebed7fad7bb28375009d0fa7985d"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=7657c487e194bb3f6de09b89d46b667d4e22caf1#7657c487e194bb3f6de09b89d46b667d4e22caf1"
 dependencies = [
  "ahash",
  "android-activity",

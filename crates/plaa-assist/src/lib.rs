@@ -224,9 +224,7 @@ impl ModelChoice {
     }
 }
 
-/// API keys, kept in the system's keychain: the Keychain on macOS and iOS, the
-/// Credential Manager on Windows, and the Secret Service on Linux. Each
-/// model's key is under its id, in `service`.
+/// API keys in the system's keychain, each under its model's id in `service`.
 #[cfg(not(target_os = "android"))]
 pub mod keys {
     #[cfg(target_os = "ios")]
@@ -265,8 +263,6 @@ pub mod keys {
     }
 }
 
-/// API keys, kept by what the app hands in, as Android's Keystore is only
-/// reached through Java.
 #[cfg(target_os = "android")]
 pub mod keys {
     use std::sync::OnceLock;
@@ -279,7 +275,6 @@ pub mod keys {
 
     static STORE: OnceLock<Box<dyn Store>> = OnceLock::new();
 
-    /// Keeps keys in `store` from now on.
     pub fn keep_in(store: Box<dyn Store>) {
         let _ = STORE.set(store);
     }
@@ -299,7 +294,6 @@ pub mod keys {
         store()?.set(&name(service, id), key)
     }
 
-    /// The key kept for `id`, or `None` when there is none.
     pub fn get(service: &str, id: &str) -> Result<Option<String>, String> {
         store()?.get(&name(service, id))
     }

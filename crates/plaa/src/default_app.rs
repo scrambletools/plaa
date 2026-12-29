@@ -71,7 +71,6 @@ pub async fn status() -> Option<Status> {
     platform::status()
 }
 
-/// iOS has no default apps for files.
 #[cfg(target_os = "ios")]
 mod platform {
     use super::{Failure, Outcome, Status};

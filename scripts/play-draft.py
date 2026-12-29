@@ -1,25 +1,5 @@
 #!/usr/bin/env python3
-"""Puts a release's bundle in Google Play as a draft, and brings back the
-APK that Google signed.
-
-  scripts/play-draft.py PACKAGE VERSION BUNDLE APK [--submit [--may-review]]
-
-The draft waits on the production track, where nobody gets it until a
-person releases it in the Play Console. This script has no way to do that.
-Nor does it send anything for review: it asks Google Play to hold the
-changes until they are sent in the Play Console, and where Google Play
-won't, or a review is under way, it stops and changes nothing. Only
---may-review, which needs the owner's approval, goes on without the hold.
-
-APK is where the universal APK goes, signed by Google with the key phones
-know the app by, so a copy from a website and one from Google Play update
-each other. Without --submit it only shows what Google Play has.
-
-The app has to exist, with a first bundle uploaded by hand in the Play
-Console; see docs/RELEASING.md. Reads PLAY_TOKEN, a token for
-https://www.googleapis.com/auth/androidpublisher. The API is described at
-https://developers.google.com/android-publisher
-"""
+"""usage: play-draft.py PACKAGE VERSION BUNDLE APK [--submit [--may-review]]"""
 
 import argparse
 import hashlib
@@ -32,7 +12,6 @@ import urllib.request
 
 API = os.environ.get("PLAY_API", "https://androidpublisher.googleapis.com")
 TRACK = "production"
-# Google takes a while to make the APKs of a bundle.
 READY_TIMEOUT = 20 * 60
 POLL = float(os.environ.get("PLAY_POLL", "15"))
 
@@ -55,7 +34,6 @@ class Play:
 
     def open(self, method, path, data=None, kind="application/json"):
         headers = {"Authorization": f"Bearer {self.token}", "Content-Type": kind}
-        # An empty body has a length, which a POST needs.
         if data is None and method == "POST":
             data = b""
         for attempt in range(5):
@@ -86,10 +64,8 @@ class Play:
 
 
 def draft(play, version, bundle, may_review):
-    """Leaves the bundle as a draft on the track; its version code."""
     edit = play.call("POST", "edits", {})["id"]
     try:
-        # A run after a failure finds the bundle there already.
         digest = hashlib.sha256(bundle).hexdigest()
         there = play.call("GET", f"edits/{edit}/bundles").get("bundles", [])
         code = next((one["versionCode"] for one in there if one.get("sha256") == digest), None)
@@ -106,18 +82,15 @@ def draft(play, version, bundle, may_review):
             print(f"It is on the {TRACK} track, as {having[0]['status']}")
             play.call("DELETE", f"edits/{edit}")
             return code
-        # An older draft gives way; what people have stays.
         kept = [one for one in kept if one.get("status") != "draft"]
         kept.append({"name": version, "versionCodes": [str(code)], "status": "draft"})
         play.call("PUT", f"edits/{edit}/tracks/{TRACK}", {"track": TRACK, "releases": kept})
-        # Left unsaid, a commit takes back a review under way and sends all
-        # changes again.
+        # By default a commit takes back a review under way and sends all changes again.
         commit = f"edits/{edit}:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW"
         try:
             play.call("POST", f"{commit}&changesNotSentForReview=true")
         except Refused as error:
-            # Google Play can refuse to hold changes. Without the hold, others
-            # waiting in the Play Console could go for review as well.
+            # Without the hold, changes waiting in the Play Console could go for review too.
             if "changesNotSentForReview" not in str(error):
                 raise
             if not may_review:
@@ -126,7 +99,6 @@ def draft(play, version, bundle, may_review):
                               "--may-review once the owner approves") from None
             play.call("POST", commit)
     except Refused:
-        # Nothing of it stays.
         try:
             play.call("DELETE", f"edits/{edit}")
         except Refused:
@@ -137,7 +109,6 @@ def draft(play, version, bundle, may_review):
 
 
 def fetch(play, code, path):
-    """Saves the universal APK Google made of the bundle."""
     until = time.monotonic() + READY_TIMEOUT
     while True:
         try:
@@ -162,7 +133,7 @@ def fetch(play, code, path):
 
 
 def main():
-    parser = argparse.ArgumentParser(usage=__doc__)
+    parser = argparse.ArgumentParser(usage=__doc__.removeprefix("usage: "))
     parser.add_argument("package")
     parser.add_argument("version")
     parser.add_argument("bundle")

@@ -1,12 +1,6 @@
 name: Google Play
 
-# Puts a published release's bundle in Google Play as a draft, which is
-# released in the Play Console by hand, and adds the APK Google signed to
-# the GitHub release, for plaa.run. Until the repository variable
-# GOOGLE_PLAY_ACCOUNT is set, a release only leaves a warning here; see
-# docs/RELEASING.md. Running it by hand shows what Google Play has, or
-# makes the draft too, such as after a failure. Nothing goes to Google for
-# review, unless it is run by hand with may-review, the owner's approval.
+# Only makes a draft; review and release need the owner's approval (docs/RELEASING.md).
 on:
   release:
     types: [published]
@@ -25,7 +19,6 @@ on:
         default: false
 
 permissions:
-  # For the APK on the release, the bundle of its build, and the website.
   contents: write
   actions: write
   id-token: write
@@ -34,7 +27,6 @@ jobs:
   google-play:
     if: github.event_name != 'release' || !github.event.release.prerelease
     runs-on: ubuntu-24.04
-    # Google trusts this environment, so signing in takes no secret.
     environment: release
     env:
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
@@ -88,5 +80,4 @@ jobs:
           apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
           "$apksigner" verify --print-certs "plaa-${TAG#v}-android.apk"
           gh release upload "$TAG" "plaa-${TAG#v}-android.apk" --clobber
-          # The download table is filled in from the release's files.
           gh workflow run site.yml --ref main

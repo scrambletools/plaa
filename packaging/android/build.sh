@@ -1,14 +1,5 @@
 #!/bin/bash
-# Builds plaa for Android, with the FFmpeg that ffmpeg.sh put in
-# FFMPEG/ABI for each ABI:
-#
-#   packaging/android/build.sh apk|aab FFMPEG ABI...
-#
-# An APK is for trying it, signed with this computer's debug key; an AAB
-# is for Google Play, for sign.sh to sign. ANDROID_HOME is the Android SDK
-# and ANDROID_NDK_HOME the NDK. PLAA_BUILD is which build of the version it
-# is, and PLAA_PRODUCTION=1 makes a release build; without it the app is the
-# development build, with a name and settings of its own.
+# ANDROID_HOME is the SDK, ANDROID_NDK_HOME the NDK; PLAA_PRODUCTION=1 makes a release build.
 set -euo pipefail
 
 usage="usage: build.sh apk|aab FFMPEG ABI..."
@@ -38,7 +29,6 @@ for abi in "$@"; do
     mkdir -p "$main/jniLibs/$abi"
     cp "$built/$target/release/examples/libplaa_android.so" "$ffmpeg"/lib/*.so \
         "$main/jniLibs/$abi/"
-    # The C++ library, where something uses it.
     if "$tools/llvm-readelf" -d "$main/jniLibs/$abi/"*.so | grep -q 'libc++_shared'; then
         cp "$sysroot/usr/lib/$target/libc++_shared.so" "$main/jniLibs/$abi/"
     fi

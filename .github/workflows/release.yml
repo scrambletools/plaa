@@ -883,9 +883,6 @@ jobs:
           path: dist/*.pkg
 
   google-play:
-    # The bundle for Google Play, for phones and tablets, and for
-    # Chromebooks. google-play-sign signs it, and google-play.yml sends it
-    # once the release is published (docs/RELEASING.md, "Google Play").
     if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'google-play' }}
     runs-on: ubuntu-24.04
     steps:
@@ -916,7 +913,6 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: google-play
-      # The runner's own is too new for the Android plugin.
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.14.3"
@@ -934,7 +930,6 @@ jobs:
           path: dist/
 
   google-play-sign:
-    # Signed with plaa's upload key, for google-play.yml.
     needs: google-play
     environment: release
     runs-on: ubuntu-24.04
@@ -944,7 +939,6 @@ jobs:
         with:
           name: google-play
           path: packages
-      # Without the key a release goes on without it, and says so.
       - name: The upload key
         id: key
         run: |

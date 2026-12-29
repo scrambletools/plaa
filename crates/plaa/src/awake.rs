@@ -1,6 +1,3 @@
-//! Keeps the screen on while video plays, and the computer awake while
-//! sound does.
-
 #[cfg(target_os = "android")]
 pub use crate::android::{Hold, hold};
 #[cfg(target_os = "ios")]
@@ -8,12 +5,9 @@ pub use crate::awake_ios::*;
 #[cfg(not(mobile))]
 pub use desktop::*;
 
-/// What playback keeps awake.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Awake {
-    /// The screen, as video plays.
     Screen,
-    /// The computer, not the screen, as sound plays.
     Computer,
 }
 
@@ -23,9 +17,7 @@ mod desktop {
 
     pub use keepawake::KeepAwake as Hold;
 
-    /// Holds the screen on for video, or the computer for sound. Where the
-    /// screen saver's service is missing, as on some tiling desktops, the
-    /// computer's idle hold still keeps idle daemons such as hypridle off.
+    /// The computer's idle hold also stops idle daemons such as hypridle, without a screen saver service.
     pub fn hold(kind: Awake) -> Option<Hold> {
         let hold = |display: bool| {
             keepawake::Builder::default()

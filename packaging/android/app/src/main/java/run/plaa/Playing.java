@@ -21,16 +21,9 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 
-/**
- * What plays, told to Android: the controls in the notifications, on the
- * lock screen and on headphones, and the turn to make sound among other
- * apps. For crates/plaa/src/android_media.rs.
- *
- * Everything here runs on Android's main thread but update, which plaa
- * calls from its own.
- */
+/** Runs on Android's main thread, except update. */
 final class Playing {
-    /** What is asked of the player; as crates/plaa/src/android_media.rs reads it. */
+    /** As crates/plaa/src/android_media.rs reads them. */
     private static final int PLAY = 0;
     private static final int PAUSE = 1;
     private static final int STOP = 2;
@@ -42,11 +35,8 @@ final class Playing {
 
     static final int NOTIFICATION = 1;
     private static final String CHANNEL = "playing";
-    /** The longest side of a cover, as larger ones cannot be handed over. */
     private static final int COVER = 512;
 
-    /** Play, pause, and what Settings call the notification, in the user's
-     * language. */
     private static String[] labels;
 
     private static Playing playing;
@@ -56,7 +46,6 @@ final class Playing {
     private final AudioManager audio;
     private final AudioFocusRequest focus;
     private boolean focused;
-    /** Another app, such as a call, has the sound for a moment. */
     private boolean interrupted;
     private boolean on;
     private String title = "";
@@ -110,7 +99,6 @@ final class Playing {
                 .setAudioAttributes(media)
                 .setOnAudioFocusChangeListener(this::focusChanged)
                 .build();
-        // Headphones pulled out: not on through the speaker.
         context.registerReceiver(new BroadcastReceiver() {
             @Override
             public void onReceive(Context context, Intent intent) {
@@ -142,7 +130,6 @@ final class Playing {
                 }
                 break;
             default:
-                // Android itself turns plaa down under a short sound.
                 break;
         }
     }
@@ -158,7 +145,6 @@ final class Playing {
         labels = texts;
     }
 
-    /** What plays now, or nothing when stopped; called from plaa's thread. */
     static void update(Context context, boolean stopped, boolean on, String title, String artist,
             String album, long length, String art, long position, float rate, boolean previous,
             boolean next, boolean seek) {
@@ -190,7 +176,6 @@ final class Playing {
         if (on && !focused) {
             focused = audio.requestAudioFocus(focus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
             if (!focused) {
-                // A call goes on.
                 nativeCommand(PAUSE, 0);
             }
         }
@@ -204,7 +189,6 @@ final class Playing {
                 .putString(MediaMetadata.METADATA_KEY_TITLE, title)
                 .putString(MediaMetadata.METADATA_KEY_ARTIST, artist)
                 .putString(MediaMetadata.METADATA_KEY_ALBUM, album)
-                // -1 where it has no end.
                 .putLong(MediaMetadata.METADATA_KEY_DURATION, length);
         if (cover != null) {
             data.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, cover);
@@ -234,14 +218,12 @@ final class Playing {
         return BitmapFactory.decodeFile(path, options);
     }
 
-    /** The notification Android makes the controls of; null when none played. */
     static Notification notification() {
         return playing == null ? null : playing.made();
     }
 
     private Notification made() {
-        // From Android 13 on, the buttons come from the session alone; 11
-        // and 12 show these.
+        // Android 13 takes the buttons from the session; 11 and 12 show these.
         Notification.Action toggle = new Notification.Action.Builder(
                 Icon.createWithResource(context, on ? android.R.drawable.ic_media_pause
                         : android.R.drawable.ic_media_play),

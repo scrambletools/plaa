@@ -1,6 +1,3 @@
-//! plaa on Android: where it starts, and what its activity,
-//! packaging/android's PlaaActivity, does for it in Java. Files come as
-//! `content://` addresses, which FFmpeg opens through Java itself.
 #![allow(unsafe_code)]
 
 use std::borrow::Cow;
@@ -17,25 +14,18 @@ use crate::External;
 use crate::awake::Awake;
 
 static APP: OnceLock<AndroidApp> = OnceLock::new();
-/// The app itself, which stays when its activity goes.
 static CONTEXT: OnceLock<GlobalRef> = OnceLock::new();
-/// Files opened from another app before plaa's interface runs.
 static EARLY: Mutex<Vec<Source>> = Mutex::new(Vec::new());
-/// Who waits for the files being chosen.
 static CHOOSING: Mutex<Option<oneshot::Sender<Vec<PathBuf>>>> = Mutex::new(None);
 
-/// Who waits for an answer about permissions.
 static ASKING: Mutex<Option<oneshot::Sender<()>>> = Mutex::new(None);
 
 pub const MICROPHONE: &str = "android.permission.RECORD_AUDIO";
 pub const CAMERA: &str = "android.permission.CAMERA";
 
-/// Where Android starts plaa, on a thread of its own.
 #[unsafe(no_mangle)]
 fn android_main(app: AndroidApp) {
     let _ = APP.set(app.clone());
-    // plaa's settings and state go in the app's own folder, by the same
-    // names as on Linux.
     if let Some(home) = app.internal_data_path() {
         // SAFETY: nothing of plaa's reads the environment yet.
         unsafe {
@@ -55,16 +45,13 @@ fn android_main(app: AndroidApp) {
             .l()?;
         let context = env.new_global_ref(context)?;
         let context = CONTEXT.get_or_init(|| context);
-        // SAFETY: the machine is the process's, and the reference is
-        // never let go of.
+        // SAFETY: the machine is the process's, and the reference is never let go of.
         unsafe {
             scramble_media::android::set_java(app.vm_as_ptr(), context.as_obj().as_raw().cast())
         };
         Ok(())
     });
     plaa_assist::keys::keep_in(Box::new(Keystore));
-    // Swiped away while it plays, plaa goes on; opened again, it is as it
-    // was.
     app.set_outlive_activity(true);
     iced_android::init(app);
     if let Err(error) = crate::main() {
@@ -72,8 +59,7 @@ fn android_main(app: AndroidApp) {
     }
 }
 
-/// Has FFmpeg's OpenSSL trust the authorities the phone trusts, for https:
-/// it takes them as one file, and Android has a file for each.
+/// FFmpeg's OpenSSL takes the trusted authorities as one file; Android has a file for each.
 fn trust(bundle: &std::path::Path) {
     let folders = [
         "/apex/com.android.conscrypt/cacerts",
@@ -97,8 +83,6 @@ fn trust(bundle: &std::path::Path) {
     }
 }
 
-/// The phone's fonts for the world's scripts, in one weight, as titles and
-/// names come in any; and its emoji and symbols, those that iced draws.
 pub fn fonts() -> Vec<Cow<'static, [u8]>> {
     let mut fonts = iced_android::fonts();
     let Ok(files) = std::fs::read_dir("/system/fonts") else {
@@ -117,8 +101,7 @@ pub fn fonts() -> Vec<Cow<'static, [u8]>> {
         let Ok(file) = std::fs::File::open(file.path()) else {
             continue;
         };
-        // SAFETY: Android's own files do not change while it runs. Mapped
-        // rather than read, only what is drawn takes memory.
+        // SAFETY: Android's own files do not change while it runs.
         if let Ok(map) = unsafe { memmap2::Mmap::map(&file) } {
             fonts.push(Cow::Borrowed(&Box::leak(Box::new(map))[..]));
         }
@@ -126,31 +109,25 @@ pub fn fonts() -> Vec<Cow<'static, [u8]>> {
     fonts
 }
 
-/// How far the display is turned, which cameras' pictures follow.
 #[unsafe(no_mangle)]
 extern "system" fn Java_run_plaa_PlaaActivity_nativeTurned(_: JNIEnv, _: JClass, rotation: i32) {
     scramble_media::android::set_display_rotation(rotation.rem_euclid(4) as u8);
 }
 
-/// The files another app opened plaa with, before its interface ran.
 pub fn take_early() -> Vec<Source> {
     std::mem::take(&mut *EARLY.lock().unwrap_or_else(PoisonError::into_inner))
 }
 
-/// Runs `f` with the activity, on this thread. A Java exception ends it,
-/// and so does no activity, as while plaa plays on after it.
 fn with_activity<T>(f: impl FnOnce(&mut JNIEnv, &JObject) -> jni::errors::Result<T>) -> Option<T> {
     let activity = APP.get()?.activity_as_ptr();
     if activity.is_null() {
         return None;
     }
-    // SAFETY: android-activity keeps the activity's reference, which this
-    // does not let go of.
+    // SAFETY: android-activity keeps the activity's reference, which this does not let go of.
     let activity = unsafe { JObject::from_raw(activity.cast()) };
     with_java(|env| f(env, &activity))
 }
 
-/// Runs `f` with the app, on this thread, as `with_activity` does.
 pub(crate) fn with_context<T>(
     f: impl FnOnce(&mut JNIEnv, &JObject) -> jni::errors::Result<T>,
 ) -> Option<T> {
@@ -162,7 +139,6 @@ fn with_java<T>(f: impl FnOnce(&mut JNIEnv) -> jni::errors::Result<T>) -> Option
     // SAFETY: the machine is there as long as the process.
     let vm = unsafe { JavaVM::from_raw(APP.get()?.vm_as_ptr().cast()) }.ok()?;
     let mut env = vm.attach_current_thread_permanently().ok()?;
-    // What `f` makes in Java goes as it ends, on a thread that stays.
     match env.with_local_frame(16, f) {
         Ok(value) => Some(value),
         Err(error) => {
@@ -176,8 +152,7 @@ fn with_java<T>(f: impl FnOnce(&mut JNIEnv) -> jni::errors::Result<T>) -> Option
     }
 }
 
-/// plaa's own class `name`, which only the app's loader finds from a
-/// thread that Java did not start.
+/// Only the app's own loader finds plaa's classes from a thread that Java did not start.
 pub(crate) fn class<'a>(
     env: &mut JNIEnv<'a>,
     context: &JObject,
@@ -198,7 +173,6 @@ pub(crate) fn class<'a>(
     Ok(class.into())
 }
 
-/// Keeps the assistant's API keys, encrypted by Android's Keystore.
 struct Keystore;
 
 impl plaa_assist::keys::Store for Keystore {
@@ -258,8 +232,6 @@ impl plaa_assist::keys::Store for Keystore {
     }
 }
 
-/// The addresses Java hands over, each beside its file's name, which
-/// scramble-media is told.
 fn files(env: &mut JNIEnv, pairs: &JObjectArray) -> Vec<PathBuf> {
     let count = env.get_array_length(pairs).unwrap_or(0);
     let mut texts = (0..count).map(|index| {
@@ -278,7 +250,6 @@ fn files(env: &mut JNIEnv, pairs: &JObjectArray) -> Vec<PathBuf> {
     files
 }
 
-/// The files chosen in Android's picker; none when it was left.
 #[unsafe(no_mangle)]
 extern "system" fn Java_run_plaa_PlaaActivity_nativeChosen(
     mut env: JNIEnv,
@@ -295,7 +266,6 @@ extern "system" fn Java_run_plaa_PlaaActivity_nativeChosen(
     }
 }
 
-/// Files, or a stream's address, another app opened plaa with.
 #[unsafe(no_mangle)]
 extern "system" fn Java_run_plaa_PlaaActivity_nativeOpened(
     mut env: JNIEnv,
@@ -320,7 +290,6 @@ extern "system" fn Java_run_plaa_PlaaActivity_nativeOpened(
     }
 }
 
-/// Asks the user for files to play. Cancelling yields an empty list.
 pub async fn open_files() -> Result<Vec<PathBuf>, String> {
     let (sender, receiver) = oneshot::channel();
     *CHOOSING.lock().unwrap_or_else(PoisonError::into_inner) = Some(sender);
@@ -331,11 +300,9 @@ pub async fn open_files() -> Result<Vec<PathBuf>, String> {
     if asked.is_none() {
         return Err("Android's file picker did not open".to_owned());
     }
-    // Asked again before an answer, the first one goes without.
     Ok(receiver.await.unwrap_or_default())
 }
 
-/// Opens `uri` in the app Android has for it.
 pub fn open_link(uri: &str) -> Result<(), String> {
     with_activity(|env, activity| {
         let uri = env.new_string(uri)?;
@@ -350,13 +317,11 @@ pub fn open_link(uri: &str) -> Result<(), String> {
     .ok_or_else(|| "Android did not open the link".to_owned())
 }
 
-/// The question about permissions was answered, whichever way.
 #[unsafe(no_mangle)]
 extern "system" fn Java_run_plaa_PlaaActivity_nativeAnswered(_: JNIEnv, _: JClass) {
     ASKING.lock().unwrap_or_else(PoisonError::into_inner).take();
 }
 
-/// `texts` as the array Java takes.
 pub(crate) fn strings<'a>(
     env: &mut JNIEnv<'a>,
     texts: &[&str],
@@ -369,7 +334,6 @@ pub(crate) fn strings<'a>(
     Ok(array.into())
 }
 
-/// Whether plaa may use all of `permissions`.
 pub fn allowed(permissions: &[&str]) -> bool {
     with_activity(|env, activity| {
         let permissions = strings(env, permissions)?;
@@ -384,8 +348,6 @@ pub fn allowed(permissions: &[&str]) -> bool {
     .unwrap_or(false)
 }
 
-/// Asks the user for `permissions`, and waits for the answer. Android
-/// answers by itself where the user said not to ask again.
 pub async fn ask(permissions: &'static [&'static str]) {
     let (sender, receiver) = oneshot::channel();
     *ASKING.lock().unwrap_or_else(PoisonError::into_inner) = Some(sender);
@@ -400,14 +362,10 @@ pub async fn ask(permissions: &'static [&'static str]) {
         Ok(())
     });
     if asked.is_some() {
-        // The sender goes with the answer.
         let _ = receiver.await;
     }
 }
 
-/// Where to save a file called `name`: in plaa's folder among the phone's
-/// music, pictures or videos, beside any file of that name there. Android
-/// takes only files of its kind in each, and shows them in its apps.
 pub async fn save_file(
     _title: String,
     name: String,
@@ -422,7 +380,6 @@ pub async fn save_file(
     Ok(Some(crate::screenshot::unused(&folder.join(name))))
 }
 
-/// Android has no folders to choose from, and Settings no button for it.
 pub async fn choose_folder(
     _title: String,
     _current: Option<PathBuf>,
@@ -432,32 +389,23 @@ pub async fn choose_folder(
 
 static SAFE_AREA: Mutex<iced::Padding> = Mutex::new(iced::Padding::ZERO);
 
-/// The room the status and navigation bars, a camera in the screen and the
-/// keyboard take, as last told.
 pub fn safe_area() -> iced::Padding {
     *SAFE_AREA.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// Each time that room changes, once `safe_area` has it.
 pub fn safe_area_changes() -> iced::Subscription<()> {
     iced_android::insets().map(|insets| {
         *SAFE_AREA.lock().unwrap_or_else(PoisonError::into_inner) = insets.into();
     })
 }
 
-/// How the screen goes with what shows.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub struct Screen {
-    /// Without Android's bars, which a swipe from the edge brings back for
-    /// a moment.
     pub full: bool,
-    /// On its side, whichever way it is held.
     pub sideways: bool,
-    /// What shows under the bars is dark, so they are light.
     pub dark: bool,
 }
 
-/// Has the screen be so, where it is not already.
 pub fn dress_screen(screen: Screen) {
     static NOW: Mutex<Option<Screen>> = Mutex::new(None);
     let mut now = NOW.lock().unwrap_or_else(PoisonError::into_inner);
@@ -480,16 +428,12 @@ pub fn dress_screen(screen: Screen) {
     *now = dressed.map(|()| screen);
 }
 
-/// Leaves plaa running behind the home screen, as going back does there.
 pub fn move_to_background() {
     iced_android::move_to_background();
 }
 
-/// The screen kept on, until this goes.
 pub struct Hold;
 
-/// Holds the screen on for video. Sound needs nothing held: Android keeps
-/// the processor up while it plays.
 pub fn hold(kind: Awake) -> Option<Hold> {
     (kind == Awake::Screen).then(|| {
         keep_screen_on(true);

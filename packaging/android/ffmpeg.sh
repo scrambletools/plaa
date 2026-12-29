@@ -1,14 +1,5 @@
 #!/bin/bash
-# Builds the FFmpeg plaa carries on Android, into PREFIX:
-#
-#   packaging/android/ffmpeg.sh arm64-v8a|x86_64 PREFIX
-#
-# It is under the LGPL, version 2.1 or later, as the App Store edition's on
-# macOS is (packaging/macos/ffmpeg.sh), with the phone's own decoders and
-# encoders through MediaCodec, OpenSSL in it for https and dav1d for the AV1 a
-# phone does not decode; its libraries are shared. The sources are their own
-# projects' releases, checked against their hashes, unchanged, and stay
-# beside the build. dav1d is built with meson and ninja.
+# An LGPL FFmpeg, from unchanged, hash-checked sources.
 set -euo pipefail
 
 version=9.1
@@ -25,7 +16,6 @@ prefix=${2:?$usage}
 mkdir -p "$prefix"
 prefix=$(cd "$prefix" && pwd)
 
-# fetch FILE SHA256 URL: downloads FILE beside the build, if it is not there.
 fetch() {
     [ -f "$prefix/$1" ] || curl -sSLf --retry 3 --retry-all-errors -o "$prefix/$1" "$3"
     echo "$2  $prefix/$1" | sha256sum -c - >/dev/null || {
@@ -70,7 +60,6 @@ cpu_family = '$arch'
 cpu = '$arch'
 endian = 'little'
 END
-# The emulator's assembly would need nasm.
 assembly=true
 if [ "$arch" = x86_64 ]; then assembly=false; fi
 meson setup build --cross-file "$work/cross.txt" --prefix "$work/dav1d" --libdir lib \
@@ -80,8 +69,6 @@ ninja -C build install >/dev/null
 
 cd "$work/ffmpeg-$version"
 
-# Only what is named goes in. x86_64 is for emulators, and its assembly
-# would need nasm.
 options=(
     --disable-autodetect
     --disable-debug

@@ -173,7 +173,6 @@ pub(crate) fn holds_bus_name() -> bool {
 /// entity and the binding in a few seconds.
 const WOKEN_WAIT: std::time::Duration = std::time::Duration::from_secs(30);
 
-/// Whether `post` reaches the app yet.
 #[cfg(target_os = "android")]
 pub fn running() -> bool {
     EXTERNAL_SENDER.get().is_some()
@@ -296,9 +295,7 @@ fn print_interfaces() {
     }
 }
 
-/// What plaa was started with, after its own name.
 fn arguments() -> impl Iterator<Item = std::ffi::OsString> {
-    // Android's are its app process's own.
     let own = if cfg!(target_os = "android") {
         usize::MAX
     } else {
@@ -527,8 +524,6 @@ fn attach_console() {
     }
 }
 
-/// Fonts for scripts scramble-ui has none for, where iced does not find
-/// the system's by itself.
 #[cfg(target_os = "android")]
 use android::fonts as system_fonts;
 

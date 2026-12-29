@@ -1,7 +1,4 @@
-//! What plays, told to the system's media controls: MPRIS on Linux, Now
-//! Playing on macOS and iOS, a media session on Android, the System Media
-//! Transport Controls on Windows. Media keys and the system's panels
-//! control plaa through the same.
+//! What plays, told to the system's media controls.
 
 use std::path::PathBuf;
 use std::time::Duration;

@@ -8,10 +8,8 @@ if (!version.find()) {
     throw new GradleException('no version in Cargo.toml')
 }
 def (major, minor, patch) = [version.group(1), version.group(2), version.group(3)]*.toInteger()
-// As plaa_store::paths has it: other builds keep settings of their own, and
-// install beside the released app.
+// As in plaa_store::paths.
 def production = System.getenv('PLAA_PRODUCTION') != null
-// Which build of the version this is, as Google Play takes a code once.
 def build = (System.getenv('PLAA_BUILD') ?: '0').toInteger()
 
 android {
@@ -27,11 +25,9 @@ android {
         versionName "$major.$minor.$patch"
     }
 
-    // The names of functions, for the crash reports Google Play shows.
     ndkVersion '28.2.13676358'
     buildTypes.release.ndk.debugSymbolLevel 'SYMBOL_TABLE'
 
-    // The Java half of iced_android, from wherever Cargo keeps it.
     sourceSets.main.java.srcDirs += icedAndroidJava(root)
 
     compileOptions {

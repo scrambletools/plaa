@@ -153,8 +153,6 @@ fn record_screen(
     })
 }
 
-/// Asks for `permissions` where plaa does not have them all, to do `action`
-/// in window `id` after.
 #[cfg(target_os = "android")]
 fn ask_first(
     id: window::Id,
@@ -179,8 +177,6 @@ impl Plaa {
         self.open_sound_recorder(id)
     }
 
-    /// The same once Android's question was answered, whichever way: the
-    /// recorder says what is wrong without a microphone.
     pub(super) fn open_sound_recorder(&mut self, id: window::Id) -> Task<Message> {
         let recorder = Recorder::open(self.settings.microphone.as_deref());
         self.show_recorder(id, recorder, RECORDER_SIZE).1
@@ -324,7 +320,6 @@ impl Plaa {
         self.show_camera_recorder(id)
     }
 
-    /// The same once Android's question was answered, whichever way.
     pub(super) fn show_camera_recorder(&mut self, id: window::Id) -> Task<Message> {
         self.cameras = scramble_media::capture::cameras();
         let chosen = self

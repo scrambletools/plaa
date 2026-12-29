@@ -180,7 +180,6 @@ impl Plaa {
         let Source::File(path) = player.source() else {
             return Task::none();
         };
-        // By its name, as an Android file's address may only have a number.
         let stem = Path::new(&player.source().name())
             .file_stem()
             .map(|stem| stem.to_string_lossy().into_owned())

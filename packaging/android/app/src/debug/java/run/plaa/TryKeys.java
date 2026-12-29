@@ -5,7 +5,6 @@ import android.app.Instrumentation;
 import android.content.Context;
 import android.os.Bundle;
 
-/** Keeps a key, reads it back, and has it deleted, for packaging/tests/android.sh. */
 public final class TryKeys extends Instrumentation {
     @Override
     public void onCreate(Bundle arguments) {

@@ -11,11 +11,9 @@ repository.workspace = true
 workspace = true
 
 [features]
-# Builds the library Android's activity loads; see packaging/android.
 android = []
 
-# plaa as a library, as Android loads an app, from the same source. An
-# example is built only when asked for.
+# plaa as the library Android loads.
 [[example]]
 name = "plaa_android"
 path = "src/main.rs"
@@ -71,9 +69,6 @@ avb-endpointd.workspace = true
 rfd = { version = "0.15", default-features = false }
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
-# Keeps the screen on while video plays: the screen saver's D-Bus service
-# and logind on Linux, power assertions on macOS, execution state on
-# Windows.
 keepawake = "0.6"
 
 # SIGTERM and its kin, as at logout or shutdown, quit plaa as its Quit
@@ -96,8 +91,6 @@ block2 = "0.6"
 objc2-media-player = { version = "0.3", default-features = false, features = ["std", "block2", "MPMediaItem", "MPNowPlayingInfoCenter", "MPRemoteCommand", "MPRemoteCommandCenter", "MPRemoteCommandEvent", "objc2-app-kit", "objc2-core-foundation"] }
 objc2-core-foundation = { version = "0.3", default-features = false, features = ["std", "CFCGTypes"] }
 
-# iOS: the file picker, links, the lock screen's cover, sound that goes on
-# with the screen locked, and the screen kept on.
 [target.'cfg(target_os = "ios")'.dependencies]
 block2 = "0.6"
 dispatch2 = { version = "0.3", default-features = false, features = ["std", "objc2"] }
@@ -110,12 +103,9 @@ objc2-media-player = { version = "0.3", default-features = false, features = ["s
 objc2-ui-kit = { version = "0.3", default-features = false, features = ["std", "block2", "UIApplication", "UIGeometry", "UIDocumentPickerViewController", "UIImage", "UIResponder", "UIViewController", "UIWindow", "UIView", "objc2-core-foundation", "objc2-uniform-type-identifiers"] }
 objc2-uniform-type-identifiers = { version = "0.3", default-features = false, features = ["std", "UTType", "UTCoreTypes"] }
 
-# Android: what only Java reaches, and what scramble-ui gets there from
-# iced_android.
 [target.'cfg(target_os = "android")'.dependencies]
 iced_android = { git = "https://github.com/Santuzius/iced_android", tag = "v0.1.2" }
 jni = "0.21"
-# Reads the phone's fonts.
 memmap2 = "0.9"
 
 [target.'cfg(windows)'.dependencies]

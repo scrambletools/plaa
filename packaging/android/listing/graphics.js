@@ -1,4 +1,3 @@
-// Draws Google Play's icon and banner: node graphics.js, with Playwright.
 const { chromium } = require('playwright');
 const path = require('path');
 
@@ -24,7 +23,6 @@ const square = `<style>body { margin: 0; background: #fff; }
   const page = await browser.newPage();
   for (const [name, html, width, height] of [['banner', banner, 1024, 500], ['icon', square, 512, 512]]) {
     await page.setViewportSize({ width, height });
-    // From a file, which may show the others.
     const file = path.join(out, `${name}.html`);
     require('fs').writeFileSync(file, html);
     await page.goto(`file://${file}`);

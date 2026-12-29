@@ -734,7 +734,6 @@ impl Surface {
         #[cfg(target_vendor = "apple")] metal: Option<&video_metal::Cache>,
     ) {
         let formats = plane_formats(frame.layout);
-        // On Apple systems, the decoder's own buffer as the planes, with no copy.
         #[cfg(target_vendor = "apple")]
         if let Some(cache) = metal
             && let Some((planes, kept)) = video_metal::import(device, cache, frame, formats)
