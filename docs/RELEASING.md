@@ -226,6 +226,14 @@ checks the signatures and leaves a warning. To set it up:
    type MSI, whose addresses are the ones of the latest release's MSIs,
    such as
    `https://github.com/scrambletools/plaa/releases/download/vX.Y.Z/plaa-X.Y.Z-x64.msi`.
+   Partner Center has no field for a review contact: the company's contact
+   details are under Properties, and the name, email address and phone
+   number for reviewers go in the notes for certification, which are not
+   for customers. Keep them out of this repository, which is public.
+   An MSI product can be marked Paid, but Partner Center seems to have no
+   amount to set for one, and the Store does not seem to collect the money;
+   only an MSIX package has a base price there. Settle the price before
+   making the product.
 3. Under Account settings, link the Microsoft Entra directory that
    `AZURE_TENANT_ID` names, then under User management, Microsoft Entra
    applications, add the app `AZURE_CLIENT_ID` names with the role
