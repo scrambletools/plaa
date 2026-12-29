@@ -756,11 +756,7 @@ impl Plaa {
             .unwrap_or_default();
         let folder = path
             .parent()
-            .map(|folder| {
-                plaa_store::paths::abbreviate_home(folder)
-                    .display()
-                    .to_string()
-            })
+            .map(|folder| plaa_store::paths::shown(folder).display().to_string())
             .unwrap_or_default();
         let recording = self
             .windows

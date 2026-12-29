@@ -166,8 +166,13 @@ fn user_folder(variable: &str, name: &str) -> PathBuf {
 /// app may add files and the phone's apps show them.
 #[cfg(target_os = "android")]
 fn user_folder(_variable: &str, name: &str) -> PathBuf {
-    let storage = env::var_os("EXTERNAL_STORAGE").unwrap_or_else(|| "/sdcard".into());
-    PathBuf::from(storage).join(name).join(APP_DIR)
+    storage().join(name).join(APP_DIR)
+}
+
+/// Where Android keeps the user's files.
+#[cfg(target_os = "android")]
+fn storage() -> PathBuf {
+    env::var_os("EXTERNAL_STORAGE").map_or_else(|| "/sdcard".into(), PathBuf::from)
 }
 
 /// Reads `$XDG_CONFIG_HOME/user-dirs.dirs`, where desktops say which
@@ -207,6 +212,16 @@ pub fn abbreviate_home(path: &Path) -> PathBuf {
         }
         _ => path.to_path_buf(),
     }
+}
+
+/// `path` as plaa shows it: with `~`, or on Android as Files does, from the
+/// phone's own folders on.
+pub fn shown(path: &Path) -> PathBuf {
+    #[cfg(target_os = "android")]
+    if let Ok(inside) = path.strip_prefix(storage()) {
+        return inside.to_path_buf();
+    }
+    abbreviate_home(path)
 }
 
 /// `path` made absolute with links resolved, as `std::fs::canonicalize`

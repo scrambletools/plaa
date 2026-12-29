@@ -116,16 +116,23 @@ tap() {
 }
 # saved FOLDER STREAMS: the newest file plaa saved there, with those streams.
 saved() {
-    local name streams
-    name=$("$adb" shell "ls -t /sdcard/$1/plaa" | head -1 | tr -d '\r')
-    "$adb" shell ls -l "/sdcard/$1/plaa"
-    "$adb" pull "/sdcard/$1/plaa/$name" "$shots/saved" >/dev/null
+    local folder name streams
+    folder="/sdcard/$1/plaa-dev"
+    name=$("$adb" shell "ls -t $folder" | head -1 | tr -d '\r') || true
+    "$adb" shell ls -l "$folder" || true
+    if [ -z "$name" ] || ! "$adb" pull "$folder/$name" "$shots/saved" >/dev/null; then
+        echo "nothing was saved in $folder" >&2
+        failed=1
+        return
+    fi
     streams=$(ffprobe -v error -show_entries stream=codec_name,width,height,duration -of csv=p=0 "$shots/saved")
-    echo "$1/plaa/$name: $(tr '\n' ' ' <<<"$streams")"
+    echo "$folder/$name: $(tr '\n' ' ' <<<"$streams")"
     for stream in $2; do
         grep -q "$stream" <<<"$streams" || { echo "$name has no $stream" >&2; failed=1; }
     done
     rm "$shots/saved"
+    # Gone, so it is not taken for what is saved next.
+    "$adb" shell "rm $folder/*"
 }
 failed=0
 
@@ -144,18 +151,31 @@ tap 540 1670 6 filming
 tap 540 1670 5 filmed
 saved Movies "h264 aac"
 
-# Export, from the bars that stay while it is paused.
-fresh
-"$adb" shell am start -W -a android.intent.action.VIEW -t video/mp4 \
-    -d "content://media/external/video/media/$id" --grant-read-uri-permission \
-    -n "$app/run.plaa.PlaaActivity" >/dev/null
-sleep 5
-"$adb" shell cmd media_session dispatch pause
-sleep 2
+# play: plaa started over with the test video, its bars staying as it is
+# paused.
+play() {
+    fresh
+    "$adb" shell am start -W -a android.intent.action.VIEW -t video/mp4 \
+        -d "content://media/external/video/media/$id" --grant-read-uri-permission \
+        -n "$app/run.plaa.PlaaActivity" >/dev/null
+    sleep 5
+    "$adb" shell cmd media_session dispatch pause
+    sleep 2
+}
+
+play
 tap 540 1800 2 paused
-tap 438 244 3 export
+tap 436 261 3 export
 tap 843 1633 20 exported
 saved Movies "h264 aac"
+
+play
+tap 540 1800 2 paused
+tap 322 261 3 trimming
+
+play
+tap 540 1800 2 paused
+tap 954 2206 4 full
 
 # The picture's middle, left and right of its seam.
 colors=$(ffmpeg -v error -i "$shots/video.png" -vf \

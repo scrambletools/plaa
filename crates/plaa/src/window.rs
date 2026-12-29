@@ -2008,9 +2008,7 @@ fn inspector<'a>(window: &'a PlayerWindow, context: &Context) -> Element<'a, Con
         if let Some(folder) = path.parent() {
             content = content.push(field(
                 crate::fl!("info-folder"),
-                plaa_store::paths::abbreviate_home(folder)
-                    .display()
-                    .to_string(),
+                plaa_store::paths::shown(folder).display().to_string(),
             ));
         }
         if let Ok(metadata) = std::fs::metadata(path) {

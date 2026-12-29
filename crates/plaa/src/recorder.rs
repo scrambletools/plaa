@@ -377,11 +377,7 @@ pub fn side_sheet<'a>(
 /// Asks the name of the recording just saved: kept as it is, or the one
 /// typed, why it could not be given below it.
 fn naming_dialog(naming: &Naming) -> Element<'_, RecorderControl> {
-    let shown = |path: &std::path::Path| {
-        plaa_store::paths::abbreviate_home(path)
-            .display()
-            .to_string()
-    };
+    let shown = |path: &std::path::Path| plaa_store::paths::shown(path).display().to_string();
     let note = crate::fl!(
         "record-name-note",
         name = naming

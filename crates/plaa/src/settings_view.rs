@@ -375,11 +375,7 @@ fn folder_row<'a>(
     row![
         column![
             scramble_ui::styled(title, Type::BodyLarge),
-            note(
-                plaa_store::paths::abbreviate_home(path)
-                    .display()
-                    .to_string()
-            ),
+            note(plaa_store::paths::shown(path).display().to_string()),
         ]
         .spacing(2)
         .width(Fill),
