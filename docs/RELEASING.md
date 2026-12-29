@@ -386,6 +386,8 @@ warning in the workflow. To set it up:
    `release`.
 2. In the [Play Console](https://play.google.com/console), under Scramble
    Tools LLC, make the app plaa, with Google making its app signing key.
+   Decide on its price first: an app once offered for free can never cost
+   something under the same package name.
    Fill in the store's page and the forms from `packaging/android/listing`,
    and upload the bundle of a run by hand.
 3. Turn on Managed publishing under Publishing overview, so that what a

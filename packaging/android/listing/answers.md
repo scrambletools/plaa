@@ -5,7 +5,9 @@ in the Play Console, under App content and Store settings.
 
 | Form | Answer |
 | --- | --- |
-| App or game, price | App, free |
+| App or game | App |
+| Price | To be set by Scramble Tools before the app is made or released on any track. An app once offered for free cannot become paid under the same package name; a paid one can become free. A paid app needs a payments profile and tax rates |
+| Contact for the review team | Asked for in the Play Console alone, not kept here |
 | Category | Video Players & Editors |
 | Contact | help@scramble.tools, https://plaa.run |
 | Privacy policy | https://plaa.run/privacy.html |
