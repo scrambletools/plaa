@@ -82,8 +82,7 @@ dependencies = [
 [[package]]
 name = "android-activity"
 version = "0.6.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0f2a1bb052857d5dd49572219344a7332b31b76405648eabac5bc68978251bcd"
+source = "git+https://github.com/Santuzius/android-activity?tag=iced_android-v0.1.2#e521e88a3fcf3ef728d9b55455f4651e8f8a2e5a"
 dependencies = [
  "android-properties",
  "bitflags 2.13.2",
@@ -2387,13 +2386,13 @@ version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "000e01026c93ba643f8357a3db3ada0e6555265a377f6f9291c472f6dd701fb3"
 dependencies = [
- "iced_core 0.14.0",
- "iced_debug 0.14.0",
- "iced_futures 0.14.0",
- "iced_renderer 0.14.0",
- "iced_runtime 0.14.0",
- "iced_widget 0.14.2 (git+https://github.com/scrambletools/scramble-ui?rev=8adbe60c307a7d1b21020fbab58dc3ff058f9002)",
- "iced_winit 0.14.1 (git+https://github.com/scrambletools/scramble-ui?rev=8adbe60c307a7d1b21020fbab58dc3ff058f9002)",
+ "iced_core",
+ "iced_debug",
+ "iced_futures",
+ "iced_renderer",
+ "iced_runtime",
+ "iced_widget",
+ "iced_winit",
  "image",
  "thiserror 2.0.21",
 ]
@@ -2403,11 +2402,11 @@ name = "iced_android"
 version = "0.1.2"
 source = "git+https://github.com/Santuzius/iced_android?tag=v0.1.2#c22d9fc337f812d432d344b7024b9d5de7a7d84c"
 dependencies = [
- "iced_core 0.14.1",
- "iced_futures 0.14.1",
- "iced_runtime 0.14.1",
- "iced_widget 0.14.2 (git+https://github.com/Santuzius/iced?tag=iced_android-v0.1.2)",
- "iced_winit 0.14.1 (git+https://github.com/Santuzius/iced?tag=iced_android-v0.1.2)",
+ "iced_core",
+ "iced_futures",
+ "iced_runtime",
+ "iced_widget",
+ "iced_winit",
  "jni 0.21.1",
  "log",
  "memmap2",
@@ -2434,40 +2433,13 @@ dependencies = [
 ]
 
 [[package]]
-name = "iced_core"
-version = "0.14.1"
-source = "git+https://github.com/Santuzius/iced?tag=iced_android-v0.1.2#e8c6543c80065ecf636ff1211c09fcce1aade815"
-dependencies = [
- "bitflags 2.13.2",
- "bytes",
- "glam",
- "lilt",
- "log",
- "num-traits",
- "rustc-hash 2.1.3",
- "smol_str",
- "thiserror 2.0.21",
- "web-time",
-]
-
-[[package]]
 name = "iced_debug"
 version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "25035ab0215a620e53f4103e36fc4e59a1fb2817e4bfc38a30ad27b4202ea0be"
 dependencies = [
- "iced_core 0.14.0",
- "iced_futures 0.14.0",
- "log",
-]
-
-[[package]]
-name = "iced_debug"
-version = "0.14.1"
-source = "git+https://github.com/Santuzius/iced?tag=iced_android-v0.1.2#e8c6543c80065ecf636ff1211c09fcce1aade815"
-dependencies = [
- "iced_core 0.14.1",
- "iced_futures 0.14.1",
+ "iced_core",
+ "iced_futures",
  "log",
 ]
 
@@ -2478,20 +2450,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8c0c85ccad42dfbec7293c36c018af0ea0dbcc52d137a4a9a0b0f6822a3fdf0a"
 dependencies = [
  "futures",
- "iced_core 0.14.0",
- "log",
- "rustc-hash 2.1.3",
- "wasm-bindgen-futures",
- "wasmtimer",
-]
-
-[[package]]
-name = "iced_futures"
-version = "0.14.1"
-source = "git+https://github.com/Santuzius/iced?tag=iced_android-v0.1.2#e8c6543c80065ecf636ff1211c09fcce1aade815"
-dependencies = [
- "futures",
- "iced_core 0.14.1",
+ "iced_core",
  "log",
  "rustc-hash 2.1.3",
  "wasm-bindgen-futures",
@@ -2507,30 +2466,12 @@ dependencies = [
  "bytemuck",
  "cosmic-text",
  "half",
- "iced_core 0.14.0",
- "iced_futures 0.14.0",
+ "iced_core",
+ "iced_futures",
  "image",
  "kamadak-exif",
  "log",
  "lyon_path",
- "raw-window-handle",
- "rustc-hash 2.1.3",
- "thiserror 2.0.21",
- "unicode-segmentation",
-]
-
-[[package]]
-name = "iced_graphics"
-version = "0.14.1"
-source = "git+https://github.com/Santuzius/iced?tag=iced_android-v0.1.2#e8c6543c80065ecf636ff1211c09fcce1aade815"
-dependencies = [
- "bitflags 2.13.2",
- "bytemuck",
- "cosmic-text",
- "half",
- "iced_core 0.14.1",
- "iced_futures 0.14.1",
- "log",
  "raw-window-handle",
  "rustc-hash 2.1.3",
  "thiserror 2.0.21",
@@ -2543,17 +2484,8 @@ version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6dfafec2947cda688d8eb00dac337ba11aa60f9ef6335aed343e189d26e4a673"
 dependencies = [
- "iced_graphics 0.14.0",
- "iced_runtime 0.14.0",
-]
-
-[[package]]
-name = "iced_program"
-version = "0.14.1"
-source = "git+https://github.com/Santuzius/iced?tag=iced_android-v0.1.2#e8c6543c80065ecf636ff1211c09fcce1aade815"
-dependencies = [
- "iced_graphics 0.14.1",
- "iced_runtime 0.14.1",
+ "iced_graphics",
+ "iced_runtime",
 ]
 
 [[package]]
@@ -2562,19 +2494,9 @@ version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "250cc0802408e8c077986ec56c7d07c65f423ee658a4b9fd795a1f2aae5dac05"
 dependencies = [
- "iced_graphics 0.14.0",
+ "iced_graphics",
  "iced_tiny_skia",
  "iced_wgpu",
- "log",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "iced_renderer"
-version = "0.14.1"
-source = "git+https://github.com/Santuzius/iced?tag=iced_android-v0.1.2#e8c6543c80065ecf636ff1211c09fcce1aade815"
-dependencies = [
- "iced_graphics 0.14.1",
  "log",
  "thiserror 2.0.21",
 ]
@@ -2586,20 +2508,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d1889b819ce4c06674183242e336c8d49465665441396914dc07cc86f44fa8d4"
 dependencies = [
  "bytes",
- "iced_core 0.14.0",
- "iced_futures 0.14.0",
- "raw-window-handle",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "iced_runtime"
-version = "0.14.1"
-source = "git+https://github.com/Santuzius/iced?tag=iced_android-v0.1.2#e8c6543c80065ecf636ff1211c09fcce1aade815"
-dependencies = [
- "bytes",
- "iced_core 0.14.1",
- "iced_futures 0.14.1",
+ "iced_core",
+ "iced_futures",
  "raw-window-handle",
  "thiserror 2.0.21",
 ]
@@ -2612,8 +2522,8 @@ checksum = "c267596d742714b1853cc10c3983a367762816fc4836bd3b79f76ce76787d6f8"
 dependencies = [
  "bytemuck",
  "cosmic-text",
- "iced_debug 0.14.0",
- "iced_graphics 0.14.0",
+ "iced_debug",
+ "iced_graphics",
  "kurbo",
  "log",
  "rustc-hash 2.1.3",
@@ -2633,8 +2543,8 @@ dependencies = [
  "futures",
  "glam",
  "guillotiere",
- "iced_debug 0.14.0",
- "iced_graphics 0.14.0",
+ "iced_debug",
+ "iced_graphics",
  "log",
  "lyon",
  "rustc-hash 2.1.3",
@@ -2645,22 +2555,9 @@ dependencies = [
 [[package]]
 name = "iced_widget"
 version = "0.14.2"
-source = "git+https://github.com/Santuzius/iced?tag=iced_android-v0.1.2#e8c6543c80065ecf636ff1211c09fcce1aade815"
-dependencies = [
- "iced_renderer 0.14.1",
- "log",
- "num-traits",
- "rustc-hash 2.1.3",
- "thiserror 2.0.21",
- "unicode-segmentation",
-]
-
-[[package]]
-name = "iced_widget"
-version = "0.14.2"
 source = "git+https://github.com/scrambletools/scramble-ui?rev=8adbe60c307a7d1b21020fbab58dc3ff058f9002#8adbe60c307a7d1b21020fbab58dc3ff058f9002"
 dependencies = [
- "iced_renderer 0.14.0",
+ "iced_renderer",
  "log",
  "num-traits",
  "pulldown-cmark",
@@ -2673,27 +2570,10 @@ dependencies = [
 [[package]]
 name = "iced_winit"
 version = "0.14.1"
-source = "git+https://github.com/Santuzius/iced?tag=iced_android-v0.1.2#e8c6543c80065ecf636ff1211c09fcce1aade815"
-dependencies = [
- "iced_debug 0.14.1",
- "iced_program 0.14.1",
- "log",
- "rustc-hash 2.1.3",
- "thiserror 2.0.21",
- "tracing",
- "wasm-bindgen-futures",
- "web-sys",
- "window_clipboard",
- "winit",
-]
-
-[[package]]
-name = "iced_winit"
-version = "0.14.1"
 source = "git+https://github.com/scrambletools/scramble-ui?rev=8adbe60c307a7d1b21020fbab58dc3ff058f9002#8adbe60c307a7d1b21020fbab58dc3ff058f9002"
 dependencies = [
- "iced_debug 0.14.0",
- "iced_program 0.14.0",
+ "iced_debug",
+ "iced_program",
  "log",
  "mundy",
  "rustc-hash 2.1.3",
@@ -4388,8 +4268,10 @@ dependencies = [
  "i18n-embed",
  "i18n-embed-fl",
  "iced",
- "iced_runtime 0.14.0",
+ "iced_android",
+ "iced_runtime",
  "interprocess",
+ "jni 0.21.1",
  "keepawake",
  "metal",
  "muda",
@@ -5340,7 +5222,7 @@ checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 [[package]]
 name = "scramble-media"
 version = "0.1.0"
-source = "git+https://github.com/scrambletools/scramble-media?rev=2543ba9f6e0d4fefe7df5e7f1e554e2055800d17#2543ba9f6e0d4fefe7df5e7f1e554e2055800d17"
+source = "git+https://github.com/scrambletools/scramble-media?rev=a65691986c16f4d486f6b90fd6df534e4c700026#a65691986c16f4d486f6b90fd6df534e4c700026"
 dependencies = [
  "block2 0.6.2",
  "cpal",
@@ -5350,6 +5232,7 @@ dependencies = [
  "libloading 0.9.0",
  "objc2 0.6.5",
  "objc2-av-foundation",
+ "objc2-avf-audio",
  "objc2-core-foundation",
  "objc2-core-graphics",
  "objc2-core-media",

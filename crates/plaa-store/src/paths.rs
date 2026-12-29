@@ -15,9 +15,9 @@ pub const PRODUCTION: bool = option_env!("PLAA_PRODUCTION").is_some();
 /// Make Default. macOS also keeps this build in its sandbox, with files of
 /// its own and no others but those the person opens.
 ///
-/// On iOS, where apps come from the store alone, it always is.
-pub const APP_STORE: bool =
-    cfg!(target_os = "ios") || cfg!(target_os = "macos") && option_env!("PLAA_APP_STORE").is_some();
+/// On iOS and Android it always is, as Google Play's rules ask the same.
+pub const APP_STORE: bool = cfg!(any(target_os = "ios", target_os = "android"))
+    || cfg!(target_os = "macos") && option_env!("PLAA_APP_STORE").is_some();
 
 const APP_DIR: &str = if PRODUCTION { "plaa" } else { "plaa-dev" };
 

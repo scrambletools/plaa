@@ -1,0 +1,46 @@
+plugins {
+    id 'com.android.application'
+}
+
+def root = file('../../..')
+def version = (new File(root, 'Cargo.toml').text =~ /(?m)^version = "(\d+)\.(\d+)\.(\d+)"/)
+if (!version.find()) {
+    throw new GradleException('no version in Cargo.toml')
+}
+def (major, minor, patch) = [version.group(1), version.group(2), version.group(3)]*.toInteger()
+// As plaa_store::paths has it: other builds keep settings of their own, and
+// install beside the released app.
+def production = System.getenv('PLAA_PRODUCTION') != null
+// Which build of the version this is, as Google Play takes a code once.
+def build = (System.getenv('PLAA_BUILD') ?: '0').toInteger()
+
+android {
+    namespace 'run.plaa'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId production ? 'run.plaa' : 'run.plaa.dev'
+        resValue 'string', 'app_name', production ? 'plaa' : 'plaa dev'
+        minSdk 29
+        targetSdk 36
+        versionCode major * 1000000 + minor * 10000 + patch * 100 + build
+        versionName "$major.$minor.$patch"
+    }
+
+    // The Java half of iced_android, from wherever Cargo keeps it.
+    sourceSets.main.java.srcDirs += icedAndroidJava(root)
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+def icedAndroidJava(File root) {
+    def metadata = providers.exec {
+        commandLine 'cargo', 'metadata', '--format-version', '1', '--locked',
+            '--filter-platform', 'aarch64-linux-android', '--manifest-path', "$root/Cargo.toml"
+    }.standardOutput.asText.get()
+    def crate = new groovy.json.JsonSlurper().parseText(metadata).packages.find { it.name == 'iced_android' }
+    return new File(new File(crate.manifest_path).parentFile, 'java').toString()
+}

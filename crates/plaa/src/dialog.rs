@@ -15,7 +15,7 @@ pub use native::*;
 pub use crate::dialog_ios::*;
 
 #[cfg(target_os = "android")]
-pub use mobile::*;
+pub use crate::android::{choose_folder, open_files, save_file};
 
 /// Media types the open dialog offers. Wildcards cover what FFmpeg reads;
 /// the rest are containers registered under other types.
@@ -129,33 +129,6 @@ mod portal {
     }
 }
 
-/// Android: its pickers are not written yet.
-#[cfg(target_os = "android")]
-mod mobile {
-    use std::path::PathBuf;
-
-    const MISSING: &str = "Choosing files does not work on this device yet";
-
-    pub async fn open_files() -> Result<Vec<PathBuf>, String> {
-        Err(MISSING.to_owned())
-    }
-
-    pub async fn save_file(
-        _title: String,
-        _name: String,
-        _folder: Option<PathBuf>,
-    ) -> Result<Option<PathBuf>, String> {
-        Err(MISSING.to_owned())
-    }
-
-    pub async fn choose_folder(
-        _title: String,
-        _current: Option<PathBuf>,
-    ) -> Result<Option<PathBuf>, String> {
-        Err(MISSING.to_owned())
-    }
-}
-
 #[cfg(not(any(target_os = "linux", mobile)))]
 mod native {
     use std::path::PathBuf;
@@ -254,7 +227,11 @@ pub async fn open_link(uri: String) -> Result<(), String> {
             .map(drop)
             .map_err(|error| error.to_string())
     }
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(target_os = "android")]
+    {
+        crate::android::open_link(&uri)
+    }
+    #[cfg(not(any(target_os = "linux", mobile)))]
     {
         #[cfg(windows)]
         let mut command = std::process::Command::new("rundll32");

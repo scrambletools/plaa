@@ -46,7 +46,7 @@ done
 arguments=
 for flag in $flags; do arguments="$arguments -C link-arg=$flag"; done
 export "CARGO_TARGET_$(tr 'a-z-' 'A-Z_' <<<"$target")_RUSTFLAGS=${arguments# }"
-cargo build --release --locked -p plaa --manifest-path "$root/Cargo.toml" --target "$target"
+cargo build --release --locked -p plaa --bin plaa --manifest-path "$root/Cargo.toml" --target "$target"
 
 app="$out/$sdk/$name.app"
 rm -rf "$app"

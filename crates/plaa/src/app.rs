@@ -347,6 +347,22 @@ pub(crate) fn one_window() -> bool {
     cfg!(mobile) || *ASKED
 }
 
+/// Below this width, plaa's one window is laid out for a phone.
+const PHONE_MOST: f32 = 600.0;
+
+/// Whether a window this wide is laid out as on a phone.
+pub(crate) fn phone(width: f32) -> bool {
+    one_window() && width < PHONE_MOST
+}
+
+/// Makes window `id` this big, where plaa sizes its windows itself.
+fn resize(id: window::Id, size: Size) -> Task<Message> {
+    if one_window() {
+        return Task::none();
+    }
+    window::resize(id, size)
+}
+
 impl Plaa {
     /// plaa as it starts, with what it was asked to play. `woken` by the
     /// bus to show a stream connected to this computer, or started in the
@@ -675,6 +691,10 @@ impl Plaa {
     /// brings it back. Wayland lets apps do neither of the last two: there
     /// it only shrinks, and a compositor rule can pin it.
     fn toggle_pip(&mut self, id: window::Id) -> Task<Message> {
+        // The one window is the system's to size.
+        if one_window() {
+            return Task::none();
+        }
         let overlay = self.settings.overlay;
         let Some(window) = self.windows.get_mut(&id) else {
             return Task::none();
@@ -1760,7 +1780,7 @@ impl Plaa {
                 if fullscreen || !player.fit_window {
                     Task::none()
                 } else {
-                    window::resize(id, size)
+                    resize(id, size)
                 }
             }
             PlayerEvent::Failed(error) => {
@@ -1834,7 +1854,48 @@ impl Plaa {
         self.feed_avb();
     }
 
+    fn go_back(&mut self, id: window::Id) -> Task<Message> {
+        let asked = self.shows_agent_prompt(id);
+        let Some(window) = self.windows.get(&id) else {
+            return Task::none();
+        };
+        let leaves = asked
+            || window.settings_open
+            || window.address.is_some()
+            || window.closing.is_some()
+            || window.export.is_some()
+            || window.fullscreen
+            || match &window.content {
+                Content::Start => false,
+                Content::Player(player) => {
+                    player.menu.is_some()
+                        || player.overflow_open
+                        || player.sheet.is_some()
+                        || player.editor.mode.is_some()
+                }
+                Content::Recorder(recorder) => recorder.menu.is_some() || recorder.naming.is_some(),
+            };
+        if leaves {
+            let escape = Key::Named(keyboard::key::Named::Escape);
+            return self.key(id, escape, Modifiers::empty());
+        }
+        if matches!(window.content, Content::Start) {
+            #[cfg(target_os = "android")]
+            crate::android::move_to_background();
+            return Task::none();
+        }
+        if self.ask_before_closing(id, export::Closing::Window) {
+            return Task::none();
+        }
+        self.close_window(id)
+    }
+
     fn key(&mut self, id: window::Id, key: Key, modifiers: Modifiers) -> Task<Message> {
+        // Android's way back does as Escape while that has something to
+        // leave, then goes back to the start view, then leaves plaa.
+        if one_window() && matches!(key, Key::Named(keyboard::key::Named::BrowserBack)) {
+            return self.go_back(id);
+        }
         // An agent's prompt takes the keys: Escape turns it down.
         if self.shows_agent_prompt(id) {
             if shortcuts::is_escape(&key) {
@@ -2571,7 +2632,12 @@ impl Plaa {
         };
         #[cfg(not(target_os = "linux"))]
         let sharing_looks = Subscription::none();
+        #[cfg(target_os = "android")]
+        let safe_area = crate::android::safe_area_changes().map(|()| Message::Nothing);
+        #[cfg(not(target_os = "android"))]
+        let safe_area = Subscription::none();
         Subscription::batch([
+            safe_area,
             ticks,
             meter_ticks,
             sharing_looks,
@@ -2592,6 +2658,10 @@ impl Plaa {
                     Event::Keyboard(keyboard::Event::KeyPressed { key, modifiers, .. }),
                     event::Status::Ignored,
                 ) => Some(Message::Key(id, key, modifiers)),
+                // A tap shows the bars, as the pointer moving does.
+                (Event::Touch(iced::touch::Event::FingerPressed { .. }), _) => {
+                    Some(Message::Pointer(id, true))
+                }
                 (Event::Mouse(iced::mouse::Event::CursorEntered), _) => {
                     Some(Message::Pointer(id, true))
                 }
@@ -2617,11 +2687,18 @@ impl Plaa {
         let Some(window) = self.windows.get(&id) else {
             return space().into();
         };
-        let close_button = !scramble_ui::desktop::draws_title_bars();
+        // The one window has no close button of the system's either; plaa's
+        // goes back to the start view, which needs none.
+        let close_button = if one_window() {
+            !matches!(window.content, Content::Start)
+        } else {
+            !scramble_ui::desktop::draws_title_bars()
+        };
         let player_context = player_window::Context {
             fullscreen: window.fullscreen,
             pip: window.pip.is_some(),
             width: window.size.width,
+            phone: phone(window.size.width),
             scale: window.scale,
             close_button,
             avb: self.avb.as_ref().map(|_| self.avb_snapshot.clone()),
@@ -2630,6 +2707,8 @@ impl Plaa {
         };
         let body: Element<'_, Message> = match &window.content {
             Content::Start => {
+                // The start view and the recorder keep out of the system's
+                // room; the player lays itself out around it.
                 let connect = self
                     .avb
                     .as_ref()
@@ -2639,6 +2718,12 @@ impl Plaa {
             Content::Recorder(recorder) => self.recorder_view(id, recorder, close_button),
             Content::Player(player) => player_window::view(player, &player_context)
                 .map(move |control| Message::Control(id, control)),
+        };
+        let safe = crate::safe_area::safe_area();
+        let body: Element<'_, Message> = if matches!(window.content, Content::Player(_)) {
+            body
+        } else {
+            container(body).padding(safe).style(style::surface).into()
         };
         // Layers over the window are always in the tree, empty when not
         // shown, so opening one keeps the state underneath.
@@ -2661,6 +2746,11 @@ impl Plaa {
                     .padding(iced::Padding {
                         bottom: if docked {
                             component::TOOLBAR_HEIGHT
+                        } else {
+                            0.0
+                        } + if player.is_some() && phone(window.size.width) {
+                            // The timeline's bar and the gap, above the controls'.
+                            component::FLOATING_TOOLBAR_HEIGHT + component::FLOATING_GAP
                         } else {
                             0.0
                         },
@@ -2739,8 +2829,7 @@ impl Plaa {
             None => body,
         };
         let prompt = self.agent_prompt(id).unwrap_or_else(full);
-        scramble_ui::smooth::smooth(stack![
-            body,
+        let layers = stack![
             exporting,
             notice,
             address,
@@ -2748,7 +2837,8 @@ impl Plaa {
             settings,
             closing,
             prompt
-        ])
+        ];
+        scramble_ui::smooth::smooth(stack![body, container(layers).padding(safe)])
     }
 }
 
@@ -3174,6 +3264,13 @@ fn start_view(
                     .into()
             })
             .collect();
+        // One under the other on a phone, as wide as each other.
+        if phone(width) {
+            return iced::widget::column(shown)
+                .spacing(12)
+                .align_x(Center)
+                .into();
+        }
         scramble_ui::dir::row(shown).spacing(12).into()
     };
     // Opening, then recording, each a row, so they fit a small window.
@@ -3224,7 +3321,7 @@ fn start_view(
         shown.extend(network);
         scramble_ui::dir::row(shown).spacing(12).into()
     };
-    let recording = buttons(vec![
+    let mut recordings = vec![
         (
             button::Kind::Tonal,
             Icon::Mic,
@@ -3243,24 +3340,37 @@ fn start_view(
             crate::fl!("start-record-camera"),
             Action::RecordCamera,
         ),
-    ]);
+    ];
+    // Phones and tablets have a screen recorder of their own.
+    if one_window() {
+        recordings.retain(|(.., action)| *action != Action::RecordScreen);
+    }
+    let recording = buttons(recordings);
+    // Shortcuts help where there is a keyboard, and room for them.
+    let shortcuts: Element<'static, Message> = if one_window() {
+        space().into()
+    } else {
+        column![
+            hints(&[Action::Open, Action::OpenAddress, Action::Settings]),
+            hints(&[
+                Action::RecordSound,
+                Action::RecordScreen,
+                Action::RecordCamera
+            ]),
+        ]
+        .spacing(8)
+        .align_x(Center)
+        .into()
+    };
     let content = container(
         column![
             icon::filled(Icon::Movie, 64).style(style::primary_text),
             scramble_ui::styled(crate::fl!("app-name"), Type::DisplaySmall),
             scramble_ui::styled(crate::fl!("start-hint"), Type::BodyLarge)
-                .style(style::on_surface_variant),
+                .style(style::on_surface_variant)
+                .center(),
             column![opening, recording].spacing(12).align_x(Center),
-            column![
-                hints(&[Action::Open, Action::OpenAddress, Action::Settings]),
-                hints(&[
-                    Action::RecordSound,
-                    Action::RecordScreen,
-                    Action::RecordCamera
-                ]),
-            ]
-            .spacing(8)
-            .align_x(Center),
+            shortcuts,
         ]
         .spacing(16)
         .align_x(Center),

@@ -18,7 +18,7 @@ plaa-store = { path = "crates/plaa-store", version = "0.9.0" }
 avb-media = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", tag = "avb-endpointd-v0.7.1", version = "0.7.1" }
 avb-endpointd = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", tag = "avb-endpointd-v0.7.1", version = "0.7.1" }
 # The media engine, shared with foon.
-scramble-media = { git = "https://github.com/scrambletools/scramble-media", rev = "2543ba9f6e0d4fefe7df5e7f1e554e2055800d17", version = "0.1.0" }
+scramble-media = { git = "https://github.com/scrambletools/scramble-media", rev = "a65691986c16f4d486f6b90fd6df534e4c700026", version = "0.1.0" }
 # Material Design 3 for iced, shared by Scramble Tools apps. A git-ignored
 # .cargo/scramble-ui-local.toml can point it at a local checkout while
 # changing both (see the README).
@@ -35,13 +35,23 @@ lto = "thin"
 codegen-units = 1
 strip = true
 
-# Right to left text in text inputs, the keyboard layout in use, touch, and
-# phones and tablets; the copies live with scramble-ui, see its vendor/PATCHES.md.
+# Right to left text in text inputs and the keyboard layout in use; the
+# copies live with scramble-ui, see its vendor/PATCHES.md.
 [patch.crates-io]
 iced_graphics = { git = "https://github.com/scrambletools/scramble-ui", rev = "8adbe60c307a7d1b21020fbab58dc3ff058f9002" }
 iced_widget = { git = "https://github.com/scrambletools/scramble-ui", rev = "8adbe60c307a7d1b21020fbab58dc3ff058f9002" }
 winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "8adbe60c307a7d1b21020fbab58dc3ff058f9002" }
 iced_winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "8adbe60c307a7d1b21020fbab58dc3ff058f9002" }
+# Lets plaa outlive its activity on Android, as iced_android asks.
+android-activity = { git = "https://github.com/Santuzius/android-activity", tag = "iced_android-v0.1.2" }
 # Drag and drop on Wayland, on the data device iced's clipboard makes; see
 # vendor/PATCHES.md.
 smithay-clipboard = { path = "vendor/smithay-clipboard" }
+
+# iced_android names its own fork of iced; plaa's copies have what it needs.
+[patch."https://github.com/Santuzius/iced"]
+iced_core = "0.14"
+iced_futures = "0.14"
+iced_runtime = "0.14"
+iced_widget = { git = "https://github.com/scrambletools/scramble-ui", rev = "8adbe60c307a7d1b21020fbab58dc3ff058f9002" }
+iced_winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "8adbe60c307a7d1b21020fbab58dc3ff058f9002" }
