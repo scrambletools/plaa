@@ -13,6 +13,10 @@ on:
         type: choice
         options: [all, linux, windows, macos, app-store]
         default: all
+      upload:
+        description: Sign the App Store edition and upload it to App Store Connect
+        type: boolean
+        default: false
 
 env:
   CARGO_TERM_COLOR: always
@@ -744,6 +748,7 @@ jobs:
         run: packaging/macos/bundle.sh --app-store ~/plaa-ffmpeg --pkg --out dist
         env:
           PLAA_PRODUCTION: '1'
+          PLAA_BUILD: ${{ github.run_number }}
       - uses: actions/upload-artifact@v4
         with:
           name: app-store
@@ -773,6 +778,31 @@ jobs:
           name: app-store-install-${{ matrix.runner }}
           path: ${{ runner.temp }}/kept
           if-no-files-found: ignore
+
+  app-store-upload:
+    # The edition that passed, signed for the App Store and uploaded to
+    # App Store Connect, when asked for by hand. Nothing goes to review.
+    needs: [app-store, app-store-install]
+    if: ${{ inputs.upload }}
+    environment: release
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-store
+          path: packages
+      - name: Sign and upload
+        run: packaging/macos/app-store-upload.sh packages/*.pkg dist
+        env:
+          APP_IDENTITY: ${{ vars.MACOS_APP_IDENTITY }}
+          API_KEY: ${{ secrets.APPLE_API_KEY }}
+          API_KEY_ID: ${{ vars.APPLE_API_KEY_ID }}
+          API_ISSUER: ${{ vars.APPLE_API_ISSUER }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-store-signed
+          path: dist/*.pkg
 
   aur:
     # The AUR package builds from GitHub's source archive of the tag; its

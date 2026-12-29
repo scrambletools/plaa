@@ -27,10 +27,11 @@
 # --app-store builds the edition for the Mac App Store instead, with the
 # FFmpeg that ffmpeg.sh put in the folder FFMPEG: in Apple's sandbox, as
 # app-store.entitlements opens it, without AVB, yt-dlp or a check for new
-# versions, and with no library under the GPL. PLAA_PROFILE, its
-# provisioning profile, goes into the app, which names the team as the
-# profile does; the App Store takes nothing without one. Its package, from
-# --pkg, holds only the app.
+# versions, and with no library under the GPL. Its package, from --pkg,
+# holds only the app, which app-store-upload.sh signs for the store.
+#
+# PLAA_BUILD is the build's number, the version unless given; the App
+# Store takes each number once.
 #
 # PLAA_PRODUCTION=1 makes a release build, as in CI; without it the app
 # is the development build, with its own settings and cache.
@@ -257,7 +258,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
     <key>CFBundleIconFile</key><string>plaa</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>$version</string>
-    <key>CFBundleVersion</key><string>$version</string>
+    <key>CFBundleVersion</key><string>${PLAA_BUILD:-$version}</string>
     <key>LSMinimumSystemVersion</key><string>$minimum</string>
     <key>LSApplicationCategoryType</key><string>public.app-category.video</string>
     <key>NSHighResolutionCapable</key><true/>
@@ -336,9 +337,6 @@ if [ -n "$store" ]; then
         plutil -insert "${entry%%=*}" -string "${entry#*=}" "$app/Contents/Info.plist"
     done
     plutil -insert CFBundleSupportedPlatforms -json '["MacOSX"]' "$app/Contents/Info.plist"
-    if [ -n "${PLAA_PROFILE:-}" ]; then
-        cp "$PLAA_PROFILE" "$app/Contents/embedded.provisionprofile"
-    fi
 fi
 plutil -lint "$app/Contents/Info.plist" >/dev/null
 
@@ -372,18 +370,6 @@ if [ "${PLAA_SIGN_IDENTITY:--}" = - ]; then
     sed -i '' 's#^</dict>#    <key>com.apple.security.cs.disable-library-validation</key>\
     <true/>\
 </dict>#' "$entitlements"
-fi
-if [ -n "$store" ] && [ -n "${PLAA_PROFILE:-}" ]; then
-    # The App Store asks for the team and the app's id as the profile has
-    # them.
-    profile=$(mktemp)
-    security cms -D -i "$PLAA_PROFILE" >"$profile"
-    team=$(plutil -extract TeamIdentifier.0 raw "$profile")
-    sed -i '' "s#^</dict>#    <key>com.apple.application-identifier</key>\\
-    <string>$team.$id</string>\\
-    <key>com.apple.developer.team-identifier</key>\\
-    <string>$team</string>\\
-</dict>#" "$entitlements"
 fi
 plutil -lint "$entitlements" >/dev/null
 codesign "${sign[@]}" --entitlements "$entitlements" "$app"
