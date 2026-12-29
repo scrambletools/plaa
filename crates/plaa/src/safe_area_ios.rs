@@ -10,7 +10,7 @@ pub fn safe_area() -> iced::Padding {
     let Some(main) = MainThreadMarker::new() else {
         return iced::Padding::ZERO;
     };
-    // plaa's window belongs to no scene, as winit makes it.
+    // plaa has one scene, and these are the windows in it.
     #[allow(deprecated)]
     let windows = UIApplication::sharedApplication(main).windows();
     let Some(window) = windows.firstObject() else {

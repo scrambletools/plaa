@@ -74,9 +74,10 @@ thread_local! {
     static PICKED: RefCell<Option<Retained<Picked>>> = const { RefCell::new(None) };
 }
 
-/// The path of a file picked, which iOS lets plaa use until it quits.
-fn open(url: &NSURL) -> Option<PathBuf> {
-    // SAFETY: the picker's own URL. It is false for a file plaa needs no
+/// The path of a file picked, or sent from another app, which iOS lets
+/// plaa use until it quits.
+pub fn open(url: &NSURL) -> Option<PathBuf> {
+    // SAFETY: a URL iOS itself gave. It is false for a file plaa needs no
     // leave for, such as one in its own folder.
     unsafe { url.startAccessingSecurityScopedResource() };
     url.path().map(|path| PathBuf::from(path.to_string()))
@@ -85,7 +86,7 @@ fn open(url: &NSURL) -> Option<PathBuf> {
 /// What is in front in plaa's window, to show the picker over.
 fn front(main: MainThreadMarker) -> Option<Retained<UIViewController>> {
     let app = UIApplication::sharedApplication(main);
-    // plaa's windows belong to no scene, as winit makes them.
+    // plaa has one scene, and these are the windows in it.
     #[allow(deprecated)]
     let windows = app.windows();
     let mut front = windows

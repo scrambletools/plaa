@@ -35,6 +35,8 @@ mod mpris;
 mod network;
 #[cfg(target_vendor = "apple")]
 mod now_playing_apple;
+#[cfg(target_os = "ios")]
+mod open_ios;
 #[cfg(target_os = "macos")]
 mod open_macos;
 mod phone;
@@ -418,7 +420,14 @@ fn main() -> iced::Result {
     }
 
     #[cfg(target_os = "ios")]
-    now_playing_apple::prepare_sound();
+    {
+        now_playing_apple::prepare_sound();
+        open_ios::install(|files| {
+            post(External::OpenSources(
+                files.into_iter().map(Source::File).collect(),
+            ));
+        });
+    }
     #[cfg(target_os = "macos")]
     if plaa_store::paths::APP_STORE {
         sandbox_macos::restore();
