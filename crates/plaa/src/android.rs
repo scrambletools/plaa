@@ -3,6 +3,7 @@
 //! `content://` addresses, which FFmpeg opens through Java itself.
 #![allow(unsafe_code)]
 
+use std::borrow::Cow;
 use std::path::PathBuf;
 use std::sync::{Mutex, OnceLock, PoisonError};
 
@@ -93,6 +94,35 @@ fn trust(bundle: &std::path::Path) {
         Ok(()) => unsafe { std::env::set_var("SSL_CERT_FILE", bundle) },
         Err(error) => eprintln!("plaa: {}: {error}", bundle.display()),
     }
+}
+
+/// The phone's fonts for the world's scripts, in one weight, as titles and
+/// names come in any; and its emoji and symbols, those that iced draws.
+pub fn fonts() -> Vec<Cow<'static, [u8]>> {
+    let mut fonts = iced_android::fonts();
+    let Ok(files) = std::fs::read_dir("/system/fonts") else {
+        return fonts;
+    };
+    for file in files.flatten() {
+        let name = file.file_name();
+        let Some(name) = name.to_str() else { continue };
+        let script = ["NotoSans", "NotoNaskhArabic"]
+            .iter()
+            .any(|family| name.starts_with(family));
+        let regular = name.contains("-Regular.") || name.contains("-VF.");
+        if !script || !regular || name.contains("Symbols") {
+            continue;
+        }
+        let Ok(file) = std::fs::File::open(file.path()) else {
+            continue;
+        };
+        // SAFETY: Android's own files do not change while it runs. Mapped
+        // rather than read, only what is drawn takes memory.
+        if let Ok(map) = unsafe { memmap2::Mmap::map(&file) } {
+            fonts.push(Cow::Borrowed(&Box::leak(Box::new(map))[..]));
+        }
+    }
+    fonts
 }
 
 /// How far the display is turned, which cameras' pictures follow.
@@ -330,6 +360,41 @@ pub fn safe_area_changes() -> iced::Subscription<()> {
     iced_android::insets().map(|insets| {
         *SAFE_AREA.lock().unwrap_or_else(PoisonError::into_inner) = insets.into();
     })
+}
+
+/// How the screen goes with what shows.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub struct Screen {
+    /// Without Android's bars, which a swipe from the edge brings back for
+    /// a moment.
+    pub full: bool,
+    /// On its side, whichever way it is held.
+    pub sideways: bool,
+    /// What shows under the bars is dark, so they are light.
+    pub dark: bool,
+}
+
+/// Has the screen be so, where it is not already.
+pub fn dress_screen(screen: Screen) {
+    static NOW: Mutex<Option<Screen>> = Mutex::new(None);
+    let mut now = NOW.lock().unwrap_or_else(PoisonError::into_inner);
+    if *now == Some(screen) {
+        return;
+    }
+    let dressed = with_activity(|env, activity| {
+        env.call_method(
+            activity,
+            "dressScreen",
+            "(ZZZ)V",
+            &[
+                JValue::Bool(screen.full.into()),
+                JValue::Bool(screen.sideways.into()),
+                JValue::Bool(screen.dark.into()),
+            ],
+        )?;
+        Ok(())
+    });
+    *now = dressed.map(|()| screen);
 }
 
 /// Leaves plaa running behind the home screen, as going back does there.

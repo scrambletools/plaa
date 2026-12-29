@@ -1074,6 +1074,8 @@ impl Plaa {
     pub fn update(&mut self, message: Message) -> Task<Message> {
         let task = self.handle(message);
         self.keep_awake();
+        #[cfg(target_os = "android")]
+        self.dress_screen();
         self.hold_updates();
         self.tell_desktop();
         self.watch_avb();
@@ -1208,6 +1210,31 @@ impl Plaa {
             player.refresh();
         }
         Task::none()
+    }
+
+    /// Has Android's own bars fit what shows: light over a picture, gone in
+    /// full screen, where a wide video lies on its side.
+    #[cfg(target_os = "android")]
+    fn dress_screen(&self) {
+        let Some(window) = self.windows.values().next() else {
+            return;
+        };
+        let player = window.player().filter(|player| player.fills_window());
+        let wide = player.and_then(|player| {
+            let track = player.picture()?;
+            let turns = player.transform().after_turns(track.quarter_turns).turns;
+            let aspect = if turns % 2 == 1 {
+                1.0 / track.aspect
+            } else {
+                track.aspect
+            };
+            Some(aspect > 1.0)
+        });
+        crate::android::dress_screen(crate::android::Screen {
+            full: window.fullscreen,
+            sideways: window.fullscreen && wide == Some(true),
+            dark: player.is_some() || self.theme.extended_palette().is_dark,
+        });
     }
 
     /// Keeps the screen on while video or the prism plays, and the computer

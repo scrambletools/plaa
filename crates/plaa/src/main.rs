@@ -478,7 +478,7 @@ fn main() -> iced::Result {
         app::Plaa::view,
     )
     .settings(iced::Settings {
-        fonts: font::files().collect(),
+        fonts: font::files().chain(system_fonts()).collect(),
         default_font: font::TEXT,
         default_text_size: font::DEFAULT_SIZE.into(),
         antialiasing: true,
@@ -525,4 +525,14 @@ fn attach_console() {
     unsafe {
         AttachConsole(ATTACH_PARENT_PROCESS);
     }
+}
+
+/// Fonts for scripts scramble-ui has none for, where iced does not find
+/// the system's by itself.
+#[cfg(target_os = "android")]
+use android::fonts as system_fonts;
+
+#[cfg(not(target_os = "android"))]
+fn system_fonts() -> Vec<std::borrow::Cow<'static, [u8]>> {
+    Vec::new()
 }

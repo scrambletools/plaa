@@ -62,6 +62,26 @@ shot video
 "$adb" shell input tap 540 1200
 sleep 1
 shot controls
+
+# Behind the home screen it plays on, and Android has its controls.
+"$adb" shell input keyevent KEYCODE_HOME
+sleep 3
+session() { "$adb" shell dumpsys media_session | grep -A 25 "plaa $app" | grep -m1 'state=PlaybackState'; }
+playing=$(session) || { echo "Android has no media session of plaa's" >&2; exit 1; }
+echo "behind the home screen: $playing"
+grep -qE 'state=(PLAYING|3)' <<<"$playing" || { echo "plaa does not play on" >&2; exit 1; }
+"$adb" shell cmd statusbar expand-notifications
+sleep 2
+shot notification
+"$adb" shell cmd media_session dispatch pause
+sleep 2
+paused=$(session)
+echo "paused: $paused"
+grep -qE 'state=(PAUSED|2)' <<<"$paused" || { echo "plaa did not pause" >&2; exit 1; }
+"$adb" shell cmd statusbar collapse
+"$adb" shell am start -W -n "$app/run.plaa.PlaaActivity"
+sleep 3
+shot again
 "$adb" shell input keyevent KEYCODE_BACK
 sleep 2
 shot back

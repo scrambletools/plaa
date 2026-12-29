@@ -4273,6 +4273,7 @@ dependencies = [
  "interprocess",
  "jni 0.21.1",
  "keepawake",
+ "memmap2",
  "metal",
  "muda",
  "naga",
