@@ -753,6 +753,18 @@ jobs:
         with:
           name: app-store
           path: dist/*.pkg
+      # Here as well as on the other macOS below, as GitHub's Macs can be
+      # hours in coming.
+      - name: Install, run, play and export in the sandbox
+        run: packaging/tests/macos/test-app-store.sh dist/*.pkg
+        env:
+          PLAA_TEST_KEEP: ${{ runner.temp }}/kept
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-store-install-macos-15
+          path: ${{ runner.temp }}/kept
+          if-no-files-found: ignore
 
   app-store-install:
     name: app-store-install (${{ matrix.runner }})
@@ -760,7 +772,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-15, macos-26]
+        runner: [macos-26]
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
