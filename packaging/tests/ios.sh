@@ -45,7 +45,8 @@ problem() {
 ffmpeg -v error -y -f lavfi -i "color=red:s=320x360:r=30:d=60" \
     -f lavfi -i "color=blue:s=320x360:r=30:d=60" -f lavfi -i "sine=440:d=60" \
     -filter_complex "[0][1]hstack" -c:v libx264 -pix_fmt yuv420p -c:a aac "$work/touch.mp4"
-xcodegen generate --quiet --spec "$here/ios/project.yml" --project "$work" --project-root "$here/ios"
+cp -R "$here/ios" "$work/by-touch"
+xcodegen generate --quiet --spec "$work/by-touch/project.yml"
 
 # saved KIND FILE STREAMS: what plaa saved in its folder, with those streams.
 saved() {
@@ -68,7 +69,7 @@ by_touch() {
     xcrun simctl privacy "$device" grant microphone "$id"
     TEST_RUNNER_PLAA=$id TEST_RUNNER_KIND=$kind TEST_RUNNER_SHOTS=$shots \
         TEST_RUNNER_VIDEO="$documents/touch.mp4" \
-        xcodebuild test -quiet -project "$work/Touch.xcodeproj" -scheme Touch \
+        xcodebuild test -quiet -project "$work/by-touch/Touch.xcodeproj" -scheme Touch \
         -destination "id=$device" -derivedDataPath "$work/touch" >"$shots/$kind-touch.log" 2>&1 ||
         problem "$kind: using plaa by touch failed"
     ls -l "$documents"
