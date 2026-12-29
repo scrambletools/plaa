@@ -56,6 +56,10 @@ jobs:
           cache-on-failure: true
       - name: App
         run: packaging/ios/bundle.sh ${{ matrix.sdk }} ~/plaa-ffmpeg --out dist
+        env:
+          # The device's is plaa itself, as the App Store gets it.
+          PLAA_PRODUCTION: ${{ matrix.sdk == 'iphoneos' && '1' || '' }}
+          PLAA_BUILD: ${{ github.run_number }}
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.sdk }}

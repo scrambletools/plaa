@@ -293,6 +293,16 @@ the release environment. Google Play refuses a key that another app of the
 account uses. Upload the bundle in the Play Console; its version code ends
 in that run's count, as Google Play takes each once.
 
+## The iOS app
+
+`.github/workflows/ios.yml` builds plaa for iPhone and iPad at each push to
+`ios`, and `packaging/tests/ios.sh` opens it in Apple's simulators, plays,
+trims, exports and records there by touch. Once a run has passed, run the
+release workflow with ios-upload and that run's number:
+`packaging/ios/app-store-upload.sh` has Xcode sign the app as it does the
+Mac's and uploads it to App Store Connect, for TestFlight. Nothing goes to
+review.
+
 ## macOS signing
 
 As for triib: releases carry Scramble Tools' Developer ID signatures and

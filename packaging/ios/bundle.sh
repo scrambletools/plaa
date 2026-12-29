@@ -76,6 +76,7 @@ xcrun actool "$work/Assets.xcassets" --compile "$app" --platform "$sdk" \
     --app-icon AppIcon --output-partial-info-plist "$work/icon.plist" >"$work/actool.log" ||
     { cat "$work/actool.log" >&2; exit 1; }
 
+cp "$root/packaging/ios/PrivacyInfo.xcprivacy" "$app/"
 cat >"$app/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

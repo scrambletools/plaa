@@ -11,10 +11,10 @@ on:
       only:
         description: Packages to build
         type: choice
-        options: [all, linux, windows, macos, app-store, app-store-upload, google-play]
+        options: [all, linux, windows, macos, app-store, app-store-upload, ios-upload, google-play]
         default: all
       run:
-        description: For app-store-upload, the number in the address of the run that built and tested it
+        description: For app-store-upload and ios-upload, the number in the address of the run that built and tested it
         type: string
 
 env:
@@ -824,6 +824,43 @@ jobs:
         with:
           name: app-store-signed
           path: dist/*.pkg
+
+  ios-upload:
+    # The iOS app an earlier run of the iOS workflow built and tested, signed
+    # for the App Store and uploaded to App Store Connect, for TestFlight,
+    # when asked for by hand. Nothing goes to review.
+    if: ${{ inputs.only == 'ios-upload' }}
+    environment: release
+    runs-on: macos-15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+      - uses: actions/download-artifact@v4
+        with:
+          name: iphoneos
+          path: app
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
+      - name: Its tests passed
+        run: '[ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" --jq .conclusion)" = success ]'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.run }}
+      - name: Sign and upload
+        run: packaging/ios/app-store-upload.sh "$(find app -name plaa.app | head -1)" dist
+        env:
+          APP_IDENTITY: ${{ vars.MACOS_APP_IDENTITY }}
+          API_KEY: ${{ secrets.APPLE_API_KEY }}
+          API_KEY_ID: ${{ vars.APPLE_API_KEY_ID }}
+          API_ISSUER: ${{ vars.APPLE_API_ISSUER }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-signed
+          path: dist/*.ipa
 
   google-play:
     # The bundle for Google Play, for phones and tablets, and for
