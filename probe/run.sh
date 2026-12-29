@@ -15,7 +15,7 @@ P
 codesign -f -s - --entitlements "$w/e.plist" "$a"
 sudo mkdir -p "/Library/Application Support/plaa-probe"
 socks=(/var/run/plaa-probe.sock "/Library/Application Support/plaa-probe/s.sock")
-for s in "${socks[@]}"; do sudo "$w/helper" at "$s" & done
+for s in "${socks[@]}"; do sudo "$w/helper" at "$s" "$name" & done
 sleep 1
 "$a/Contents/MacOS/probe" "$name" "${socks[@]}" >"$w/out" 2>&1 &
 p=$!
@@ -24,7 +24,7 @@ for _ in $(seq 60); do
     [ -n "$l" ] && break
     sleep 0.5
 done
-sudo "$w/helper" to "$l"
+sudo "$w/helper" to "$l" "$name"
 wait $p
 cat "$w/out"
 sudo log show --last 2m --style compact --predicate 'eventMessage CONTAINS "deny" AND eventMessage CONTAINS "probe"' | tail -20

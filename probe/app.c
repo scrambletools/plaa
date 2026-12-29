@@ -33,7 +33,7 @@ static void use(int fd, const char *name) {
     SAY("write a frame", write(fd, frame, sizeof frame) == sizeof frame);
     struct pollfd w = {fd, POLLIN, 0}; int n = poll(&w, 1, 5000);
     char *b = malloc(len); ssize_t got = n > 0 ? read(fd, b, len) : -1;
-    printf("read frames: %zd bytes\n", got);
+    printf("read frames: %zd bytes %s\n", got, got < 0 ? strerror(errno) : "");
 }
 int main(int c, char **v) {
     setvbuf(stdout, 0, _IONBF, 0);
