@@ -63,16 +63,18 @@ grep -q 'com.apple.security.app-sandbox' "$work/entitlements.plist" || fail "the
 section "What it carries"
 binaries=("$plaa" "$app"/Contents/Frameworks/*.dylib)
 for binary in "${binaries[@]}"; do
-    otool -L "$binary" | tail -n +2 | awk '{print $1}' >"$work/links"
+    lipo "$binary" -verify_arch arm64 x86_64 || problem "$(basename "$binary") is not for both processors"
+    # Both processors' parts, whose names otool gives in lines without a tab.
+    otool -arch all -L "$binary" | awk '/^\t/ {print $1}' >"$work/links"
     if grep -vE '^(/usr/lib/|/System/Library/Frameworks/|@rpath/)' "$work/links"; then
         problem "$(basename "$binary") links what macOS does not have, or keeps to itself"
     fi
     # The window server's functions, which macOS keeps to itself.
-    nm -u "$binary" >"$work/symbols"
+    nm -arch all -u "$binary" >"$work/symbols"
     if grep -E '^_(CGS[A-Z]|SLS[A-Z]|_LS)' "$work/symbols"; then
         problem "$(basename "$binary") uses private functions"
     fi
-    strings -a "$binary" >"$work/strings"
+    strings -a -arch all "$binary" >"$work/strings"
     if grep -E 'CGSMainConnectionID|CGSSetWindowBackgroundBlurRadius|PrivateFrameworks' "$work/strings"; then
         problem "$(basename "$binary") names private functions"
     fi

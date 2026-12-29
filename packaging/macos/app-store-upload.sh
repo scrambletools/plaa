@@ -42,6 +42,7 @@ codesign --force --options runtime --sign - --entitlements "$here/app-store.enti
 info() { plutil -extract "$1" raw "$app/Contents/Info.plist"; }
 version=$(info CFBundleShortVersionString)
 build=$(info CFBundleVersion)
+architectures=$(lipo -archs "$app/Contents/MacOS/plaa" | xargs -n 1 printf '<string>%s</string>')
 cat >"$archive/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -50,7 +51,7 @@ cat >"$archive/Info.plist" <<PLIST
     <key>ApplicationProperties</key>
     <dict>
         <key>ApplicationPath</key><string>Applications/plaa.app</string>
-        <key>Architectures</key><array><string>arm64</string></array>
+        <key>Architectures</key><array>$architectures</array>
         <key>CFBundleIdentifier</key><string>$(info CFBundleIdentifier)</string>
         <key>CFBundleShortVersionString</key><string>$version</string>
         <key>CFBundleVersion</key><string>$build</string>
