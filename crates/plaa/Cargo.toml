@@ -113,7 +113,7 @@ windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Graphic
 # The System Media Transport Controls: what plays in the media flyout,
 # and the media keys; and which app opens each file type, for Default
 # apps.
-windows = { version = "0.62", features = ["ApplicationModel", "Foundation", "Media", "Storage", "Storage_Streams", "Win32_Foundation", "Win32_System_StationsAndDesktops", "Win32_System_WinRT", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+windows = { version = "0.62", features = ["ApplicationModel", "Foundation", "Media", "Storage", "Storage_Search", "Storage_Streams", "Win32_Foundation", "Win32_System_StationsAndDesktops", "Win32_System_WinRT", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
 
 [dev-dependencies]
 tempfile = "3"
