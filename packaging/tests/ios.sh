@@ -72,6 +72,7 @@ by_touch() {
     awk -v length_="$length" 'BEGIN { exit !(length_ > 20 && length_ < 45) }' ||
         problem "$kind: the export is $length seconds long, not as it was trimmed"
     saved "$kind" "$documents/Sound recording.m4a" aac
+    ls "$documents/"*" export.mp4" || problem "$kind: the export of the library's video is not with plaa's documents"
 }
 
 light() {
