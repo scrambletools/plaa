@@ -1,5 +1,5 @@
 #!/bin/bash
-# Signs bundle.sh --app-store's package for the App Store: app-store-sign.sh PACKAGE OUT, with APP_STORE_P12, APP_STORE_P12_PASSWORD and APP_STORE_PROFILE set.
+# Signs bundle.sh --app-store's package for the App Store: app-store-sign.sh PACKAGE OUT, with APP_STORE_P12, APP_STORE_P12_PASSWORD, APP_STORE_PROFILE and PLAA_BUILD set.
 set -euo pipefail
 
 package=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
@@ -41,6 +41,7 @@ pkgutil --expand-full "$package" "$work/package"
 app="$work/plaa.app"
 ditto "$(find "$work/package" -type d -name plaa.app | head -1)" "$app"
 info() { plutil -extract "$1" raw "$app/Contents/Info.plist"; }
+plutil -replace CFBundleVersion -string "${PLAA_BUILD:?}" "$app/Contents/Info.plist"
 
 profile="$app/Contents/embedded.provisionprofile"
 printf '%s' "${APP_STORE_PROFILE:?}" | base64 --decode >"$profile"

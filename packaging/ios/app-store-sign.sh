@@ -1,5 +1,5 @@
 #!/bin/bash
-# Signs bundle.sh's iphoneos app for the App Store: app-store-sign.sh APP OUT, with APP_STORE_P12, APP_STORE_P12_PASSWORD and APP_STORE_PROFILE_IOS set.
+# Signs bundle.sh's iphoneos app for the App Store: app-store-sign.sh APP OUT, with APP_STORE_P12, APP_STORE_P12_PASSWORD, APP_STORE_PROFILE_IOS and PLAA_BUILD set.
 set -euo pipefail
 
 source=$(cd "$1" && pwd)
@@ -35,6 +35,7 @@ app="$work/Payload/plaa.app"
 mkdir -p "$work/Payload"
 ditto "$source" "$app"
 info() { plutil -extract "$1" raw "$app/Info.plist"; }
+plutil -replace CFBundleVersion -string "${PLAA_BUILD:?}" "$app/Info.plist"
 
 profile="$app/embedded.mobileprovision"
 printf '%s' "${APP_STORE_PROFILE_IOS:?}" | base64 --decode >"$profile"

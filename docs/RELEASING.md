@@ -392,9 +392,10 @@ which sends nothing to review. GitHub keeps the artifact for one day, so
 the upload has to follow within it; after that, rerun app-store-sign in
 the tag's run to sign it again. No App Store Connect key that can upload
 belongs in this repository. A build an earlier run made is signed by
-hand: run the workflow with app-store-sign and that run's number. The
-build's number is the count of the run that built it, as the App Store
-takes each number once.
+hand: run the workflow with app-store-sign and that run's number. For the
+publishing repository, start both runs from the version's tag. Signing
+sets the build's number to its own run's count and attempt, such as 97.2,
+as the App Store takes each number once.
 
 Signing takes three secrets of this repository, each file in Base64:
 
@@ -519,10 +520,10 @@ nothing to review. GitHub keeps the artifact for one day, as the Mac's;
 rerun ios-sign in the tag's run to make it again. No App Store Connect key
 that can upload belongs in this repository.
 
-To sign without a tag, run the release workflow by hand with only ios,
-then with ios-sign and that run's number. The build's number is the count
-of the release workflow's run that built it, so sign no build of
-`ios.yml`'s own runs, whose count is lower.
+To sign by hand, run the release workflow with only ios, then with ios-sign
+and that run's number. For the publishing repository, start both runs from
+the version's tag; from main they only try it. The build's number is set
+as the Mac's is.
 
 Signing takes `APP_STORE_P12` and `APP_STORE_P12_PASSWORD`, as the Mac's
 does, and `APP_STORE_PROFILE_IOS`, the iOS App Store provisioning profile
