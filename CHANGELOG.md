@@ -12,8 +12,8 @@
   exports, and records sound and the camera, and plays on behind other
   apps with its controls in the notifications.
 - plaa for iPhone and iPad, laid out for touch: it plays, trims, exports,
-  and records sound and the camera. It leaves out AVB, SRT, DASH and
-  screen recording.
+  and records sound and the camera. It leaves out AVB, SRT, DASH, casting
+  and screen recording.
 - Settings links to the privacy policy.
 
 ### Changed
