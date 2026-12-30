@@ -457,17 +457,10 @@ jobs:
       # The source of each library the app carries, as its licenses ask.
       - name: The libraries' sources
         run: |
-          mkdir -p sources
-          cp dist/plaa.app/Contents/Resources/licenses/libraries.txt sources/
-          # GNU's addresses lead to a mirror picked at random, so if one fails, take GNU's own copy.
-          awk '$1 ~ /^https?:/ {print $1}' sources/libraries.txt | sort -u | while read -r url; do
-            file="sources/$(basename "$url")"
-            path=${url#*://ftpmirror.gnu.org/}
-            curl -sSLf --retry 3 --retry-all-errors -o "$file" "$url" ||
-              { [ "$path" != "$url" ] && curl -sSLf --retry 3 --retry-all-errors -o "$file" "https://ftp.gnu.org/gnu/${path#gnu/}"; }
-          done
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
-          tar -cf "dist/plaa-$version-macos-${{ matrix.arch }}-library-sources.tar" -C sources .
+          packaging/macos/library-sources.sh \
+            "dist/plaa-$version-macos-${{ matrix.arch }}-library-sources.tar" \
+            dist/plaa.app/Contents/Resources/licenses/libraries.txt
       - uses: actions/upload-artifact@v4
         with:
           name: macos-${{ matrix.arch }}
@@ -890,6 +883,19 @@ jobs:
         with:
           name: app-store
           path: dist/*.pkg
+      # The source of each library it carries, as its licenses ask.
+      - name: The libraries' sources
+        run: |
+          pkgutil --expand-full dist/*.pkg "$RUNNER_TEMP/app-store"
+          lists=()
+          while read -r list; do lists+=("$list"); done < <(find "$RUNNER_TEMP/app-store" -path '*/licenses/libraries*.txt')
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          mkdir -p sources
+          packaging/macos/library-sources.sh "sources/plaa-$version-mac-app-store-library-sources.tar" "${lists[@]}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-store-sources
+          path: sources
       - name: Install, run, play and export in the sandbox
         run: packaging/tests/macos/test-app-store.sh dist/*.pkg
         env:
@@ -1261,5 +1267,20 @@ jobs:
           if [ -s notes.md ]; then notes=(--notes-file notes.md); else notes=(--generate-notes); fi
           gh release create "$GITHUB_REF_NAME" upload/* \
             --draft --title "plaa ${GITHUB_REF_NAME#v}" "${notes[@]}"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  app-store-sources:
+    # Added once both are there, as the release does not wait for the App Store edition.
+    needs: [release, app-store]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-store-sources
+          path: sources
+      - run: gh release upload "$GITHUB_REF_NAME" sources/* --clobber -R "$GITHUB_REPOSITORY"
         env:
           GH_TOKEN: ${{ github.token }}
