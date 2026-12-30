@@ -12,6 +12,7 @@ Everything a release ships is built from this repository:
 | `scripts/dist-install.sh` | Installs a build of plaa and the files above into a system layout; the Linux packages use it |
 | `packaging/linux/` | Debian and RPM packages, each built by `build.sh` in a container of the release it is for and made with nfpm (`packaging/nfpm.yaml`); they depend on avb-endpointd and run `avb-check` |
 | `packaging/arch/plaa/` | AUR package, whose install script does the same |
+| `packaging/arch/website/` | The website's Arch package, the same with its own FFmpeg |
 | `packaging/windows/` | Windows MSI (WiX 5) and zip, made by `build.ps1`, carrying FFmpeg's DLLs and libass's, which `libass.ps1` builds with vcpkg; `ffmpeg-sources.sh` gathers the sources of the FFmpeg build |
 | `packaging/macos/` | plaa.app, carrying FFmpeg and libass, and its installer package, made by `bundle.sh --pkg` around `distribution.xml`, signed and notarized as [macOS signing](#macos-signing) says, with the BPF access helper |
 | `.github/workflows/release.yml` | Builds all of them for a tag and drafts the GitHub release once the installer tests pass |
@@ -48,11 +49,14 @@ its alternative architectures' downloads, checked against its published
 checksum. Arch's PKGBUILD is built and tested on Arch and, as
 Docker Hub's Arch image is x86_64 only, on Arch Linux ARM from the
 system it offers for download (`packaging/tests/linux/arch-port-image.sh`).
-The release carries the packages so tested, plaa's, avb-endpointd's and
-gptpd's for each of the two processors, beside the PKGBUILD. They link the
-FFmpeg Arch had that day, so when Arch's FFmpeg changes its libraries'
-names, plaa needs a new release or a build from the PKGBUILD.
-It lists riscv64 too, for Arch Linux RISC-V, which no test runs.
+The release also carries a ready-made package for each of the two
+processors, from `packaging/arch/website/PKGBUILD`, which takes the
+shared PKGBUILD and puts BtbN's FFmpeg in `/usr/lib/plaa`, so that a
+change to Arch's FFmpeg does not stop plaa; avb-endpointd's and gptpd's
+packages go beside it. The PKGBUILD attached to the release, which
+Omarchy uses, keeps the system's FFmpeg. BtbN's ARM64 build has no
+VA-API.
+The PKGBUILD lists riscv64 too, for Arch Linux RISC-V, which no test runs.
 
 Windows has no 32-bit x86 packages: Windows 11 has no 32-bit edition,
 and neither does the FFmpeg build plaa carries. On a Raspberry Pi with
@@ -139,10 +143,10 @@ Windows jobs attach the source archives vcpkg built from
 (`*-windows-library-sources.zip`) and, for FFmpeg, FFmpeg's source at
 the commit of the build, BtbN's scripts at theirs and each library
 they build for x64 and ARM64, fetched as the scripts fetch them
-(`*-windows-ffmpeg-sources.tar`).
+(`*-ffmpeg-sources.tar`), with those the Arch packages' builds add.
 
 The FFmpeg build is pinned by its tag, version and SHA-256 in
-`release.yml` and `ci.yml`. BtbN keeps daily builds for 14 days and
+`release.yml`, `ci.yml` and `packaging/arch/website/PKGBUILD`. BtbN keeps daily builds for 14 days and
 each month's last build for two years, so pin a month's last build,
 and try its ARM64 one: September 2026's crashes as it loads
 (BtbN/FFmpeg-Builds#675). To move to a newer one, take its tag from

@@ -17,7 +17,7 @@ eval "$(declare -f build | sed '1s/^build/_shared_build/')"
 eval "$(declare -f package | sed '1s/^package/_shared_package/')"
 
 build() {
-    FFMPEG_DIR=$(echo "$srcdir/$_ffmpeg"-linux*)
+    FFMPEG_DIR=$(echo "$srcdir/$_ffmpeg"-linux*-9.0)
     export FFMPEG_DIR
     export RUSTFLAGS="${RUSTFLAGS:-} -C link-arg=-Wl,-rpath,/usr/lib/plaa"
     _shared_build
@@ -26,7 +26,7 @@ build() {
 package() {
     _shared_package
     local ffmpeg library
-    ffmpeg=$(echo "$srcdir/$_ffmpeg"-linux*)
+    ffmpeg=$(echo "$srcdir/$_ffmpeg"-linux*-9.0)
     cp -P "$ffmpeg"/lib/lib*.so.* "$pkgdir/usr/lib/plaa/"
     for library in "$pkgdir"/usr/lib/plaa/lib*.so.*; do
         # shellcheck disable=SC2016

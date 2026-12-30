@@ -190,6 +190,12 @@ section "Shared libraries"
 missing=$(ldd /usr/bin/plaa | grep 'not found' || true)
 [ -z "$missing" ] || fail "/usr/bin/plaa needs libraries the package does not bring: $missing"
 echo "all found"
+if compgen -G '/usr/lib/plaa/libavcodec.so.*' >/dev/null; then
+    ! depended "$package" | grep -qx ffmpeg || fail "the package depends on ffmpeg, though it carries its own"
+    outside=$(ldd /usr/bin/plaa /usr/lib/plaa/lib*.so.* | grep -E '^\s*lib(av|sw)' | grep -v '=> /usr/lib/plaa/' || true)
+    [ -z "$outside" ] || fail "plaa finds FFmpeg outside /usr/lib/plaa: $outside"
+    echo "FFmpeg is the package's own"
+fi
 
 # Its version line names the FFmpeg it found, so FFmpeg's libraries load.
 section "plaa, as a regular user"

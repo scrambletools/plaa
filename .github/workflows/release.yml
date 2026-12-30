@@ -272,13 +272,10 @@ jobs:
           name: windows-${{ matrix.arch }}
           path: packages/*
 
-  windows-ffmpeg-sources:
-    # The sources of the FFmpeg build the Windows packages carry, as its
-    # GPL asks: FFmpeg's at its commit, BtbN's build scripts at theirs, and
-    # each library those scripts build for x64 and arm64, fetched as the
-    # scripts fetch them.
+  ffmpeg-sources:
+    # The sources of the FFmpeg builds the Windows and Arch packages carry, as the GPL asks.
     runs-on: ubuntu-24.04
-    if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'windows' }}
+    if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'windows' || inputs.only == 'arch' }}
     steps:
       - uses: actions/checkout@v4
       - name: Tools the scripts fetch with
@@ -287,13 +284,13 @@ jobs:
           sudo apt-get install -y -q subversion autoconf automake libtool meson
       - name: Sources
         run: |
-          packaging/windows/ffmpeg-sources.sh sources
+          FFMPEG_TARGETS='win64 winarm64 linux64 linuxarm64' packaging/windows/ffmpeg-sources.sh sources
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
           mkdir -p dist
-          tar -cf "dist/plaa-$version-windows-ffmpeg-sources.tar" -C sources .
+          tar -cf "dist/plaa-$version-ffmpeg-sources.tar" -C sources .
       - uses: actions/upload-artifact@v4
         with:
-          name: windows-ffmpeg-sources
+          name: ffmpeg-sources
           path: dist/*
 
   macos:
@@ -580,12 +577,14 @@ jobs:
           retention-days: 7
 
   arch-install:
-    # The PKGBUILD, built from this tree and tested on Arch and Arch Linux ARM.
-    name: arch-install (${{ matrix.arch }})
+    # The PKGBUILD, and the website's package with its own FFmpeg, on Arch and Arch Linux ARM.
+    name: arch-install (${{ matrix.arch }}, ${{ matrix.recipe }})
     if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'linux' || inputs.only == 'arch' }}
     strategy:
       fail-fast: false
       matrix:
+        arch: [x86_64, aarch64]
+        recipe: [plaa, website]
         include:
           - arch: x86_64
             runner: ubuntu-24.04
@@ -612,8 +611,10 @@ jobs:
             exit 1
           fi
           git archive --prefix="plaa-$pkgver/" -o "plaa-$pkgver.tar.gz" HEAD
-          docker run --rm -v "$PWD:/work" -w /work "$IMAGE" \
+          docker run --rm -v "$PWD:/work" -w /work -e PLAA_ARCH_RECIPE "$IMAGE" \
             packaging/tests/linux/build-arch.sh "plaa-$pkgver.tar.gz" dist-arch
+        env:
+          PLAA_ARCH_RECIPE: ${{ matrix.recipe }}
       # Arch carries neither avb-endpointd nor gptpd.
       - name: gptpd's and avb-endpointd's packages
         run: |
@@ -631,18 +632,20 @@ jobs:
         env:
           PLAA_TEST_FIRST: first
           PLAA_TEST_SHOTS: shots
-      - name: The packages for the release
+      - if: matrix.recipe == 'website'
+        name: The packages for the release
         run: |
           mkdir -p packages
           cp dist-arch/plaa-[0-9]*.pkg.tar.* first/*.pkg.tar.* packages/
-      - uses: actions/upload-artifact@v4
+      - if: matrix.recipe == 'website'
+        uses: actions/upload-artifact@v4
         with:
           name: arch-${{ matrix.arch }}
           path: packages/*
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: shots-arch-${{ matrix.arch }}
+          name: shots-arch-${{ matrix.arch }}-${{ matrix.recipe }}
           path: shots/
           if-no-files-found: ignore
           retention-days: 7
@@ -1190,7 +1193,7 @@ jobs:
 
   release:
     if: github.ref_type == 'tag'
-    needs: [linux, aur, windows, windows-ffmpeg-sources, macos, linux-install, arch-install, windows-install, windows-clean, macos-install]
+    needs: [linux, aur, windows, ffmpeg-sources, macos, linux-install, arch-install, windows-install, windows-clean, macos-install]
     # For UPDATE_SIGNING_KEY, which signs the update manifest.
     environment: release
     runs-on: ubuntu-24.04
@@ -1204,7 +1207,7 @@ jobs:
       - name: Collect files and notes
         run: |
           mkdir -p upload
-          cp artifacts/linux-*/* artifacts/windows-*/* artifacts/macos-*/* upload/
+          cp artifacts/linux-*/* artifacts/windows-*/* artifacts/macos-*/* artifacts/ffmpeg-sources/* upload/
           # The PKGBUILD and its install file, to build the Arch package.
           cp artifacts/aur/* upload/
           cp artifacts/arch-*/* upload/
