@@ -3,7 +3,9 @@ import XCTest
 
 final class Shots: XCTestCase {
     let given = ProcessInfo.processInfo.environment
-    var phone: Bool { given["KIND"] == "iPhone" }
+    var phone: Bool { given["KIND"]!.hasPrefix("iPhone") }
+    // A wide phone's toolbar has one more button.
+    var wide: Double { size.width > 420 ? 44 : 0 }
     var plaa: XCUIApplication!
     var size = CGSize.zero
 
@@ -50,7 +52,7 @@ final class Shots: XCTestCase {
         tap(phone ? 201 : 400, phone ? -234 : -200, 0.5)
         if phone { tap(92, -82) } else { tap(40, -70) }
         // The same frame however long the Mac took.
-        if phone { tap(117, -154, 2) } else { tap(323, -70, 2) }
+        if phone { tap(size.width > 420 ? 117 : 108, -154, 2) } else { tap(323, -70, 2) }
     }
 
     func testPlaying() {
@@ -60,14 +62,14 @@ final class Shots: XCTestCase {
 
     func testTrimming() {
         film()
-        tap(phone ? -289 : -421, phone ? 111 : 80, 2)
-        tap(phone ? -246 : -400, phone ? 161 : 130, 4)
+        tap(phone ? -245 - wide : -421, phone ? 111 : 80, 2)
+        tap(phone ? -202 - wide : -400, phone ? 161 : 130, 4)
         shot("2-trimming")
     }
 
     func testExport() {
         film()
-        tap(phone ? -245 : -377, phone ? 111 : 80, 3)
+        tap(phone ? -201 - wide : -377, phone ? 111 : 80, 3)
         shot("3-export")
     }
 

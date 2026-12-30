@@ -46,7 +46,7 @@ take() {
         -destination "id=$device" -derivedDataPath "$work/derived"
     xcrun simctl delete "$device"
     device=
-    for shot in "$shots/$kind"-*.png; do
+    for shot in "$shots/$kind"-[0-9]*.png; do
         # The App Store takes no transparency.
         ffmpeg -v error -y -i "$shot" -pix_fmt rgb24 "$work/flat.png"
         mv "$work/flat.png" "$shot"
@@ -54,6 +54,7 @@ take() {
     done
 }
 
-# Their screens are the sizes the App Store asks for: 1320x2868 and 2064x2752.
-take iPhone "iPhone 17 Pro Max"
+# The App Store asks for 1206x2622 and 2752x2064, and takes 1320x2868 for large iPhones.
+take iPhone "iPhone 17 Pro"
+take iPhone-large "iPhone 17 Pro Max"
 take iPad "iPad Pro 13-inch (M5)"
