@@ -156,6 +156,8 @@ info-format-cuts-off = Az új formátum leválasztja { $count ->
 dialog-open = Megnyitás
 dialog-filter-media = Videó és hang
 dialog-filter-all = Minden fájl
+open-from-library = Fotótár
+open-from-files = Fájlok
 
 address-title = Cím megnyitása
 address-note = Videót tartalmazó weboldal, például egy YouTube-videó oldala, vagy egy hálózaton elérhető adatfolyam vagy fájl, például https://example.com/live.m3u8.
@@ -764,6 +766,7 @@ settings-assistant-looking = Modellek keresése…
 # $example is a model name, such as claude-sonnet-5-5.
 settings-assistant-model = Modell, például { $example }
 settings-assistant-no-server = A plaa nem talált futó { $provider }-kiszolgálót ezen a számítógépen. Indítsa el, vagy adja meg lent a címét.
+settings-assistant-https = Androidon a plaa csak https-en keresztül csatlakozik ehhez: { $provider }. Adjon meg alább egy https:// kezdetű címet, és ellenőrizze, hogy fut-e a kiszolgáló.
 settings-assistant-no-tools = Nem tud eszközöket használni, pedig az asszisztensnek erre szüksége van
 settings-assistant-none = Még nincs modell. Adjon hozzá egyet lent: a helyi modell, például egy Ollama-modell, ezen a számítógépen marad; a felhőalapú modellhez API-kulcs kell a szolgáltatójától.
 settings-assistant-note = Azok a modellek, amelyekkel az asszisztenspanel beszélgethet. A kulcsokat a rendszer kulcstartója őrzi.

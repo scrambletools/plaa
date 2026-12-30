@@ -66,6 +66,7 @@ mod smtc_windows;
 mod spinner;
 #[cfg(windows)]
 mod store_windows;
+mod swipe;
 mod timeline;
 #[cfg(target_os = "macos")]
 mod title_bar_macos;
@@ -90,6 +91,8 @@ pub enum External {
     /// Another launch of plaa, or the system, asked to play these.
     OpenSources(Vec<Source>),
     OmarchyThemeChanged,
+    #[cfg(target_os = "android")]
+    Accent,
     /// What a window's player says.
     Player(iced::window::Id, scramble_media::Event),
     /// The files dropped on a window have all arrived.
@@ -448,6 +451,8 @@ fn main() -> iced::Result {
     #[cfg(target_os = "ios")]
     {
         now_playing_apple::prepare_sound();
+        dialog_ios::forget_copies();
+        safe_area_ios::watch_keyboard();
         open_ios::install(|files| {
             post(External::OpenSources(
                 files.into_iter().map(Source::File).collect(),

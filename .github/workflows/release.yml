@@ -11,10 +11,10 @@ on:
       only:
         description: Packages to build
         type: choice
-        options: [all, linux, windows, macos, app-store, app-store-screenshots, app-store-upload, ios-upload, google-play]
+        options: [all, linux, windows, macos, app-store, app-store-screenshots, app-store-sign, ios, ios-sign, google-play]
         default: all
       run:
-        description: For app-store-screenshots, app-store-upload and ios-upload, the number in the address of the run that built and tested it
+        description: For app-store-screenshots, app-store-sign and ios-sign, the number in the address of the run that built and tested it
         type: string
 
 env:
@@ -38,7 +38,7 @@ env:
   # packages depend on avb-endpointd, which depends on gptpd. The
   # install tests put them in first.
   GPTPD_VERSION: 0.2.5
-  AVB_ENDPOINTD_VERSION: 0.7.4
+  AVB_ENDPOINTD_VERSION: 0.8.0
 
 jobs:
   linux:
@@ -751,7 +751,7 @@ jobs:
   app-store:
     # The edition for the Mac App Store, in Apple's sandbox, without AVB
     # and with an FFmpeg under the LGPL, built by packaging/macos/
-    # ffmpeg.sh. It is signed ad hoc, to be tried; app-store-upload signs
+    # ffmpeg.sh. It is signed ad hoc, to be tried; app-store-sign signs
     # it for the store (docs/RELEASING.md, "The App Store edition").
     if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'app-store' }}
     runs-on: macos-15
@@ -862,14 +862,11 @@ jobs:
           name: app-store-screenshots-${{ matrix.runner }}
           path: screenshots
 
-  app-store-upload:
-    # The edition, once it passed its tests, signed for the App Store and
-    # uploaded to App Store Connect: each tag's, or by hand, one an earlier
-    # run built. Nothing goes to review. The GitHub release does not wait
-    # for it.
+  app-store-sign:
+    # The tested edition signed for the App Store; the private publishing repository uploads it.
     needs: [app-store, app-store-install]
     if: >-
-      ${{ !cancelled() && (inputs.only == 'app-store-upload' || (github.ref_type == 'tag' && !inputs.only
+      ${{ !cancelled() && (inputs.only == 'app-store-sign' || (github.ref_type == 'tag' && !inputs.only
       && needs.app-store.result == 'success' && needs.app-store-install.result == 'success')) }}
     environment: release
     runs-on: macos-15
@@ -878,48 +875,65 @@ jobs:
       actions: read
     steps:
       - uses: actions/checkout@v4
-      # Without the key that may sign for the store, a release goes on
-      # without it, and says so.
-      - name: The App Store's key
-        id: key
+      - name: The App Store's certificates
+        id: certificates
         run: |
-          if [ -n "$KEY_ID" ] || [ "$BY_HAND" = true ]; then
+          missing=
+          for name in APP_STORE_P12 APP_STORE_P12_PASSWORD APP_STORE_PROFILE; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -z "$missing" ]; then
             echo "ready=true" >>"$GITHUB_OUTPUT"
+          elif [ "$BY_HAND" = true ]; then
+            echo "Not set:$missing; see docs/RELEASING.md" >&2
+            exit 1
           else
-            echo "::warning title=Not in the App Store::APP_STORE_API_KEY and APP_STORE_API_KEY_ID are not set, so this version was not uploaded to App Store Connect. Set them and rerun this job."
+            echo "::warning title=Not signed for the App Store::Not set:$missing. The Mac App Store edition was built and tested, but not signed. Set them and rerun this job."
           fi
         env:
-          KEY_ID: ${{ vars.APP_STORE_API_KEY_ID }}
-          BY_HAND: ${{ inputs.only == 'app-store-upload' }}
-      - if: steps.key.outputs.ready
+          APP_STORE_P12: ${{ secrets.APP_STORE_P12 }}
+          APP_STORE_P12_PASSWORD: ${{ secrets.APP_STORE_P12_PASSWORD }}
+          APP_STORE_PROFILE: ${{ secrets.APP_STORE_PROFILE }}
+          BY_HAND: ${{ inputs.only == 'app-store-sign' }}
+      - if: steps.certificates.outputs.ready && inputs.run
+        name: Its tests passed
+        run: '[ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" --jq .conclusion)" = success ]'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.run }}
+      - if: steps.certificates.outputs.ready
         uses: actions/download-artifact@v4
         with:
           name: app-store
           path: packages
           run-id: ${{ inputs.run || github.run_id }}
           github-token: ${{ github.token }}
-      - if: inputs.run
-        name: Its tests passed
-        run: '[ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" --jq .conclusion)" = success ]'
+      - if: steps.certificates.outputs.ready
+        name: Sign
+        run: packaging/macos/app-store-sign.sh packages/*.pkg dist
         env:
-          GH_TOKEN: ${{ github.token }}
-          RUN: ${{ inputs.run }}
-      - if: steps.key.outputs.ready
-        name: Sign and upload
-        run: packaging/macos/app-store-upload.sh packages/*.pkg dist
-        env:
-          APP_IDENTITY: ${{ vars.MACOS_APP_IDENTITY }}
-          API_KEY: ${{ secrets.APP_STORE_API_KEY || secrets.APPLE_API_KEY }}
-          API_KEY_ID: ${{ vars.APP_STORE_API_KEY_ID || vars.APPLE_API_KEY_ID }}
-          API_ISSUER: ${{ vars.APPLE_API_ISSUER }}
-      - if: steps.key.outputs.ready
+          PLAA_BUILD: ${{ github.run_number }}.${{ github.run_attempt }}
+          APP_STORE_P12: ${{ secrets.APP_STORE_P12 }}
+          APP_STORE_P12_PASSWORD: ${{ secrets.APP_STORE_P12_PASSWORD }}
+          APP_STORE_PROFILE: ${{ secrets.APP_STORE_PROFILE }}
+      - if: steps.certificates.outputs.ready
         uses: actions/upload-artifact@v4
         with:
-          name: app-store-signed
+          name: app-store-package
           path: dist/*.pkg
+          retention-days: 1
+          if-no-files-found: error
 
-  ios-upload:
-    if: ${{ inputs.only == 'ios-upload' }}
+  ios:
+    if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'ios' }}
+    uses: ./.github/workflows/ios.yml
+
+  ios-sign:
+    # The tested app signed for the App Store; the private publishing repository uploads it.
+    needs: ios
+    if: >-
+      ${{ !cancelled() && (inputs.only == 'ios-sign' || (github.ref_type == 'tag' && !inputs.only
+      && needs.ios.result == 'success')) }}
     environment: release
     runs-on: macos-15
     permissions:
@@ -927,30 +941,54 @@ jobs:
       actions: read
     steps:
       - uses: actions/checkout@v4
-      - name: Xcode
-        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
-      - uses: actions/download-artifact@v4
-        with:
-          name: iphoneos
-          path: app
-          run-id: ${{ inputs.run }}
-          github-token: ${{ github.token }}
-      - name: Its tests passed
+      - name: The App Store's certificates
+        id: certificates
+        run: |
+          missing=
+          for name in APP_STORE_P12 APP_STORE_P12_PASSWORD APP_STORE_PROFILE_IOS; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -z "$missing" ]; then
+            echo "ready=true" >>"$GITHUB_OUTPUT"
+          elif [ "$BY_HAND" = true ]; then
+            echo "Not set:$missing; see docs/RELEASING.md" >&2
+            exit 1
+          else
+            echo "::warning title=iPhone app not signed for the App Store::Not set:$missing. The iPhone and iPad app was built and tested, but not signed. Set them and rerun this job."
+          fi
+        env:
+          APP_STORE_P12: ${{ secrets.APP_STORE_P12 }}
+          APP_STORE_P12_PASSWORD: ${{ secrets.APP_STORE_P12_PASSWORD }}
+          APP_STORE_PROFILE_IOS: ${{ secrets.APP_STORE_PROFILE_IOS }}
+          BY_HAND: ${{ inputs.only == 'ios-sign' }}
+      - if: steps.certificates.outputs.ready && inputs.run
+        name: Its tests passed
         run: '[ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" --jq .conclusion)" = success ]'
         env:
           GH_TOKEN: ${{ github.token }}
           RUN: ${{ inputs.run }}
-      - name: Sign and upload
-        run: packaging/ios/app-store-upload.sh "$(find app -name plaa.app | head -1)" dist
-        env:
-          APP_IDENTITY: ${{ vars.MACOS_APP_IDENTITY }}
-          API_KEY: ${{ secrets.APP_STORE_API_KEY || secrets.APPLE_API_KEY }}
-          API_KEY_ID: ${{ vars.APP_STORE_API_KEY_ID || vars.APPLE_API_KEY_ID }}
-          API_ISSUER: ${{ vars.APPLE_API_ISSUER }}
-      - uses: actions/upload-artifact@v4
+      - if: steps.certificates.outputs.ready
+        uses: actions/download-artifact@v4
         with:
-          name: ios-signed
+          name: iphoneos
+          path: app
+          run-id: ${{ inputs.run || github.run_id }}
+          github-token: ${{ github.token }}
+      - if: steps.certificates.outputs.ready
+        name: Sign
+        run: packaging/ios/app-store-sign.sh "$(find app -name plaa.app | head -1)" dist
+        env:
+          PLAA_BUILD: ${{ github.run_number }}.${{ github.run_attempt }}
+          APP_STORE_P12: ${{ secrets.APP_STORE_P12 }}
+          APP_STORE_P12_PASSWORD: ${{ secrets.APP_STORE_P12_PASSWORD }}
+          APP_STORE_PROFILE_IOS: ${{ secrets.APP_STORE_PROFILE_IOS }}
+      - if: steps.certificates.outputs.ready
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-store-package-ios
           path: dist/*.ipa
+          retention-days: 1
+          if-no-files-found: error
 
   google-play:
     if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'google-play' }}

@@ -12,7 +12,17 @@
   keeps up to date in place of plaa's own updates.
 - plaa for Android 11 and later, laid out for touch: it plays, trims,
   exports, and records sound and the camera, and plays on behind other
-  apps with its controls in the notifications.
+  apps with its controls in the notifications. Its assistant reaches
+  models over https only, a server of your own included. It follows the
+  dark theme and, from Android 12, the system's accent color.
+- plaa for iPhone and iPad, laid out for touch: it plays, trims, exports,
+  and records sound and the camera. It leaves out AVB, SRT, DASH, casting
+  and screen recording.
+- On a phone, the assistant, the inspector and the playlist open from the
+  bottom, with what plays above them. Sweeping up opens the assistant or
+  the inspector, whichever was open last, and sweeping down closes it.
+- On iPhone, iPad and Android, Open asks whether to choose from the photo
+  library or from files.
 - Settings links to the privacy policy.
 
 ### Changed
@@ -20,6 +30,7 @@
 - On Linux, plaa runs without avb-endpointd and gptpd: only AVB is off,
   and Settings, Network says what to install. AVB turns on once they are
   there, without restarting plaa.
+- Releases carry avb-endpointd 0.8.0's packages.
 
 ### Fixed
 

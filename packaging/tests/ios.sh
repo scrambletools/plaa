@@ -36,6 +36,8 @@ problem() {
 ffmpeg -v error -y -f lavfi -i "color=red:s=320x360:r=30:d=60" \
     -f lavfi -i "color=blue:s=320x360:r=30:d=60" -f lavfi -i "sine=440:d=60" \
     -filter_complex "[0][1]hstack" -c:v libx264 -pix_fmt yuv420p -c:a aac "$work/touch.mp4"
+ffmpeg -v error -y -stream_loop 9 -i "$here/media/test-clip.webm" \
+    -c:v libx264 -pix_fmt yuv420p -c:a aac "$work/library.mp4"
 cp -R "$here/ios" "$work/by-touch"
 xcodegen generate --quiet --spec "$work/by-touch/project.yml"
 
@@ -62,6 +64,8 @@ by_touch() {
         -destination "id=$device" -derivedDataPath "$work/touch" >"$shots/$kind-touch.log" 2>&1 ||
         problem "$kind: using plaa by touch failed"
     ls -l "$documents"
+    [ "$("$work/windows" bars "$shots/$kind-from-library.png")" -ge 100 ] ||
+        problem "$kind: the video from the photo library did not show"
     [ "$kind" = iPhone ] || return 0
     saved "$kind" "$documents/touch edited.mp4" "h264 aac"
     length=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$documents/touch edited.mp4" || echo 0)
@@ -70,13 +74,19 @@ by_touch() {
     saved "$kind" "$documents/Sound recording.m4a" aac
 }
 
+light() {
+    ffmpeg -v error -i "$1" -vf "scale=1:1,format=gray" -f rawvideo - | od -An -tu1 | tr -d ' '
+}
+
 try() {
-    local kind=$1 device seen=0 data
+    local kind=$1 device seen=0 data dark light
     device=$(newest "$kind")
     echo "== $kind: $device"
     device=$(xcrun simctl create "plaa-$kind" "$device" "$runtime")
     xcrun simctl bootstatus "$device" -b >/dev/null
     xcrun simctl install "$device" "$app"
+    xcrun simctl addmedia "$device" "$work/library.mp4"
+    xcrun simctl ui "$device" appearance dark
 
     xcrun simctl launch --terminate-running-process \
         --stdout="$shots/$kind-first.log" --stderr="$shots/$kind-first.log" "$device" "$id"
@@ -84,6 +94,13 @@ try() {
     xcrun simctl io "$device" screenshot "$shots/$kind-first.png"
     xcrun simctl spawn "$device" launchctl list >"$work/running"
     grep -q "$id" "$work/running" || problem "$kind: plaa quit after it opened"
+    xcrun simctl ui "$device" appearance light
+    sleep 3
+    xcrun simctl io "$device" screenshot "$shots/$kind-light.png"
+    dark=$(light "$shots/$kind-first.png") light=$(light "$shots/$kind-light.png")
+    echo "$kind: $dark of 255 in the dark, $light in the light"
+    [ "$dark" -lt 100 ] || problem "$kind: plaa is light on a dark $kind"
+    [ "$light" -gt 155 ] || problem "$kind: plaa stays dark as the $kind turns light"
 
     data=$(xcrun simctl get_app_container "$device" "$id" data)
     cp "$here/media/test-clip.webm" "$data/Documents/"

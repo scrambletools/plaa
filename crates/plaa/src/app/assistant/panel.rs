@@ -163,11 +163,16 @@ impl Plaa {
         });
         panel.open = !panel.open;
         let (open, input) = (panel.open, panel.input_id.clone());
+        let below = super::super::phone(window.size.width);
         // The side has room for one panel: a sheet open closes.
         if open && let super::super::Content::Player(player) = &mut window.content {
             player.sheet = None;
         }
         if open {
+            self.inspector_last = false;
+        }
+        // Focus brings up a phone's keyboard, which would cover the chat.
+        if open && !below {
             operation::focus(input)
         } else {
             Task::none()
@@ -623,12 +628,9 @@ impl Plaa {
 
     /// Window `id`'s panel, or nothing when it is closed.
     pub(crate) fn panel_view(&self, id: window::Id) -> Option<Element<'_, Message>> {
-        let panel = self
-            .windows
-            .get(&id)?
-            .assistant
-            .as_ref()
-            .filter(|panel| panel.open)?;
+        let window = self.windows.get(&id)?;
+        let panel = window.assistant.as_ref().filter(|panel| panel.open)?;
+        let below = super::super::phone(window.size.width);
         let message = move |message: PanelMessage| Message::Assistant(id, message);
         let header = row![
             ui::styled(crate::fl!("assistant-title"), Type::TitleLarge),
@@ -752,14 +754,17 @@ impl Plaa {
             bottom: 8.0,
             left: 24.0,
         });
-        // It slides in from the right, as the sheets do. Taking a sheet's
-        // place, it keeps that sheet's slide, so a switch does not move.
-        Some(ui::enter::from_right(
-            container(column![header, entries, input, model_row])
-                .width(WIDTH)
-                .height(Fill)
-                .style(style::chrome),
-        ))
+        let content = container(column![header, entries, input, model_row])
+            .width(if below { Fill } else { WIDTH.into() })
+            .height(Fill)
+            .style(style::chrome);
+        // It slides in as the sheets do. Taking a sheet's place, it keeps
+        // that sheet's slide, so a switch does not move.
+        Some(if below {
+            ui::enter::from_below(content)
+        } else {
+            ui::enter::from_right(content)
+        })
     }
 }
 

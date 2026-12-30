@@ -28,7 +28,7 @@
 # FFmpeg that ffmpeg.sh put in the folder FFMPEG: in Apple's sandbox, as
 # app-store.entitlements opens it, without AVB, yt-dlp or a check for new
 # versions, and with no library under the GPL. Its package, from --pkg,
-# holds only the app, which app-store-upload.sh signs for the store.
+# holds only the app, which app-store-sign.sh signs for the store.
 #
 # PLAA_BUILD is the build's number, the version unless given; the App
 # Store takes each number once.
@@ -71,12 +71,14 @@ fi
 brew=$(brew --prefix)
 
 target="$root/target"
+features=()
 if [ -n "$store" ]; then
     # Apart from other builds, which link another FFmpeg.
     target="$root/target/app-store"
     export PLAA_APP_STORE=1 PKG_CONFIG_PATH="$store/lib/pkgconfig"
+    features=(--features app-store)
 fi
-cargo build --release --locked -p plaa --manifest-path "$root/Cargo.toml" --target-dir "$target"
+cargo build --release --locked -p plaa --manifest-path "$root/Cargo.toml" --target-dir "$target" ${features[@]+"${features[@]}"}
 
 app="$out/$name.app"
 rm -rf "$app"

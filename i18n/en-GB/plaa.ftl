@@ -156,6 +156,8 @@ info-format-cuts-off = A new format cuts off { $count ->
 dialog-open = Open
 dialog-filter-media = Video and audio
 dialog-filter-all = All files
+open-from-library = Photo Library
+open-from-files = Files
 
 address-title = Open Address
 address-note = A web page with a video, such as a YouTube video's, or a stream or file on the network, such as https://example.com/live.m3u8.
@@ -765,6 +767,7 @@ settings-assistant-looking = Looking for models…
 # $example is a model name, such as claude-sonnet-5-5.
 settings-assistant-model = Model, such as { $example }
 settings-assistant-no-server = plaa found no { $provider } running on this computer. Start it, or give its address below.
+settings-assistant-https = On Android, plaa connects to { $provider } over https only. Give an address below that starts with https://, and check that the server is running.
 settings-assistant-no-tools = Can't use tools, which the assistant needs
 settings-assistant-none = No models yet. Add one below: a local model, such as Ollama's, stays on this computer; a cloud model needs an API key from its provider.
 settings-assistant-note = The models the assistant panel can talk to. Keys are kept in the system's keychain.

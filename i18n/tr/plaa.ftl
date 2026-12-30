@@ -156,6 +156,8 @@ info-format-cuts-off = Yeni bir biçim { $count ->
 dialog-open = Aç
 dialog-filter-media = Video ve ses
 dialog-filter-all = Tüm dosyalar
+open-from-library = Fotoğraf Arşivi
+open-from-files = Dosyalar
 
 address-title = Adres Aç
 address-note = YouTube videosu gibi video içeren bir web sayfası ya da https://example.com/live.m3u8 gibi ağdaki bir akış veya dosya.
@@ -764,6 +766,7 @@ settings-assistant-looking = Modeller aranıyor…
 # $example is a model name, such as claude-sonnet-5-5.
 settings-assistant-model = Model, örneğin { $example }
 settings-assistant-no-server = plaa bu bilgisayarda çalışan bir { $provider } bulamadı. Başlatın ya da adresini aşağıya girin.
+settings-assistant-https = Android’de plaa, { $provider } ile yalnızca https üzerinden bağlantı kurar. Aşağıya https:// ile başlayan bir adres girin ve sunucunun çalıştığını denetleyin.
 settings-assistant-no-tools = Asistanın ihtiyaç duyduğu araçları kullanamaz
 settings-assistant-none = Henüz model yok. Aşağıdan bir tane ekleyin: Ollama'nınki gibi yerel bir model bu bilgisayarda kalır; bulut modeli ise sağlayıcısından alınan bir API anahtarı gerektirir.
 settings-assistant-note = Asistan panelinin konuşabildiği modeller. Anahtarlar sistemin kimlik bilgisi deposunda saklanır.

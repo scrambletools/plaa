@@ -162,6 +162,8 @@ info-format-cuts-off = Um novo formato desconecta { $count ->
 dialog-open = Abrir
 dialog-filter-media = Vídeo e áudio
 dialog-filter-all = Todos os arquivos
+open-from-library = Fototeca
+open-from-files = Arquivos
 
 address-title = Abrir endereço
 address-note = Uma página da web com um vídeo, como a de um vídeo do YouTube, ou uma transmissão ou um arquivo na rede, como https://example.com/live.m3u8.
@@ -776,6 +778,7 @@ settings-assistant-looking = Procurando modelos…
 # $example is a model name, such as claude-sonnet-5-5.
 settings-assistant-model = Modelo, como { $example }
 settings-assistant-no-server = O plaa não encontrou { $provider } em execução neste computador. Inicie-o ou informe o endereço dele abaixo.
+settings-assistant-https = No Android, o plaa se conecta a { $provider } somente por https. Informe abaixo um endereço que comece com https:// e verifique se o servidor está em execução.
 settings-assistant-no-tools = Não pode usar ferramentas, de que o assistente precisa
 settings-assistant-none = Ainda não há modelos. Adicione um abaixo: um modelo local, como os do Ollama, fica neste computador; um modelo na nuvem precisa de uma chave de API do seu provedor.
 settings-assistant-note = Os modelos com que o painel do assistente pode conversar. As chaves ficam guardadas no chaveiro do sistema.

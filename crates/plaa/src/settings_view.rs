@@ -576,6 +576,15 @@ impl Plaa {
             .spacing(4)
             .wrap()
         });
+        // iOS has no accent color of its own to follow.
+        let system_accent = cfg!(not(target_os = "ios")).then(|| {
+            switch_row(
+                crate::fl!("settings-system-accent"),
+                accent_note,
+                self.settings.system_accent,
+                SettingsMessage::SystemAccent,
+            )
+        });
         let animations_note = if self.system_animations {
             crate::fl!("settings-animations-note")
         } else {
@@ -600,12 +609,7 @@ impl Plaa {
                 ),
             ]),
             component::section(crate::fl!("settings-colors")),
-            switch_row(
-                crate::fl!("settings-system-accent"),
-                accent_note,
-                self.settings.system_accent,
-                SettingsMessage::SystemAccent,
-            ),
+            system_accent.map_or_else(|| Element::from(space()), Element::from),
             swatches.map_or_else(|| Element::from(space()), Element::from),
             component::section(crate::fl!("settings-controls")),
             switch_row(
@@ -1614,10 +1618,11 @@ impl Plaa {
                     line.into()
                 }
                 Found::NoServer => {
-                    let mut lines = column![note(crate::fl!(
-                        "settings-assistant-no-server",
-                        provider = label.clone()
-                    ))]
+                    let mut lines = column![note(if plaa_assist::HTTPS_ONLY {
+                        crate::fl!("settings-assistant-https", provider = label.clone())
+                    } else {
+                        crate::fl!("settings-assistant-no-server", provider = label.clone())
+                    })]
                     .spacing(8);
                     if let Some(page) = plaa_assist::server_page(provider) {
                         lines = lines.push(
@@ -1642,7 +1647,7 @@ impl Plaa {
                         container(component::text_field(
                             crate::fl!(
                                 "settings-assistant-address",
-                                example = provider.default_address().unwrap_or_default()
+                                example = provider.example_address().unwrap_or_default()
                             ),
                             &form.address,
                             Backdrop::ContainerHigh,

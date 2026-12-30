@@ -168,6 +168,8 @@ info-format-cuts-off = Nový formát odpojí { $count ->
 dialog-open = Otevřít
 dialog-filter-media = Video a zvuk
 dialog-filter-all = Všechny soubory
+open-from-library = Knihovna fotek
+open-from-files = Soubory
 
 address-title = Otevřít adresu
 address-note = Webová stránka s videem, například stránka videa na YouTube, nebo stream či soubor v síti, například https://example.com/live.m3u8.
@@ -788,6 +790,7 @@ settings-assistant-looking = Hledání modelů…
 # $example is a model name, such as claude-sonnet-5-5.
 settings-assistant-model = Model, například { $example }
 settings-assistant-no-server = Na tomto počítači nebyl nalezen spuštěný server { $provider }. Spusťte ho, nebo níže zadejte jeho adresu.
+settings-assistant-https = V Androidu se plaa připojuje k { $provider } jen přes https. Zadejte níže adresu začínající na https:// a ověřte, že server běží.
 settings-assistant-no-tools = Neumí používat nástroje, které asistent potřebuje
 settings-assistant-none = Zatím žádné modely. Přidejte model níže: místní model, například v Ollama, zůstává v tomto počítači; cloudový model potřebuje klíč API od svého poskytovatele.
 settings-assistant-note = Modely, se kterými může panel asistenta mluvit. Klíče jsou uloženy v systémové klíčence.

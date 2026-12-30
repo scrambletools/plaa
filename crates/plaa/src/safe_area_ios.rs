@@ -1,12 +1,16 @@
 #![allow(unsafe_code)]
 
 use std::cell::Cell;
+use std::ptr::NonNull;
 
+use block2::RcBlock;
 use objc2::rc::Retained;
 use objc2::{MainThreadMarker, msg_send};
+use objc2_foundation::{NSNotification, NSNotificationCenter, NSValue};
 use objc2_ui_kit::{
-    UIApplication, UIDevice, UIInterfaceOrientationMask, UIStatusBarStyle, UIUserInterfaceIdiom,
-    UIWindow,
+    NSValueUIGeometryExtensions, UIApplication, UIDevice, UIInterfaceOrientationMask,
+    UIKeyboardFrameEndUserInfoKey, UIKeyboardWillChangeFrameNotification,
+    UIKeyboardWillHideNotification, UIStatusBarStyle, UIUserInterfaceIdiom, UIWindow,
 };
 
 fn window(main: MainThreadMarker) -> Option<Retained<UIWindow>> {
@@ -17,7 +21,66 @@ fn window(main: MainThreadMarker) -> Option<Retained<UIWindow>> {
         .find(|window| window.class().name().to_bytes() == b"WinitUIWindow")
 }
 
+thread_local! {
+    /// How much of the window's bottom the keyboard covers.
+    static KEYBOARD: Cell<f32> = const { Cell::new(0.0) };
+}
+
+pub fn watch_keyboard() {
+    let center = NSNotificationCenter::defaultCenter();
+    let changed = RcBlock::new(|notification: NonNull<NSNotification>| {
+        // SAFETY: UIKit's notification lives through the call.
+        cover(covered(unsafe { notification.as_ref() }).unwrap_or(0.0));
+    });
+    let hidden = RcBlock::new(|_| cover(0.0));
+    // SAFETY: UIKit posts both on the main thread, where the blocks use what they do.
+    unsafe {
+        let on = |name, block: &RcBlock<dyn Fn(NonNull<NSNotification>)>| {
+            // The center keeps it for as long as plaa runs.
+            let _ =
+                center.addObserverForName_object_queue_usingBlock(Some(name), None, None, block);
+        };
+        on(UIKeyboardWillChangeFrameNotification, &changed);
+        on(UIKeyboardWillHideNotification, &hidden);
+    }
+}
+
+fn covered(notification: &NSNotification) -> Option<f32> {
+    let window = window(MainThreadMarker::new()?)?;
+    let info = notification.userInfo()?;
+    // SAFETY: the system's own key.
+    let frame = info.objectForKey(unsafe { UIKeyboardFrameEndUserInfoKey })?;
+    let frame = frame.downcast::<NSValue>().ok()?;
+    // SAFETY: UIKit gives a rectangle under this key.
+    let frame = window.convertRect_fromWindow(unsafe { frame.CGRectValue() }, None);
+    let bounds = window.bounds();
+    // An iPad's small floating keyboard covers no whole edge.
+    let whole = frame.size.width >= bounds.size.width * 0.9;
+    let over = bounds.origin.y + bounds.size.height - frame.origin.y;
+    whole.then_some(over.clamp(0.0, bounds.size.height) as f32)
+}
+
+fn cover(height: f32) {
+    if KEYBOARD.replace(height) == height {
+        return;
+    }
+    // Laid out again, winit's window sends its size, and plaa draws anew.
+    if let Some(view) = MainThreadMarker::new()
+        .and_then(window)
+        .and_then(|window| window.rootViewController())
+        .and_then(|controller| controller.view())
+    {
+        view.setNeedsLayout();
+    }
+}
+
 pub fn safe_area() -> iced::Padding {
+    let mut room = screen_room();
+    room.bottom = room.bottom.max(KEYBOARD.get());
+    room
+}
+
+fn screen_room() -> iced::Padding {
     let Some(main) = MainThreadMarker::new() else {
         return iced::Padding::ZERO;
     };

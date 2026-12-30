@@ -2460,7 +2460,7 @@ dependencies = [
 [[package]]
 name = "iced_graphics"
 version = "0.14.0"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=d5f5df31ba6914475dab29324b80448f2f8e11c9#d5f5df31ba6914475dab29324b80448f2f8e11c9"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=722a9238663221f2286d8187b73c3d87be49d97f#722a9238663221f2286d8187b73c3d87be49d97f"
 dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
@@ -2555,7 +2555,7 @@ dependencies = [
 [[package]]
 name = "iced_widget"
 version = "0.14.2"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=d5f5df31ba6914475dab29324b80448f2f8e11c9#d5f5df31ba6914475dab29324b80448f2f8e11c9"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=722a9238663221f2286d8187b73c3d87be49d97f#722a9238663221f2286d8187b73c3d87be49d97f"
 dependencies = [
  "iced_renderer",
  "log",
@@ -2570,7 +2570,7 @@ dependencies = [
 [[package]]
 name = "iced_winit"
 version = "0.14.1"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=d5f5df31ba6914475dab29324b80448f2f8e11c9#d5f5df31ba6914475dab29324b80448f2f8e11c9"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=722a9238663221f2286d8187b73c3d87be49d97f#722a9238663221f2286d8187b73c3d87be49d97f"
 dependencies = [
  "iced_debug",
  "iced_program",
@@ -3926,6 +3926,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "objc2-photos-ui"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fdddde9dfb986546746e3115021a85c4a83e1c5e9037b3c865a688fe9bf94ebb"
+dependencies = [
+ "bitflags 2.13.2",
+ "objc2 0.6.5",
+ "objc2-foundation 0.3.2",
+]
+
+[[package]]
 name = "objc2-quartz-core"
 version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4259,7 +4270,7 @@ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 
 [[package]]
 name = "plaa"
-version = "0.9.0"
+version = "1.0.0"
 dependencies = [
  "ashpd",
  "avb-endpointd",
@@ -4285,6 +4296,7 @@ dependencies = [
  "objc2-core-foundation",
  "objc2-foundation 0.3.2",
  "objc2-media-player",
+ "objc2-photos-ui",
  "objc2-ui-kit 0.3.2",
  "objc2-uniform-type-identifiers 0.3.2",
  "plaa-assist",
@@ -4309,12 +4321,13 @@ dependencies = [
  "toml 1.1.8+spec-1.1.0",
  "windows 0.62.2",
  "windows-sys 0.61.2",
+ "winit",
  "zbus",
 ]
 
 [[package]]
 name = "plaa-assist"
-version = "0.9.0"
+version = "1.0.0"
 dependencies = [
  "apple-native-keyring-store",
  "base64 0.22.1",
@@ -4324,6 +4337,7 @@ dependencies = [
  "keyring-core",
  "reqwest",
  "rig-core",
+ "rig-reqwest",
  "serde",
  "serde_json",
  "tokio",
@@ -4331,7 +4345,7 @@ dependencies = [
 
 [[package]]
 name = "plaa-cast"
-version = "0.9.0"
+version = "1.0.0"
 dependencies = [
  "roxmltree",
  "rustls",
@@ -4340,7 +4354,7 @@ dependencies = [
 
 [[package]]
 name = "plaa-store"
-version = "0.9.0"
+version = "1.0.0"
 dependencies = [
  "serde",
  "tempfile",
@@ -5253,7 +5267,7 @@ dependencies = [
 [[package]]
 name = "scramble-ui"
 version = "0.1.0"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=d5f5df31ba6914475dab29324b80448f2f8e11c9#d5f5df31ba6914475dab29324b80448f2f8e11c9"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=722a9238663221f2286d8187b73c3d87be49d97f#722a9238663221f2286d8187b73c3d87be49d97f"
 dependencies = [
  "ashpd",
  "fluent-bundle",
@@ -7308,7 +7322,7 @@ checksum = "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
 [[package]]
 name = "winit"
 version = "0.30.13"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=d5f5df31ba6914475dab29324b80448f2f8e11c9#d5f5df31ba6914475dab29324b80448f2f8e11c9"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=722a9238663221f2286d8187b73c3d87be49d97f#722a9238663221f2286d8187b73c3d87be49d97f"
 dependencies = [
  "ahash",
  "android-activity",

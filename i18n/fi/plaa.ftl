@@ -163,6 +163,8 @@ info-format-cuts-off = Uusi muoto katkaisee { $count ->
 dialog-open = Avaa
 dialog-filter-media = Video ja ääni
 dialog-filter-all = Kaikki tiedostot
+open-from-library = Kuvakirjasto
+open-from-files = Tiedostot
 
 address-title = Avaa osoite
 address-note = Verkkosivu, jolla on video, kuten YouTube-videon sivu, tai virta tai tiedosto verkossa, kuten https://example.com/live.m3u8.
@@ -777,6 +779,7 @@ settings-assistant-looking = Etsitään malleja…
 # $example is a model name, such as claude-sonnet-5-5.
 settings-assistant-model = Malli, esimerkiksi { $example }
 settings-assistant-no-server = plaa ei löytänyt tältä tietokoneelta käynnissä olevaa { $provider }-palvelinta. Käynnistä se tai anna sen osoite alla.
+settings-assistant-https = Androidissa plaa yhdistää palveluun { $provider } vain https:n kautta. Anna alle osoite, jonka alussa on https://, ja tarkista, että palvelin on käynnissä.
 settings-assistant-no-tools = Ei osaa käyttää työkaluja, joita avustaja tarvitsee
 settings-assistant-none = Ei vielä malleja. Lisää malli alla: paikallinen malli, kuten Ollaman, pysyy tällä tietokoneella; pilvimalli tarvitsee palveluntarjoajansa API-avaimen.
 settings-assistant-note = Mallit, joiden kanssa avustaja voi keskustella. Avaimet säilytetään järjestelmän avainnipussa.

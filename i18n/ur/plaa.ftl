@@ -156,6 +156,8 @@ info-format-cuts-off = نئے فارمیٹ سے { $count ->
 dialog-open = کھولیں
 dialog-filter-media = ویڈیو اور آڈیو
 dialog-filter-all = تمام فائلیں
+open-from-library = فوٹو لائبریری
+open-from-files = فائلیں
 
 address-title = پتہ کھولیں
 address-note = ویڈیو والا کوئی ویب صفحہ، جیسے YouTube ویڈیو کا صفحہ، یا نیٹ ورک پر کوئی اسٹریم یا فائل، جیسے https://example.com/live.m3u8۔
@@ -767,6 +769,7 @@ settings-assistant-looking = ماڈل تلاش کیے جا رہے ہیں…
 # $example is a model name, such as claude-sonnet-5-5.
 settings-assistant-model = ماڈل، جیسے { $example }
 settings-assistant-no-server = plaa کو اس کمپیوٹر پر کوئی { $provider } چلتا ہوا نہیں ملا۔ اسے شروع کریں، یا نیچے اس کا پتہ دیں۔
+settings-assistant-https = Android پر plaa صرف https کے ذریعے { $provider } سے جڑتا ہے۔ نیچے https:// سے شروع ہونے والا پتہ دیں اور دیکھیں کہ سرور چل رہا ہے۔
 settings-assistant-no-tools = ٹولز استعمال نہیں کر سکتا، جن کی اسسٹنٹ کو ضرورت ہے
 settings-assistant-none = ابھی کوئی ماڈل نہیں۔ نیچے ایک شامل کریں: مقامی ماڈل، جیسے Ollama کا، اسی کمپیوٹر پر رہتا ہے؛ کلاؤڈ ماڈل کو اپنے فراہم کنندہ سے API کلید درکار ہوتی ہے۔
 settings-assistant-note = وہ ماڈل جن سے اسسٹنٹ پینل بات کر سکتا ہے۔ کلیدیں سسٹم کی کی چین میں رکھی جاتی ہیں۔
