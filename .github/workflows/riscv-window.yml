@@ -1,0 +1,53 @@
+name: riscv-window
+
+on:
+  push:
+    branches: [riscv-window]
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  RUN: '52744437733'
+
+jobs:
+  window:
+    name: window (${{ matrix.image }})
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['debian:13', 'ubuntu:24.04', 'ubuntu:26.04', 'fedora:44']
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      IMAGE: ${{ matrix.image }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: The packages
+        run: |
+          gh run download "$RUN" -n "linux-$(tr -c 'a-z0-9\n' - <<<"$IMAGE")-riscv64" -D packages
+          sed -n 's/^  \(GPTPD_VERSION\|AVB_ENDPOINTD_VERSION\): *\(.*\)/\1=\2/p' .github/workflows/release.yml >versions
+          cat versions
+          . ./versions
+          gh release download "v$GPTPD_VERSION" -R scrambletools/gptp -D all -p 'gptpd*riscv64.*'
+          gh release download "avb-endpointd-v$AVB_ENDPOINTD_VERSION" -R scrambletools/Linux-AVB-Endpoint -D all -p 'avb-endpointd*riscv64.*'
+          mkdir first
+          if ls packages/*.rpm; then mv all/*.rpm first; else mv all/*.deb first; fi
+      - uses: docker/setup-qemu-action@v3
+        with:
+          platforms: riscv64
+      - if: startsWith(matrix.image, 'fedora:')
+        run: |
+          name=Fedora-Container-Base-Generic-44-20260604.0.riscv64.oci.tar.xz
+          curl -sSfLO "https://dl.fedoraproject.org/pub/alt/risc-v/release/44/Container/riscv64/images/$name"
+          echo "198c75fe6f58fea77e539fd29a3103407c0923833c7192c5e962a008c0595f31  $name" | sha256sum -c
+          xz -d "$name"
+          skopeo copy "oci-archive:${name%.xz}" docker-daemon:plaa-test/fedora:44-riscv64
+          echo "IMAGE=plaa-test/fedora:44-riscv64" >>"$GITHUB_ENV"
+      - run: packaging/tests/linux/run.sh "$IMAGE" "$(ls packages/*.deb packages/*.rpm 2>/dev/null | head -1)"
+        env:
+          PLAA_TEST_FIRST: first
+          PLAA_TEST_WINDOW: '1'
+          PLAA_TEST_SHOTS: shots

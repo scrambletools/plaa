@@ -26,7 +26,7 @@ esac
 emulated=
 [ "$platform" = "$(docker version -f '{{.Server.Arch}}')" ] || emulated=1
 
-options=(--rm --platform "linux/$platform" -e PLAA_TEST_EMULATED="$emulated"
+options=(--rm --platform "linux/$platform" -e PLAA_TEST_EMULATED="$emulated" -e PLAA_TEST_WINDOW="${PLAA_TEST_WINDOW:-}"
     -v "$tests:/tests:ro" -v "$package:/packages/$(basename "$package"):ro")
 arguments=("/packages/$(basename "$package")")
 if [ -n "${PLAA_TEST_FIRST:-}" ]; then

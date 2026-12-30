@@ -16,13 +16,15 @@
 # before either; without it, PACKAGE goes in alone and AVB is off.
 # PLAA_TEST_LATER names a directory of the same, put in after an Arch PACKAGE tested alone.
 # PLAA_TEST_EMULATED=1, for an architecture running under QEMU, leaves
-# out raw Ethernet and the window. PLAA_TEST_SHOTS names a directory for
+# out raw Ethernet and waits longer for the window. PLAA_TEST_SHOTS names a directory for
 # screenshots of the window.
 set -euo pipefail
 
 package=$(readlink -f "${1:?usage: test-package.sh PACKAGE [PREVIOUS]}")
 previous=${2:+$(readlink -f "$2")}
 emulated=${PLAA_TEST_EMULATED:-}
+slower=${emulated:+10}
+slower=${slower:-1}
 first=${PLAA_TEST_FIRST:-}
 later=${PLAA_TEST_LATER:-}
 shots=${PLAA_TEST_SHOTS:-}
@@ -223,6 +225,9 @@ if [ -z "$emulated" ]; then
         grep -q 'avb-netraw, is not installed' <<<"$listing" || fail "plaa found raw Ethernet without avb-endpointd"
     fi
 
+fi
+
+if [ -z "$emulated" ] || [ -n "${PLAA_TEST_WINDOW:-}" ]; then
     # sway, as its IPC names the windows open, and grim for the picture.
     section "The window, under a headless Wayland compositor"
     case $kind in
@@ -241,7 +246,7 @@ if [ -z "$emulated" ]; then
     # Older sway will not start where NVIDIA's driver is loaded, which a
     # container sees of its host.
     as_tester "${session[@]}" sway --unsupported-gpu -c /tmp/sway.conf >/tmp/sway.log 2>&1 &
-    for _ in $(seq 50); do
+    for _ in $(seq $((50 * slower))); do
         display=$(cd "$runtime" && ls wayland-[0-9] 2>/dev/null | head -1 || true)
         ipc=$(ls "$runtime"/sway-ipc.*.sock 2>/dev/null | head -1 || true)
         [ -n "$display" ] && [ -n "$ipc" ] && break
@@ -252,11 +257,13 @@ if [ -z "$emulated" ]; then
         fail "sway did not start"
     }
     session+=(WAYLAND_DISPLAY="$display" SWAYSOCK="$ipc")
+    # QEMU's name is what shows for a program that it runs.
+    plaa_runs() { pgrep -x -u tester plaa >/dev/null || { [ -n "$emulated" ] && kill -0 "$started" 2>/dev/null; }; }
     # Waits for a window named $1 to open, while plaa runs.
     window_named() {
-        for _ in $(seq 60); do
+        for _ in $(seq $((60 * slower))); do
             as_tester "${session[@]}" swaymsg -t get_tree | grep -q "\"name\": \"$1\"" && return 0
-            pgrep -x -u tester plaa >/dev/null || return 1
+            plaa_runs || return 1
             sleep 0.5
         done
         return 1
@@ -280,13 +287,14 @@ if [ -z "$emulated" ]; then
     }
 
     as_tester "${session[@]}" plaa >/tmp/plaa.log 2>&1 &
+    started=$!
     window_named plaa || {
         cat /tmp/plaa.log
         fail "plaa's window did not open"
     }
     # Running a few seconds on, and drawing more than a blank window.
-    sleep 5
-    pgrep -x -u tester plaa >/dev/null || {
+    sleep $((5 * slower))
+    plaa_runs || {
         cat /tmp/plaa.log
         fail "plaa quit after opening its window"
     }
@@ -308,7 +316,7 @@ if [ -z "$emulated" ]; then
         fail "the video's window did not open"
     }
     seen=0
-    for _ in $(seq 20); do
+    for _ in $(seq $((20 * slower))); do
         seen=$(bars)
         [ "$seen" -ge 100 ] && break
         sleep 0.5
@@ -318,9 +326,10 @@ if [ -z "$emulated" ]; then
         cat /tmp/plaa.log
         fail "the video's pictures did not show"
     }
-    pgrep -x -u tester plaa >/dev/null || fail "plaa quit while playing"
+    plaa_runs || fail "plaa quit while playing"
     echo "it played, each bar $((seen / 100)).$((seen % 100 / 10))% of the screen"
     pkill -x -u tester plaa || true
+    [ -z "$emulated" ] || kill "$started" 2>/dev/null || true
     pkill -x -u tester sway || true
 fi
 
