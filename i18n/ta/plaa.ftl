@@ -199,6 +199,7 @@ settings-tab-agents = முகவர்கள்
 settings-tab-assistant = உதவியாளர்
 settings-version = plaa { $version } ({ $build })
 settings-version-development = plaa { $version } (மேம்பாட்டுப் பதிப்பு, { $build })
+settings-privacy = தனியுரிமைக் கொள்கை
 settings-choose = தேர்வுசெய்…
 
 settings-appearance-system = கணினியைப் பின்பற்று

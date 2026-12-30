@@ -204,6 +204,7 @@ settings-tab-agents = Агенти
 settings-tab-assistant = Асистент
 settings-version = plaa { $version } ({ $build })
 settings-version-development = plaa { $version } (збірка для розробки, { $build })
+settings-privacy = Політика конфіденційності
 settings-choose = Вибрати…
 
 settings-appearance-system = Як у системі

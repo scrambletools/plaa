@@ -191,6 +191,7 @@ settings-tab-agents = Tác nhân
 settings-tab-assistant = Trợ lý
 settings-version = plaa { $version } ({ $build })
 settings-version-development = plaa { $version } (bản phát triển, { $build })
+settings-privacy = Chính sách quyền riêng tư
 settings-choose = Chọn…
 
 settings-appearance-system = Theo hệ thống

@@ -8,9 +8,9 @@ Pull requests are welcome too. For a large change, open an issue first so
 that we can agree on the approach.
 
 Before we can merge your first pull request, you need to accept the
-[Contributor License Agreement](CLA.md). A check on the pull request asks
-for it, and you accept by posting one comment. Everyone who wrote a commit
-in the pull request needs to accept.
+[Contributor License Agreement](CLA.md). You accept by posting its
+acceptance sentence as a comment on the pull request. Everyone who wrote a
+commit in the pull request needs to accept.
 
 ## Why we ask
 

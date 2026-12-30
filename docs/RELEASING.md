@@ -81,7 +81,10 @@ are development builds, which keep their own.
   from the gptp repository. No distribution carries either, so each
   release carries their debs and rpms too, of the versions
   `AVB_ENDPOINTD_VERSION` and `GPTPD_VERSION` in release.yml name, and
-  the Arch package needs avb-endpointd's PKGBUILD built first. The
+  the Arch package needs avb-endpointd's PKGBUILD built first. Never
+  carry an avb-endpointd older than 0.8.0, nor either of them older than
+  triib's current release needs: apt would refuse to update plaa 0.9.0
+  on a computer that also has triib. The
   packages say when no wired interface has a PTP hardware clock, stop
   the ptp4l services and plaa-link@ an older plaa ran, and say as they
   install what they change on the system and why. The macOS installer's
@@ -460,8 +463,13 @@ warning in the workflow. To set it up:
    Fill in the store's page and the forms from `packaging/android/listing`,
    and upload the bundle of a run by hand. Save the release as a draft, and
    leave Send for review under Publishing overview to the owner.
-3. Turn on Managed publishing under Publishing overview, so that what a
-   review lets through still waits for a person.
+3. Google allows Managed publishing only once an app has been published, so
+   plaa's first version goes on sale by itself as soon as its review passes:
+   the owner's approval to send it for review is also the approval to publish
+   it. Turn Managed publishing on under Publishing overview once plaa is
+   available, so that later versions wait for a person after their review.
+   Even then price changes, unpublishing and raising a staged rollout to 100%
+   take effect at once, so ask the owner before any of them.
 4. In a Google Cloud project, turn on the Google Play Android Developer
    API and the IAM Service Account Credentials API, and make a service
    account, without a key. Make a workload identity pool with a provider for

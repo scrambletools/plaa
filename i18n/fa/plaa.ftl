@@ -192,6 +192,7 @@ settings-tab-agents = عامل‌ها
 settings-tab-assistant = دستیار
 settings-version = plaa { $version } ({ $build })
 settings-version-development = plaa { $version } (نسخهٔ توسعه، { $build })
+settings-privacy = سیاست حفظ حریم خصوصی
 settings-choose = انتخاب…
 
 settings-appearance-system = پیروی از سیستم

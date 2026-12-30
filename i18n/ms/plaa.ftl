@@ -192,6 +192,7 @@ settings-tab-agents = Ejen
 settings-tab-assistant = Pembantu
 settings-version = plaa { $version } ({ $build })
 settings-version-development = plaa { $version } (binaan pembangunan, { $build })
+settings-privacy = Dasar privasi
 settings-choose = Pilih…
 
 settings-appearance-system = Ikut sistem

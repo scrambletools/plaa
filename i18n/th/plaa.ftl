@@ -191,6 +191,7 @@ settings-tab-agents = เอเจนต์
 settings-tab-assistant = ผู้ช่วย
 settings-version = plaa { $version } ({ $build })
 settings-version-development = plaa { $version } (บิลด์สำหรับการพัฒนา, { $build })
+settings-privacy = นโยบายความเป็นส่วนตัว
 settings-choose = เลือก…
 
 settings-appearance-system = ตามระบบ

@@ -190,6 +190,7 @@ settings-tab-agents = 智能体
 settings-tab-assistant = 助手
 settings-version = plaa { $version }（{ $build }）
 settings-version-development = plaa { $version }（开发版，{ $build }）
+settings-privacy = 隐私政策
 settings-choose = 选择…
 
 settings-appearance-system = 跟随系统

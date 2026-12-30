@@ -23,8 +23,8 @@ own licenses, which you need to follow, and are listed in
 [docs/THIRD-PARTY.md](docs/THIRD-PARTY.md). These matter most for a closed source
 product:
 
-- FFmpeg. The Windows and macOS downloads carry builds with GPL parts, such
-  as x264 and x265, which we cannot offer under other terms. A closed source
+- FFmpeg. Some of our packages carry builds with GPL parts, such as x264
+  and x265, which we cannot offer under other terms. A closed source
   product needs an FFmpeg built under the GNU LGPL, without those parts, or
   its own agreements with their owners.
 - FriBidi, under the GNU LGPL 2.1 or later.

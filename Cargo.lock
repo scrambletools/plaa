@@ -4259,7 +4259,7 @@ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 
 [[package]]
 name = "plaa"
-version = "0.9.0"
+version = "1.0.0"
 dependencies = [
  "ashpd",
  "avb-endpointd",
@@ -4314,7 +4314,7 @@ dependencies = [
 
 [[package]]
 name = "plaa-assist"
-version = "0.9.0"
+version = "1.0.0"
 dependencies = [
  "apple-native-keyring-store",
  "base64 0.22.1",
@@ -4331,7 +4331,7 @@ dependencies = [
 
 [[package]]
 name = "plaa-cast"
-version = "0.9.0"
+version = "1.0.0"
 dependencies = [
  "roxmltree",
  "rustls",
@@ -4340,7 +4340,7 @@ dependencies = [
 
 [[package]]
 name = "plaa-store"
-version = "0.9.0"
+version = "1.0.0"
 dependencies = [
  "serde",
  "tempfile",
