@@ -58,13 +58,13 @@ $window = $plaa.MainWindowHandle; Start-Sleep 5
 $rect = New-Object Pointer+RECT; [Pointer]::GetClientRect($window, [ref] $rect) | Out-Null
 $w = $rect.Right; $h = $rect.Bottom; "window ${w}x$h, $($plaa.MainWindowTitle)"
 Click ($w - 28) 28
-Click ($w / 2 + 96) 178
+Click ($w / 2 + 56) 122
 Move-Pointer ($w / 2) ($h / 2)
 foreach ($turn in 1..30) { [Pointer]::mouse_event(0x800, 0, 0, -120, 0); Start-Sleep -Milliseconds 60 }
 Start-Sleep 2; Picture 1-settings
-Click ($w / 2 + 260) ($h - 195)
+Click ($w / 2 + 260) ($h - 139)
 Start-Sleep 8; Picture 2-offered
-Click ($w / 2 + 260) ($h - 195)
+Click ($w / 2 + 260) ($h - 139)
 foreach ($second in 1..300) { if ((Test-Path $log) -and (Select-String -Quiet $log -Pattern 'relaunch:')) { break }; Start-Sleep 1 }
 Start-Sleep 25; Picture 3-after
 if (Test-Path $log) { Get-Content $log } else { "no $log"; Get-ChildItem "$env:TEMP\plaa*" -Recurse | Select-Object FullName }
