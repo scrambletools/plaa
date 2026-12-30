@@ -1,5 +1,5 @@
 #!/bin/bash
-# app-store-upload.sh APP OUT, with APP_IDENTITY, API_KEY (the .p8, as it is or in Base64), API_KEY_ID and API_ISSUER set.
+# app-store-upload.sh APP OUT, with APP_IDENTITY, API_KEY (the .p8, as it is or in Base64), API_KEY_ID and API_ISSUER set; without a key, as Xcode's account.
 set -euo pipefail
 
 source=$(cd "$1" && pwd)
@@ -9,14 +9,20 @@ team=$(sed -n 's/.*(\([A-Z0-9]*\))$/\1/p' <<<"${APP_IDENTITY:?}")
 [ -n "$team" ] || { echo "APP_IDENTITY names no team" >&2; exit 1; }
 
 work=$(mktemp -d)
-keys="$HOME/.appstoreconnect/private_keys"
-key="$keys/AuthKey_${API_KEY_ID:?}.p8"
-trap 'rm -rf "$work" "$key"' EXIT
-mkdir -p "$keys"
-case ${API_KEY:?} in
-    *BEGIN*) (umask 077 && printf '%s\n' "$API_KEY" >"$key") ;;
-    *) (umask 077 && printf '%s' "$API_KEY" | base64 --decode >"$key") ;;
-esac
+login=()
+key=
+if [ -n "${API_KEY:-}" ]; then
+    keys="$HOME/.appstoreconnect/private_keys"
+    key="$keys/AuthKey_${API_KEY_ID:?}.p8"
+    mkdir -p "$keys"
+    case $API_KEY in
+        *BEGIN*) (umask 077 && printf '%s\n' "$API_KEY" >"$key") ;;
+        *) (umask 077 && printf '%s' "$API_KEY" | base64 --decode >"$key") ;;
+    esac
+    login=(-authenticationKeyPath "$key" -authenticationKeyID "$API_KEY_ID"
+        -authenticationKeyIssuerID "${API_ISSUER:?}")
+fi
+trap 'rm -rf "$work" ${key:+"$key"}' EXIT
 
 archive="$work/plaa.xcarchive"
 mkdir -p "$archive/Products/Applications"
@@ -64,9 +70,7 @@ cat >"$work/options.plist" <<PLIST
 </plist>
 PLIST
 xcodebuild -exportArchive -archivePath "$archive" -exportPath "$work/signed" \
-    -exportOptionsPlist "$work/options.plist" -allowProvisioningUpdates \
-    -authenticationKeyPath "$key" -authenticationKeyID "$API_KEY_ID" \
-    -authenticationKeyIssuerID "${API_ISSUER:?}"
+    -exportOptionsPlist "$work/options.plist" -allowProvisioningUpdates ${login[@]+"${login[@]}"}
 
 signed="$out/plaa-$version-$build.ipa"
 cp "$work"/signed/*.ipa "$signed"
@@ -75,7 +79,13 @@ checked=$(find "$work/check/Payload" -maxdepth 1 -name '*.app')
 codesign --verify --strict --deep "$checked"
 codesign -dvv --entitlements - "$checked" 2>&1
 
-for step in --validate-app --upload-app; do
-    xcrun altool "$step" -f "$signed" -t ios --apiKey "$API_KEY_ID" --apiIssuer "$API_ISSUER"
-done
+if [ -n "$key" ]; then
+    for step in --validate-app --upload-app; do
+        xcrun altool "$step" -f "$signed" -t ios --apiKey "$API_KEY_ID" --apiIssuer "$API_ISSUER"
+    done
+else
+    plutil -replace destination -string upload "$work/options.plist"
+    xcodebuild -exportArchive -archivePath "$archive" -exportPath "$work/uploaded" \
+        -exportOptionsPlist "$work/options.plist" -allowProvisioningUpdates
+fi
 echo "plaa $version, build $build, is in App Store Connect"

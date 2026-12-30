@@ -1,0 +1,60 @@
+name: iOS on the Mac mini
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: Upload the build to TestFlight
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency: mac-mini
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  ios:
+    if: github.repository == 'scrambletools/plaa' && github.actor == 'scrambletoolsdev'
+    runs-on: [self-hosted, macOS, macmini-org]
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Room and tools
+        run: |
+          free=$(df -g "$HOME" | awk 'NR == 2 {print $4}')
+          echo "$free GB free"
+          [ "$free" -ge 7 ] || { echo "the build needs 7 GB" >&2; exit 1; }
+          xcodebuild -version
+          python3 -m venv "$RUNNER_TEMP/tools"
+          "$RUNNER_TEMP/tools/bin/pip" install --quiet meson ninja
+          {
+            echo "$RUNNER_TEMP/tools/bin"
+            echo "$HOME/.cargo/bin"
+            echo /opt/homebrew/bin
+          } >>"$GITHUB_PATH"
+          echo "LIBCLANG_PATH=$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/lib" >>"$GITHUB_ENV"
+          echo "PLAA_BUILD=$((1000 + GITHUB_RUN_NUMBER))" >>"$GITHUB_ENV"
+      - name: FFmpeg
+        run: packaging/ios/ffmpeg.sh iphoneos "$RUNNER_TEMP/ffmpeg"
+      - name: App
+        run: |
+          rustup target add aarch64-apple-ios
+          packaging/ios/bundle.sh iphoneos "$RUNNER_TEMP/ffmpeg" --out dist
+        env:
+          PLAA_PRODUCTION: '1'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iphoneos
+          path: dist/
+      - if: inputs.upload
+        name: Sign and upload with Xcode's account
+        run: packaging/ios/app-store-upload.sh dist/iphoneos/plaa.app signed
+        env:
+          APP_IDENTITY: ${{ vars.MACOS_APP_IDENTITY }}
+      - if: always()
+        name: Give back the room
+        run: rm -rf target "$RUNNER_TEMP/ffmpeg" "$RUNNER_TEMP/tools" dist signed
