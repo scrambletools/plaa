@@ -19,6 +19,8 @@ app() {
 }
 app avbplain ''
 app avbboxed '<key>com.apple.security.app-sandbox</key><true/><key>com.apple.security.network.client</key><true/><key>com.apple.security.network.server</key><true/>'
+app avbentitled '<key>com.apple.security.app-sandbox</key><true/><key>com.apple.security.network.client</key><true/><key>com.apple.security.network.server</key><true/><key>com.apple.security.device.audio-video-bridging</key><true/>'
+codesign -d --entitlements - "$w/avbentitled.app" 2>&1 | tail -20
 sleep 3
-echo "== denied"; sudo log show --last 1m --style compact --predicate 'eventMessage CONTAINS "avbboxed" AND eventMessage CONTAINS "deny"' | cut -c1-260 | tail -20
+echo "== denied"; sudo log show --last 1m --style compact --predicate 'eventMessage CONTAINS "avb" AND eventMessage CONTAINS "deny"' | cut -c1-260 | tail -20
 true
