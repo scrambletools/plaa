@@ -82,6 +82,26 @@ final class Touch: XCTestCase {
         shot("full-controls")
     }
 
+    func testPanels() throws {
+        try XCTSkipIf(given["KIND"] != "iPhone")
+        open([given["VIDEO"]!])
+        sweep(560, 330, "assistant")
+        tap(370, 383, 2, "assistant-closed")
+        sweep(560, 330, "assistant-again")
+        sweep(352, 700, "assistant-swept-away")
+        sweep(560, 330, "assistant-last")
+        tap(150, 706, 3, "assistant-typing")
+        plaa.typeText("Hello")
+        Thread.sleep(forTimeInterval: 1)
+        shot("assistant-typed")
+    }
+
+    func sweep(_ from: Double, _ to: Double, _ name: String) {
+        point(201, from).press(forDuration: 0.05, thenDragTo: point(201, to))
+        Thread.sleep(forTimeInterval: 2)
+        shot(name)
+    }
+
     func testRecordingSound() throws {
         try XCTSkipIf(given["KIND"] != "iPhone")
         open([])

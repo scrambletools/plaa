@@ -62,6 +62,7 @@ mod shortcuts;
 #[cfg(windows)]
 mod smtc_windows;
 mod spinner;
+mod swipe;
 mod timeline;
 #[cfg(target_os = "macos")]
 mod title_bar_macos;
@@ -422,6 +423,7 @@ fn main() -> iced::Result {
     {
         now_playing_apple::prepare_sound();
         dialog_ios::forget_copies();
+        safe_area_ios::watch_keyboard();
         open_ios::install(|files| {
             post(External::OpenSources(
                 files.into_iter().map(Source::File).collect(),

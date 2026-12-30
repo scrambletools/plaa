@@ -15,6 +15,9 @@
 - plaa for iPhone and iPad, laid out for touch: it plays, trims, exports,
   and records sound and the camera. It leaves out AVB, SRT, DASH, casting
   and screen recording.
+- On a phone, the assistant, the inspector and the playlist open from the
+  bottom, with what plays above them. Sweeping up opens the assistant or
+  the inspector, whichever was open last, and sweeping down closes it.
 - On iPhone and iPad, Open asks whether to choose from the photo library
   or from Files.
 - Settings links to the privacy policy.

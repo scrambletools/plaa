@@ -101,7 +101,7 @@ metal = "0.32"
 objc2 = "0.6"
 objc2-avf-audio = { version = "0.3", default-features = false, features = ["std", "AVAudioSession", "AVAudioSessionTypes"] }
 objc2-core-foundation = { version = "0.3", default-features = false, features = ["std", "CFCGTypes"] }
-objc2-foundation = { version = "0.3", default-features = false, features = ["std", "block2", "NSArray", "NSDictionary", "NSError", "NSItemProvider", "NSProgress", "NSSet", "NSString", "NSURL", "NSValue"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "block2", "NSArray", "NSDictionary", "NSError", "NSItemProvider", "NSNotification", "NSOperation", "NSProgress", "NSSet", "NSString", "NSURL", "NSValue"] }
 objc2-media-player = { version = "0.3", default-features = false, features = ["std", "block2", "MPMediaItem", "MPNowPlayingInfoCenter", "MPRemoteCommand", "MPRemoteCommandCenter", "MPRemoteCommandEvent", "objc2-core-foundation"] }
 objc2-photos-ui = { version = "0.3", default-features = false, features = ["std", "bitflags", "PHPicker"] }
 objc2-ui-kit = { version = "0.3", default-features = false, features = ["std", "block2", "UIAlertController", "UIApplication", "UIDevice", "UIGeometry", "UIDocumentPickerViewController", "UIImage", "UIOpenURLContext", "UIOrientation", "UIPopoverPresentationController", "UIPopoverSupport", "UIPresentationController", "UIResponder", "UIScene", "UISceneOptions", "UISceneSession", "UIViewController", "UIWindow", "UIWindowScene", "UIView", "objc2-core-foundation", "objc2-uniform-type-identifiers"] }
