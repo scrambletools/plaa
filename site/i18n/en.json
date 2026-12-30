@@ -283,21 +283,21 @@
   "page": "index.html",
   "text": "Open it, and let Android install it"
  },
- "7decf663cb35": {
+ "899270b24cbc": {
   "page": "index.html",
-  "text": ".tar: <span1></span1>"
+  "text": ".tar.gz: <span1></span1>"
  },
- "b109d4ba49ec": {
+ "9fa5ecc94d7c": {
   "page": "index.html",
-  "text": "<code>tar xf plaa-{v}-{distro}-*.tar &amp;&amp; sh plaa-{v}-{distro}-*/install.sh</code>"
+  "text": "<code>tar xf plaa-{v}-{distro}-*.tar.gz &amp;&amp; sh plaa-{v}-{distro}-*/install.sh</code>"
  },
  "f96ddf323d80": {
   "page": "index.html",
   "text": "Arch"
  },
- "288047c3ec16": {
+ "ac5011d7bc5a": {
   "page": "index.html",
-  "text": "<code>tar xf plaa-{v}-arch-*.tar &amp;&amp; sh plaa-{v}-arch-*/install.sh</code>"
+  "text": "<code>tar xf plaa-{v}-arch-*.tar.gz &amp;&amp; sh plaa-{v}-arch-*/install.sh</code>"
  },
  "5c2ceb011c6e": {
   "page": "index.html",
