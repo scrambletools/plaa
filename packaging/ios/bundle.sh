@@ -102,7 +102,7 @@ cat >"$app/Info.plist" <<PLIST
     <key>LSSupportsOpeningDocumentsInPlace</key><true/>
     <key>NSMicrophoneUsageDescription</key><string>plaa records sound from the microphone when you ask it to record sound or the camera.</string>
     <key>NSCameraUsageDescription</key><string>plaa records the camera when you ask it to.</string>
-    <key>NSLocalNetworkUsageDescription</key><string>plaa finds TVs and speakers to cast to, and plays streams on your network.</string>
+    <key>NSLocalNetworkUsageDescription</key><string>plaa plays streams on your network.</string>
     <key>NSHumanReadableCopyright</key><string>Copyright © 2026 Scramble Tools LLC</string>
     <key>UIApplicationSceneManifest</key>
     <dict>
