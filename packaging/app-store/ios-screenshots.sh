@@ -29,7 +29,7 @@ cp -R "$here/ios" "$work/project"
 xcodegen generate --quiet --spec "$work/project/project.yml"
 
 take() {
-    local kind=$1 type=$2 data name shot
+    local kind=$1 type=$2 data shot
     device=$(xcrun simctl create "plaa-shots-$kind" "$type")
     xcrun simctl bootstatus "$device" -b >/dev/null
     xcrun simctl ui "$device" appearance dark
@@ -37,12 +37,11 @@ take() {
         --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState discharging --batteryLevel 100
     xcrun simctl install "$device" "$app"
     data=$(xcrun simctl get_app_container "$device" "$id" data)
-    name=$(basename "$app" .app)
-    mkdir -p "$data/Library/Application Support/$name"
+    mkdir -p "$data/Library/Application Support/"{plaa,plaa-dev}
     cp "$work"/Big\ Buck\ Bunny.* "$data/Documents/"
     TEST_RUNNER_PLAA=$id TEST_RUNNER_KIND=$kind TEST_RUNNER_SHOTS=$shots \
         TEST_RUNNER_DOCUMENTS="$data/Documents" \
-        TEST_RUNNER_SETTINGS="$data/Library/Application Support/$name/$name.toml" \
+        TEST_RUNNER_SETTINGS="$data/Library/Application Support" \
         xcodebuild test -quiet -project "$work/project/Shots.xcodeproj" -scheme Shots \
         -destination "id=$device" -derivedDataPath "$work/derived"
     xcrun simctl delete "$device"

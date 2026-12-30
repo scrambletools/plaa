@@ -22,7 +22,9 @@ final class Shots: XCTestCase {
             overlay = \(overlay)
             """
         plaa.terminate()
-        try? settings.write(toFile: given["SETTINGS"]!, atomically: true, encoding: .utf8)
+        for name in ["plaa", "plaa-dev"] {
+            try! settings.write(toFile: "\(given["SETTINGS"]!)/\(name)/\(name).toml", atomically: true, encoding: .utf8)
+        }
         XCUIDevice.shared.orientation = orientation
         plaa.launchArguments = file.map { ["\(given["DOCUMENTS"]!)/\($0)"] } ?? []
         plaa.launch()
@@ -47,6 +49,8 @@ final class Shots: XCTestCase {
         open("Big Buck Bunny.mp4", phone ? .portrait : .landscapeLeft)
         tap(phone ? 201 : 400, phone ? -234 : -200, 0.5)
         if phone { tap(92, -82) } else { tap(40, -70) }
+        // The same frame however long the Mac took.
+        if phone { tap(113, -154, 2) } else { tap(323, -70, 2) }
     }
 
     func testPlaying() {
