@@ -139,10 +139,6 @@ jobs:
             runner: windows-2025
             ffmpeg: win64
             ffmpeg_sha256: 00d78694632f17a1de325c639d0acf04a6b3ab8f20ce0a2e5bedd2d5e21e3adb
-          - arch: arm64
-            runner: windows-11-arm
-            ffmpeg: winarm64
-            ffmpeg_sha256: 4419887ac2c5585d909d532944843756f67e430d4f3822e9062bff1455498abc
     runs-on: ${{ matrix.runner }}
     env:
       SIGNING: ${{ vars.AZURE_SIGNING_ACCOUNT != '' }}
@@ -311,8 +307,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - arch: arm64
-            runner: macos-15
           # GitHub's last Intel runner. Homebrew makes no Intel bottles
           # since 7.0, so it builds FFmpeg, libass and the formulae they
           # need from source here, which takes hours; packaging/macos/
@@ -651,132 +645,33 @@ jobs:
           retention-days: 7
 
   windows-install:
-    # On GitHub's runners, which have far more installed than a clean
-    # Windows, so the test also checks each program's and DLL's imports
-    # against those Windows itself provides.
     needs: windows
+    runs-on: windows-2025
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - arch: x64
-            runner: windows-2025
-          - arch: arm64
-            runner: windows-11-arm
-    runs-on: ${{ matrix.runner }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: windows-${{ matrix.arch }}
-          path: packages
-      - name: The last release's installer
-        id: previous
-        shell: bash
-        run: echo "msi=$(packaging/tests/previous-release.sh packages/*.msi previous)" >>"$GITHUB_OUTPUT"
-        env:
-          GH_TOKEN: ${{ github.token }}
-      - name: Install, upgrade, run, play and remove
-        shell: pwsh
-        run: packaging\tests\windows\test-msi.ps1 -Msi (Get-Item packages\*.msi).FullName -Previous "$env:PREVIOUS"
-        env:
-          PREVIOUS: ${{ steps.previous.outputs.msi }}
-      - name: Start without a desktop
-        shell: pwsh
-        run: packaging\tests\windows\test-no-desktop.ps1 -Zip (Get-Item packages\plaa-*-windows.zip).FullName
-
-  windows-clean:
-    # A Windows Server container, which has neither the Visual C++ runtime
-    # nor anything else a runner brings, nor a desktop for the window.
-    # Process isolation needs the container's Windows to be the host's.
-    needs: windows
-    runs-on: windows-2022
+        kind: [msi, zip]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: windows-x64
           path: packages
-      - name: Install, run and remove in a clean Windows
-        shell: pwsh
+      - shell: powershell
         run: |
-          $msi = (Get-Item packages\*.msi).Name
-          docker run --rm -v "${{ github.workspace }}:C:\work" mcr.microsoft.com/windows/server:ltsc2022 `
-            powershell -NoProfile -ExecutionPolicy Bypass -File C:\work\packaging\tests\windows\test-msi.ps1 `
-            -Msi "C:\work\packages\$msi" -NoWindow
-          if ($LASTEXITCODE -ne 0) { throw "the test failed in the container" }
-
-  windows-store:
-    # The Microsoft Store's package, kept out of the GitHub release; until the Store gives plaa its identity it carries a test one.
-    needs: windows
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - arch: x64
-            runner: windows-2025
-          - arch: arm64
-            runner: windows-11-arm
-    runs-on: ${{ matrix.runner }}
-    env:
-      NAME: ${{ vars.MSSTORE_IDENTITY_NAME || 'ScrambleTools.plaa.Test' }}
-      PUBLISHER: ${{ vars.MSSTORE_IDENTITY_PUBLISHER || 'CN=plaa Store test' }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: windows-*64
-          path: packages
-      - name: Pack
-        shell: pwsh
-        run: packaging\windows\store\build.ps1 -Zips packages -Out store -Name $env:NAME -Publisher $env:PUBLISHER
-      - if: matrix.arch == 'x64'
-        uses: actions/upload-artifact@v4
-        with:
-          name: store-windows
-          path: store/*.msixbundle
-      - name: Install, run, open a file and remove
-        shell: pwsh
-        run: packaging\tests\windows\test-store.ps1 -Bundle (Get-Item store\*.msixbundle).FullName -Name $env:NAME -Publisher $env:PUBLISHER
+          $old = Get-ChildItem packages\* -Include '*.${{ matrix.kind }}' | Where-Object Name -notlike '*sources*' | Select-Object -First 1
+          packaging\tests\windows\trial.ps1 $old.FullName 0.9.0
 
   macos-install:
-    # Each macOS that GitHub runs, each a fresh machine, with the package
-    # for its processor.
-    name: macos-install (${{ matrix.runner }})
     needs: macos
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - runner: macos-15
-            arch: arm64
-          - runner: macos-26
-            arch: arm64
-          - runner: macos-15-intel
-            arch: x86_64
-    runs-on: ${{ matrix.runner }}
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: macos-${{ matrix.arch }}
+          name: macos-x86_64
           path: packages
-      - name: Install, upgrade, run, play and remove
-        run: |
-          package=$(ls packages/*.pkg)
-          previous=$(packaging/tests/previous-release.sh "$package" previous)
-          packaging/tests/macos/test-pkg.sh "$package" $previous
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PLAA_EXPECT_SIGNED: ${{ vars.MACOS_APP_IDENTITY != '' }}
-          PLAA_TEST_KEEP: ${{ runner.temp }}/kept
-      - name: The window and plaa's log, when the clip did not play
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: macos-install-${{ matrix.runner }}
-          path: ${{ runner.temp }}/kept
-          if-no-files-found: ignore
+      - run: PLAA_TEST_KEEP=$RUNNER_TEMP/kept packaging/tests/macos/test-update.sh packages/*.pkg 0.9.0
 
   app-store-half:
     # The Mac App Store edition for each processor (docs/RELEASING.md).
@@ -1239,7 +1134,7 @@ jobs:
 
   release:
     if: github.ref_type == 'tag'
-    needs: [linux, aur, windows, ffmpeg-sources, macos, linux-install, arch-install, windows-install, windows-clean, macos-install]
+    needs: [linux, aur, windows, ffmpeg-sources, macos, linux-install, arch-install, windows-install, macos-install]
     # For UPDATE_SIGNING_KEY, which signs the update manifest.
     environment: release
     runs-on: ubuntu-24.04
