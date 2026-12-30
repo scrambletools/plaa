@@ -167,7 +167,9 @@ x264 and x265 encoders, as other free players' downloads do
    .deb or .rpm row for each distribution, and the Arch row's processors
    from the PKGBUILD's `arch=()`. The pages need a change only
    for what the files' names don't say, such as a new macOS minimum or a
-   new kind of package.
+   new kind of package. For the Mac App Store, run the publishing
+   repository's upload within a day, while GitHub keeps the signed
+   package, as [The App Store edition](#the-app-store-edition) says.
 5. AUR: in a clone of `ssh://aur@aur.archlinux.org/plaa.git`, replace
    `PKGBUILD` with the one from the release and copy
    `packaging/arch/plaa/plaa.install`, run
@@ -386,18 +388,20 @@ try it. Once a tag's edition has passed its tests,
 Apple certificates and the run keeps it as the artifact
 `app-store-package`. The release for plaa.run does not wait for it. The
 private publishing repository uploads that package to App Store Connect,
-which sends nothing to review. No App Store Connect key that can upload
+which sends nothing to review. GitHub keeps the artifact for one day, so
+the upload has to follow within it; after that, rerun app-store-sign in
+the tag's run to sign it again. No App Store Connect key that can upload
 belongs in this repository. A build an earlier run made is signed by
 hand: run the workflow with app-store-sign and that run's number. The
 build's number is the count of the run that built it, as the App Store
 takes each number once.
 
-Signing takes three secrets, each file in Base64:
+Signing takes three secrets of this repository, each file in Base64:
 
 - `APP_STORE_P12`, one password-protected .p12 file with the Apple
   Distribution and Mac Installer Distribution certificates and their
-  private keys, shared by the apps as an organization secret
-- `APP_STORE_P12_PASSWORD`, its password, shared the same way
+  private keys
+- `APP_STORE_P12_PASSWORD`, its password
 - `APP_STORE_PROFILE`, plaa's own Mac App Store provisioning profile, for
   `run.plaa`
 

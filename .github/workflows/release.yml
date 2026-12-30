@@ -884,6 +884,7 @@ jobs:
         with:
           name: app-store-package
           path: dist/*.pkg
+          retention-days: 1
           if-no-files-found: error
 
   ios-upload:
