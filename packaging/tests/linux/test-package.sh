@@ -224,114 +224,111 @@ if [ -z "$emulated" ]; then
     else
         grep -q 'avb-netraw, is not installed' <<<"$listing" || fail "plaa found raw Ethernet without avb-endpointd"
     fi
-
 fi
 
-if [ -z "$emulated" ] || [ -n "${PLAA_TEST_WINDOW:-}" ]; then
-    # sway, as its IPC names the windows open, and grim for the picture.
-    section "The window, under a headless Wayland compositor"
-    case $kind in
-    deb) add_tools sway grim procps >/dev/null ;;
-    rpm) add_tools sway grim procps-ng >/dev/null ;;
-    arch) add_tools sway grim procps-ng >/dev/null ;;
-    esac
-    # Arch's sway carries CAP_SYS_NICE, which a container cannot grant,
-    # so it would not start at all.
-    setcap -r "$(command -v sway)" 2>/dev/null || true
-    runtime=/tmp/runtime-tester
-    install -d -m 700 -o tester -g tester "$runtime"
-    printf 'output HEADLESS-1 resolution 1280x800\n' >/tmp/sway.conf
-    session=(env XDG_RUNTIME_DIR="$runtime" WLR_BACKENDS=headless WLR_RENDERER=pixman
-        WLR_LIBINPUT_NO_DEVICES=1)
-    # Older sway will not start where NVIDIA's driver is loaded, which a
-    # container sees of its host.
-    as_tester "${session[@]}" sway --unsupported-gpu -c /tmp/sway.conf >/tmp/sway.log 2>&1 &
-    for _ in $(seq $((50 * slower))); do
-        display=$(cd "$runtime" && ls wayland-[0-9] 2>/dev/null | head -1 || true)
-        ipc=$(ls "$runtime"/sway-ipc.*.sock 2>/dev/null | head -1 || true)
-        [ -n "$display" ] && [ -n "$ipc" ] && break
-        sleep 0.2
-    done
-    [ -n "$display" ] && [ -n "$ipc" ] || {
-        cat /tmp/sway.log
-        fail "sway did not start"
-    }
-    session+=(WAYLAND_DISPLAY="$display" SWAYSOCK="$ipc")
-    # QEMU's name is what shows for a program that it runs.
-    plaa_runs() { pgrep -x -u tester plaa >/dev/null || { [ -n "$emulated" ] && kill -0 "$started" 2>/dev/null; }; }
-    # Waits for a window named $1 to open, while plaa runs.
-    window_named() {
-        for _ in $(seq $((60 * slower))); do
-            as_tester "${session[@]}" swaymsg -t get_tree | grep -q "\"name\": \"$1\"" && return 0
-            plaa_runs || return 1
-            sleep 0.5
-        done
-        return 1
-    }
-    # The number of pixels of each of yellow, cyan and magenta in a
-    # picture of the screen, the smallest of the three, in hundredths of
-    # the picture.
-    bars() {
-        as_tester "${session[@]}" grim -t ppm /tmp/screen.ppm
-        tail -c +"$(($(head -n 3 /tmp/screen.ppm | wc -c) + 1))" /tmp/screen.ppm | od -An -v -tu1 -w3 |
-            awk '{ if ($1 > 180 && $2 > 180 && $3 < 80) yellow++
-                   else if ($1 < 80 && $2 > 180 && $3 > 180) cyan++
-                   else if ($1 > 180 && $2 < 80 && $3 > 180) magenta++ }
-                 END { least = yellow; if (cyan < least) least = cyan
-                       if (magenta < least) least = magenta; print int(least * 10000 / NR) }'
-    }
-    shot() {
-        [ -n "$shots" ] || return 0
-        as_tester "${session[@]}" grim -t png - \
-            >"$shots/$(. /etc/os-release && echo "$ID-${VERSION_ID:-rolling}")-$(uname -m)-$kind-$1.png"
-    }
-
-    as_tester "${session[@]}" plaa >/tmp/plaa.log 2>&1 &
-    started=$!
-    window_named plaa || {
-        cat /tmp/plaa.log
-        fail "plaa's window did not open"
-    }
-    # Running a few seconds on, and drawing more than a blank window.
-    sleep $((5 * slower))
-    plaa_runs || {
-        cat /tmp/plaa.log
-        fail "plaa quit after opening its window"
-    }
-    as_tester "${session[@]}" grim -t ppm /tmp/window.ppm
-    shot start
-    values=$(tail -c +100 /tmp/window.ppm | od -An -v -tu1 | tr -s ' ' '\n' | sort -u | wc -l)
-    [ "$values" -gt 32 ] || fail "plaa's window looks blank"
-    echo "the window opened and drew"
-
-    # A clip of VP9 and Opus, which every release's FFmpeg decodes, its
-    # test pattern's yellow, cyan and magenta bars on screen once its
-    # pictures are drawn. The running plaa opens it, as a file manager
-    # would, in a window of its own; the container has no sound device.
-    section "A video, played"
-    install -m 644 "$here/../media/test-clip.webm" /tmp/test-clip.webm
-    as_tester "${session[@]}" plaa /tmp/test-clip.webm >>/tmp/plaa.log 2>&1 &
-    window_named test-clip.webm || {
-        cat /tmp/plaa.log
-        fail "the video's window did not open"
-    }
-    seen=0
-    for _ in $(seq $((20 * slower))); do
-        seen=$(bars)
-        [ "$seen" -ge 100 ] && break
+# sway, as its IPC names the windows open, and grim for the picture.
+section "The window, under a headless Wayland compositor"
+case $kind in
+deb) add_tools sway grim procps >/dev/null ;;
+rpm) add_tools sway grim procps-ng >/dev/null ;;
+arch) add_tools sway grim procps-ng >/dev/null ;;
+esac
+# Arch's sway carries CAP_SYS_NICE, which a container cannot grant,
+# so it would not start at all.
+setcap -r "$(command -v sway)" 2>/dev/null || true
+runtime=/tmp/runtime-tester
+install -d -m 700 -o tester -g tester "$runtime"
+printf 'output HEADLESS-1 resolution 1280x800\n' >/tmp/sway.conf
+session=(env XDG_RUNTIME_DIR="$runtime" WLR_BACKENDS=headless WLR_RENDERER=pixman
+    WLR_LIBINPUT_NO_DEVICES=1)
+# Older sway will not start where NVIDIA's driver is loaded, which a
+# container sees of its host.
+as_tester "${session[@]}" sway --unsupported-gpu -c /tmp/sway.conf >/tmp/sway.log 2>&1 &
+for _ in $(seq $((50 * slower))); do
+    display=$(cd "$runtime" && ls wayland-[0-9] 2>/dev/null | head -1 || true)
+    ipc=$(ls "$runtime"/sway-ipc.*.sock 2>/dev/null | head -1 || true)
+    [ -n "$display" ] && [ -n "$ipc" ] && break
+    sleep 0.2
+done
+[ -n "$display" ] && [ -n "$ipc" ] || {
+    cat /tmp/sway.log
+    fail "sway did not start"
+}
+session+=(WAYLAND_DISPLAY="$display" SWAYSOCK="$ipc")
+# QEMU's name is what shows for a program that it runs.
+plaa_runs() { pgrep -x -u tester plaa >/dev/null || { [ -n "$emulated" ] && kill -0 "$started" 2>/dev/null; }; }
+# Waits for a window named $1 to open, while plaa runs.
+window_named() {
+    for _ in $(seq $((60 * slower))); do
+        as_tester "${session[@]}" swaymsg -t get_tree | grep -q "\"name\": \"$1\"" && return 0
+        plaa_runs || return 1
         sleep 0.5
     done
-    shot video
-    [ "$seen" -ge 100 ] || {
-        cat /tmp/plaa.log
-        fail "the video's pictures did not show"
-    }
-    plaa_runs || fail "plaa quit while playing"
-    echo "it played, each bar $((seen / 100)).$((seen % 100 / 10))% of the screen"
-    pkill -x -u tester plaa || true
-    [ -z "$emulated" ] || kill "$started" 2>/dev/null || true
-    pkill -x -u tester sway || true
-fi
+    return 1
+}
+# The number of pixels of each of yellow, cyan and magenta in a
+# picture of the screen, the smallest of the three, in hundredths of
+# the picture.
+bars() {
+    as_tester "${session[@]}" grim -t ppm /tmp/screen.ppm
+    tail -c +"$(($(head -n 3 /tmp/screen.ppm | wc -c) + 1))" /tmp/screen.ppm | od -An -v -tu1 -w3 |
+        awk '{ if ($1 > 180 && $2 > 180 && $3 < 80) yellow++
+               else if ($1 < 80 && $2 > 180 && $3 > 180) cyan++
+               else if ($1 > 180 && $2 < 80 && $3 > 180) magenta++ }
+             END { least = yellow; if (cyan < least) least = cyan
+                   if (magenta < least) least = magenta; print int(least * 10000 / NR) }'
+}
+shot() {
+    [ -n "$shots" ] || return 0
+    as_tester "${session[@]}" grim -t png - \
+        >"$shots/$(. /etc/os-release && echo "$ID-${VERSION_ID:-rolling}")-$(uname -m)-$kind-$1.png"
+}
+
+as_tester "${session[@]}" plaa >/tmp/plaa.log 2>&1 &
+started=$!
+window_named plaa || {
+    cat /tmp/plaa.log
+    fail "plaa's window did not open"
+}
+# Running a few seconds on, and drawing more than a blank window.
+sleep $((5 * slower))
+plaa_runs || {
+    cat /tmp/plaa.log
+    fail "plaa quit after opening its window"
+}
+as_tester "${session[@]}" grim -t ppm /tmp/window.ppm
+shot start
+values=$(tail -c +100 /tmp/window.ppm | od -An -v -tu1 | tr -s ' ' '\n' | sort -u | wc -l)
+[ "$values" -gt 32 ] || fail "plaa's window looks blank"
+echo "the window opened and drew"
+
+# A clip of VP9 and Opus, which every release's FFmpeg decodes, its
+# test pattern's yellow, cyan and magenta bars on screen once its
+# pictures are drawn. The running plaa opens it, as a file manager
+# would, in a window of its own; the container has no sound device.
+section "A video, played"
+install -m 644 "$here/../media/test-clip.webm" /tmp/test-clip.webm
+as_tester "${session[@]}" plaa /tmp/test-clip.webm >>/tmp/plaa.log 2>&1 &
+window_named test-clip.webm || {
+    cat /tmp/plaa.log
+    fail "the video's window did not open"
+}
+seen=0
+for _ in $(seq $((20 * slower))); do
+    seen=$(bars)
+    [ "$seen" -ge 100 ] && break
+    sleep 0.5
+done
+shot video
+[ "$seen" -ge 100 ] || {
+    cat /tmp/plaa.log
+    fail "the video's pictures did not show"
+}
+plaa_runs || fail "plaa quit while playing"
+echo "it played, each bar $((seen / 100)).$((seen % 100 / 10))% of the screen"
+pkill -x -u tester plaa || true
+[ -z "$emulated" ] || kill "$started" 2>/dev/null || true
+pkill -x -u tester sway || true
 
 if [ -z "$first" ] && [ -n "$later" ]; then
     section "Install what AVB needs afterwards: $(cd "$later" && echo *)"
