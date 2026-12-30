@@ -471,7 +471,8 @@ submitting, so that an approved version waits for the second.
 Run by hand with only app-store-screenshots and the number of a run that
 built the edition, the workflow has `packaging/app-store/screenshots.sh`
 take the store's screenshots, 2880x1800, on a Mac, and keeps them as an
-artifact.
+artifact. With ios-screenshots and the number of a run of the iOS workflow,
+`packaging/app-store/ios-screenshots.sh` does the same for iPhone and iPad.
 
 ## Google Play
 

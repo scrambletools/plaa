@@ -18,9 +18,9 @@ curl -fsSL --retry 5 -o "$work/film.zip" \
 unzip -q "$work/film.zip" -d "$work/film"
 rm "$work/film.zip"
 mv "$work"/film/*.mp4 "$work/film.mp4"
-ffmpeg -v error -y -ss 282 -i "$work/film.mp4" -t 60 -map 0:v:0 -map 0:a:0 -ac 2 \
+ffmpeg -v error -y -ss 105 -i "$work/film.mp4" -t 60 -map 0:v:0 -map 0:a:0 -ac 2 \
     -c:v libx264 -crf 16 -pix_fmt yuv420p -c:a aac "$work/Big Buck Bunny.mp4"
-ffmpeg -v error -y -ss 110 -i "$work/film.mp4" -frames:v 1 -vf 'crop=ih:ih,scale=1200:-1' "$work/cover.jpg"
+ffmpeg -v error -y -ss 67 -i "$work/film.mp4" -frames:v 1 -vf 'crop=ih:ih,scale=1200:-1' "$work/cover.jpg"
 ffmpeg -v error -y -ss 110 -i "$work/film.mp4" -i "$work/cover.jpg" -map 0:a:0 -map 1:v -t 120 \
     -c:a aac -b:a 192k -ac 2 -c:v copy -disposition:v attached_pic -metadata title='Big Buck Bunny' \
     -metadata artist='Jan Morgenstern' "$work/Big Buck Bunny.m4a"
@@ -34,7 +34,7 @@ take() {
     xcrun simctl bootstatus "$device" -b >/dev/null
     xcrun simctl ui "$device" appearance dark
     xcrun simctl status_bar "$device" override --time 9:41 --dataNetwork wifi --wifiMode active \
-        --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
+        --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState discharging --batteryLevel 100
     xcrun simctl install "$device" "$app"
     data=$(xcrun simctl get_app_container "$device" "$id" data)
     name=$(basename "$app" .app)

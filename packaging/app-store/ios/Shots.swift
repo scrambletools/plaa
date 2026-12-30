@@ -11,11 +11,11 @@ final class Shots: XCTestCase {
         plaa = XCUIApplication(bundleIdentifier: given["PLAA"]!)
     }
 
-    func open(_ file: String?, _ orientation: UIDeviceOrientation, visualizer: String = "spectrum", overlay: Bool = true) {
+    func open(_ file: String?, _ orientation: UIDeviceOrientation, visualizer: String = "spectrum", overlay: Bool = true, delay: Double = 10) {
         let settings = """
             appearance = "dark"
             language = "en"
-            overlay-delay = 10.0
+            overlay-delay = \(delay)
             resume = false
             folder-playlists = false
             visualizer = "\(visualizer)"
@@ -56,27 +56,26 @@ final class Shots: XCTestCase {
 
     func testTrimming() {
         film()
-        tap(phone ? -245 : -423, phone ? 111 : 80, 2)
-        tap(phone ? -202 : -400, phone ? 161 : 130, 4)
+        tap(phone ? -289 : -421, phone ? 111 : 80, 2)
+        tap(phone ? -246 : -400, phone ? 161 : 130, 4)
         shot("2-trimming")
     }
 
     func testExport() {
         film()
-        tap(phone ? -201 : -378, phone ? 111 : 80, 3)
+        tap(phone ? -245 : -377, phone ? 111 : 80, 3)
         shot("3-export")
     }
 
     func testInspector() {
         film()
         if phone { tap(-92, 111, 2) }
-        shot("menu")
-        tap(phone ? -92 : -225, phone ? 161 : 80, 3)
+        tap(phone ? -80 : -224, phone ? 270 : 80, 3)
         shot("4-inspector")
     }
 
     func testSound() {
-        open("Big Buck Bunny.m4a", phone ? .portrait : .landscapeLeft, visualizer: "prism")
+        open("Big Buck Bunny.m4a", phone ? .portrait : .landscapeLeft, visualizer: "prism", delay: 1)
         shot("5-prism")
         open("Big Buck Bunny.m4a", phone ? .portrait : .landscapeLeft, overlay: false)
         shot("6-sound")
@@ -85,7 +84,7 @@ final class Shots: XCTestCase {
     func testFullScreen() throws {
         try XCTSkipIf(!phone)
         open("Big Buck Bunny.mp4", .landscapeLeft)
-        tap(size.width / 2, size.height * 0.6, 1)
+        tap(size.width / 2, size.height * 0.6, 2.2)
         shot("7-full-screen")
     }
 }

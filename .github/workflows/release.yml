@@ -11,10 +11,10 @@ on:
       only:
         description: Packages to build
         type: choice
-        options: [all, linux, arch, windows, macos, app-store, app-store-screenshots, app-store-sign, ios, ios-sign, google-play]
+        options: [all, linux, arch, windows, macos, app-store, app-store-screenshots, app-store-sign, ios, ios-screenshots, ios-sign, google-play]
         default: all
       run:
-        description: For app-store-screenshots, app-store-sign and ios-sign, the number in the address of the run that built and tested it
+        description: For app-store-screenshots, app-store-sign, ios-screenshots and ios-sign, the number in the address of the run that built and tested it
         type: string
 
 env:
@@ -1027,6 +1027,32 @@ jobs:
   ios:
     if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'ios' }}
     uses: ./.github/workflows/ios.yml
+
+  ios-screenshots:
+    # The App Store's iPhone and iPad screenshots, of the app an earlier run built, when asked for by hand.
+    if: ${{ inputs.only == 'ios-screenshots' }}
+    runs-on: macos-26
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: iphonesimulator
+          path: app
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
+      - run: brew install --quiet ffmpeg xcodegen
+      - run: |
+          app=$(find app -name '*.app' | head -1)
+          chmod +x "$app/plaa"
+          packaging/app-store/ios-screenshots.sh "$app" screenshots
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-screenshots
+          path: screenshots
 
   ios-sign:
     # The tested app signed for the App Store; the private publishing repository uploads it.
