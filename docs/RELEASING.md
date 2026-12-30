@@ -510,10 +510,24 @@ warning in the workflow. To set it up:
 
 `.github/workflows/ios.yml` builds plaa for iPhone and iPad at each push to
 `ios`, and `packaging/tests/ios.sh` opens it in Apple's simulators, plays,
-trims, exports and records there by touch. Once a run has passed, run the
-release workflow with ios-upload and that run's number:
-`packaging/ios/app-store-upload.sh` has Xcode sign the app and uploads it
-to App Store Connect, for TestFlight. Nothing goes to review.
+trims, exports and records there by touch. The release workflow runs the
+same for each tag. Once a tag's app has passed,
+`packaging/ios/app-store-sign.sh` signs it and the run keeps it as the
+artifact `app-store-package-ios`, one .ipa. The private publishing
+repository uploads that to App Store Connect, for TestFlight, which sends
+nothing to review. GitHub keeps the artifact for one day, as the Mac's;
+rerun ios-sign in the tag's run to make it again. No App Store Connect key
+that can upload belongs in this repository.
+
+To sign without a tag, run the release workflow by hand with only ios,
+then with ios-sign and that run's number. The build's number is the count
+of the release workflow's run that built it, so sign no build of
+`ios.yml`'s own runs, whose count is lower.
+
+Signing takes `APP_STORE_P12` and `APP_STORE_P12_PASSWORD`, as the Mac's
+does, and `APP_STORE_PROFILE_IOS`, the iOS App Store provisioning profile
+for `run.plaa`, in Base64. While any is missing, a tag's run warns that
+the app is not signed, and the rest of the release goes on.
 
 `packaging/ios/bundle.sh` takes the build's number from `PLAA_BUILD`, the
 version unless given. With `PLAA_PRODUCTION=1` it makes plaa itself, as CI
@@ -522,9 +536,7 @@ its own. Its FFmpeg, built by `packaging/ios/ffmpeg.sh`, is under the LGPL,
 version 2.1 or later: H.264 and HEVC are encoded by VideoToolbox, and
 dav1d decodes the AV1 a device does not. The libraries are linked into
 plaa, whose source and build are public, so anyone can link it with
-another FFmpeg, as the license asks. `packaging/ios/app-store-upload.sh`
-uses the team's cloud-managed distribution certificate through an App
-Store Connect key.
+another FFmpeg, as the license asks.
 
 ## macOS signing
 
