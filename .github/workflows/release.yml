@@ -1053,6 +1053,12 @@ jobs:
         with:
           name: ios-screenshots
           path: screenshots
+      - name: Pictures, in the log
+        run: |
+          for shot in screenshots/*.png; do
+            sips -s format jpeg -s formatOptions 90 "$shot" --out picture.jpg >/dev/null
+            base64 -i picture.jpg | fold -w 8000 | sed "s/^/shot $(basename "$shot" .png) /"
+          done
 
   ios-sign:
     # The tested app signed for the App Store; the private publishing repository uploads it.
