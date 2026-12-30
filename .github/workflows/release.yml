@@ -1224,8 +1224,9 @@ jobs:
             [ -e "$file" ] || continue
             mv "$file" "${file//'~'/.}"
           done
-          (cd upload && sha256sum * >SHA256SUMS)
           version=${GITHUB_REF_NAME#v}
+          packaging/linux/downloads.sh upload "$version"
+          (cd upload && sha256sum * >SHA256SUMS)
           # This version's section of the changelog, without its heading.
           touch notes.md
           if [ -f CHANGELOG.md ]; then
