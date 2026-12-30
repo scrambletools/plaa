@@ -51,12 +51,12 @@ function Version {
 "installed $exe"; Version
 $log = "$env:TEMP\plaa-update\helper.log"; Remove-Item $log -ErrorAction Ignore
 $plaa = Start-Process $exe -PassThru
-foreach ($second in 1..60) { $plaa.Refresh(); if ($plaa.MainWindowHandle -ne 0) { break }; Start-Sleep 1 }
+foreach ($second in 1..60) { $plaa.Refresh(); if ($plaa.MainWindowTitle -eq 'plaa') { break }; Start-Sleep 1 }
 $window = $plaa.MainWindowHandle; Start-Sleep 5
 [Pointer]::MoveWindow($window, 0, 0, 1000, 720, $true) | Out-Null
 [Pointer]::SetForegroundWindow($window) | Out-Null; Start-Sleep 3
 $rect = New-Object Pointer+RECT; [Pointer]::GetClientRect($window, [ref] $rect) | Out-Null
-$w = $rect.Right; $h = $rect.Bottom; "window ${w}x$h"
+$w = $rect.Right; $h = $rect.Bottom; "window ${w}x$h, $($plaa.MainWindowTitle)"
 Click ($w - 28) 28
 Click ($w / 2 + 96) 178
 Move-Pointer ($w / 2) ($h / 2)
@@ -66,7 +66,7 @@ Click ($w / 2 + 260) ($h - 195)
 Start-Sleep 8; Picture 2-offered
 Click ($w / 2 + 260) ($h - 195)
 foreach ($second in 1..300) { if ((Test-Path $log) -and (Select-String -Quiet $log -Pattern 'relaunch:')) { break }; Start-Sleep 1 }
-Start-Sleep 12; Picture 3-after
+Start-Sleep 25; Picture 3-after
 if (Test-Path $log) { Get-Content $log } else { "no $log"; Get-ChildItem "$env:TEMP\plaa*" -Recurse | Select-Object FullName }
 $version = Version; $version
 $running = Get-Process plaa -ErrorAction Ignore

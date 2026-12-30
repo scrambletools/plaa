@@ -1,0 +1,27 @@
+name: updater-trial
+on:
+  push:
+    branches: [updater-trial]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [msi, zip]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-x64
+          path: packages
+          run-id: 52822555995
+          github-token: ${{ github.token }}
+      - shell: powershell
+        timeout-minutes: 15
+        run: |
+          $old = Get-ChildItem packages\* -Include '*.${{ matrix.kind }}' | Where-Object Name -notlike '*sources*' | Select-Object -First 1
+          packaging\tests\windows\trial.ps1 $old.FullName 0.9.0
