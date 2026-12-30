@@ -118,6 +118,7 @@ static ACCENT: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(
 
 #[unsafe(no_mangle)]
 extern "system" fn Java_run_plaa_PlaaActivity_nativeAccent(_: JNIEnv, _: JClass, color: i32) {
+    eprintln!("probe: accent {color:08x}");
     if ACCENT.swap(color, std::sync::atomic::Ordering::Relaxed) != color {
         crate::post(External::Accent);
     }

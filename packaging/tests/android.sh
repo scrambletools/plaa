@@ -123,6 +123,40 @@ saved() {
 }
 failed=0
 
+color() {
+    ffmpeg -v error -i "$shots/$1.png" -vf "crop=$2,scale=1:1:flags=area,format=rgb24" -f rawvideo - |
+        od -An -tu1 | xargs
+}
+brightness() {
+    local red green blue
+    read -r red green blue <<<"$(color "$1" "${2:-40:40:20:300}")"
+    echo $((red + green + blue))
+}
+
+look() {
+    shot "$1"
+    echo "$1: system $("$adb" shell cmd overlay lookup android android:color/system_accent1_500) pixel $(color "$1" 40:40:480:1180)"
+}
+fresh
+look probe-first
+"$adb" shell settings put secure theme_customization_overlay_packages \
+    "'{\"android.theme.customization.system_palette\":\"00B050\",\"android.theme.customization.accent_color\":\"00B050\",\"android.theme.customization.color_source\":\"preset\",\"android.theme.customization.theme_style\":\"VIBRANT\"}'"
+sleep 6
+for turn in 1 2 3 4 5 6; do
+    "$adb" shell cmd uimode night yes
+    sleep 3
+    look "probe-switched-$turn"
+    fresh
+    look "probe-dark-$turn"
+    fresh
+    look "probe-dark-again-$turn"
+    "$adb" shell cmd uimode night no
+    sleep 1
+    fresh
+    look "probe-light-$turn"
+done
+"$adb" logcat -d | grep probe:
+exit 1
 keys=$("$adb" shell am instrument -w "$app/run.plaa.TryKeys" | tr -d '\r')
 echo "$keys"
 grep -q 'keys=good$' <<<"$keys" || { echo "keys are not kept" >&2; failed=1; }
