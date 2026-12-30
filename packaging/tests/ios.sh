@@ -103,6 +103,10 @@ try() {
     [ "$dark" -lt 100 ] || problem "$kind: plaa is light on a dark $kind"
     [ "$light" -gt 155 ] || problem "$kind: plaa stays dark as the $kind turns light"
 
+    kill -TERM "$(awk -v id="$id" 'index($3, id) { print $1; exit }' "$work/running")"
+    sleep 3
+    ! grep -A2 panicked "$shots/$kind-first.log" || problem "$kind: plaa crashed as the system ended it"
+
     data=$(xcrun simctl get_app_container "$device" "$id" data)
     cp "$here/media/test-clip.webm" "$data/Documents/"
     SIMCTL_CHILD_PLAA_FFMPEG_LOG=1 xcrun simctl launch --terminate-running-process \

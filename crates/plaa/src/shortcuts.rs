@@ -12,6 +12,7 @@ pub enum Action {
     OpenLibrary,
     OpenAddress,
     CloseWindow,
+    #[cfg_attr(target_os = "ios", expect(dead_code))]
     Quit,
     Settings,
     Info,
@@ -64,6 +65,7 @@ const ACTIONS: &[(Action, &str, &[&str])] = &[
     (Action::OpenLibrary, "open-library", &[]),
     (Action::OpenAddress, "open-address", &["Ctrl+U"]),
     (Action::CloseWindow, "close-window", &["Ctrl+W"]),
+    #[cfg(not(target_os = "ios"))]
     (Action::Quit, "quit", &["Ctrl+Q"]),
     (Action::Settings, "settings", &["Ctrl+,"]),
     (Action::Info, "info", &["Ctrl+I"]),

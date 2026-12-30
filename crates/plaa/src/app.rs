@@ -3010,6 +3010,10 @@ fn window_surface(window: &dyn window::Window) -> Option<usize> {
 fn exit() -> Task<Message> {
     #[cfg(target_os = "linux")]
     smithay_clipboard::shutdown();
+    // winit cannot leave UIKit's loop, and iced panics at the next event.
+    #[cfg(target_os = "ios")]
+    std::process::exit(0);
+    #[cfg(not(target_os = "ios"))]
     iced::exit()
 }
 
