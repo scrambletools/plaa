@@ -11,6 +11,9 @@
 - plaa for Android 11 and later, laid out for touch: it plays, trims,
   exports, and records sound and the camera, and plays on behind other
   apps with its controls in the notifications.
+- plaa for iPhone and iPad, laid out for touch: it plays, trims, exports,
+  and records sound and the camera. It leaves out AVB, SRT, DASH and
+  screen recording.
 - Settings links to the privacy policy.
 
 ### Changed
@@ -18,6 +21,7 @@
 - On Linux, plaa runs without avb-endpointd and gptpd: only AVB is off,
   and Settings, Network says what to install. AVB turns on once they are
   there, without restarting plaa.
+- Releases carry avb-endpointd 0.8.0's packages.
 
 ### Fixed
 
