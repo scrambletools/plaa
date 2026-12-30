@@ -145,7 +145,8 @@ are development builds, which keep their own.
 The release offers the corresponding source of everything GPL it
 carries: each macOS job attaches the sources Homebrew built from
 (`*-macos-arm64-library-sources.tar` and
-`*-macos-x86_64-library-sources.tar`); the
+`*-macos-x86_64-library-sources.tar`), and the App Store edition's are
+added once it is built (`*-mac-app-store-library-sources.tar`); the
 Windows jobs attach the source archives vcpkg built from
 (`*-windows-library-sources.zip`) and, for FFmpeg, FFmpeg's source at
 the commit of the build, BtbN's scripts at theirs and each library
@@ -437,7 +438,9 @@ have no hardware encoder to test H.264 and HEVC exports with. Run the
 workflow by hand with only app-store to try it. Once a tag's edition has passed its tests,
 `packaging/macos/app-store-sign.sh` signs it with Scramble Tools' shared
 Apple certificates and the run keeps it as the artifact
-`app-store-package`. The release for plaa.run does not wait for it. The
+`app-store-package`. The release for plaa.run does not wait for it, but
+the sources of the edition's libraries go with that release, so publish
+the release before the App Store edition. The
 private publishing repository uploads that package to App Store Connect,
 which sends nothing to review. GitHub keeps the artifact for one day, so
 the upload has to follow within it; after that, rerun app-store-sign in
