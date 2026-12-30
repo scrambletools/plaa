@@ -1590,6 +1590,11 @@ impl Plaa {
             }
             #[cfg(unix)]
             Message::External(External::Terminate) => self.quit(),
+            #[cfg(target_os = "ios")]
+            Message::External(External::Leaving) => {
+                self.save_positions();
+                Task::none()
+            }
             #[cfg(target_os = "linux")]
             Message::External(External::Activate) => match self.windows.keys().last() {
                 Some(id) => window::gain_focus(*id),

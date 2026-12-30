@@ -97,6 +97,9 @@ pub enum External {
     OmarchyThemeChanged,
     #[cfg(target_os = "android")]
     Accent,
+    /// Another app comes to the front, and iOS may end plaa without a word.
+    #[cfg(target_os = "ios")]
+    Leaving,
     /// What a window's player says.
     Player(iced::window::Id, scramble_media::Event),
     /// The files dropped on a window have all arrived.
@@ -458,6 +461,7 @@ fn main() -> iced::Result {
     {
         now_playing_apple::prepare_sound();
         safe_area_ios::watch_keyboard();
+        safe_area_ios::watch_leaving();
         open_ios::install(|files| {
             post(External::OpenSources(
                 files.into_iter().map(Source::File).collect(),

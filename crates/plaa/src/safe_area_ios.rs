@@ -8,9 +8,10 @@ use objc2::rc::Retained;
 use objc2::{MainThreadMarker, msg_send};
 use objc2_foundation::{NSNotification, NSNotificationCenter, NSValue};
 use objc2_ui_kit::{
-    NSValueUIGeometryExtensions, UIApplication, UIDevice, UIInterfaceOrientationMask,
-    UIKeyboardFrameEndUserInfoKey, UIKeyboardWillChangeFrameNotification,
-    UIKeyboardWillHideNotification, UIStatusBarStyle, UIUserInterfaceIdiom, UIWindow,
+    NSValueUIGeometryExtensions, UIApplication, UIApplicationWillResignActiveNotification,
+    UIDevice, UIInterfaceOrientationMask, UIKeyboardFrameEndUserInfoKey,
+    UIKeyboardWillChangeFrameNotification, UIKeyboardWillHideNotification, UIStatusBarStyle,
+    UIUserInterfaceIdiom, UIWindow,
 };
 
 fn window(main: MainThreadMarker) -> Option<Retained<UIWindow>> {
@@ -43,6 +44,19 @@ pub fn watch_keyboard() {
         on(UIKeyboardWillChangeFrameNotification, &changed);
         on(UIKeyboardWillHideNotification, &hidden);
     }
+}
+
+pub fn watch_leaving() {
+    let leaving = RcBlock::new(|_: NonNull<NSNotification>| crate::post(crate::External::Leaving));
+    // SAFETY: UIKit posts it on the main thread, and the center keeps the block.
+    let _ = unsafe {
+        NSNotificationCenter::defaultCenter().addObserverForName_object_queue_usingBlock(
+            Some(UIApplicationWillResignActiveNotification),
+            None,
+            None,
+            &leaving,
+        )
+    };
 }
 
 fn covered(notification: &NSNotification) -> Option<f32> {
