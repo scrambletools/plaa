@@ -4,7 +4,7 @@
 #
 #   packaging/update-manifest.sh SCRIPT DIR VERSION KEY
 #
-# Each .deb and .rpm target lists avb-endpointd's and gptpd's packages of
+# Each .deb, .rpm and Arch target lists avb-endpointd's and gptpd's packages of
 # its processor too, as no repository carries them.
 set -euo pipefail
 script=${1:?usage: update-manifest.sh SCRIPT DIR VERSION KEY}
@@ -70,7 +70,19 @@ for path in "$dir"/plaa-"$version"-1.*.rpm; do
     targets+=("linux-$rust-rpm-$flavor=$name,$endpointd,$gptpd")
     rpms=$((rpms + 1))
 done
+archs=0
+for path in "$dir"/plaa-"$version"-1-*.pkg.tar.*; do
+    name=$(basename "$path")
+    rest=${name#"plaa-$version-1-"}
+    arch=${rest%%.*}
+    rust=$(rust_arch "$arch")
+    endpointd=$(one "avb-endpointd-*-$arch.pkg.tar.*")
+    gptpd=$(one "gptpd-*-$arch.pkg.tar.*")
+    targets+=("linux-$rust-pacman=$name,$endpointd,$gptpd")
+    archs=$((archs + 1))
+done
 [ "$debs" -gt 0 ] || fail "no plaa .deb for $version in $dir"
 [ "$rpms" -gt 0 ] || fail "no plaa .rpm for $version in $dir"
+[ "$archs" -gt 0 ] || fail "no plaa Arch package for $version in $dir"
 python3 "$script" write --app plaa --version "$version" --tag "v$version" --key "$key" \
     "$dir" "${targets[@]}"

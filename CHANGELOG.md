@@ -28,6 +28,7 @@
 - For Linux, one download holds plaa, avb-endpointd and gptpd, and `sh
   install.sh` in it installs them. A newer avb-endpointd or gptpd stays.
 - Ready-made Arch packages, for x86-64 and ARM64, with their own FFmpeg.
+  They update from plaa's settings, as the .deb and .rpm packages do.
 - Every package carries the license texts of the open source code plaa is
   built from.
 
