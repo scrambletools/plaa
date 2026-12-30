@@ -3,6 +3,7 @@
 set -euo pipefail
 shopt -s nullglob
 
+here=$(cd "$(dirname "$0")" && pwd)
 dir=${1:?usage: downloads.sh DIR VERSION}
 version=${2:?usage: downloads.sh DIR VERSION}
 fail() { echo "downloads.sh: $*" >&2; exit 1; }
@@ -17,8 +18,8 @@ bundle() {
         files+=("$(basename "${matches[0]}")")
     done
     local name="plaa-$version-$system-$arch"
-    tar -cf "$dir/$name.tar" --owner=0 --group=0 --transform "s,^,$name/," -C "$dir" "${files[@]}"
-    echo "$name.tar: ${files[*]}"
+    tar -czf "$dir/$name.tar.gz" --owner=0 --group=0 --transform "s,^,$name/," -C "$dir" "${files[@]}" -C "$here" install.sh
+    echo "$name.tar.gz: ${files[*]}"
     made=$((made + 1))
 }
 
@@ -32,10 +33,11 @@ for path in "$dir"/plaa_"$version"-1[.~]*.deb; do
 done
 for path in "$dir"/plaa-"$version"-1.fc*.rpm; do
     package=$(basename "$path")
-    rest=${package#"plaa-$version-1.fc"}
+    rest=${package#"plaa-$version-1."}
     rest=${rest%.rpm}
+    system=${rest%%.*}
     arch=${rest#*.}
-    bundle "fedora${rest%%.*}" "$arch" "$package" "gptpd-*.$arch.rpm" "avb-endpointd-*.$arch.rpm"
+    bundle "fedora${system#fc}" "$arch" "$package" "gptpd-*.$arch.rpm" "avb-endpointd-*.$arch.rpm"
 done
 for path in "$dir"/plaa-"$version"-1-*.pkg.tar.*; do
     package=$(basename "$path")

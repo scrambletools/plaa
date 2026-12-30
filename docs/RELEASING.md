@@ -64,9 +64,11 @@ the 64-bit Raspberry Pi OS, which is built on Debian 13, the package to
 install is Debian 13's ARM64 one.
 
 Each Linux package also goes in one download with the avb-endpointd and
-gptpd it needs, such as `plaa-X.Y.Z-debian13-amd64.tar`, made by
-`packaging/linux/downloads.sh`. They stay packages of their own, so
-that triib and foon, which use the same ones, install beside plaa.
+gptpd it needs, such as `plaa-X.Y.Z-debian13-amd64.tar.gz`, made by
+`packaging/linux/downloads.sh`. `sh install.sh` in it installs them and
+leaves a helper alone where a newer one is installed. They stay packages
+of their own, so that triib and foon, which use the same ones, install
+beside plaa.
 
 Packages are built with `PLAA_PRODUCTION=1`, which makes the installed
 copy: settings in `plaa.toml` (`~/.config` on Linux, `%APPDATA%\plaa` on

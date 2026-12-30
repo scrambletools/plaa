@@ -568,6 +568,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PLAA_TEST_FIRST: first
           PLAA_TEST_SHOTS: shots
+      - name: The one download with its helpers
+        run: packaging/tests/linux/run-download.sh "$IMAGE" packages first
+        env:
+          IMAGE: ${{ steps.fedora.outputs.image || matrix.image }}
       - if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -637,6 +641,9 @@ jobs:
         run: |
           mkdir -p packages
           cp dist-arch/plaa-[0-9]*.pkg.tar.* first/*.pkg.tar.* packages/
+      - if: matrix.recipe == 'website'
+        name: The one download with its helpers
+        run: packaging/tests/linux/run-download.sh "$IMAGE" packages
       - if: matrix.recipe == 'website'
         uses: actions/upload-artifact@v4
         with:
