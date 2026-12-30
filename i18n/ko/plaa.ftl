@@ -155,6 +155,8 @@ info-format-cuts-off = 새 포맷으로 바꾸면 { $count ->
 dialog-open = 열기
 dialog-filter-media = 비디오 및 오디오
 dialog-filter-all = 모든 파일
+open-from-library = 사진 보관함
+open-from-files = 파일
 
 address-title = 주소 열기
 address-note = YouTube 동영상 페이지처럼 동영상이 있는 웹 페이지, 또는 https://example.com/live.m3u8 같은 네트워크상의 스트림이나 파일입니다.

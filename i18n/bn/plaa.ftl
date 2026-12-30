@@ -156,6 +156,8 @@ info-format-cuts-off = নতুন ফরম্যাটে { $count ->
 dialog-open = খুলুন
 dialog-filter-media = ভিডিও ও অডিও
 dialog-filter-all = সব ফাইল
+open-from-library = ফটো লাইব্রেরি
+open-from-files = ফাইল
 
 address-title = ঠিকানা খুলুন
 address-note = ভিডিও আছে এমন একটি ওয়েব পেজ, যেমন কোনো YouTube ভিডিওর পেজ, অথবা নেটওয়ার্কে থাকা কোনো স্ট্রিম বা ফাইল, যেমন https://example.com/live.m3u8।

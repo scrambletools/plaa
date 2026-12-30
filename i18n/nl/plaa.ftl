@@ -163,6 +163,8 @@ info-format-cuts-off = Een nieuw formaat koppelt { $count ->
 dialog-open = Openen
 dialog-filter-media = Video en audio
 dialog-filter-all = Alle bestanden
+open-from-library = Fotobibliotheek
+open-from-files = Bestanden
 
 address-title = Adres openen
 address-note = Een webpagina met een video, zoals die van een YouTube-video, of een stream of bestand op het netwerk, zoals https://example.com/live.m3u8.

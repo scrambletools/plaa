@@ -168,6 +168,8 @@ info-format-cuts-off = Новий формат відключить { $count ->
 dialog-open = Відкрити
 dialog-filter-media = Відео та аудіо
 dialog-filter-all = Усі файли
+open-from-library = Фототека
+open-from-files = Файли
 
 address-title = Відкрити адресу
 address-note = Вебсторінка з відео, наприклад з YouTube, або потік чи файл у мережі, наприклад https://example.com/live.m3u8.

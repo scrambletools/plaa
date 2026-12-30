@@ -155,6 +155,8 @@ info-format-cuts-off = 新しいフォーマットにすると、{ $count ->
 dialog-open = 開く
 dialog-filter-media = ビデオとオーディオ
 dialog-filter-all = すべてのファイル
+open-from-library = フォトライブラリ
+open-from-files = ファイル
 
 address-title = アドレスを開く
 address-note = YouTubeの動画ページのような、動画のあるWebページ。または、https://example.com/live.m3u8のような、ネットワーク上のストリームやファイル。

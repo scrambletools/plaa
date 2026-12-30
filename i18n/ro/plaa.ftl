@@ -165,6 +165,8 @@ info-format-cuts-off = Un format nou deconectează { $count ->
 dialog-open = Deschide
 dialog-filter-media = Video și audio
 dialog-filter-all = Toate fișierele
+open-from-library = Bibliotecă foto
+open-from-files = Fișiere
 
 address-title = Deschide o adresă
 address-note = O pagină web cu un videoclip, precum cea a unui videoclip YouTube, sau un flux ori un fișier din rețea, precum https://example.com/live.m3u8.

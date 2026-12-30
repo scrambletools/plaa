@@ -162,6 +162,8 @@ info-format-cuts-off = Μια νέα μορφή αποσυνδέει { $count ->
 dialog-open = Άνοιγμα
 dialog-filter-media = Βίντεο και ήχος
 dialog-filter-all = Όλα τα αρχεία
+open-from-library = Βιβλιοθήκη φωτογραφιών
+open-from-files = Αρχεία
 
 address-title = Άνοιγμα διεύθυνσης
 address-note = Μια ιστοσελίδα με βίντεο, όπως η σελίδα ενός βίντεο στο YouTube, ή μια ροή ή ένα αρχείο στο δίκτυο, όπως https://example.com/live.m3u8.

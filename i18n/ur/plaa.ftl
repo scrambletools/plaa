@@ -156,6 +156,8 @@ info-format-cuts-off = نئے فارمیٹ سے { $count ->
 dialog-open = کھولیں
 dialog-filter-media = ویڈیو اور آڈیو
 dialog-filter-all = تمام فائلیں
+open-from-library = فوٹو لائبریری
+open-from-files = فائلیں
 
 address-title = پتہ کھولیں
 address-note = ویڈیو والا کوئی ویب صفحہ، جیسے YouTube ویڈیو کا صفحہ، یا نیٹ ورک پر کوئی اسٹریم یا فائل، جیسے https://example.com/live.m3u8۔

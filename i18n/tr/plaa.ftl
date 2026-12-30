@@ -156,6 +156,8 @@ info-format-cuts-off = Yeni bir biçim { $count ->
 dialog-open = Aç
 dialog-filter-media = Video ve ses
 dialog-filter-all = Tüm dosyalar
+open-from-library = Fotoğraf Arşivi
+open-from-files = Dosyalar
 
 address-title = Adres Aç
 address-note = YouTube videosu gibi video içeren bir web sayfası ya da https://example.com/live.m3u8 gibi ağdaki bir akış veya dosya.

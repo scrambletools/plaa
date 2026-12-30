@@ -162,6 +162,8 @@ info-format-cuts-off = Un nouveau format coupe { $count ->
 dialog-open = Ouvrir
 dialog-filter-media = Vidéo et audio
 dialog-filter-all = Tous les fichiers
+open-from-library = Photothèque
+open-from-files = Fichiers
 
 address-title = Ouvrir une adresse
 address-note = Une page web avec une vidéo, comme celle d’une vidéo YouTube, ou un flux ou un fichier sur le réseau, comme https://example.com/live.m3u8.

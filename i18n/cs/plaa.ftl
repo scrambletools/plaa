@@ -168,6 +168,8 @@ info-format-cuts-off = Nový formát odpojí { $count ->
 dialog-open = Otevřít
 dialog-filter-media = Video a zvuk
 dialog-filter-all = Všechny soubory
+open-from-library = Knihovna fotek
+open-from-files = Soubory
 
 address-title = Otevřít adresu
 address-note = Webová stránka s videem, například stránka videa na YouTube, nebo stream či soubor v síti, například https://example.com/live.m3u8.

@@ -157,6 +157,8 @@ info-format-cuts-off = Umbizo jipya litatenganisha { $count ->
 dialog-open = Fungua
 dialog-filter-media = Video na sauti
 dialog-filter-all = Faili zote
+open-from-library = Maktaba ya Picha
+open-from-files = Faili
 
 address-title = Fungua Anwani
 address-note = Ukurasa wa wavuti wenye video, kama ukurasa wa video ya YouTube, au mtiririko au faili kwenye mtandao, kama https://example.com/live.m3u8.

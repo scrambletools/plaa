@@ -156,6 +156,8 @@ info-format-cuts-off = قالب جدید { $count ->
 dialog-open = باز کردن
 dialog-filter-media = ویدیو و صدا
 dialog-filter-all = همهٔ پرونده‌ها
+open-from-library = کتابخانهٔ عکس‌ها
+open-from-files = پرونده‌ها
 
 address-title = باز کردن نشانی
 address-note = صفحهٔ وبی دارای ویدیو، مانند صفحهٔ یک ویدیوی YouTube، یا جریان یا پرونده‌ای روی شبکه، مانند https://example.com/live.m3u8.

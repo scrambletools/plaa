@@ -174,6 +174,8 @@ info-format-cuts-off = يفصل التنسيق الجديد { $count ->
 dialog-open = فتح
 dialog-filter-media = الفيديو والصوت
 dialog-filter-all = كل الملفات
+open-from-library = مكتبة الصور
+open-from-files = الملفات
 
 address-title = فتح عنوان
 address-note = صفحة ويب تحتوي على فيديو، مثل فيديو على YouTube، أو بث أو ملف على الشبكة، مثل https://example.com/live.m3u8.

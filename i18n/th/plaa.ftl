@@ -155,6 +155,8 @@ info-format-cuts-off = รูปแบบใหม่จะตัด { $count ->
 dialog-open = เปิด
 dialog-filter-media = วิดีโอและเสียง
 dialog-filter-all = ไฟล์ทั้งหมด
+open-from-library = คลังรูปภาพ
+open-from-files = ไฟล์
 
 address-title = เปิดที่อยู่
 address-note = หน้าเว็บที่มีวิดีโอ เช่น หน้าวิดีโอ YouTube หรือสตรีมหรือไฟล์บนเครือข่าย เช่น https://example.com/live.m3u8

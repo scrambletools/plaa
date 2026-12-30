@@ -162,6 +162,8 @@ info-format-cuts-off = Un format nou desconnecta { $count ->
 dialog-open = Obre
 dialog-filter-media = Vídeo i àudio
 dialog-filter-all = Tots els fitxers
+open-from-library = Fototeca
+open-from-files = Fitxers
 
 address-title = Obre una adreça
 address-note = Una pàgina web amb un vídeo, com ara la d'un vídeo de YouTube, o un flux o un fitxer a la xarxa, com ara https://example.com/live.m3u8.

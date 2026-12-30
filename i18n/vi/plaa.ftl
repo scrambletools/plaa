@@ -155,6 +155,8 @@ info-format-cuts-off = Định dạng mới sẽ ngắt { $count ->
 dialog-open = Mở
 dialog-filter-media = Video và âm thanh
 dialog-filter-all = Tất cả các tệp
+open-from-library = Thư viện ảnh
+open-from-files = Tệp
 
 address-title = Mở địa chỉ
 address-note = Một trang web có video, chẳng hạn trang của một video YouTube, hoặc một luồng hay tệp trên mạng, chẳng hạn https://example.com/live.m3u8.

@@ -162,6 +162,8 @@ info-format-cuts-off = Um novo formato desconecta { $count ->
 dialog-open = Abrir
 dialog-filter-media = Vídeo e áudio
 dialog-filter-all = Todos os arquivos
+open-from-library = Fototeca
+open-from-files = Arquivos
 
 address-title = Abrir endereço
 address-note = Uma página da web com um vídeo, como a de um vídeo do YouTube, ou uma transmissão ou um arquivo na rede, como https://example.com/live.m3u8.

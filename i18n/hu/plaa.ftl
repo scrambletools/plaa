@@ -156,6 +156,8 @@ info-format-cuts-off = Az új formátum leválasztja { $count ->
 dialog-open = Megnyitás
 dialog-filter-media = Videó és hang
 dialog-filter-all = Minden fájl
+open-from-library = Fotótár
+open-from-files = Fájlok
 
 address-title = Cím megnyitása
 address-note = Videót tartalmazó weboldal, például egy YouTube-videó oldala, vagy egy hálózaton elérhető adatfolyam vagy fájl, például https://example.com/live.m3u8.

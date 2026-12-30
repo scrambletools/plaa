@@ -163,6 +163,8 @@ info-format-cuts-off = புதிய format-க்கு மாற்றின
 dialog-open = திற
 dialog-filter-media = வீடியோவும் ஆடியோவும்
 dialog-filter-all = எல்லாக் கோப்புகளும்
+open-from-library = படத் தொகுப்பு
+open-from-files = கோப்புகள்
 
 address-title = முகவரியைத் திற
 address-note = வீடியோ உள்ள இணையப் பக்கம் (எ.கா. ஒரு YouTube வீடியோவின் பக்கம்), அல்லது நெட்வொர்க்கில் உள்ள ஸ்ட்ரீம் அல்லது கோப்பு (எ.கா. https://example.com/live.m3u8).

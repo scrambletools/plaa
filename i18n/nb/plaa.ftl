@@ -162,6 +162,8 @@ info-format-cuts-off = Et nytt format kobler fra { $count ->
 dialog-open = Åpne
 dialog-filter-media = Video og lyd
 dialog-filter-all = Alle filer
+open-from-library = Bildebibliotek
+open-from-files = Filer
 
 address-title = Åpne adresse
 address-note = En nettside med en video, for eksempel siden til en YouTube-video, eller en strøm eller fil på nettverket, for eksempel https://example.com/live.m3u8.

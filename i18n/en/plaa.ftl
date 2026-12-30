@@ -156,6 +156,8 @@ info-format-cuts-off = A new format cuts off { $count ->
 dialog-open = Open
 dialog-filter-media = Video and audio
 dialog-filter-all = All files
+open-from-library = Photo Library
+open-from-files = Files
 
 address-title = Open Address
 address-note = A web page with a video, such as a YouTube video's, or a stream or file on the network, such as https://example.com/live.m3u8.

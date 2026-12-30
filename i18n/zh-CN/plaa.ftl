@@ -154,6 +154,8 @@ info-format-cuts-off = 新格式会断开{ $count ->
 dialog-open = 打开
 dialog-filter-media = 视频和音频
 dialog-filter-all = 所有文件
+open-from-library = 照片图库
+open-from-files = 文件
 
 address-title = 打开地址
 address-note = 含有视频的网页（例如 YouTube 视频的页面），或网络上的流或文件（例如 https://example.com/live.m3u8）。

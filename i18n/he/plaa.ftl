@@ -165,6 +165,8 @@ info-format-cuts-off = פורמט חדש מנתק את { $count ->
 dialog-open = פתיחה
 dialog-filter-media = וידאו ושמע
 dialog-filter-all = כל הקבצים
+open-from-library = ספריית התמונות
+open-from-files = קבצים
 
 address-title = פתיחת כתובת
 address-note = דף אינטרנט עם סרטון, כמו דף של סרטון ב-YouTube, או זרם או קובץ ברשת, כמו https://example.com/live.m3u8.

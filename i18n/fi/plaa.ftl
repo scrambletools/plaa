@@ -163,6 +163,8 @@ info-format-cuts-off = Uusi muoto katkaisee { $count ->
 dialog-open = Avaa
 dialog-filter-media = Video ja ääni
 dialog-filter-all = Kaikki tiedostot
+open-from-library = Kuvakirjasto
+open-from-files = Tiedostot
 
 address-title = Avaa osoite
 address-note = Verkkosivu, jolla on video, kuten YouTube-videon sivu, tai virta tai tiedosto verkossa, kuten https://example.com/live.m3u8.

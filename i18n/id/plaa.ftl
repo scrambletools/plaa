@@ -156,6 +156,8 @@ info-format-cuts-off = Format baru memutus { $count ->
 dialog-open = Buka
 dialog-filter-media = Video dan audio
 dialog-filter-all = Semua berkas
+open-from-library = Perpustakaan Foto
+open-from-files = Berkas
 
 address-title = Buka Alamat
 address-note = Halaman web berisi video, seperti halaman video YouTube, atau stream atau berkas di jaringan, seperti https://example.com/live.m3u8.
