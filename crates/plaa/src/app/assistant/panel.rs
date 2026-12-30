@@ -166,7 +166,7 @@ impl Plaa {
         let below = super::super::phone(window.size.width);
         // The side has room for one panel: a sheet open closes.
         if let super::super::Content::Player(player) = &mut window.content {
-            player.menu = None;
+            player.close_menus();
             if open {
                 player.sheet = None;
             }
