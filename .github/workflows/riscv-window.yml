@@ -9,7 +9,7 @@ permissions:
   actions: read
 
 env:
-  RUN: '52744437733'
+  RUN: '52762843581'
 
 jobs:
   window:
@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: The packages
         run: |
-          gh run download "$RUN" -n "linux-$(tr -c 'a-z0-9\n' - <<<"$IMAGE")-riscv64" -D packages
+          for _ in $(seq 40); do gh run download "$RUN" -n "linux-$(tr -c 'a-z0-9\n' - <<<"$IMAGE")-riscv64" -D packages && break; sleep 30; done
           sed -n 's/^  \(GPTPD_VERSION\|AVB_ENDPOINTD_VERSION\): *\(.*\)/\1=\2/p' .github/workflows/release.yml >versions
           cat versions
           . ./versions
