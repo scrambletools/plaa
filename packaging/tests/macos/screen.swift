@@ -45,7 +45,7 @@ func lines(in window: Window) -> [VNRecognizedText] {
     return (request.results ?? []).compactMap { $0.topCandidates(1).first }
 }
 
-func middle(of text: String, in owner: String, whole: Bool) -> CGPoint? {
+func area(of text: String, in owner: String, whole: Bool) -> CGRect? {
     for window in windows(of: owner) {
         let found = lines(in: window).compactMap { line -> CGRect? in
             guard let range = line.string.range(of: text, options: .caseInsensitive) else { return nil }
@@ -53,12 +53,20 @@ func middle(of text: String, in owner: String, whole: Bool) -> CGPoint? {
             return try? line.boundingBox(for: range)?.boundingBox
         }
         if let box = found.min(by: { $0.midY < $1.midY }) {
-            return CGPoint(
-                x: window.bounds.minX + box.midX * window.bounds.width,
-                y: window.bounds.minY + (1 - box.midY) * window.bounds.height)
+            return CGRect(
+                x: window.bounds.minX + box.minX * window.bounds.width,
+                y: window.bounds.minY + (1 - box.maxY) * window.bounds.height,
+                width: box.width * window.bounds.width, height: box.height * window.bounds.height)
         }
     }
     return nil
+}
+
+func click(_ point: CGPoint) {
+    print("clicked at \(Int(point.x)),\(Int(point.y))")
+    mouse(.mouseMoved, point)
+    mouse(.leftMouseDown, point)
+    mouse(.leftMouseUp, point)
 }
 
 func mouse(_ type: CGEventType, _ point: CGPoint) {
@@ -76,13 +84,15 @@ case ("windows", 2):
 case ("read", 2):
     windows(of: arguments[1]).flatMap(lines).forEach { print($0.string) }
 case ("find", 3):
-    exit(middle(of: arguments[2], in: arguments[1], whole: false) == nil ? 1 : 0)
+    exit(area(of: arguments[2], in: arguments[1], whole: false) == nil ? 1 : 0)
 case ("click", 3), ("press", 3):
-    guard let point = middle(of: arguments[2], in: arguments[1], whole: arguments[0] == "press") else { exit(1) }
-    print("clicked \(arguments[2]) at \(Int(point.x)),\(Int(point.y))")
-    mouse(.mouseMoved, point)
-    mouse(.leftMouseDown, point)
-    mouse(.leftMouseUp, point)
+    guard let found = area(of: arguments[2], in: arguments[1], whole: arguments[0] == "press") else { exit(1) }
+    click(CGPoint(x: found.midX, y: found.midY))
+case ("beside", 5):
+    guard let found = area(of: arguments[2], in: arguments[1], whole: true),
+        let right = Double(arguments[3]), let down = Double(arguments[4])
+    else { exit(1) }
+    click(CGPoint(x: found.minX + right, y: found.midY + down))
 case ("scroll", 3):
     guard let window = windows(of: arguments[1]).first, let lines = Int32(arguments[2]) else { exit(1) }
     mouse(.mouseMoved, CGPoint(x: window.bounds.midX, y: window.bounds.midY))
@@ -96,6 +106,6 @@ case ("settings", 1):
         usleep(100_000)
     }
 default:
-    print("usage: screen windows APP | read APP | find APP TEXT | click APP TEXT | press APP BUTTON | scroll APP LINES | settings")
+    print("usage: screen windows APP | read APP | find APP TEXT | click APP TEXT | press APP BUTTON | beside APP TEXT RIGHT DOWN | scroll APP LINES | settings")
     exit(2)
 }

@@ -91,7 +91,10 @@ until_true 60 "$work/screen" windows plaa || fail "plaa's window did not open"
 sleep 5
 picture 1-opened
 "$work/screen" settings
-until_true 10 "$work/screen" click plaa General || fail "plaa's settings did not open"
+sleep 3
+# From 0.9.0 on the tabs are icons, so General's is found from the heading.
+"$work/screen" press plaa General || "$work/screen" beside plaa Settings 432 54 ||
+    fail "plaa's settings did not open"
 sleep 2
 for _ in $(seq 20); do
     shows "Check for Updates" && break
