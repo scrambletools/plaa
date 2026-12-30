@@ -4,26 +4,34 @@ on:
     branches: [photos-open-probe]
 permissions:
   contents: read
-  actions: read
 jobs:
   photos:
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [macos-26]
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 25
+    runs-on: macos-26
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - run: |
+          brew update --quiet
+          brew install --quiet ffmpeg dav1d fontconfig freetype harfbuzz lame libass libvpx opus pkgconf srt svt-av1 zimg
+          echo "LIBCLANG_PATH=$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/lib" >>"$GITHUB_ENV"
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          name: app-store
-          path: packages
-          run-id: 52675605744
-          github-token: ${{ github.token }}
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+      - run: cargo clippy -p plaa --all-targets -- -D warnings
+      - run: cargo test -p plaa
+      - run: packaging/macos/bundle.sh --out dist/direct
+        env:
+          PLAA_PRODUCTION: '1'
+      - run: packaging/macos/ffmpeg.sh ~/plaa-ffmpeg >/tmp/ffmpeg.log
+      - run: packaging/macos/bundle.sh --app-store ~/plaa-ffmpeg --out dist/store
+        env:
+          PLAA_PRODUCTION: '1'
       - run: probe/probe.sh
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: shots-${{ matrix.runner }}
+          name: shots
           path: shots
