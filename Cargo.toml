@@ -22,7 +22,7 @@ scramble-media = { git = "https://github.com/scrambletools/scramble-media", rev 
 # Material Design 3 for iced, shared by Scramble Tools apps. A git-ignored
 # .cargo/scramble-ui-local.toml can point it at a local checkout while
 # changing both (see the README).
-scramble-ui = { git = "https://github.com/scrambletools/scramble-ui", rev = "4dafe7df24b9b60b570add6f0da258c77d1a5c82", version = "0.1.0" }
+scramble-ui = { git = "https://github.com/scrambletools/scramble-ui", rev = "79ce32c031f67edaeb03d6171fa42ba629b9afff", version = "0.1.0" }
 
 [workspace.lints.rust]
 unsafe_code = "deny"
@@ -38,11 +38,11 @@ strip = true
 # Right to left text in text inputs and the keyboard layout in use; the
 # copies live with scramble-ui, see its vendor/PATCHES.md.
 [patch.crates-io]
-iced_graphics = { git = "https://github.com/scrambletools/scramble-ui", rev = "4dafe7df24b9b60b570add6f0da258c77d1a5c82" }
-iced_wgpu = { git = "https://github.com/scrambletools/scramble-ui", rev = "4dafe7df24b9b60b570add6f0da258c77d1a5c82" }
-iced_widget = { git = "https://github.com/scrambletools/scramble-ui", rev = "4dafe7df24b9b60b570add6f0da258c77d1a5c82" }
-winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "4dafe7df24b9b60b570add6f0da258c77d1a5c82" }
-iced_winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "4dafe7df24b9b60b570add6f0da258c77d1a5c82" }
+iced_graphics = { git = "https://github.com/scrambletools/scramble-ui", rev = "79ce32c031f67edaeb03d6171fa42ba629b9afff" }
+iced_wgpu = { git = "https://github.com/scrambletools/scramble-ui", rev = "79ce32c031f67edaeb03d6171fa42ba629b9afff" }
+iced_widget = { git = "https://github.com/scrambletools/scramble-ui", rev = "79ce32c031f67edaeb03d6171fa42ba629b9afff" }
+winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "79ce32c031f67edaeb03d6171fa42ba629b9afff" }
+iced_winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "79ce32c031f67edaeb03d6171fa42ba629b9afff" }
 android-activity = { git = "https://github.com/Santuzius/android-activity", tag = "iced_android-v0.1.2" }
 # Drag and drop on Wayland, on the data device iced's clipboard makes; see
 # vendor/PATCHES.md.
@@ -53,5 +53,5 @@ smithay-clipboard = { path = "vendor/smithay-clipboard" }
 iced_core = "0.14"
 iced_futures = "0.14"
 iced_runtime = "0.14"
-iced_widget = { git = "https://github.com/scrambletools/scramble-ui", rev = "4dafe7df24b9b60b570add6f0da258c77d1a5c82" }
-iced_winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "4dafe7df24b9b60b570add6f0da258c77d1a5c82" }
+iced_widget = { git = "https://github.com/scrambletools/scramble-ui", rev = "79ce32c031f67edaeb03d6171fa42ba629b9afff" }
+iced_winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "79ce32c031f67edaeb03d6171fa42ba629b9afff" }
