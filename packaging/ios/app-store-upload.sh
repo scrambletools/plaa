@@ -1,5 +1,5 @@
 #!/bin/bash
-# app-store-upload.sh APP OUT, with APP_IDENTITY, API_KEY (the .p8 in Base64), API_KEY_ID and API_ISSUER set.
+# app-store-upload.sh APP OUT, with APP_IDENTITY, API_KEY (the .p8, as it is or in Base64), API_KEY_ID and API_ISSUER set.
 set -euo pipefail
 
 source=$(cd "$1" && pwd)
@@ -13,7 +13,10 @@ keys="$HOME/.appstoreconnect/private_keys"
 key="$keys/AuthKey_${API_KEY_ID:?}.p8"
 trap 'rm -rf "$work" "$key"' EXIT
 mkdir -p "$keys"
-(umask 077 && printf '%s' "${API_KEY:?}" | base64 --decode >"$key")
+case ${API_KEY:?} in
+    *BEGIN*) (umask 077 && printf '%s\n' "$API_KEY" >"$key") ;;
+    *) (umask 077 && printf '%s' "$API_KEY" | base64 --decode >"$key") ;;
+esac
 
 archive="$work/plaa.xcarchive"
 mkdir -p "$archive/Products/Applications"
