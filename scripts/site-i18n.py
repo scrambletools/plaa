@@ -439,9 +439,9 @@ RELEASE_FILES = {
     "apk": r"plaa-{v}-(?P<arch>android)\.apk",
     "deb": r"plaa_{v}-1\.(?P<distro>[^_]+)_(?P<arch>[^.]+)\.deb",
     "rpm": r"plaa-{v}-1\.(?P<distro>[^.]+)\.(?P<arch>[^.]+)\.rpm",
-    "debs": r"plaa-{v}-(?P<distro>(?:debian|ubuntu)[\d.]+)-(?P<arch>[^-.]+)\.tar",
-    "rpms": r"plaa-{v}-(?P<distro>fc\d+)-(?P<arch>[^-.]+)\.tar",
-    "pacman": r"plaa-{v}-arch-(?P<arch>[^-.]+)\.tar",
+    "debs": r"plaa-{v}-(?P<distro>(?:debian|ubuntu)[\d.]+)-(?P<arch>[^-.]+)\.tar\.gz",
+    "rpms": r"plaa-{v}-(?P<distro>fedora\d+)-(?P<arch>[^-.]+)\.tar\.gz",
+    "pacman": r"plaa-{v}-arch-(?P<arch>[^-.]+)\.tar\.gz",
 }
 # What each processor is called, and in what order, in a row of each kind.
 PROCESSORS = {"x64": "x64", "x86_64": "x86_64", "amd64": "x86_64",
@@ -474,7 +474,7 @@ def page_version():
 
 
 def distro_label(name):
-    family = re.fullmatch(r"(debian|ubuntu)([\d.]+)", name)
+    family = re.fullmatch(r"(debian|ubuntu|fedora)([\d.]+)", name)
     if family:
         return f"{family.group(1).title()} {family.group(2)}"
     fedora = re.fullmatch(r"fc(\d+)", name)
@@ -482,7 +482,7 @@ def distro_label(name):
 
 
 def distro_order(name):
-    families = ["debian", "ubuntu", "fc"]
+    families = ["debian", "ubuntu", "fedora", "fc"]
     family = re.match(r"[a-z]+", name).group(0)
     rank = families.index(family) if family in families else len(families)
     return rank, [int(part) for part in re.findall(r"\d+", name)], name

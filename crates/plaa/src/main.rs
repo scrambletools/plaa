@@ -28,6 +28,10 @@ mod instance;
 #[cfg(windows)]
 #[path = "instance_windows.rs"]
 mod instance;
+#[cfg(target_vendor = "apple")]
+mod library_copies;
+#[cfg(target_os = "macos")]
+mod library_macos;
 #[cfg(target_os = "macos")]
 mod login_macos;
 mod mcp;
@@ -448,10 +452,11 @@ fn main() -> iced::Result {
         dnd::set_drag_handler(|event| post(External::Drag(event)));
     }
 
+    #[cfg(target_vendor = "apple")]
+    library_copies::forget();
     #[cfg(target_os = "ios")]
     {
         now_playing_apple::prepare_sound();
-        dialog_ios::forget_copies();
         safe_area_ios::watch_keyboard();
         open_ios::install(|files| {
             post(External::OpenSources(

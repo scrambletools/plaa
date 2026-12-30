@@ -191,6 +191,8 @@ impl Plaa {
         };
         let name = format!("{name}.{}", choice.format.extension());
         let folder = path.parent().map(PathBuf::from);
+        #[cfg(target_vendor = "apple")]
+        let folder = folder.filter(|folder| !crate::library_copies::holds(folder));
         Task::perform(
             crate::dialog::save_file(crate::fl!("export-title"), name, folder),
             move |result| Message::ExportTo(id, result),

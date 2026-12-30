@@ -1,0 +1,97 @@
+// plaa draws its own controls, so they are found by their distance from the screen's edges, in points.
+import XCTest
+
+final class Shots: XCTestCase {
+    let given = ProcessInfo.processInfo.environment
+    var phone: Bool { given["KIND"]!.hasPrefix("iPhone") }
+    // A wide phone's toolbar has one more button.
+    var wide: Double { size.width > 420 ? 44 : 0 }
+    var plaa: XCUIApplication!
+    var size = CGSize.zero
+
+    override func setUp() {
+        plaa = XCUIApplication(bundleIdentifier: given["PLAA"]!)
+    }
+
+    func open(_ file: String?, _ orientation: UIDeviceOrientation, visualizer: String = "spectrum", overlay: Bool = true, delay: Double = 10) {
+        let settings = """
+            appearance = "dark"
+            language = "en"
+            overlay-delay = \(delay)
+            resume = false
+            folder-playlists = false
+            visualizer = "\(visualizer)"
+            overlay = \(overlay)
+            """
+        plaa.terminate()
+        for name in ["plaa", "plaa-dev"] {
+            try! settings.write(toFile: "\(given["SETTINGS"]!)/\(name)/\(name).toml", atomically: true, encoding: .utf8)
+        }
+        XCUIDevice.shared.orientation = orientation
+        plaa.launchArguments = file.map { ["\(given["DOCUMENTS"]!)/\($0)"] } ?? []
+        plaa.launch()
+        Thread.sleep(forTimeInterval: 6)
+        size = plaa.frame.size
+    }
+
+    // Below zero counts from the right or the bottom.
+    func tap(_ x: Double, _ y: Double, _ wait: Double = 1) {
+        let x = x < 0 ? size.width + x : x, y = y < 0 ? size.height + y : y
+        plaa.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y)).tap()
+        Thread.sleep(forTimeInterval: wait)
+    }
+
+    func shot(_ name: String) {
+        XCTAssertEqual(plaa.state, .runningForeground)
+        let file = "\(given["SHOTS"]!)/\(given["KIND"]!)-\(name).png"
+        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: file))
+    }
+
+    func film() {
+        open("Big Buck Bunny.mp4", phone ? .portrait : .landscapeLeft)
+        tap(phone ? 201 : 400, phone ? -234 : -200, 0.5)
+        if phone { tap(92, -82) } else { tap(40, -70) }
+        // The same frame however long the Mac took.
+        if phone { tap(size.width > 420 ? 117 : 108, -154, 2) } else { tap(323, -70, 2) }
+    }
+
+    func testPlaying() {
+        film()
+        shot("1-playing")
+    }
+
+    func testTrimming() {
+        film()
+        tap(phone ? -245 - wide : -421, phone ? 111 : 80, 2)
+        tap(phone ? -202 - wide : -400, phone ? 161 : 130, 4)
+        shot("2-trimming")
+    }
+
+    func testExport() {
+        film()
+        tap(phone ? -201 - wide : -377, phone ? 111 : 80, 3)
+        shot("3-export")
+    }
+
+    func testInspector() {
+        film()
+        if phone { tap(-92, 111, 2) }
+        tap(phone ? -80 : -224, phone ? 270 : 80, 3)
+        shot("4-inspector")
+    }
+
+    func testSound() {
+        open("Big Buck Bunny.m4a", phone ? .portrait : .landscapeLeft, visualizer: "prism", delay: 1)
+        Thread.sleep(forTimeInterval: 4)
+        shot("5-prism")
+        open("Big Buck Bunny.m4a", phone ? .portrait : .landscapeLeft, overlay: false)
+        shot("6-sound")
+    }
+
+    func testFullScreen() throws {
+        try XCTSkipIf(!phone)
+        open("Big Buck Bunny.mp4", .landscapeLeft)
+        tap(size.width / 2, size.height * 0.6, 2.2)
+        shot("7-full-screen")
+    }
+}

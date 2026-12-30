@@ -1609,6 +1609,21 @@ fn tracks_menu(window: &PlayerWindow) -> Option<Element<'_, Control>> {
     )
 }
 
+/// How far from the bottom words stand over the picture: above the controls, or `resting`.
+fn lifted(window: &PlayerWindow, context: &Context, resting: f32) -> f32 {
+    let bars = if !window.overlay_shown {
+        resting
+    } else if context.phone && !(context.panel_below && window.editor.mode.is_none()) {
+        component::floating_room(true)
+            + component::FLOATING_TOOLBAR_HEIGHT
+            + component::FLOATING_GAP
+            + 8.0
+    } else {
+        component::floating_room(true) + 8.0
+    };
+    bars + context.safe.bottom
+}
+
 /// The cue showing, along the bottom of the picture, above the controls
 /// while they show.
 fn subtitle_view<'a>(
@@ -1617,16 +1632,7 @@ fn subtitle_view<'a>(
     context: &Context,
 ) -> Element<'a, Control> {
     let size = (context.width * 0.028).clamp(16.0, 44.0);
-    let lifted = if window.overlay_shown {
-        let timeline = if context.phone {
-            component::FLOATING_TOOLBAR_HEIGHT + component::FLOATING_GAP
-        } else {
-            0.0
-        };
-        component::floating_room(true) + timeline + 8.0
-    } else {
-        32.0
-    };
+    let lifted = lifted(window, context, 32.0);
     container(
         container(
             text(cue.text.as_str())
@@ -1793,17 +1799,13 @@ fn prism_view<'a>(window: &'a PlayerWindow, context: &Context) -> Element<'a, Co
             border: iced::border::rounded(16),
             ..container::Style::default()
         });
-    let lifted = if window.overlay_shown {
-        component::floating_room(true) + 8.0
-    } else {
-        24.0
-    };
+    let lifted = lifted(window, context, 24.0);
     let tag = container(tag)
         .padding(iced::Padding {
             top: 0.0,
-            right: 24.0,
+            right: 24.0 + context.safe.right,
             bottom: lifted,
-            left: 24.0,
+            left: 24.0 + context.safe.left,
         })
         .width(Fill)
         .height(Fill)

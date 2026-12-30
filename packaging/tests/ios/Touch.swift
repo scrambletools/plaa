@@ -131,6 +131,12 @@ final class Touch: XCTestCase {
         plaa.buttons.matching(NSPredicate(format: "label IN {'Add', 'Done'}")).firstMatch.tap()
         Thread.sleep(forTimeInterval: 6)
         shot("from-library")
+        guard given["KIND"] == "iPhone" else { return }
+        tap(201, 640, 0.5, "library-bars")
+        tap(201, 111, 3, "library-export")
+        tap(316, 606, 2, "library-exporting")
+        Thread.sleep(forTimeInterval: 30)
+        shot("library-exported")
     }
 
     func choose(_ from: String) {

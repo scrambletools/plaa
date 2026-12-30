@@ -11,10 +11,10 @@ on:
       only:
         description: Packages to build
         type: choice
-        options: [all, linux, arch, windows, macos, app-store, app-store-screenshots, app-store-sign, ios, ios-sign, google-play]
+        options: [all, linux, arch, windows, macos, app-store, app-store-screenshots, app-store-sign, ios, ios-screenshots, ios-sign, google-play]
         default: all
       run:
-        description: For app-store-screenshots, app-store-sign and ios-sign, the number in the address of the run that built and tested it
+        description: For app-store-screenshots, app-store-sign, ios-screenshots and ios-sign, the number in the address of the run that built and tested it
         type: string
 
 env:
@@ -457,17 +457,10 @@ jobs:
       # The source of each library the app carries, as its licenses ask.
       - name: The libraries' sources
         run: |
-          mkdir -p sources
-          cp dist/plaa.app/Contents/Resources/licenses/libraries.txt sources/
-          # GNU's addresses lead to a mirror picked at random, so if one fails, take GNU's own copy.
-          awk '$1 ~ /^https?:/ {print $1}' sources/libraries.txt | sort -u | while read -r url; do
-            file="sources/$(basename "$url")"
-            path=${url#*://ftpmirror.gnu.org/}
-            curl -sSLf --retry 3 --retry-all-errors -o "$file" "$url" ||
-              { [ "$path" != "$url" ] && curl -sSLf --retry 3 --retry-all-errors -o "$file" "https://ftp.gnu.org/gnu/${path#gnu/}"; }
-          done
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
-          tar -cf "dist/plaa-$version-macos-${{ matrix.arch }}-library-sources.tar" -C sources .
+          packaging/macos/library-sources.sh \
+            "dist/plaa-$version-macos-${{ matrix.arch }}-library-sources.tar" \
+            dist/plaa.app/Contents/Resources/licenses/libraries.txt
       - uses: actions/upload-artifact@v4
         with:
           name: macos-${{ matrix.arch }}
@@ -890,6 +883,19 @@ jobs:
         with:
           name: app-store
           path: dist/*.pkg
+      # The source of each library it carries, as its licenses ask.
+      - name: The libraries' sources
+        run: |
+          pkgutil --expand-full dist/*.pkg "$RUNNER_TEMP/app-store"
+          lists=()
+          while read -r list; do lists+=("$list"); done < <(find "$RUNNER_TEMP/app-store" -path '*/licenses/libraries*.txt')
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          mkdir -p sources
+          packaging/macos/library-sources.sh "sources/plaa-$version-mac-app-store-library-sources.tar" "${lists[@]}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-store-sources
+          path: sources
       - name: Install, run, play and export in the sandbox
         run: packaging/tests/macos/test-app-store.sh dist/*.pkg
         env:
@@ -1028,6 +1034,39 @@ jobs:
     if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'ios' }}
     uses: ./.github/workflows/ios.yml
 
+  ios-screenshots:
+    # The App Store's iPhone and iPad screenshots, of the app an earlier run built, when asked for by hand.
+    if: ${{ inputs.only == 'ios-screenshots' }}
+    runs-on: macos-26
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: iphonesimulator
+          path: app
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
+      - run: brew install --quiet ffmpeg xcodegen
+      - run: |
+          app=$(find app -name '*.app' | head -1)
+          chmod +x "$app/plaa"
+          packaging/app-store/ios-screenshots.sh "$app" screenshots
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-screenshots
+          path: screenshots
+      - if: always()
+        name: Pictures, in the log
+        run: |
+          for shot in screenshots/*.png; do
+            sips -s format jpeg -s formatOptions 90 "$shot" --out picture.jpg >/dev/null
+            base64 -i picture.jpg | fold -w 8000 | sed "s/^/shot $(basename "$shot" .png) /"
+          done
+
   ios-sign:
     # The tested app signed for the App Store; the private publishing repository uploads it.
     needs: ios
@@ -1035,7 +1074,7 @@ jobs:
       ${{ !cancelled() && (inputs.only == 'ios-sign' || (github.ref_type == 'tag' && !inputs.only
       && needs.ios.result == 'success')) }}
     environment: release
-    runs-on: macos-15
+    runs-on: macos-26
     permissions:
       contents: read
       actions: read
@@ -1261,5 +1300,20 @@ jobs:
           if [ -s notes.md ]; then notes=(--notes-file notes.md); else notes=(--generate-notes); fi
           gh release create "$GITHUB_REF_NAME" upload/* \
             --draft --title "plaa ${GITHUB_REF_NAME#v}" "${notes[@]}"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  app-store-sources:
+    # Added once both are there, as the release does not wait for the App Store edition.
+    needs: [release, app-store]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-store-sources
+          path: sources
+      - run: gh release upload "$GITHUB_REF_NAME" sources/* --clobber -R "$GITHUB_REPOSITORY"
         env:
           GH_TOKEN: ${{ github.token }}

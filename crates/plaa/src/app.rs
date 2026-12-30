@@ -1496,6 +1496,7 @@ impl Plaa {
                         None,
                         Action::Settings
                         | Action::Open
+                        | Action::OpenLibrary
                         | Action::OpenAddress
                         | Action::RecordSound
                         | Action::RecordScreen
@@ -2063,6 +2064,12 @@ impl Plaa {
         match action {
             Action::Open => {
                 return Task::perform(crate::dialog::open_files(), move |result| {
+                    Message::Chosen(id, result)
+                });
+            }
+            #[cfg(target_os = "macos")]
+            Action::OpenLibrary => {
+                return Task::perform(crate::library_macos::open(), move |result| {
                     Message::Chosen(id, result)
                 });
             }
@@ -3531,6 +3538,8 @@ fn start_view(
 fn action_name(action: Action) -> String {
     match action {
         Action::Open => crate::fl!("action-open"),
+        #[cfg(target_os = "macos")]
+        Action::OpenLibrary => crate::fl!("open-from-library"),
         Action::OpenAddress => crate::fl!("action-open-address"),
         Action::RecordSound => crate::fl!("action-record-sound"),
         Action::RecordScreen => crate::fl!("action-record-screen"),

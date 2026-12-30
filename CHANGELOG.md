@@ -22,7 +22,8 @@
   bottom, with what plays above them. Sweeping up opens the assistant or
   the inspector, whichever was open last, and sweeping down closes it.
 - On iPhone, iPad and Android, Open asks whether to choose from the photo
-  library or from files.
+  library or from files. On a Mac, Photo Library in the File menu opens
+  videos from the library.
 - Settings links to the privacy policy.
 - For Linux, one download holds plaa, avb-endpointd and gptpd, and `sh
   install.sh` in it installs them. A newer avb-endpointd or gptpd stays.
@@ -43,6 +44,10 @@
   and HEVC with graphics cards turned off.
 - On Linux, plaa's packages ask for the libraries it needs on X11.
   Without them plaa quit as it started there.
+- On Linux without a graphics card, plaa starts on RISC-V and on PCs from
+  before about 2012, where it quit as it opened its window.
+- plaa draws on the processor where the graphics card can't show its
+  window, instead of quitting.
 
 ## [0.9.0] - 2026-12-28
 

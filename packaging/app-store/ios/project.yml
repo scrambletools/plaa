@@ -1,0 +1,21 @@
+name: Shots
+options:
+  bundleIdPrefix: run.plaa
+targets:
+  Shots:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [Shots.swift]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: run.plaa.shots
+        SWIFT_VERSION: "5"
+schemes:
+  Shots:
+    build:
+      targets:
+        Shots: [test]
+    test:
+      targets: [Shots]

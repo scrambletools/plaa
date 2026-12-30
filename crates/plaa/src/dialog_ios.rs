@@ -1,8 +1,7 @@
 #![allow(unsafe_code)]
 
 use std::cell::RefCell;
-use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use std::path::PathBuf;
 
 use block2::RcBlock;
 use dispatch2::DispatchQueue;
@@ -21,9 +20,9 @@ use objc2_ui_kit::{
     UIDocumentPickerDelegate, UIDocumentPickerViewController, UIPopoverArrowDirection, UIResponder,
     UIViewController,
 };
-use objc2_uniform_type_identifiers::{UTType, UTTypeFolder, UTTypeItem, UTTypeMovie};
+use objc2_uniform_type_identifiers::{UTType, UTTypeFolder, UTTypeItem};
 
-use plaa_store::paths::canonical;
+use crate::library_copies::{Copy, arrive, copy, unused};
 
 type Answer = oneshot::Sender<Vec<PathBuf>>;
 
@@ -84,8 +83,6 @@ extern_class!(
     struct LibraryPicker;
 );
 
-type Copy = oneshot::Receiver<PathBuf>;
-
 struct LibraryIvars {
     answer: RefCell<Option<oneshot::Sender<Vec<Copy>>>>,
 }
@@ -129,52 +126,6 @@ impl PickedFromLibrary {
 thread_local! {
     static PICKED_FROM_LIBRARY: RefCell<Option<Retained<PickedFromLibrary>>> =
         const { RefCell::new(None) };
-}
-
-/// iOS deletes its file once the block returns, so plaa takes it first.
-fn copy(result: &PHPickerResult) -> Copy {
-    let (done, copied) = oneshot::channel();
-    let done = Mutex::new(Some(done));
-    let block = RcBlock::new(move |url: *mut NSURL, _error| {
-        // SAFETY: iOS gives a URL that lives through the call, or null.
-        let path = unsafe { url.as_ref() }.and_then(NSURL::path);
-        let Some(path) = path.and_then(|path| keep(Path::new(&path.to_string()))) else {
-            return;
-        };
-        if let Some(done) = done.lock().ok().and_then(|mut done| done.take()) {
-            let _ = done.send(path);
-        }
-    });
-    // SAFETY: the block holds only what may be sent, and the type is the system's own.
-    unsafe {
-        result
-            .itemProvider()
-            .loadFileRepresentationForTypeIdentifier_completionHandler(
-                &UTTypeMovie.identifier(),
-                &block,
-            );
-    }
-    copied
-}
-
-fn copies() -> PathBuf {
-    std::env::temp_dir().join("library")
-}
-
-pub fn forget_copies() {
-    let _ = std::fs::remove_dir_all(copies());
-}
-
-fn keep(from: &Path) -> Option<PathBuf> {
-    // Two videos may share a name and arrive at once.
-    static NAMING: Mutex<()> = Mutex::new(());
-    let _naming = NAMING.lock().ok()?;
-    std::fs::create_dir_all(copies()).ok()?;
-    let to = unused(&copies(), &from.file_name()?.to_string_lossy());
-    std::fs::rename(from, &to)
-        .or_else(|_| std::fs::copy(from, &to).map(|_| ()))
-        .ok()?;
-    Some(to)
 }
 
 /// iOS lets plaa use the file until it quits.
@@ -311,16 +262,7 @@ async fn pick_from_library() -> Result<Vec<PathBuf>, String> {
         PICKED_FROM_LIBRARY.with_borrow_mut(|kept| *kept = Some(picked));
         front.presentViewController_animated_completion(&picker, true, None);
     });
-    let copies = answered.await.unwrap_or_default();
-    let several = copies.len();
-    let mut paths = Vec::with_capacity(several);
-    for copy in copies {
-        paths.extend(copy.await.ok());
-    }
-    if several > 0 && paths.is_empty() {
-        return Err("the photo library did not give the video".to_owned());
-    }
-    Ok(paths)
+    arrive(answered.await.unwrap_or_default()).await
 }
 
 pub async fn open_files() -> Result<Vec<PathBuf>, String> {
@@ -337,25 +279,9 @@ pub async fn save_file(
     folder: Option<PathBuf>,
 ) -> Result<Option<PathBuf>, String> {
     let folder = folder
-        .filter(|folder| folder.is_dir() && canonical(folder) != canonical(&copies()))
+        .filter(|folder| folder.is_dir())
         .unwrap_or_else(plaa_store::paths::default_video_recordings);
     Ok(Some(unused(&folder, &name)))
-}
-
-fn unused(folder: &Path, name: &str) -> PathBuf {
-    let name = Path::new(name);
-    let stem = name.file_stem().unwrap_or_default().to_string_lossy();
-    let extension = name
-        .extension()
-        .map(|extension| format!(".{}", extension.to_string_lossy()))
-        .unwrap_or_default();
-    let mut path = folder.join(name);
-    let mut number = 2;
-    while path.exists() {
-        path = folder.join(format!("{stem} {number}{extension}"));
-        number += 1;
-    }
-    path
 }
 
 pub async fn choose_folder(

@@ -36,6 +36,7 @@ const ACTIONS: &[(&str, Action)] = &[
     ("settings", Action::Settings),
     ("quit", Action::Quit),
     ("open", Action::Open),
+    ("open-library", Action::OpenLibrary),
     ("open-address", Action::OpenAddress),
     ("close", Action::CloseWindow),
     ("inspector", Action::Info),
@@ -265,6 +266,7 @@ fn build() -> muda::Result<Menu> {
         true,
         &[
             &item("open", fl!("menu-open")),
+            &item("open-library", format!("{}…", fl!("open-from-library"))),
             &item("open-address", fl!("menu-open-address")),
             &item("record-sound", fl!("menu-record-sound")),
             &item("record-screen", fl!("menu-record-screen")),
