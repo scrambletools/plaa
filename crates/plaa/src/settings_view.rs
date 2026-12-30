@@ -576,6 +576,15 @@ impl Plaa {
             .spacing(4)
             .wrap()
         });
+        // iOS has no accent color of its own to follow.
+        let system_accent = cfg!(not(target_os = "ios")).then(|| {
+            switch_row(
+                crate::fl!("settings-system-accent"),
+                accent_note,
+                self.settings.system_accent,
+                SettingsMessage::SystemAccent,
+            )
+        });
         let animations_note = if self.system_animations {
             crate::fl!("settings-animations-note")
         } else {
@@ -600,12 +609,7 @@ impl Plaa {
                 ),
             ]),
             component::section(crate::fl!("settings-colors")),
-            switch_row(
-                crate::fl!("settings-system-accent"),
-                accent_note,
-                self.settings.system_accent,
-                SettingsMessage::SystemAccent,
-            ),
+            system_accent.map_or_else(|| Element::from(space()), Element::from),
             swatches.map_or_else(|| Element::from(space()), Element::from),
             component::section(crate::fl!("settings-controls")),
             switch_row(
@@ -1302,8 +1306,8 @@ impl Plaa {
             general = general.push(self.camera_row());
         }
         general = general.push(self.language_settings());
-        // The App Store updates the plaa it sells.
-        if self.updater.shown() && !APP_STORE {
+        // A store updates the plaa it sells.
+        if self.updater.shown() && !APP_STORE && !crate::from_store() {
             general = general.push(
                 column![
                     component::section(self.updater.title()),

@@ -8,6 +8,8 @@ use iced::keyboard::{self, Key, Modifiers, key::Named};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Action {
     Open,
+    #[cfg(target_os = "macos")]
+    OpenLibrary,
     OpenAddress,
     CloseWindow,
     Quit,
@@ -58,6 +60,8 @@ pub enum Action {
 /// shortcuts. `Ctrl` is the command key: ⌘ on macOS.
 const ACTIONS: &[(Action, &str, &[&str])] = &[
     (Action::Open, "open", &["Ctrl+O"]),
+    #[cfg(target_os = "macos")]
+    (Action::OpenLibrary, "open-library", &[]),
     (Action::OpenAddress, "open-address", &["Ctrl+U"]),
     (Action::CloseWindow, "close-window", &["Ctrl+W"]),
     (Action::Quit, "quit", &["Ctrl+Q"]),

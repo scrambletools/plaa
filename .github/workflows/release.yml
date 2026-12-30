@@ -651,6 +651,9 @@ jobs:
         run: packaging\tests\windows\test-msi.ps1 -Msi (Get-Item packages\*.msi).FullName -Previous "$env:PREVIOUS"
         env:
           PREVIOUS: ${{ steps.previous.outputs.msi }}
+      - name: Start without a desktop
+        shell: pwsh
+        run: packaging\tests\windows\test-no-desktop.ps1 -Zip (Get-Item packages\plaa-*-windows.zip).FullName
 
   windows-clean:
     # A Windows Server container, which has neither the Visual C++ runtime
@@ -672,6 +675,39 @@ jobs:
             powershell -NoProfile -ExecutionPolicy Bypass -File C:\work\packaging\tests\windows\test-msi.ps1 `
             -Msi "C:\work\packages\$msi" -NoWindow
           if ($LASTEXITCODE -ne 0) { throw "the test failed in the container" }
+
+  windows-store:
+    # The Microsoft Store's package, kept out of the GitHub release; until the Store gives plaa its identity it carries a test one.
+    needs: windows
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: windows-2025
+          - arch: arm64
+            runner: windows-11-arm
+    runs-on: ${{ matrix.runner }}
+    env:
+      NAME: ${{ vars.MSSTORE_IDENTITY_NAME || 'ScrambleTools.plaa.Test' }}
+      PUBLISHER: ${{ vars.MSSTORE_IDENTITY_PUBLISHER || 'CN=plaa Store test' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: windows-*64
+          path: packages
+      - name: Pack
+        shell: pwsh
+        run: packaging\windows\store\build.ps1 -Zips packages -Out store -Name $env:NAME -Publisher $env:PUBLISHER
+      - if: matrix.arch == 'x64'
+        uses: actions/upload-artifact@v4
+        with:
+          name: store-windows
+          path: store/*.msixbundle
+      - name: Install, run, open a file and remove
+        shell: pwsh
+        run: packaging\tests\windows\test-store.ps1 -Bundle (Get-Item store\*.msixbundle).FullName -Name $env:NAME -Publisher $env:PUBLISHER
 
   macos-install:
     # Each macOS that GitHub runs, each a fresh machine, with the package
@@ -833,7 +869,7 @@ jobs:
       ${{ !cancelled() && (inputs.only == 'app-store-sign' || (github.ref_type == 'tag' && !inputs.only
       && needs.app-store.result == 'success' && needs.app-store-install.result == 'success')) }}
     environment: release
-    runs-on: macos-15
+    runs-on: macos-26
     permissions:
       contents: read
       actions: read

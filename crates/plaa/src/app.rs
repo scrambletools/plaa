@@ -77,6 +77,8 @@ pub struct Plaa {
     pub(crate) settings_error: Option<String>,
     /// The assistant's models, as the file the apps share has them.
     pub(crate) assistant_models: Vec<assistant::AssistantModel>,
+    /// A sweep up opens the inspector, as it was open last, not the assistant.
+    inspector_last: bool,
     models_path: Option<PathBuf>,
     positions: Positions,
     positions_path: Option<PathBuf>,
@@ -327,6 +329,8 @@ pub enum Message {
     /// What a window's assistant panel asks for.
     Assistant(window::Id, assistant::PanelMessage),
     ToggleAssistant(window::Id),
+    /// A sweep up, or else down, over a phone's window.
+    Swept(window::Id, bool),
 }
 
 fn window_icon() -> Option<window::Icon> {
@@ -351,9 +355,25 @@ pub(crate) fn one_window() -> bool {
 }
 
 const PHONE_MOST: f32 = 600.0;
+/// The share of a phone's height the picture keeps above a panel.
+const PICTURE_ABOVE: f32 = 0.4;
+/// How far down a panel a sweep can start, before its content scrolls instead.
+const SWEPT_FROM: f32 = 72.0;
 
 pub(crate) fn phone(width: f32) -> bool {
     one_window() && width < PHONE_MOST
+}
+
+impl Window {
+    /// A panel is beside the window's content, or under it on a phone.
+    fn panel_open(&self) -> bool {
+        self.assistant.as_ref().is_some_and(|panel| panel.open)
+            || match &self.content {
+                Content::Player(player) => player.sheet.is_some() && self.pip.is_none(),
+                Content::Recorder(recorder) => recorder.network,
+                Content::Start => false,
+            }
+    }
 }
 
 fn resize(id: window::Id, size: Size) -> Task<Message> {
@@ -403,6 +423,7 @@ impl Plaa {
             settings_path,
             settings_error,
             assistant_models: Vec::new(),
+            inspector_last: false,
             models_path: scramble_ui::assistant::file(plaa_store::paths::PRODUCTION),
             positions,
             positions_path,
@@ -490,7 +511,10 @@ impl Plaa {
             scramble_ui::desktop::animations_enabled(),
             Message::AnimationsEnabled,
         );
+        #[cfg(not(target_os = "android"))]
         let accent = Task::perform(scramble_ui::desktop::accent_color(), Message::SystemAccent);
+        #[cfg(target_os = "android")]
+        let accent = Task::done(Message::SystemAccent(crate::android::accent_color()));
         (
             plaa,
             Task::batch([task, system, motion, accent, models, crate::redraws()]),
@@ -1433,6 +1457,7 @@ impl Plaa {
                 )
             }
             Message::ToggleAssistant(id) => self.toggle_assistant(id),
+            Message::Swept(id, up) => self.swept(id, up),
             Message::External(External::Assistant(id, heard)) => self.panel_heard(id, heard),
             Message::External(External::CastFound(found)) => {
                 self.renderers_found(found);
@@ -1471,6 +1496,7 @@ impl Plaa {
                         None,
                         Action::Settings
                         | Action::Open
+                        | Action::OpenLibrary
                         | Action::OpenAddress
                         | Action::RecordSound
                         | Action::RecordScreen
@@ -1567,6 +1593,10 @@ impl Plaa {
                 Some(id) => window::gain_focus(*id),
                 None => self.open_window(None),
             },
+            #[cfg(target_os = "android")]
+            Message::External(External::Accent) => {
+                self.handle(Message::SystemAccent(crate::android::accent_color()))
+            }
             #[cfg(target_os = "macos")]
             Message::External(External::Reopen) => match self.windows.keys().last() {
                 Some(id) => Task::batch([window::minimize(*id, false), window::gain_focus(*id)]),
@@ -1899,6 +1929,9 @@ impl Plaa {
             let escape = Key::Named(keyboard::key::Named::Escape);
             return self.key(id, escape, Modifiers::empty());
         }
+        if window.assistant.as_ref().is_some_and(|panel| panel.open) {
+            return self.swept(id, false);
+        }
         if matches!(window.content, Content::Start) {
             #[cfg(target_os = "android")]
             crate::android::move_to_background();
@@ -2031,6 +2064,12 @@ impl Plaa {
         match action {
             Action::Open => {
                 return Task::perform(crate::dialog::open_files(), move |result| {
+                    Message::Chosen(id, result)
+                });
+            }
+            #[cfg(target_os = "macos")]
+            Action::OpenLibrary => {
+                return Task::perform(crate::library_macos::open(), move |result| {
                     Message::Chosen(id, result)
                 });
             }
@@ -2304,10 +2343,39 @@ impl Plaa {
             return;
         }
         player.toggle_sheet(sheet);
+        if player.sheet.is_some() {
+            self.inspector_last = sheet == Sheet::Inspector;
+        }
         if player.sheet.is_some()
             && let Some(panel) = &mut window.assistant
         {
             panel.open = false;
+        }
+    }
+
+    /// Opens the panel last open under window `id`'s picture, or closes the one there.
+    fn swept(&mut self, id: window::Id, up: bool) -> Task<Message> {
+        let inspector = self.inspector_last;
+        let Some(window) = self.windows.get_mut(&id) else {
+            return Task::none();
+        };
+        if !up {
+            if let Some(panel) = &mut window.assistant {
+                panel.open = false;
+            }
+            if let Content::Player(player) = &mut window.content {
+                player.sheet = None;
+            }
+            return Task::none();
+        }
+        if window.panel_open() {
+            return Task::none();
+        }
+        if inspector {
+            self.toggle_sheet(id, Sheet::Inspector);
+            Task::none()
+        } else {
+            self.toggle_assistant(id)
         }
     }
 
@@ -2709,6 +2777,16 @@ impl Plaa {
         } else {
             !scramble_ui::desktop::draws_title_bars()
         };
+        let safe = crate::safe_area::safe_area();
+        let panel_open = window.panel_open();
+        let panel_below = panel_open && phone(window.size.width);
+        let panel_beside = panel_open && !panel_below;
+        // The panel takes the edges it is at.
+        let body_safe = iced::Padding {
+            right: if panel_beside { 0.0 } else { safe.right },
+            bottom: if panel_below { 0.0 } else { safe.bottom },
+            ..safe
+        };
         let player_context = player_window::Context {
             fullscreen: window.fullscreen,
             pip: window.pip.is_some(),
@@ -2719,6 +2797,8 @@ impl Plaa {
             avb: self.avb.as_ref().map(|_| self.avb_snapshot.clone()),
             renderers: self.renderers.clone(),
             assistant_open: window.assistant.as_ref().is_some_and(|panel| panel.open),
+            panel_below,
+            safe: body_safe,
         };
         let body: Element<'_, Message> = match &window.content {
             Content::Start => {
@@ -2732,11 +2812,18 @@ impl Plaa {
             Content::Player(player) => player_window::view(player, &player_context)
                 .map(move |control| Message::Control(id, control)),
         };
-        let safe = crate::safe_area::safe_area();
-        let body: Element<'_, Message> = if matches!(window.content, Content::Player(_)) {
-            body
-        } else {
-            container(body).padding(safe).style(style::surface).into()
+        let body: Element<'_, Message> = match &window.content {
+            Content::Player(player) if phone(window.size.width) => crate::swipe::swipe(
+                body,
+                f32::INFINITY,
+                (!player.zoom.is_zoomed()).then_some(Message::Swept(id, true)),
+                panel_below.then_some(Message::Swept(id, false)),
+            ),
+            Content::Player(_) => body,
+            _ => container(body)
+                .padding(body_safe)
+                .style(style::surface)
+                .into(),
         };
         // Layers over the window are always in the tree, empty when not
         // shown, so opening one keeps the state underneath.
@@ -2837,7 +2924,31 @@ impl Plaa {
             Content::Start => None,
         });
         let body: Element<'_, Message> = match side {
-            Some(panel) => iced::widget::row![body, panel].into(),
+            Some(panel) if panel_below => {
+                let shown = (window.size.height - safe.bottom) * PICTURE_ABOVE;
+                let handle = container(
+                    container(space())
+                        .width(32)
+                        .height(4)
+                        .style(style::sheet_handle),
+                )
+                .center_x(Fill)
+                .padding(iced::Padding::ZERO.top(12));
+                let panel = container(column![handle, panel])
+                    .padding(iced::Padding { top: 0.0, ..safe })
+                    .style(style::chrome);
+                column![
+                    container(body).height(shown),
+                    crate::swipe::swipe(panel, SWEPT_FROM, None, Some(Message::Swept(id, false))),
+                ]
+                .into()
+            }
+            Some(panel) => {
+                let panel = container(panel)
+                    .padding(iced::Padding { left: 0.0, ..safe })
+                    .style(style::chrome);
+                iced::widget::row![body, panel].into()
+            }
             None => body,
         };
         let prompt = self.agent_prompt(id).unwrap_or_else(full);
@@ -2858,7 +2969,11 @@ impl Plaa {
 /// to show with what plays. Returns where.
 fn save_cover(source: &Source, cover: &scramble_media::Picture) -> Option<PathBuf> {
     use std::hash::{Hash, Hasher};
-    let folder = plaa_store::paths::cache_dir()?.join("covers");
+    #[cfg(windows)]
+    let cache = crate::store_windows::cache_dir().or_else(plaa_store::paths::cache_dir);
+    #[cfg(not(windows))]
+    let cache = plaa_store::paths::cache_dir();
+    let folder = cache?.join("covers");
     std::fs::create_dir_all(&folder).ok()?;
     let mut hasher = std::collections::hash_map::DefaultHasher::new();
     source.hash(&mut hasher);
@@ -3423,6 +3538,8 @@ fn start_view(
 fn action_name(action: Action) -> String {
     match action {
         Action::Open => crate::fl!("action-open"),
+        #[cfg(target_os = "macos")]
+        Action::OpenLibrary => crate::fl!("open-from-library"),
         Action::OpenAddress => crate::fl!("action-open-address"),
         Action::RecordSound => crate::fl!("action-record-sound"),
         Action::RecordScreen => crate::fl!("action-record-screen"),

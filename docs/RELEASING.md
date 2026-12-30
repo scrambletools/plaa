@@ -293,6 +293,29 @@ checks the signatures and leaves a warning. To set it up:
    `MSSTORE_SELLER_ID`, the Seller ID under Account settings, Identifiers.
 5. Once the first submission is through, try it by hand without `submit`.
 
+**The Store edition at a price**: the Store charges only for an MSIX
+package, so the $4.99 edition is one. `packaging/windows/store/build.ps1`
+packs the programs and DLLs of the two portable zips into
+`plaa-X.Y.Z-store.msixbundle`, for x64 and ARM64. release.yml's
+`windows-store` job builds it, installs it on both with a throwaway
+certificate, opens plaa and a video file, and removes it. The bundle is the
+run's artifact `store-windows` and is no part of the GitHub release. The
+Store signs it, so it is uploaded unsigned.
+
+It holds the same plaa.exe as the MSI, which sees at run time that it is
+the Store's copy, leaves out Settings' own updates and says
+`Microsoft Store` in `plaa --version`. The Store needs four numbers,
+the last of them 0, so 1.0.0 is 1.0.0.0 there. It refuses versions that
+start with 0, so upload none from before 1.0.
+
+In Partner Center, this edition is a product of the type "MSIX or PWA app",
+not the "EXE or MSI app" above. Once its name is reserved, set the
+repository variables `MSSTORE_IDENTITY_NAME` and
+`MSSTORE_IDENTITY_PUBLISHER` to the two values Product identity shows as
+`Package/Identity/Name` and `Package/Identity/Publisher`. Until then the
+bundle carries a test identity, which the Store refuses. Uploading and
+submitting it are by hand, with the owner's approval.
+
 ## Installer tests
 
 GitHub's runners have far more installed than the computers plaa goes

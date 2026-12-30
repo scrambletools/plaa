@@ -135,12 +135,68 @@ if [ -n "${PLAA_ASSIST_TESTS:-}" ]; then
         { echo "the assistant does not reach a provider over https" >&2; failed=1; }
 fi
 
+choose() {
+    local spot front left top right bottom
+    "$adb" shell uiautomator dump /sdcard/window.xml >/dev/null
+    spot=$("$adb" shell cat /sdcard/window.xml | tr '>' '\n' | grep "text=\"$1\"" | head -1 |
+        sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p') || true
+    [ -n "$spot" ] || { echo "$1 is not on the screen" >&2; failed=1; return; }
+    read -r left top right bottom <<<"$spot"
+    tap $(((left + right) / 2)) $(((top + bottom) / 2)) 4 "$2"
+    front=$("$adb" shell dumpsys activity activities | grep 'ResumedActivity') || true
+    echo "$1: $front"
+    if [ -z "$front" ] || grep -q "$app/" <<<"$front"; then
+        echo "$1 opened nothing" >&2
+        failed=1
+    fi
+}
 fresh
-tap 540 1184 4 picker
+tap 540 1184 3 open
+choose Files picker
+fresh
+tap 540 1184 3 open
+choose "Photo Library" library
 
 fresh
 tap 1005 208 4 settings
 tap 854 653 4 assistant
+
+color() {
+    ffmpeg -v error -i "$shots/$1.png" -vf "crop=$2,scale=1:1:flags=area,format=rgb24" -f rawvideo - |
+        od -An -tu1 | xargs
+}
+brightness() {
+    local red green blue
+    read -r red green blue <<<"$(color "$1" "${2:-40:40:20:300}")"
+    echo $((red + green + blue))
+}
+fresh
+shot light
+"$adb" shell cmd uimode night yes
+sleep 3
+shot dark
+fresh
+shot dark-start
+"$adb" shell settings put secure theme_customization_overlay_packages \
+    "'{\"android.theme.customization.system_palette\":\"00B050\",\"android.theme.customization.accent_color\":\"00B050\",\"android.theme.customization.color_source\":\"preset\",\"android.theme.customization.theme_style\":\"VIBRANT\"}'"
+sleep 6
+shot green
+"$adb" shell cmd uimode night no
+sleep 3
+shot light-again
+for name in light dark dark-start green light-again; do
+    echo "$name: brightness $(brightness "$name")"
+done
+if [ "$(brightness light)" -lt 600 ] || [ "$(brightness light-again)" -lt 600 ] ||
+    [ "$(brightness dark)" -gt 200 ] || [ "$(brightness dark-start)" -gt 200 ]; then
+    echo "plaa does not follow Android's dark theme" >&2
+    failed=1
+fi
+below() { ffmpeg -v error -i "$shots/$1.png" -vf crop=iw:ih-400:0:200 -f md5 -; }
+if [ "$(below dark-start)" = "$(below green)" ]; then
+    echo "plaa does not follow Android's colors" >&2
+    failed=1
+fi
 
 fresh
 tap 540 1541 4 sound
@@ -164,6 +220,36 @@ play() {
     "$adb" shell cmd media_session dispatch pause
     sleep 2
 }
+
+panel() {
+    sleep 2
+    shot "$1"
+    if [ "$(brightness "$1" 60:60:200:1500)" -gt 600 ]; then is=open; else is=closed; fi
+    echo "$1: the panel is $is"
+    [ "$is" = "$2" ] || { echo "$1: the panel is not $2" >&2; failed=1; }
+}
+play
+"$adb" shell input swipe 540 1500 540 900 250
+panel swept-up open
+"$adb" shell input swipe 540 400 540 800 250
+panel swept-down closed
+"$adb" shell input swipe 540 1500 540 900 250
+panel swept-again open
+"$adb" shell input tap 995 1050
+panel crossed closed
+"$adb" shell input swipe 540 1500 540 900 250
+sleep 2
+"$adb" shell input tap 450 1990
+sleep 3
+shot keyboard
+"$adb" shell dumpsys input_method | grep -m1 -o 'mInputShown=[a-z]*' || true
+"$adb" shell input keyevent KEYCODE_BACK
+panel keyboard-gone open
+"$adb" shell input keyevent KEYCODE_BACK
+panel gone-back closed
+"$adb" shell cmd media_session dispatch play
+sleep 1
+session | grep -qE 'state=(PLAYING|3)' || { echo "Back closed the video too" >&2; failed=1; }
 
 play
 tap 540 1800 2 paused

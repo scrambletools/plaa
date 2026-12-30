@@ -462,8 +462,9 @@ normal-speed, loop, screenshot, subtitles, audio-track, to-start,
 previous, next, playlist, previous-chapter, next-chapter, ab-loop,
 picture-in-picture, trim, split, rotate-left, rotate-right,
 flip-horizontal, flip-vertical, undo, redo, revert, export,
-record-sound, record-screen and record-camera. A shortcut the settings give one action is taken
-from any other that had it by default.
+record-sound, record-screen and record-camera, and on macOS
+open-library. A shortcut the settings give one action is taken from any
+other that had it by default.
 
 ## Using plaa with AI agents
 
