@@ -1,16 +1,24 @@
 #!/bin/bash
 cd "$(dirname "$0")" || exit 1
 sw_vers
+p=/System/Library/Sandbox/Profiles
+echo "== frameworks.sb around AVB"; sed -n '40,100p' $p/frameworks.sb
+echo "== definitions in frameworks.sb"; grep -n '^(define' $p/frameworks.sb | head -80
+name=$(awk '/^\(define/ {d=$2} /IOAVB17221ACMPServiceUserClient/ {print d; exit}' $p/frameworks.sb | tr -d '()')
+echo "== who uses $name"; grep -rn -- "($name" $p | head -40
+echo "== who loads frameworks.sb"; grep -rn 'frameworks.sb' $p | head -20
+echo "== timesync in the app sandbox"; for l in 446 702 729; do sed -n "$((l - 25)),$((l + 8))p" $p/appsandbox-common.sb; echo --; done
 w=$(mktemp -d)
-profiles=/System/Library/Sandbox/Profiles
-echo "== profiles"; ls $profiles | grep -iE 'application|avb|audio|timesync'
-echo "== AVB and time in every profile"; grep -rniE 'avb|17221|timesync|gptp|1722' $profiles | cut -c1-240
-echo "== iokit in application.sb"; grep -nE -A60 'iokit-open' $profiles/application.sb | cut -c1-200 | head -260
-echo "== kernel classes"; ioclasscount | grep -iE 'avb|1722|ptp|timesync' | head -60
-echo "== extensions"; ls /System/Library/Extensions | grep -iE 'avb|timesync|ptp'
-clang -fobjc-arc -framework Foundation -o "$w/strings" strings.m
-"$w/strings" /System/Library/Frameworks/AudioVideoBridging.framework/AudioVideoBridging >"$w/avb"
-echo "== classes and services the framework names"; grep -E '^(IO|AVB|com\.apple)[A-Za-z0-9.]*$|UserClient|sandbox|entitle' "$w/avb" | sort -u | head -120
-"$w/strings" /System/Library/PrivateFrameworks/TimeSync.framework/TimeSync >"$w/ts"
-echo "== and TimeSync"; grep -E '^(IO|com\.apple)[A-Za-z0-9.]*$|UserClient|entitle|mach' "$w/ts" | sort -u | head -60
+clang -fobjc-arc -framework Foundation -framework IOKit -framework AudioVideoBridging -o "$w/open" open.m || exit 1
+app() {
+  a="$w/$1.app"; mkdir -p "$a/Contents/MacOS"; cp "$w/open" "$a/Contents/MacOS/$1"
+  printf '<?xml version="1.0"?><plist version="1.0"><dict><key>CFBundleIdentifier</key><string>run.plaa.%s</string><key>CFBundleExecutable</key><string>%s</string><key>CFBundlePackageType</key><string>APPL</string></dict></plist>' "$1" "$1" >"$a/Contents/Info.plist"
+  printf '<?xml version="1.0"?><plist version="1.0"><dict>%s</dict></plist>' "$2" >"$w/e.plist"
+  codesign -f -s - --entitlements "$w/e.plist" "$a" 2>/dev/null
+  echo "== $1"; "$a/Contents/MacOS/$1" IOAVBNub IOTimeSyncClockManager IOTimeSyncgPTPManager IOAVBValidate
+}
+app avbplain ''
+app avbboxed '<key>com.apple.security.app-sandbox</key><true/><key>com.apple.security.network.client</key><true/><key>com.apple.security.network.server</key><true/>'
+sleep 3
+echo "== denied"; sudo log show --last 1m --style compact --predicate 'eventMessage CONTAINS "avbboxed" AND eventMessage CONTAINS "deny"' | cut -c1-260 | tail -20
 true
