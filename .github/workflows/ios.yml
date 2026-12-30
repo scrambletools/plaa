@@ -23,7 +23,7 @@ jobs:
             target: aarch64-apple-ios-sim
           - sdk: iphoneos
             target: aarch64-apple-ios
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
