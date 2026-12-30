@@ -71,12 +71,14 @@ fi
 brew=$(brew --prefix)
 
 target="$root/target"
+features=()
 if [ -n "$store" ]; then
     # Apart from other builds, which link another FFmpeg.
     target="$root/target/app-store"
     export PLAA_APP_STORE=1 PKG_CONFIG_PATH="$store/lib/pkgconfig"
+    features=(--features app-store)
 fi
-cargo build --release --locked -p plaa --manifest-path "$root/Cargo.toml" --target-dir "$target"
+cargo build --release --locked -p plaa --manifest-path "$root/Cargo.toml" --target-dir "$target" ${features[@]+"${features[@]}"}
 
 app="$out/$name.app"
 rm -rf "$app"
