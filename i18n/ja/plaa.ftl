@@ -298,6 +298,7 @@ settings-update-held = 収録が終わるまで、アップデートは待機し
 
 settings-avb-interface = AVBインターフェイス
 settings-avb-interface-note = plaaがAVBやMilanのトーカーとリスナーを探す有線ポートです。送信には、Intel I210のようなPTPハードウェアクロックを備えたポートが必要です。
+settings-avb-missing = AVBに必要なavb-endpointdとgptpdがインストールされていないため、AVBはオフです。plaaのほかの機能はこれらがなくても動作します。両方ともplaa.runから入手でき、インストールするとここにAVBの設定が表示されます。
 settings-avb-off = オフ
 # An interface plaa can list streams on but not send from.
 settings-avb-no-clock = { $interface }（一覧のみ：PTPクロックなし）

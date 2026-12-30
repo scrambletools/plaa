@@ -357,6 +357,10 @@ plaa's releases carry their packages beside its own. Sending needs gptpd
 keeping gPTP on the interface, which must have a PTP hardware clock, and
 plaa plays everything else without one.
 
+Without avb-endpointd, as in Omarchy's package, where it is optional, plaa
+turns only AVB off and says so in Settings, Network. AVB turns on once it is
+installed.
+
 Watching a talker's video needs no entity. plaa finds the stream's ID
 and address on the talker's stream output and takes its frames on a
 socket from avb-netraw, with avb-stream's `cvf`, which puts the

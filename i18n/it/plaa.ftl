@@ -305,6 +305,7 @@ settings-update-held = L'aggiornamento attende la fine della registrazione.
 
 settings-avb-interface = Interfaccia AVB
 settings-avb-interface-note = La porta cablata su cui plaa trova talker e listener AVB e Milan. Per inviare serve una porta con un clock hardware PTP, come quella di una Intel I210.
+settings-avb-missing = AVB è disattivato perché avb-endpointd e gptpd, di cui ha bisogno, non sono installati. Tutto il resto di plaa funziona senza. Scarica entrambi da plaa.run: le impostazioni AVB compariranno qui una volta installati.
 settings-avb-off = Disattivata
 # An interface plaa can list streams on but not send from.
 settings-avb-no-clock = { $interface } (solo elenco: nessun clock PTP)

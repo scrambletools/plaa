@@ -311,6 +311,7 @@ settings-update-held = Aktualizace počká, až nahrávání skončí.
 
 settings-avb-interface = Rozhraní AVB
 settings-avb-interface-note = Kabelový port, na kterém plaa hledá vysílače a přijímače AVB a Milan. Odesílání vyžaduje port s hardwarovými hodinami PTP, například port karty Intel I210.
+settings-avb-missing = AVB je vypnuté, protože avb-endpointd a gptpd, které potřebuje, nejsou nainstalované. Vše ostatní v plaa funguje i bez nich. Oba získáte na plaa.run a po instalaci se zde zobrazí nastavení AVB.
 settings-avb-off = Vypnuto
 # An interface plaa can list streams on but not send from.
 settings-avb-no-clock = { $interface } (jen výpis: bez hodin PTP)

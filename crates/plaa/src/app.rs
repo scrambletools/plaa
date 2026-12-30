@@ -144,6 +144,9 @@ pub struct Plaa {
     avb: Option<avb_media::Network>,
     /// Why it could not start there.
     pub(crate) avb_error: Option<String>,
+    /// avb-endpointd, without which plaa has no AVB, is not installed.
+    #[cfg(target_os = "linux")]
+    pub(crate) avb_missing: bool,
     /// The talkers and listeners its controller found, and how plaa's own
     /// talker stands.
     pub(crate) avb_snapshot: std::sync::Arc<avb_media::Snapshot>,
@@ -453,6 +456,8 @@ impl Plaa {
             phone_batch: None,
             avb: None,
             avb_error: None,
+            #[cfg(target_os = "linux")]
+            avb_missing: false,
             avb_snapshot: std::sync::Arc::default(),
             avb_feeding: None,
             avb_watched: (false, Vec::new()),

@@ -1,6 +1,8 @@
 name: Omarchy
 
 on:
+  push:
+    branches: [try-omarchy]
   workflow_dispatch:
     inputs:
       tag:
@@ -15,7 +17,7 @@ permissions:
   contents: read
 
 env:
-  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+  TAG: ${{ github.event.release.tag_name || inputs.tag || 'v0.9.0' }}
 
 jobs:
   prepare:
@@ -51,6 +53,7 @@ jobs:
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: omarchy
@@ -77,6 +80,18 @@ jobs:
         env:
           ARCH: ${{ matrix.arch }}
           PACKAGES: ${{ needs.prepare.outputs.packages }}
+      - if: matrix.arch == 'x86_64'
+        name: Install, run and play without avb-endpointd, then add it
+        run: |
+          version=$(sed -n 's/^  AVB_ENDPOINTD_VERSION: //p' .github/workflows/release.yml)
+          gh release download "avb-endpointd-v$version" \
+            -R scrambletools/Linux-AVB-Endpoint -D endpointd-arch -p PKGBUILD -p avb-endpointd.install
+          docker run --rm -v "$PWD:/work" -w /work archlinux:latest \
+            packaging/tests/linux/build-arch-first.sh endpointd-arch later
+          packaging/tests/linux/run.sh archlinux:latest omarchy-pkgs/build-output/edge/x86_64/plaa-[0-9]*.pkg.tar.zst
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLAA_TEST_LATER: later
 
   push:
     needs: [prepare, build]

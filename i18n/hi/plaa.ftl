@@ -299,6 +299,7 @@ settings-update-held = रिकॉर्डिंग खत्म होने 
 
 settings-avb-interface = AVB interface
 settings-avb-interface-note = वह वायर्ड पोर्ट, जिस पर plaa AVB और Milan Talkers और Listeners ढूँढता है। भेजने के लिए PTP hardware clock वाला पोर्ट चाहिए, जैसे Intel I210 का।
+settings-avb-missing = AVB बंद है, क्योंकि इसके लिए ज़रूरी avb-endpointd और gptpd इंस्टॉल नहीं हैं। plaa में बाकी सब कुछ इनके बिना चलता है। दोनों plaa.run से लें; इंस्टॉल होने पर AVB की सेटिंग्स यहाँ दिखेंगी।
 settings-avb-off = बंद
 # An interface plaa can list streams on but not send from.
 settings-avb-no-clock = { $interface } (केवल सूची: PTP clock नहीं है)

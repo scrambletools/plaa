@@ -1,0 +1,24 @@
+name: Try
+on:
+  push:
+    branches: [try-omarchy]
+permissions:
+  contents: read
+jobs:
+  alone:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(sed -n 's/^  AVB_ENDPOINTD_VERSION: //p' .github/workflows/release.yml)
+          gh release download "avb-endpointd-v$v" -R scrambletools/Linux-AVB-Endpoint -D endpointd-arch -p PKGBUILD -p avb-endpointd.install
+          sed -i -f packaging/omarchy/recipe.sed packaging/arch/plaa/PKGBUILD
+          git archive --prefix=plaa-0.9.0/ -o plaa-0.9.0.tar.gz HEAD
+          docker run --rm -v "$PWD:/work" -w /work archlinux:latest packaging/tests/linux/build-arch.sh plaa-0.9.0.tar.gz dist-arch &
+          docker run --rm -v "$PWD:/work" -w /work archlinux:latest packaging/tests/linux/build-arch-first.sh endpointd-arch later
+          wait %1
+      - env:
+          PLAA_TEST_LATER: later
+        run: packaging/tests/linux/run.sh archlinux:latest dist-arch/plaa-[0-9]*.pkg.tar.zst

@@ -308,6 +308,7 @@ settings-update-held = העדכון ימתין עד שההקלטה תסתיים.
 
 settings-avb-interface = ממשק AVB
 settings-avb-interface-note = היציאה הקווית שבה plaa מוצא משדרים ומאזינים של AVB ו-Milan. כדי לשלוח צריך יציאה עם שעון חומרה של PTP, כמו זו של Intel I210.
+settings-avb-missing = AVB כבוי, כי avb-endpointd ו-gptpd, שהוא זקוק להם, אינם מותקנים. כל השאר ב-plaa פועל בלעדיהם. אפשר להוריד את שניהם מ-plaa.run, והגדרות AVB יופיעו כאן לאחר ההתקנה.
 settings-avb-off = כבוי
 # An interface plaa can list streams on but not send from.
 settings-avb-no-clock = { $interface } (הצגה בלבד: אין שעון PTP)

@@ -300,6 +300,7 @@ settings-update-held = Sasisho litasubiri hadi kurekodi kuishe.
 
 settings-avb-interface = Kiolesura cha AVB
 settings-avb-interface-note = Mlango wa waya ambao plaa hutumia kupata talker na listener za AVB na Milan. Kutuma kunahitaji mlango wenye saa ya maunzi ya PTP, kama ule wa Intel I210.
+settings-avb-missing = AVB imezimwa kwa sababu avb-endpointd na gptpd, ambazo inazihitaji, hazijasakinishwa. Kila kitu kingine katika plaa hufanya kazi bila hizo. Pata zote mbili kwenye plaa.run, na mipangilio ya AVB itaonekana hapa zikisakinishwa.
 settings-avb-off = Imezimwa
 # An interface plaa can list streams on but not send from.
 settings-avb-no-clock = { $interface } (huorodhesha tu: hakuna saa ya PTP)

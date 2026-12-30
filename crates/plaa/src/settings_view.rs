@@ -885,6 +885,10 @@ impl Plaa {
 
     /// The AVB network: the interface plaa goes on, and plaa's own talker.
     fn network_settings(&self) -> iced::widget::Column<'_, SettingsMessage> {
+        #[cfg(target_os = "linux")]
+        if self.avb_missing {
+            return column![note(crate::fl!("settings-avb-missing"))];
+        }
         let off = crate::fl!("settings-avb-off");
         let label = |interface: &avb_media::Interface| {
             if interface.can_send {
@@ -1146,6 +1150,7 @@ impl Plaa {
     /// Looks at how sharing stands in the daemon on plaa's interface.
     #[cfg(target_os = "linux")]
     pub(crate) fn look_at_sharing(&mut self) {
+        self.look_for_avb();
         self.sharing = match &self.settings.avb_interface {
             Some(interface) => crate::sharing::read(interface),
             None => crate::sharing::Sharing::default(),

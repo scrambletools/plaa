@@ -299,6 +299,7 @@ settings-update-held = اپ ڈیٹ ریکارڈنگ ختم ہونے تک انت�
 
 settings-avb-interface = AVB انٹرفیس
 settings-avb-interface-note = وہ وائرڈ پورٹ جس پر plaa، AVB اور Milan ٹاکرز اور لسنرز ڈھونڈتا ہے۔ بھیجنے کے لیے PTP ہارڈویئر کلاک والا پورٹ درکار ہے، جیسے Intel I210 کا۔
+settings-avb-missing = AVB بند ہے، کیونکہ اس کے لیے درکار avb-endpointd اور gptpd انسٹال نہیں ہیں۔ plaa میں باقی سب کچھ ان کے بغیر چلتا ہے۔ دونوں plaa.run سے لیں؛ انسٹال ہونے پر AVB کی ترتیبات یہاں نظر آئیں گی۔
 settings-avb-off = بند
 # An interface plaa can list streams on but not send from.
 settings-avb-no-clock = { $interface } (صرف فہرست: PTP کلاک نہیں)

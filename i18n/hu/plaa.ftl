@@ -299,6 +299,7 @@ settings-update-held = A frissítés megvárja a felvétel végét.
 
 settings-avb-interface = AVB-csatoló
 settings-avb-interface-note = Az a vezetékes port, amelyen a plaa AVB- és Milan-adókat és -vevőket keres. A küldéshez PTP-hardverórával rendelkező port kell, például egy Intel I210-é.
+settings-avb-missing = Az AVB ki van kapcsolva, mert a szükséges avb-endpointd és gptpd nincs telepítve. A plaa minden más része működik nélkülük. Mindkettő letölthető a plaa.run oldalról, és telepítésük után itt jelennek meg az AVB beállításai.
 settings-avb-off = Ki
 # An interface plaa can list streams on but not send from.
 settings-avb-no-clock = { $interface } (csak listázás: nincs PTP-óra)
