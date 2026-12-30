@@ -531,8 +531,19 @@ things play. The filters play at once, export, and show in what
 
 ## License
 
-plaa is licensed under the [GNU General Public License v3.0 or
-later](LICENSE). Its media engine,
+plaa is free software under the [GNU General Public License, version 3 or
+later](LICENSE). You can use it for anything, including at work, and you can
+change it and share it under the same license.
+
+If the GPL does not suit you, for example because you want to build plaa
+into a closed source product, Scramble Tools LLC also offers a
+[commercial license](COMMERCIAL.md). Write to
+[legal@scramble.tools](mailto:legal@scramble.tools).
+
+Contributions are accepted under the [Contributor License
+Agreement](CLA.md). See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+plaa's media engine,
 [scramble-media](https://github.com/scrambletools/scramble-media), is
 licensed under either the MIT License or the Apache License 2.0, at your
 option, so other apps can use it. The
