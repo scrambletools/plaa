@@ -36,13 +36,28 @@ func picture(of window: Window) -> CGImage? {
 }
 
 func lines(in window: Window) -> [VNRecognizedText] {
-    guard let image = picture(of: window) else { return [] }
-    let request = VNRecognizeTextRequest()
-    request.recognitionLevel = .accurate
-    request.recognitionLanguages = ["en-US"]
-    request.usesLanguageCorrection = false
-    try? VNImageRequestHandler(cgImage: image).perform([request])
-    return (request.results ?? []).compactMap { $0.topCandidates(1).first }
+    guard let image = picture(of: window) else {
+        complain("no picture of window \(window.number)")
+        return []
+    }
+    for level in [VNRequestTextRecognitionLevel.accurate, .fast] {
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = level
+        request.recognitionLanguages = ["en-US"]
+        request.usesLanguageCorrection = false
+        do {
+            try VNImageRequestHandler(cgImage: image).perform([request])
+        } catch {
+            complain("text recognition: \(error)")
+        }
+        let found = (request.results ?? []).compactMap { $0.topCandidates(1).first }
+        if !found.isEmpty { return found }
+    }
+    return []
+}
+
+func complain(_ text: String) {
+    FileHandle.standardError.write(Data((text + "\n").utf8))
 }
 
 func area(of text: String, in owner: String, whole: Bool) -> CGRect? {
@@ -90,9 +105,10 @@ case ("click", 3), ("press", 3):
     click(CGPoint(x: found.midX, y: found.midY))
 case ("beside", 5):
     guard let found = area(of: arguments[2], in: arguments[1], whole: true),
-        let right = Double(arguments[3]), let down = Double(arguments[4])
+        let across = Double(arguments[3]), let down = Double(arguments[4])
     else { exit(1) }
-    click(CGPoint(x: found.minX + right, y: found.midY + down))
+    let middle = windows(of: arguments[1]).first?.bounds.midX ?? found.midX
+    click(CGPoint(x: found.minX + across * 2 * (middle - found.minX), y: found.midY + down))
 case ("scroll", 3):
     guard let window = windows(of: arguments[1]).first, let lines = Int32(arguments[2]) else { exit(1) }
     mouse(.mouseMoved, CGPoint(x: window.bounds.midX, y: window.bounds.midY))
@@ -106,6 +122,6 @@ case ("settings", 1):
         usleep(100_000)
     }
 default:
-    print("usage: screen windows APP | read APP | find APP TEXT | click APP TEXT | press APP BUTTON | beside APP TEXT RIGHT DOWN | scroll APP LINES | settings")
+    print("usage: screen windows APP | read APP | find APP TEXT | click APP TEXT | press APP BUTTON | beside APP HEADING ACROSS DOWN | scroll APP LINES | settings")
     exit(2)
 }

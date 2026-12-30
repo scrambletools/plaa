@@ -28,6 +28,8 @@ fail() {
         "$work/screen" read "$name" | sed 's/^/  /' || true
     done
     [ ! -f "$helper_log" ] || { cp "$helper_log" "$keep/"; cat "$helper_log"; }
+    sips -s format jpeg -s formatOptions 40 -Z 1000 "$keep/failed.png" --out "$work/failed.jpg" >/dev/null 2>&1 &&
+        { echo "the screen, as a base64 JPEG:"; base64 -i "$work/failed.jpg"; }
     printf 'FAIL: %s\n' "$*" >&2
     exit 1
 }
@@ -93,7 +95,7 @@ picture 1-opened
 "$work/screen" settings
 sleep 3
 # From 0.9.0 on the tabs are icons, so General's is found from the heading.
-"$work/screen" press plaa General || "$work/screen" beside plaa Settings 432 54 ||
+"$work/screen" press plaa General || "$work/screen" beside plaa Settings 0.643 54 ||
     fail "plaa's settings did not open"
 sleep 2
 for _ in $(seq 20); do
