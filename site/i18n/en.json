@@ -223,6 +223,10 @@
   "page": "index.html",
   "text": "plaa {v} for Linux, Windows and macOS. Every file is on the <a1>release page</a1>, with <a2>checksums</a2>. On Linux each package uses its release's own FFmpeg; on Windows and macOS plaa carries its own."
  },
+ "754dbf3cfe45": {
+  "page": "index.html",
+  "text": "plaa {v} for Linux, Windows and macOS. Every file is on the <a1>release page</a1>, with <a2>checksums</a2>."
+ },
  "bc0792d8dc81": {
   "page": "index.html",
   "text": "System"
@@ -279,6 +283,22 @@
   "page": "index.html",
   "text": "Open it, and let Android install it"
  },
+ "7decf663cb35": {
+  "page": "index.html",
+  "text": ".tar: <span1></span1>"
+ },
+ "b109d4ba49ec": {
+  "page": "index.html",
+  "text": "<code>tar xf plaa-{v}-{distro}-*.tar &amp;&amp; sh plaa-{v}-{distro}-*/install.sh</code>"
+ },
+ "f96ddf323d80": {
+  "page": "index.html",
+  "text": "Arch"
+ },
+ "288047c3ec16": {
+  "page": "index.html",
+  "text": "<code>tar xf plaa-{v}-arch-*.tar &amp;&amp; sh plaa-{v}-arch-*/install.sh</code>"
+ },
  "5c2ceb011c6e": {
   "page": "index.html",
   "text": ".deb: <span1></span1>"
@@ -295,10 +315,6 @@
   "page": "index.html",
   "text": "<code>sudo dnf install ./gptpd-*.rpm ./avb-endpointd-*.rpm ./plaa-{v}-1.{distro}.*.rpm</code>"
  },
- "f96ddf323d80": {
-  "page": "index.html",
-  "text": "Arch"
- },
  "f96a01b367af": {
   "page": "index.html",
   "text": "<a1>PKGBUILD</a1> and <a2>plaa.install</a2>: <span1></span1>"
@@ -306,6 +322,10 @@
  "670c9f082abe": {
   "page": "index.html",
   "text": "<code>makepkg -si</code> in a folder with both. It builds plaa from source, as there is no prebuilt package"
+ },
+ "8ac1110b7751": {
+  "page": "index.html",
+  "text": "Each Linux download holds plaa with avb-endpointd and gptpd, the helpers that do its AVB work, and the command beside it installs all three. On Arch, as on Windows and macOS, plaa carries its own FFmpeg; on Debian, Ubuntu and Fedora it uses the distribution's. The packages are also on the <a1>release page</a1> one by one, with a <a2>PKGBUILD</a2> that builds plaa from source on Arch."
  },
  "dda0f5e37d53": {
   "page": "index.html",

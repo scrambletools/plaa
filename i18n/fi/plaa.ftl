@@ -306,6 +306,7 @@ settings-update-held = Päivitys odottaa, kunnes tallennus päättyy.
 
 settings-avb-interface = AVB-liitäntä
 settings-avb-interface-note = Langallinen portti, josta plaa etsii AVB- ja Milan-lähettimiä ja -vastaanottimia. Lähettäminen vaatii portin, jossa on PTP-laitteistokello, kuten Intel I210:ssä.
+settings-avb-missing = AVB on pois käytöstä, koska sen tarvitsemia avb-endpointd- ja gptpd-ohjelmia ei ole asennettu. Kaikki muu plaassa toimii ilman niitä. Hae molemmat osoitteesta plaa.run, niin AVB-asetukset näkyvät tässä, kun ne on asennettu.
 settings-avb-off = Pois
 # An interface plaa can list streams on but not send from.
 settings-avb-no-clock = { $interface } (vain selaus: ei PTP-kelloa)

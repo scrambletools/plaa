@@ -7,7 +7,8 @@
 #
 # PLAA_TEST_FIRST names a directory of the packages plaa depends on that
 # no distribution carries, avb-endpointd's and gptpd's, of the same kind
-# and architecture, which go in first. PLAA_TEST_SHOTS names a directory
+# and architecture, which go in first; PLAA_TEST_LATER, one put in after
+# a package tested without them. PLAA_TEST_SHOTS names a directory
 # for screenshots of the window.
 set -euo pipefail
 
@@ -30,6 +31,9 @@ options=(--rm --platform "linux/$platform" -e PLAA_TEST_EMULATED="$emulated"
 arguments=("/packages/$(basename "$package")")
 if [ -n "${PLAA_TEST_FIRST:-}" ]; then
     options+=(-v "$(readlink -f "$PLAA_TEST_FIRST"):/first:ro" -e PLAA_TEST_FIRST=/first)
+fi
+if [ -n "${PLAA_TEST_LATER:-}" ]; then
+    options+=(-v "$(readlink -f "$PLAA_TEST_LATER"):/later:ro" -e PLAA_TEST_LATER=/later)
 fi
 if [ -n "$previous" ]; then
     options+=(-v "$previous:/packages/previous/$(basename "$previous"):ro")

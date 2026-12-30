@@ -317,6 +317,7 @@ settings-update-held = ينتظر التحديث حتى ينتهي التسجي�
 
 settings-avb-interface = واجهة AVB
 settings-avb-interface-note = المنفذ السلكي الذي يبحث فيه plaa عن مُرسِلات AVB وMilan ومستقبِلاتها. يتطلب الإرسال منفذًا بساعة PTP في العتاد، مثل منفذ Intel I210.
+settings-avb-missing = AVB متوقف لأن avb-endpointd و gptpd اللذين يحتاج إليهما غير مثبّتين. كل ما عدا ذلك في plaa يعمل بدونهما. احصل على كليهما من plaa.run، وستظهر إعدادات AVB هنا بعد تثبيتهما.
 settings-avb-off = إيقاف
 # An interface plaa can list streams on but not send from.
 settings-avb-no-clock = { $interface } (للعرض فقط: لا توجد ساعة PTP)

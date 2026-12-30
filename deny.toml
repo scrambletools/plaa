@@ -1,4 +1,4 @@
-# Dependency policy: open source only, and compatible with GPL-3.0-or-later.
+# Dependency policy: open source only, and nothing under the GPL but plaa itself, which is also offered commercially.
 
 [graph]
 all-features = true
@@ -25,11 +25,6 @@ allow = [
     "BSL-1.0",
     "CC0-1.0",
     "MPL-2.0",
-    "LGPL-2.1-or-later",
-    "LGPL-3.0-only",
-    "LGPL-3.0-or-later",
-    "GPL-3.0-only",
-    "GPL-3.0-or-later",
 ]
 confidence-threshold = 0.9
 unused-allowed-license = "allow"
@@ -44,6 +39,22 @@ allow = ["WTFPL"]
 crate = "ffmpeg-sys-next"
 allow = ["WTFPL"]
 
+[[licenses.exceptions]]
+crate = "plaa"
+allow = ["GPL-3.0-or-later"]
+
+[[licenses.exceptions]]
+crate = "plaa-assist"
+allow = ["GPL-3.0-or-later"]
+
+[[licenses.exceptions]]
+crate = "plaa-cast"
+allow = ["GPL-3.0-or-later"]
+
+[[licenses.exceptions]]
+crate = "plaa-store"
+allow = ["GPL-3.0-or-later"]
+
 [bans]
 multiple-versions = "warn"
 wildcards = "deny"
@@ -52,13 +63,6 @@ wildcards = "deny"
 yanked = "deny"
 # Only fail on unmaintained crates we depend on directly.
 unmaintained = "workspace"
-ignore = [
-    # A program on the same D-Bus can cut plaa off from it, and so its
-    # media keys and tray icon. Only zbus 6.9.0 fixes it, and keepawake
-    # and mundy still need zbus 5: remove this once they and plaa move to
-    # zbus 6.
-    { id = "RUSTSEC-2026-0724", reason = "no fixed zbus 5, which keepawake and mundy need" },
-]
 
 [sources]
 unknown-registry = "deny"

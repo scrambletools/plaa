@@ -305,6 +305,7 @@ settings-update-held = L'actualització espera que acabi l'enregistrament.
 
 settings-avb-interface = Interfície AVB
 settings-avb-interface-note = El port amb cable on el plaa troba emissors i receptors AVB i Milan. Per enviar cal un port amb rellotge PTP de maquinari, com el d'una Intel I210.
+settings-avb-missing = L'AVB està desactivat perquè l'avb-endpointd i el gptpd, que necessita, no estan instal·lats. Tota la resta del plaa funciona sense ells. Obteniu-los tots dos a plaa.run; la configuració de l'AVB apareixerà aquí quan estiguin instal·lats.
 settings-avb-off = Desactivada
 # An interface plaa can list streams on but not send from.
 settings-avb-no-clock = { $interface } (només visualització: sense rellotge PTP)

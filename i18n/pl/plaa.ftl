@@ -311,6 +311,7 @@ settings-update-held = Aktualizacja poczeka, aż nagrywanie się skończy.
 
 settings-avb-interface = Interfejs AVB
 settings-avb-interface-note = Port przewodowy, na którym plaa wyszukuje nadajniki i odbiorniki AVB i Milan. Do wysyłania potrzebny jest port ze sprzętowym zegarem PTP, np. w karcie Intel I210.
+settings-avb-missing = AVB jest wyłączone, ponieważ wymagane avb-endpointd i gptpd nie są zainstalowane. Wszystko inne w plaa działa bez nich. Oba pobierzesz z plaa.run, a po ich zainstalowaniu pojawią się tu ustawienia AVB.
 settings-avb-off = Wyłączony
 # An interface plaa can list streams on but not send from.
 settings-avb-no-clock = { $interface } (tylko wykrywanie: brak zegara PTP)

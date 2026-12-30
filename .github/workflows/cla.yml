@@ -1,0 +1,112 @@
+# Records who accepted CLA.md; it has write access, so it must never run a pull request's code.
+name: Contributor agreement
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  pull-requests: write
+  statuses: write
+
+jobs:
+  cla:
+    if: >-
+      github.event_name == 'pull_request_target' ||
+      (github.event.issue.pull_request &&
+      contains(github.event.comment.body, 'Contributor License Agreement'))
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check who has accepted
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number || github.event.issue.number }}
+          EVENT: ${{ github.event_name }}
+          BODY: ${{ github.event.comment.body }}
+          COMMENTER: ${{ github.event.comment.user.login }}
+          COMMENTER_ID: ${{ github.event.comment.user.id }}
+          COMMENT_URL: ${{ github.event.comment.html_url }}
+          COMMENT_AT: ${{ github.event.comment.created_at }}
+          DOCUMENT: ${{ github.server_url }}/${{ github.repository }}/blob/${{ github.event.repository.default_branch }}/CLA.md
+          # Matches the version in CLA.md; raising it asks everyone again.
+          VERSION: "1"
+          # Account numbers that need no agreement: Scramble Tools, Dependabot.
+          EXEMPT: "162384439 49699333"
+        run: |
+          set -euo pipefail
+          sentence='I have read the Contributor License Agreement and I agree to it.'
+          branch=cla-signatures
+
+          pull=$(gh api "repos/$REPO/pulls/$PR")
+          head=$(jq -r .head.sha <<<"$pull")
+
+          status() {
+            gh api "repos/$REPO/statuses/$head" -f state="$1" -f context=cla \
+              -f description="$2" -f target_url="$DOCUMENT" >/dev/null
+          }
+
+          # GitHub lists at most 250 commits.
+          if [ "$(jq .commits <<<"$pull")" -gt 250 ]; then
+            status failure "Too many commits to check"
+            exit 0
+          fi
+          commits=$(gh api --paginate "repos/$REPO/pulls/$PR/commits?per_page=100" | jq -s add)
+          unknown=$(jq '[.[] | select(.author.id == null)] | length' <<<"$commits")
+          people=$(jq -rn --argjson pull "$pull" --argjson commits "$commits" \
+            '[$pull.user, $commits[].author] | map(select(.id != null)) | unique_by(.id)[] | "\(.id) \(.login)"')
+
+          signed() {
+            gh api "repos/$REPO/contents/v$VERSION/$1.json?ref=$branch" >/dev/null 2>&1
+          }
+
+          missing=
+          while read -r id login; do
+            case " $EXEMPT " in *" $id "*) continue ;; esac
+            if signed "$id"; then continue; fi
+
+            said=$(tr -d '\r' <<<"$BODY" | sed 's/^[> ]*//; s/[[:space:]]*$//')
+            if [ "$EVENT" = issue_comment ] && [ "$id" = "$COMMENTER_ID" ] && [ "$said" = "$sentence" ]; then
+              if ! gh api "repos/$REPO/git/ref/heads/$branch" >/dev/null 2>&1; then
+                tree=$(gh api "repos/$REPO/git/trees" -f 'tree[][path]=README.md' -f 'tree[][mode]=100644' \
+                  -f 'tree[][type]=blob' -f 'tree[][content]=Who has accepted CLA.md, one file per person.' --jq .sha)
+                commit=$(gh api "repos/$REPO/git/commits" -f message='Start the record of contributor agreements' \
+                  -f tree="$tree" --jq .sha)
+                gh api "repos/$REPO/git/refs" -f ref="refs/heads/$branch" -f sha="$commit" >/dev/null
+              fi
+              record=$(jq -n --arg login "$COMMENTER" --argjson id "$COMMENTER_ID" --arg version "$VERSION" \
+                --arg at "$COMMENT_AT" --arg comment "$COMMENT_URL" --arg sentence "$sentence" \
+                '{login: $login, id: $id, version: $version, accepted_at: $at, comment: $comment, sentence: $sentence}')
+              gh api -X PUT "repos/$REPO/contents/v$VERSION/$id.json" -f branch="$branch" \
+                -f message="Record $COMMENTER's acceptance of CLA version $VERSION" \
+                -f content="$(base64 -w0 <<<"$record")" >/dev/null
+              continue
+            fi
+            missing="$missing @$login"
+          done <<<"$people"
+
+          if [ "$unknown" -gt 0 ]; then
+            status failure "$unknown commits have no GitHub account"
+          elif [ -n "$missing" ]; then
+            status failure "Waiting for the contributor agreement"
+          else
+            status success "Everyone has accepted the agreement"
+            exit 0
+          fi
+
+          marker='<!-- cla -->'
+          asked=$(gh api --paginate "repos/$REPO/issues/$PR/comments?per_page=100" |
+            jq -s --arg marker "$marker" '[add[] | select(.user.type == "Bot" and (.body | startswith($marker)))] | length')
+          if [ "$asked" -eq 0 ]; then
+            text="$marker"$'\n'"Thank you for the pull request. Before it can be merged, everyone who wrote part of it needs to accept the [Contributor License Agreement]($DOCUMENT)."
+            if [ -n "$missing" ]; then
+              text="$text"$'\n\n'"Still needed from:$missing. To accept, post this sentence as a comment:"$'\n\n'"> $sentence"
+            fi
+            if [ "$unknown" -gt 0 ]; then
+              text="$text"$'\n\n'"Some commits use an email address that is not linked to a GitHub account. Please link it in your GitHub settings, or commit again with one that is, so that we can tell who wrote them."
+            fi
+            gh api "repos/$REPO/issues/$PR/comments" -f body="$text" >/dev/null
+          fi

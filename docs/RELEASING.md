@@ -171,32 +171,32 @@ x264 and x265 encoders, as other free players' downloads do
    commit and push.
 6. winget and the Microsoft Store: publishing prepares both and submits to
    neither. Submit each by hand, as the section on them says.
-7. Publishing it also prepares it for Omarchy, without sending it: open the
-   pull requests from the links in the Omarchy run's summary, which
-   approves the version for Omarchy.
+7. Omarchy: on hold until the shared release steps are ready. Publishing a
+   release does nothing for it, as [Omarchy](#omarchy) says.
 
 ## Omarchy
 
-Omarchy installs apps from its own package repository, whose recipes are in
+Omarchy's Install > Package menu installs apps from the Omarchy Package
+Repository, whose recipes are in
 [omacom/omarchy-pkgs](https://github.com/omacom/omarchy-pkgs); new ones and
 updates go in as pull requests, which its maintainers accept or not. plaa
-needs avb-endpointd there, which needs gptpd, so there are three packages,
-each with a pull request of its own, gptpd's first.
+goes in alone: `packaging/omarchy/recipe.sed` makes avb-endpointd, and gptpd
+with it, optional there, and plaa turns AVB off while they are missing.
 
-Publishing a release runs `.github/workflows/omarchy.yml`.
-`packaging/omarchy/prepare.sh` takes the `PKGBUILD`s of the release and of
-the avb-endpointd and gptpd it carries, and for each that Omarchy lacks or
-has an older version of makes a branch on Omarchy's master. The workflow
-builds them with Omarchy's own tools for x86_64 and ARM64, puts the
-branches on our fork, `scrambletools/omarchy-pkgs`, and lists a link for
-each in the run's summary that opens its pull request filled in. Nothing
-is sent to Omarchy until someone opens it. Open the next one once the one
-before is merged and published. Prepare a release again with
+`.github/workflows/omarchy.yml` runs only by hand for now, and no pull
+request is to be opened until the shared release steps are ready.
+`packaging/omarchy/prepare.sh` takes the release's `PKGBUILD` and makes a
+branch on Omarchy's master, unless Omarchy has that version already. The
+workflow builds it with Omarchy's own tools for x86_64 and ARM64, tests the
+x86_64 package without avb-endpointd and then with it, puts the branch on
+our fork, `scrambletools/omarchy-pkgs`, and gives a link in the run's
+summary that opens its pull request filled in. Nothing is sent to Omarchy
+until someone opens it. Prepare a release with
 `gh workflow run omarchy.yml -f tag=vX.Y.Z -f push=true`; without `push`,
-the branches are only patches in the artifact `omarchy`.
+the branch is only a patch in the artifact `omarchy`.
 
-The packages carry `"sync": false` in `packaging/omarchy/*.json`, which
-Omarchy keeps beside each recipe. Without it, Omarchy's bot would follow
+The package carries `"sync": false` in `packaging/omarchy/plaa.json`, which
+Omarchy keeps beside the recipe. Without it, Omarchy's bot would follow
 our GitHub releases and publish each one by itself. Omarchy still rebuilds
 plaa by itself when FFmpeg moves (`rebuild_on`). A merged package is in
 Omarchy's `edge` channel within minutes, and reaches everyone with the next
@@ -390,11 +390,12 @@ is the secret `APP_STORE_API_KEY`, the .p8 file's text, and the variable
 `APP_STORE_API_KEY_ID`, both in the environment `release`. Until they are
 there, a tag's run warns that it left the App Store out.
 
-An upload reaches nobody by itself. Submitting a version for review is
-done by hand in App Store Connect, with "Manually release this version"
-chosen there, so that an approved version waits until Scramble Tools
-releases it. Do not automate either step so that a version can go public
-without that approval.
+An upload reaches nobody by itself, and preparing a version in App Store
+Connect can be automated. Two steps each need Scramble Tools' owner to
+approve them first, for every version, and no workflow may take them:
+submitting the version for Apple's review, and releasing it once Apple
+has approved it. Choose "Manually release this version" before
+submitting, so that an approved version waits for the second.
 
 Run by hand with only app-store-screenshots and the number of a run that
 built the edition, the workflow has `packaging/app-store/screenshots.sh`
