@@ -198,6 +198,7 @@ settings-tab-agents = Πράκτορες
 settings-tab-assistant = Βοηθός
 settings-version = plaa { $version } ({ $build })
 settings-version-development = plaa { $version } (έκδοση ανάπτυξης, { $build })
+settings-privacy = Πολιτική απορρήτου
 settings-choose = Επιλογή…
 
 settings-appearance-system = Σύμφωνα με το σύστημα

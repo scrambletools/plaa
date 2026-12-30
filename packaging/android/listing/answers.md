@@ -6,16 +6,16 @@ in the Play Console, under App content and Store settings.
 | Form | Answer |
 | --- | --- |
 | App or game | App |
-| Price | To be set by Scramble Tools before the app is made or released on any track. An app once offered for free cannot become paid under the same package name; a paid one can become free. A paid app needs a payments profile and tax rates |
+| Price | Paid. An app once offered for free cannot become paid under the same package name. The price needs a merchant account |
 | Contact for the review team | Asked for in the Play Console alone, not kept here |
 | Category | Video Players & Editors |
 | Contact | help@scramble.tools, https://plaa.run |
 | Privacy policy | https://plaa.run/privacy.html |
 | Ads | None |
 | App access | Everything works without signing in. The assistant needs a model of the user's own, and is optional |
-| Content rating | Utility, productivity, communication or other. No violence, sexuality, gambling or shared content |
-| Target audience | 18 and over, or 13 and over; not made for children |
-| Data safety | Collects and shares no data. What the assistant sends goes to the provider the user set up, as the user asks for it |
+| Content rating | Utility, productivity, communication or other. No violence, sexuality, gambling or shared content. Answering it accepts the terms of IARC, so it is for the owner |
+| Target audience | 13 to 15, 16 to 17, and 18 and over; not made for children |
+| Data safety | For the owner to decide. Google counts what an app sends off the phone as collected, and does not say how a model the user sets up counts. The assistant sends messages, pictures and sound to it, only as the user asks |
 | Government, financial, health, news | None of these |
 | Foreground service | Media playback: plaa goes on playing behind other apps and with the screen off, until paused |
 | Advertising ID | Not used |

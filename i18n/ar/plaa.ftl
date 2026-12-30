@@ -210,6 +210,7 @@ settings-tab-agents = الوكلاء
 settings-tab-assistant = المساعد
 settings-version = plaa { $version } ({ $build })
 settings-version-development = plaa { $version } (إصدار تطويري، { $build })
+settings-privacy = سياسة الخصوصية
 settings-choose = اختيار…
 
 settings-appearance-system = اتباع النظام

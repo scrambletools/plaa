@@ -191,6 +191,7 @@ settings-tab-agents = 에이전트
 settings-tab-assistant = 어시스턴트
 settings-version = plaa { $version } ({ $build })
 settings-version-development = plaa { $version } (개발 빌드, { $build })
+settings-privacy = 개인정보처리방침
 settings-choose = 선택…
 
 settings-appearance-system = 시스템 설정 따르기

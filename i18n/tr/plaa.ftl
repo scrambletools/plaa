@@ -192,6 +192,7 @@ settings-tab-agents = Ajanlar
 settings-tab-assistant = Asistan
 settings-version = plaa { $version } ({ $build })
 settings-version-development = plaa { $version } (geliştirme sürümü, { $build })
+settings-privacy = Gizlilik politikası
 settings-choose = Seç…
 
 settings-appearance-system = Sisteme uy

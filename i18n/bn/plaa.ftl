@@ -192,6 +192,7 @@ settings-tab-agents = এজেন্ট
 settings-tab-assistant = সহকারী
 settings-version = plaa { $version } ({ $build })
 settings-version-development = plaa { $version } (ডেভেলপমেন্ট বিল্ড, { $build })
+settings-privacy = গোপনীয়তা নীতি
 settings-choose = বেছে নিন…
 
 settings-appearance-system = সিস্টেম অনুযায়ী
