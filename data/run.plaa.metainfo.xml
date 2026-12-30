@@ -77,6 +77,12 @@
   </provides>
 
   <releases>
+    <release version="1.0.0" date="2026-12-30">
+      <description>
+        <p>On Linux, plaa starts on X11 desktops that lacked some of its libraries, and runs without avb-endpointd and gptpd, with only AVB off. Settings links to the privacy policy. plaa also has editions for Android, for iPhone and iPad, and for the Mac App Store and the Microsoft Store.</p>
+      </description>
+      <url type="details">https://github.com/scrambletools/plaa/releases/tag/v1.0.0</url>
+    </release>
     <release version="0.9.0" date="2026-12-28">
       <description>
         <p>Send videos and sound to plaa from a phone on the same network. plaa opens, edits and exports GIFs, and Export is a button beside Edit. On Linux, raw video from cameras on the network, with avb-endpointd 0.7.1 or later. AV1 plays and exports on graphics cards that can't decode it, and sound works on devices whose default format is 24-bit.</p>
