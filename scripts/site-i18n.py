@@ -26,7 +26,9 @@ row's links from the files the release has, a .deb or .rpm row once for
 each distribution it has packages for, the processors the Arch row
 names from PKGBUILD, the release's own, and the links to avb-endpointd's
 and gptpd's PKGBUILDs for the versions it carries. A row whose files the
-release lacks is left out.
+release lacks is left out. What is marked data-when="bundles" shows once
+a release has downloads that hold plaa with its helpers, and what is
+marked "packages" until then.
 """
 
 import hashlib
@@ -437,6 +439,9 @@ RELEASE_FILES = {
     "apk": r"plaa-{v}-(?P<arch>android)\.apk",
     "deb": r"plaa_{v}-1\.(?P<distro>[^_]+)_(?P<arch>[^.]+)\.deb",
     "rpm": r"plaa-{v}-1\.(?P<distro>[^.]+)\.(?P<arch>[^.]+)\.rpm",
+    "debs": r"plaa-{v}-(?P<distro>(?:debian|ubuntu)[\d.]+)-(?P<arch>[^-.]+)\.tar",
+    "rpms": r"plaa-{v}-(?P<distro>fc\d+)-(?P<arch>[^-.]+)\.tar",
+    "pacman": r"plaa-{v}-arch-(?P<arch>[^-.]+)\.tar",
 }
 # What each processor is called, and in what order, in a row of each kind.
 PROCESSORS = {"x64": "x64", "x86_64": "x86_64", "amd64": "x86_64",
@@ -531,7 +536,7 @@ def fill_release(out, release, pkgbuild, shown):
         if kind not in RELEASE_FILES:
             sys.exit(f"no files fill in a {kind} row")
         matches = found(kind)
-        if kind in ("deb", "rpm"):
+        if kind in ("deb", "rpm", "debs", "rpms"):
             distros = {}
             for entry in matches:
                 distros.setdefault(entry[0]["distro"], []).append(entry)
@@ -549,6 +554,14 @@ def fill_release(out, release, pkgbuild, shown):
             "<span data-release-links></span>", links(matches, mac=kind == "pkg")
         ) + "</tr>"
 
+    shown_when = "bundles" if all(map(found, ("debs", "rpms", "pacman"))) else "packages"
+    out = re.sub(
+        r'<(p|tr) data-when="(\w+)"([^>]*)>(.*?)</\1>\s*',
+        lambda m: m.group(0).replace(f' data-when="{shown_when}"', "", 1)
+        if m.group(2) == shown_when else "",
+        out,
+        flags=re.S,
+    )
     out = re.sub(r'<tr data-release="([a-z]+)">(.*?)</tr>', row, out, flags=re.S)
 
     def asset_link(match):

@@ -17,6 +17,24 @@ use crate::window::{Menu, Sheet};
 /// An entity's stream: the entity, and its output's or input's index.
 type End = (EntityId, u16);
 
+#[cfg(target_os = "linux")]
+const HELPER_FOLDERS: [&str; 2] = ["/usr/lib/avb-endpointd", "/usr/libexec/avb-endpointd"];
+
+/// Whether avb-endpointd is installed, or its helper lies beside a development build.
+#[cfg(target_os = "linux")]
+fn helper_installed() -> bool {
+    let program = std::env::current_exe().unwrap_or_default();
+    let beside = program.ancestors().skip(1).take(2);
+    has_helper(beside.chain(HELPER_FOLDERS.map(std::path::Path::new)))
+}
+
+#[cfg(target_os = "linux")]
+fn has_helper<'a>(folders: impl IntoIterator<Item = &'a std::path::Path>) -> bool {
+    folders
+        .into_iter()
+        .any(|folder| folder.join(avb_media::HELPER).is_file())
+}
+
 /// The middle of plaa's controller's ID, after the interface address's
 /// first half; triib's controller has 0xfd there.
 const CONTROLLER_INSTANCE: u8 = 0xfc;
@@ -35,6 +53,13 @@ impl Plaa {
         // settings file says.
         if cfg!(target_os = "windows") || plaa_store::paths::APP_STORE {
             return;
+        }
+        #[cfg(target_os = "linux")]
+        {
+            self.avb_missing = !helper_installed();
+            if self.avb_missing {
+                return;
+            }
         }
         // On Linux, this computer's entity runs in avb-endpointd, which
         // sending starts and enables on the interface; it stays on when
@@ -69,6 +94,14 @@ impl Plaa {
             }
         }
         self.feed_avb();
+    }
+
+    /// Turns AVB on or off as avb-endpointd is installed or removed while plaa runs.
+    #[cfg(target_os = "linux")]
+    pub(crate) fn look_for_avb(&mut self) {
+        if self.avb_missing == helper_installed() {
+            self.apply_avb();
+        }
     }
 
     /// Asks avb-endpointd, which runs this computer's entity, for what
@@ -605,6 +638,18 @@ mod tests {
     use avb_media::{EntityId, Stream, StreamFormat};
 
     use super::{calls_own, live_raw, takes_video};
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn the_helper_is_found_once_installed() {
+        let folder = std::env::temp_dir().join(format!("plaa-helper-{}", std::process::id()));
+        std::fs::create_dir_all(&folder).unwrap();
+        let folders = [std::path::Path::new("/nonexistent"), folder.as_path()];
+        assert!(!super::has_helper(folders));
+        std::fs::write(folder.join(avb_media::HELPER), "").unwrap();
+        assert!(super::has_helper(folders));
+        std::fs::remove_dir_all(&folder).unwrap();
+    }
 
     const STEREO: StreamFormat = StreamFormat(0x0205_0220_0080_6000);
     const H264: StreamFormat = StreamFormat(0x0302_0100_0000_0000);

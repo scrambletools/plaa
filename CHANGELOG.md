@@ -12,6 +12,12 @@
   exports, and records sound and the camera, and plays on behind other
   apps with its controls in the notifications.
 
+### Changed
+
+- On Linux, plaa runs without avb-endpointd and gptpd: only AVB is off,
+  and Settings, Network says what to install. AVB turns on once they are
+  there, without restarting plaa.
+
 ### Fixed
 
 - On a Mac whose FFmpeg has no x264 or x265, Export still offers H.264

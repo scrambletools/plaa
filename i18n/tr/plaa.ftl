@@ -299,6 +299,7 @@ settings-update-held = Güncelleme, kayıt bitene kadar bekler.
 
 settings-avb-interface = AVB arabirimi
 settings-avb-interface-note = plaa'nın AVB ve Milan konuşmacılarını ve dinleyicilerini bulduğu kablolu bağlantı noktası. Göndermek için Intel I210 gibi PTP donanım saati olan bir bağlantı noktası gerekir.
+settings-avb-missing = AVB kapalı, çünkü gereken avb-endpointd ve gptpd yüklü değil. plaa'daki diğer her şey onlar olmadan çalışır. İkisini de plaa.run adresinden edinin; yüklendiklerinde AVB ayarları burada görünür.
 settings-avb-off = Kapalı
 # An interface plaa can list streams on but not send from.
 settings-avb-no-clock = { $interface } (yalnızca listeler: PTP saati yok)

@@ -311,6 +311,7 @@ settings-update-held = Обновление подождёт, пока не за
 
 settings-avb-interface = Интерфейс AVB
 settings-avb-interface-note = Проводной порт, на котором plaa ищет передатчики и приёмники AVB и Milan. Для отправки нужен порт с аппаратными часами PTP, например у Intel I210.
+settings-avb-missing = AVB выключен, так как нужные ему avb-endpointd и gptpd не установлены. Всё остальное в plaa работает без них. Оба можно взять на plaa.run; после установки настройки AVB появятся здесь.
 settings-avb-off = Выкл.
 # An interface plaa can list streams on but not send from.
 settings-avb-no-clock = { $interface } (только просмотр: нет часов PTP)

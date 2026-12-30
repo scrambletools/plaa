@@ -305,6 +305,7 @@ settings-update-held = Η ενημέρωση περιμένει να τελει�
 
 settings-avb-interface = Διεπαφή AVB
 settings-avb-interface-note = Η ενσύρματη θύρα στην οποία το plaa βρίσκει πομπούς και δέκτες AVB και Milan. Για αποστολή χρειάζεται θύρα με ρολόι υλικού PTP, όπως αυτή μιας Intel I210.
+settings-avb-missing = Το AVB είναι ανενεργό, καθώς τα avb-endpointd και gptpd που χρειάζεται δεν είναι εγκατεστημένα. Όλα τα άλλα στο plaa λειτουργούν χωρίς αυτά. Κατεβάστε και τα δύο από το plaa.run και οι ρυθμίσεις του AVB θα εμφανιστούν εδώ μόλις εγκατασταθούν.
 settings-avb-off = Ανενεργό
 # An interface plaa can list streams on but not send from.
 settings-avb-no-clock = { $interface } (μόνο προβολή: χωρίς ρολόι PTP)

@@ -305,6 +305,7 @@ settings-update-held = Opdateringen venter, til optagelsen er slut.
 
 settings-avb-interface = AVB-grænseflade
 settings-avb-interface-note = Den kablede port, hvor plaa finder AVB- og Milan-sendere og -modtagere. Afsendelse kræver en port med et PTP-hardwareur, som den i en Intel I210.
+settings-avb-missing = AVB er slået fra, da avb-endpointd og gptpd, som det kræver, ikke er installeret. Alt andet i plaa virker uden dem. Hent begge på plaa.run, så vises AVB-indstillingerne her, når de er installeret.
 settings-avb-off = Fra
 # An interface plaa can list streams on but not send from.
 settings-avb-no-clock = { $interface } (kun visning: intet PTP-ur)

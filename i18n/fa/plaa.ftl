@@ -299,6 +299,7 @@ settings-update-held = به‌روزرسانی تا پایان ضبط صبر م�
 
 settings-avb-interface = رابط AVB
 settings-avb-interface-note = درگاه سیمی‌ای که plaa فرستنده‌ها و گیرنده‌های AVB و Milan را روی آن پیدا می‌کند. ارسال به درگاهی با ساعت سخت‌افزاری PTP نیاز دارد، مانند درگاه Intel I210.
+settings-avb-missing = AVB خاموش است، چون avb-endpointd و gptpd که به آن‌ها نیاز دارد نصب نیستند. بقیهٔ plaa بدون آن‌ها کار می‌کند. هر دو را از plaa.run بگیرید؛ پس از نصب، تنظیمات AVB اینجا نشان داده می‌شود.
 settings-avb-off = خاموش
 # An interface plaa can list streams on but not send from.
 settings-avb-no-clock = { $interface } (فقط فهرست: بدون ساعت PTP)

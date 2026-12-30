@@ -298,6 +298,7 @@ settings-update-held = 기록이 끝날 때까지 업데이트를 기다립니�
 
 settings-avb-interface = AVB 인터페이스
 settings-avb-interface-note = plaa가 AVB 및 Milan 토커와 리스너를 찾는 유선 포트입니다. 보내려면 Intel I210처럼 PTP 하드웨어 클록이 있는 포트가 필요합니다.
+settings-avb-missing = AVB에 필요한 avb-endpointd와 gptpd가 설치되어 있지 않아 AVB가 꺼져 있습니다. plaa의 다른 기능은 이 둘 없이도 작동합니다. plaa.run에서 둘 다 받아 설치하면 AVB 설정이 여기에 표시됩니다.
 settings-avb-off = 끔
 # An interface plaa can list streams on but not send from.
 settings-avb-no-clock = { $interface } (목록만: PTP 클록 없음)

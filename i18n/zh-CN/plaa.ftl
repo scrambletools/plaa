@@ -297,6 +297,7 @@ settings-update-held = 更新会等到录制结束。
 
 settings-avb-interface = AVB 接口
 settings-avb-interface-note = plaa 在此有线端口上查找 AVB 和 Milan 的发送端与接收端。发送需要带有 PTP 硬件时钟的端口，例如 Intel I210 的端口。
+settings-avb-missing = AVB 已关闭，因为它需要的 avb-endpointd 和 gptpd 尚未安装。plaa 的其他功能无需它们也能使用。可在 plaa.run 获取这两者，安装后 AVB 设置会显示在此处。
 settings-avb-off = 关闭
 # An interface plaa can list streams on but not send from.
 settings-avb-no-clock = { $interface }（仅列出：没有 PTP 时钟）
