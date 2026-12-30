@@ -10,6 +10,7 @@ use iced::futures::channel::oneshot;
 use objc2_foundation::NSURL;
 use objc2_photos_ui::PHPickerResult;
 use objc2_uniform_type_identifiers::UTTypeMovie;
+use plaa_store::paths::canonical;
 
 pub type Copy = oneshot::Receiver<PathBuf>;
 
@@ -61,7 +62,8 @@ pub fn forget() {
 
 /// Whether `path` is where the copies are, which plaa empties when it starts.
 pub fn holds(path: &Path) -> bool {
-    path.starts_with(folder())
+    // macOS names its temporary folder through a link.
+    canonical(path).starts_with(canonical(&folder()))
 }
 
 fn keep(from: &Path) -> Option<PathBuf> {
@@ -109,7 +111,9 @@ mod tests {
 
     #[test]
     fn knows_its_own_folder() {
-        assert!(holds(&folder().join("a.mov")));
-        assert!(!holds(Path::new("/Users/ada/Movies/a.mov")));
+        std::fs::create_dir_all(folder()).unwrap();
+        assert!(holds(&folder()));
+        assert!(holds(&canonical(&folder())));
+        assert!(!holds(Path::new("/Users/ada/Movies")));
     }
 }
