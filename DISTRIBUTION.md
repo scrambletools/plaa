@@ -17,4 +17,4 @@ It targets:
 | Linux: Debian, Ubuntu | x86-64, ARM64, RISC-V | [plaa.run](https://plaa.run) |
 | Linux: Fedora | x86-64, ARM64, RISC-V | [plaa.run](https://plaa.run) |
 | Linux: Arch | x86-64, ARM64, RISC-V | [plaa.run](https://plaa.run) |
-| Linux: Omarchy | x86-64, ARM64 | Omarchy packages |
+| Linux: Omarchy | x86-64, ARM64 | Omarchy Package Repository |
