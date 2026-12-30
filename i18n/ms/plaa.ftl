@@ -299,6 +299,7 @@ settings-update-held = Kemas kini akan menunggu sehingga rakaman tamat.
 
 settings-avb-interface = Antara muka AVB
 settings-avb-interface-note = Port berwayar tempat plaa menemui talker dan listener AVB dan Milan. Penghantaran memerlukan port dengan jam perkakasan PTP, seperti port Intel I210.
+settings-avb-missing = AVB dimatikan kerana avb-endpointd dan gptpd yang diperlukannya tidak dipasang. Semua yang lain dalam plaa berfungsi tanpanya. Dapatkan kedua-duanya di plaa.run, dan tetapan AVB akan dipaparkan di sini selepas dipasang.
 settings-avb-off = Mati
 # An interface plaa can list streams on but not send from.
 settings-avb-no-clock = { $interface } (senarai sahaja: tiada jam PTP)

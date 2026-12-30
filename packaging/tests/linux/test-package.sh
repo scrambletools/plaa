@@ -13,7 +13,8 @@
 # the same kind, goes in first, so PACKAGE upgrades it.
 # PLAA_TEST_FIRST names a directory of the packages plaa depends on that
 # no distribution carries, avb-endpointd's and, but for Arch, gptpd's,
-# which go in before either.
+# which go in before either; without it, PACKAGE goes in alone and AVB is off.
+# PLAA_TEST_LATER names a directory of the same, put in after an Arch PACKAGE tested alone.
 # PLAA_TEST_EMULATED=1, for an architecture running under QEMU, leaves
 # out raw Ethernet and the window. PLAA_TEST_SHOTS names a directory for
 # screenshots of the window.
@@ -23,6 +24,7 @@ package=$(readlink -f "${1:?usage: test-package.sh PACKAGE [PREVIOUS]}")
 previous=${2:+$(readlink -f "$2")}
 emulated=${PLAA_TEST_EMULATED:-}
 first=${PLAA_TEST_FIRST:-}
+later=${PLAA_TEST_LATER:-}
 shots=${PLAA_TEST_SHOTS:-}
 here=$(cd "$(dirname "$0")" && pwd)
 id=run.plaa
@@ -118,10 +120,10 @@ deb)
 arch) pacman -Syu --noconfirm ;;
 esac
 
-# plaa depends on avb-endpointd, so it cannot go in without it.
-[ -n "$first" ] || fail "PLAA_TEST_FIRST names no directory holding avb-endpointd's package"
-section "Install what no distribution carries: $(cd "$first" && echo *)"
-install_first
+if [ -n "$first" ]; then
+    section "Install what no distribution carries: $(cd "$first" && echo *)"
+    install_first
+fi
 
 if [ -n "$previous" ]; then
     section "Install $(basename "$previous"), to upgrade from"
@@ -151,7 +153,11 @@ for file in \
 done
 # AVB comes from avb-endpointd, which the package depends on: its own
 # helper, link unit and ptp4l services are gone, an upgrade's among them.
-depended "$package" | grep -qw avb-endpointd || fail "the package does not depend on avb-endpointd"
+if [ -n "$first" ]; then
+    depended "$package" | grep -qw avb-endpointd || fail "the package does not depend on avb-endpointd"
+else
+    ! depended "$package" | grep -qw avb-endpointd || fail "the package depends on avb-endpointd"
+fi
 for path in /usr/lib/plaa/plaa-netraw "/usr/lib/systemd/system/plaa-link@.service" \
     /usr/share/polkit-1/rules.d/50-plaa-link.rules \
     /usr/share/plaa/ptp4l-gptp.cfg /usr/share/plaa/ptp4l-lite.cfg \
@@ -164,25 +170,30 @@ echo "all there"
 # Only avb-endpointd's helper holds the capability; plaa gets its raw
 # sockets from it.
 section Capabilities
-capabilities=$(getcap /usr/lib/avb-endpointd/avb-netraw)
-echo "$capabilities"
-grep -Eq 'cap_net_raw[+=]ep' <<<"$capabilities" ||
-    fail "/usr/lib/avb-endpointd/avb-netraw lacks CAP_NET_RAW"
+check_helper() {
+    capabilities=$(getcap /usr/lib/avb-endpointd/avb-netraw)
+    echo "$capabilities"
+    grep -Eq 'cap_net_raw[+=]ep' <<<"$capabilities" ||
+        fail "/usr/lib/avb-endpointd/avb-netraw lacks CAP_NET_RAW"
+}
+[ -z "$first" ] || check_helper
 [ -z "$(getcap /usr/bin/plaa)" ] || fail "/usr/bin/plaa holds a capability"
 
-# A container's interfaces have no PTP hardware clock, so installing must
-# have said so.
-section "No interface for AVB streams"
-grep -q 'requires an AVB' /tmp/install.log ||
-    fail "installing did not say that no interface can send AVB streams"
-echo "said so as it installed"
+if [ -n "$first" ]; then
+    # A container's interfaces have no PTP hardware clock, so installing must
+    # have said so.
+    section "No interface for AVB streams"
+    grep -q 'requires an AVB' /tmp/install.log ||
+        fail "installing did not say that no interface can send AVB streams"
+    echo "said so as it installed"
 
-# Installing says what it changes on the system and why.
-section "What installing changes"
-for said in avb-endpointd avb-netraw CAP_NET_RAW avb-link@; do
-    grep -q "$said" /tmp/install.log || fail "installing did not explain $said"
-done
-echo "explained as it installed"
+    # Installing says what it changes on the system and why.
+    section "What installing changes"
+    for said in avb-endpointd avb-netraw CAP_NET_RAW avb-link@; do
+        grep -q "$said" /tmp/install.log || fail "installing did not explain $said"
+    done
+    echo "explained as it installed"
+fi
 
 section "Shared libraries"
 missing=$(ldd /usr/bin/plaa | grep 'not found' || true)
@@ -203,7 +214,11 @@ if [ -z "$emulated" ]; then
     section "Raw Ethernet, as a regular user"
     listing=$(as_tester /usr/bin/plaa --interfaces)
     echo "$listing"
-    grep -qx 'raw Ethernet: ready' <<<"$listing" || fail "plaa has no raw Ethernet as a regular user"
+    if [ -n "$first" ]; then
+        grep -qx 'raw Ethernet: ready' <<<"$listing" || fail "plaa has no raw Ethernet as a regular user"
+    else
+        grep -q 'avb-netraw, is not installed' <<<"$listing" || fail "plaa found raw Ethernet without avb-endpointd"
+    fi
 
     # sway, as its IPC names the windows open, and grim for the picture.
     section "The window, under a headless Wayland compositor"
@@ -304,6 +319,16 @@ if [ -z "$emulated" ]; then
     echo "it played, each bar $((seen / 100)).$((seen % 100 / 10))% of the screen"
     pkill -x -u tester plaa || true
     pkill -x -u tester sway || true
+fi
+
+if [ -z "$first" ] && [ -n "$later" ]; then
+    section "Install what AVB needs afterwards: $(cd "$later" && echo *)"
+    first=$later
+    install_first
+    check_helper
+    listing=$(as_tester /usr/bin/plaa --interfaces)
+    echo "$listing"
+    grep -qx 'raw Ethernet: ready' <<<"$listing" || fail "plaa has no raw Ethernet once avb-endpointd is installed"
 fi
 
 section Remove

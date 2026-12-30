@@ -298,6 +298,7 @@ settings-update-held = การอัปเดตจะรอจนกว่า
 
 settings-avb-interface = อินเทอร์เฟซ AVB
 settings-avb-interface-note = พอร์ตแบบมีสายที่ plaa ใช้ค้นหา Talker และ Listener ของ AVB และ Milan การส่งต้องใช้พอร์ตที่มีคล็อกฮาร์ดแวร์ PTP เช่น พอร์ตของ Intel I210
+settings-avb-missing = AVB ปิดอยู่ เพราะยังไม่ได้ติดตั้ง avb-endpointd และ gptpd ที่ AVB ต้องใช้ ส่วนอื่นทั้งหมดของ plaa ทำงานได้โดยไม่ต้องมีทั้งสองอย่าง ดาวน์โหลดได้ที่ plaa.run แล้วการตั้งค่า AVB จะแสดงที่นี่เมื่อติดตั้งแล้ว
 settings-avb-off = ปิด
 # An interface plaa can list streams on but not send from.
 settings-avb-no-clock = { $interface } (แสดงรายการเท่านั้น: ไม่มีคล็อก PTP)

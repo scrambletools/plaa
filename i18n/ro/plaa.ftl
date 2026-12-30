@@ -308,6 +308,7 @@ settings-update-held = Actualizarea așteaptă până se termină înregistrarea
 
 settings-avb-interface = Interfață AVB
 settings-avb-interface-note = Portul cu fir pe care plaa găsește emițătorii și receptorii AVB și Milan. Pentru trimitere este nevoie de un port cu ceas hardware PTP, precum cel al unui Intel I210.
+settings-avb-missing = AVB este oprit, deoarece avb-endpointd și gptpd, de care are nevoie, nu sunt instalate. Tot restul din plaa funcționează fără ele. Descarcă-le pe amândouă de pe plaa.run, iar setările AVB vor apărea aici după instalare.
 settings-avb-off = Dezactivat
 # An interface plaa can list streams on but not send from.
 settings-avb-no-clock = { $interface } (doar listare: fără ceas PTP)

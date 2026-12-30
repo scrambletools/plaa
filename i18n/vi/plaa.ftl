@@ -298,6 +298,7 @@ settings-update-held = Bản cập nhật sẽ chờ đến khi ghi xong.
 
 settings-avb-interface = Giao diện AVB
 settings-avb-interface-note = Cổng có dây mà plaa dùng để tìm Talker và Listener AVB và Milan. Để gửi, cần một cổng có đồng hồ phần cứng PTP, chẳng hạn cổng của Intel I210.
+settings-avb-missing = AVB đang tắt vì avb-endpointd và gptpd mà nó cần chưa được cài đặt. Mọi thứ khác trong plaa vẫn hoạt động mà không cần chúng. Tải cả hai tại plaa.run, và cài đặt AVB sẽ hiện ở đây sau khi chúng được cài.
 settings-avb-off = Tắt
 # An interface plaa can list streams on but not send from.
 settings-avb-no-clock = { $interface } (chỉ liệt kê: không có đồng hồ PTP)

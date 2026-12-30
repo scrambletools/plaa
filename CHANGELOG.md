@@ -9,6 +9,12 @@
   versions and Make Default, and encodes H.264 and HEVC with the Mac's
   own encoders. The download from plaa.run keeps everything.
 
+### Changed
+
+- On Linux, plaa runs without avb-endpointd and gptpd: only AVB is off,
+  and Settings, Network says what to install. AVB turns on once they are
+  there, without restarting plaa.
+
 ### Fixed
 
 - On a Mac whose FFmpeg has no x264 or x265, Export still offers H.264
