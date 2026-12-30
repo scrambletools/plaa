@@ -15,7 +15,7 @@ in the Play Console, under App content and Store settings.
 | App access | Everything works without signing in. The assistant needs a model of the user's own, and is optional |
 | Content rating | Utility, productivity, communication or other. No violence, sexuality, gambling or shared content. Answering it accepts the terms of IARC, so it is for the owner |
 | Target audience | 13 to 15, 16 to 17, and 18 and over; not made for children |
-| Data safety | For the owner to decide. Google counts what an app sends off the phone as collected, and does not say how a model the user sets up counts. The assistant sends messages, pictures and sound to it, only as the user asks |
+| Data safety | Collected, optional, not shared, not ephemeral, for app functionality: other in-app messages, photos, voice or sound recordings, music files, other audio files. All of it is what the assistant sends to the model the user sets up; Google counts what leaves the phone as collected, and Scramble Tools receives none of it. Not all encrypted in transit, as a server of the user's own may use http. No accounts |
 | Government, financial, health, news | None of these |
 | Foreground service | Media playback: plaa goes on playing behind other apps and with the screen off, until paused |
 | Advertising ID | Not used |
