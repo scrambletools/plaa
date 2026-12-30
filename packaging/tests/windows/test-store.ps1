@@ -30,31 +30,20 @@ if ($version -notmatch ', Microsoft Store') { Fail 'plaa does not see that it is
 
 Add-Type @"
 using System;
+using System.ComponentModel;
 using System.Runtime.InteropServices;
-public static class Activation {
-    [ComImport, Guid("2e941141-7f97-4756-ba1d-9decde894a3d"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    interface IManager {
-        int ActivateApplication([MarshalAs(UnmanagedType.LPWStr)] string id, [MarshalAs(UnmanagedType.LPWStr)] string arguments, int options, out uint process);
-        int ActivateForFile([MarshalAs(UnmanagedType.LPWStr)] string id, IntPtr items, [MarshalAs(UnmanagedType.LPWStr)] string verb, out uint process);
+public static class Shell {
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    struct Info {
+        public int size; public uint mask; public IntPtr window; public string verb, file, parameters, directory; public int show;
+        public IntPtr instance, list; public string type; public IntPtr key; public uint hotKey; public IntPtr icon, process;
     }
-    [ComImport, Guid("45BA127D-10A8-46EA-8AB7-56EA9078943C")] class Manager { }
-    [DllImport("shell32.dll", CharSet = CharSet.Unicode, PreserveSig = false)]
-    static extern void SHCreateItemFromParsingName(string path, IntPtr context, ref Guid iid, out IntPtr item);
-    [DllImport("shell32.dll", PreserveSig = false)]
-    static extern void SHCreateShellItemArrayFromShellItem(IntPtr item, ref Guid iid, out IntPtr items);
-    public static uint Start(string id) {
-        uint process;
-        Marshal.ThrowExceptionForHR(((IManager)new Manager()).ActivateApplication(id, null, 2, out process));
-        return process;
-    }
-    public static uint Open(string id, string path) {
-        Guid itemId = new Guid("43826d1e-e718-42ee-bc55-a1e261c37bfe"), arrayId = new Guid("b63ea76d-1f85-456f-a19c-48159efa858b");
-        IntPtr item, items;
-        SHCreateItemFromParsingName(path, IntPtr.Zero, ref itemId, out item);
-        SHCreateShellItemArrayFromShellItem(item, ref arrayId, out items);
-        uint process;
-        Marshal.ThrowExceptionForHR(((IManager)new Manager()).ActivateForFile(id, items, "open", out process));
-        return process;
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    static extern bool ShellExecuteExW(ref Info info);
+    public static void Open(string file, string type) {
+        var info = new Info { mask = 0x101, verb = "open", file = file, type = type, show = 1 };
+        info.size = Marshal.SizeOf(typeof(Info));
+        if (!ShellExecuteExW(ref info)) throw new Win32Exception(Marshal.GetLastWin32Error());
     }
 }
 "@
@@ -68,7 +57,7 @@ function Wait-Title([string] $Title) {
     Fail "no window titled '$Title'"
 }
 $id = "$($package.PackageFamilyName)!plaa"
-[Activation]::Start($id) | Out-Null
+Start-Process "shell:AppsFolder\$id"
 $process = Wait-Title 'plaa'
 Start-Sleep 5
 if ($process.HasExited) { Fail 'plaa quit after opening its window' }
@@ -76,7 +65,10 @@ if (-not $process.Path.StartsWith($package.InstallLocation)) { Fail "plaa runs f
 Write-Host 'the window opened'
 Stop-Process -Id $process.Id
 $process.WaitForExit()
-[Activation]::Open($id, $clip) | Out-Null
+$types = (Get-Item 'Registry::HKEY_CLASSES_ROOT\.webm\OpenWithProgids').GetValueNames() | Where-Object { $_ -like 'AppX*' }
+$type = $types | Where-Object { (Get-ItemProperty "Registry::HKEY_CLASSES_ROOT\$_\Application" -ErrorAction SilentlyContinue).ApplicationUserModelID -eq $id }
+if (-not $type) { Fail "Open With for .webm offers $types, none of them plaa" }
+[Shell]::Open($clip, $type)
 $process = Wait-Title 'test-clip.webm'
 Write-Host 'the file opened'
 Stop-Process -Id $process.Id
