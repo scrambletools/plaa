@@ -1,1 +1,2 @@
 Only for trying the contributor agreement check.
+A commit whose email has no GitHub account.
