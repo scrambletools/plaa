@@ -163,6 +163,8 @@ info-format-cuts-off = Een nieuw formaat koppelt { $count ->
 dialog-open = Openen
 dialog-filter-media = Video en audio
 dialog-filter-all = Alle bestanden
+open-from-library = Fotobibliotheek
+open-from-files = Bestanden
 
 address-title = Adres openen
 address-note = Een webpagina met een video, zoals die van een YouTube-video, of een stream of bestand op het netwerk, zoals https://example.com/live.m3u8.
@@ -774,6 +776,7 @@ settings-assistant-looking = Modellen zoeken…
 # $example is a model name, such as claude-sonnet-5-5.
 settings-assistant-model = Model, bijvoorbeeld { $example }
 settings-assistant-no-server = plaa heeft op deze computer geen draaiende { $provider } gevonden. Start het, of geef hieronder het adres op.
+settings-assistant-https = Op Android maakt plaa alleen via https verbinding met { $provider }. Geef hieronder een adres op dat begint met https:// en controleer of de server draait.
 settings-assistant-no-tools = Kan geen tools gebruiken, en die heeft de assistent nodig
 settings-assistant-none = Nog geen modellen. Voeg er hieronder een toe: een lokaal model, zoals dat van Ollama, blijft op deze computer; een cloudmodel heeft een API-sleutel van de aanbieder nodig.
 settings-assistant-note = De modellen waarmee de assistent kan praten. Sleutels worden bewaard in de beveiligde opslag van het systeem.

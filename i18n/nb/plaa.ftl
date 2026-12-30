@@ -162,6 +162,8 @@ info-format-cuts-off = Et nytt format kobler fra { $count ->
 dialog-open = Åpne
 dialog-filter-media = Video og lyd
 dialog-filter-all = Alle filer
+open-from-library = Bildebibliotek
+open-from-files = Filer
 
 address-title = Åpne adresse
 address-note = En nettside med en video, for eksempel siden til en YouTube-video, eller en strøm eller fil på nettverket, for eksempel https://example.com/live.m3u8.
@@ -773,6 +775,7 @@ settings-assistant-looking = Ser etter modeller…
 # $example is a model name, such as claude-sonnet-5-5.
 settings-assistant-model = Modell, for eksempel { $example }
 settings-assistant-no-server = plaa fant ingen { $provider } som kjører på denne datamaskinen. Start den, eller oppgi adressen nedenfor.
+settings-assistant-https = På Android kobler plaa seg til { $provider } bare over https. Oppgi en adresse nedenfor som begynner med https://, og sjekk at serveren kjører.
 settings-assistant-no-tools = Kan ikke bruke verktøy, som assistenten trenger
 settings-assistant-none = Ingen modeller ennå. Legg til en nedenfor: en lokal modell, som den fra Ollama, blir på denne datamaskinen; en skymodell trenger en API-nøkkel fra leverandøren.
 settings-assistant-note = Modellene assistenten kan snakke med. Nøkler oppbevares i systemets nøkkelring.

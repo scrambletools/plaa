@@ -82,6 +82,26 @@ final class Touch: XCTestCase {
         shot("full-controls")
     }
 
+    func testPanels() throws {
+        try XCTSkipIf(given["KIND"] != "iPhone")
+        open([given["VIDEO"]!])
+        sweep(560, 330, "assistant")
+        tap(370, 383, 2, "assistant-closed")
+        sweep(560, 330, "assistant-again")
+        sweep(352, 700, "assistant-swept-away")
+        sweep(560, 330, "assistant-last")
+        tap(150, 706, 3, "assistant-typing")
+        plaa.typeText("Hello")
+        Thread.sleep(forTimeInterval: 1)
+        shot("assistant-typed")
+    }
+
+    func sweep(_ from: Double, _ to: Double, _ name: String) {
+        point(201, from).press(forDuration: 0.05, thenDragTo: point(201, to))
+        Thread.sleep(forTimeInterval: 2)
+        shot(name)
+    }
+
     func testRecordingSound() throws {
         try XCTSkipIf(given["KIND"] != "iPhone")
         open([])
@@ -95,6 +115,31 @@ final class Touch: XCTestCase {
         open([])
         tap(374, 90, 3, "settings")
         open([])
-        tap(201, 431, 5, "picker")
+        choose("Files")
+        shot("picker")
+    }
+
+    func testPhotoLibrary() throws {
+        open([])
+        choose("Photo Library")
+        let video = plaa.images["PXGGridLayout-Info"].firstMatch
+        XCTAssertTrue(video.waitForExistence(timeout: 30), "the photo library shows no video")
+        shot("library")
+        video.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        Thread.sleep(forTimeInterval: 1)
+        // "Add" up to iOS 26, "Done" from iOS 27.
+        plaa.buttons.matching(NSPredicate(format: "label IN {'Add', 'Done'}")).firstMatch.tap()
+        Thread.sleep(forTimeInterval: 6)
+        shot("from-library")
+    }
+
+    func choose(_ from: String) {
+        let open = given["KIND"] == "iPhone" ? CGVector(dx: 0.5, dy: 0.493) : CGVector(dx: 0.407, dy: 0.539)
+        plaa.coordinate(withNormalizedOffset: open).tap()
+        let choice = plaa.buttons[from].firstMatch
+        XCTAssertTrue(choice.waitForExistence(timeout: 10), "Open does not offer \(from)")
+        shot("open")
+        choice.tap()
+        Thread.sleep(forTimeInterval: 5)
     }
 }

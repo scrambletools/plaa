@@ -215,7 +215,8 @@ if [ $kind = deb ]; then
         echo "  deb:"
         echo "    depends:"
         printf '%s\n' "$linked" libass9 libvulkan1 mesa-vulkan-drivers libwayland-client0 \
-            libxkbcommon0 "avb-endpointd (>= $endpointd)" | list
+            libxkbcommon0 libx11-6 libx11-xcb1 libxcursor1 libxi6 libxkbcommon-x11-0 \
+            "avb-endpointd (>= $endpointd)" | list
         echo "    suggests:"
         printf '%s\n' yt-dlp | list
     } >>"$config"
@@ -226,7 +227,8 @@ else
         echo "  rpm:"
         echo "    depends:"
         printf '%s\n' "$linked" libass vulkan-loader mesa-vulkan-drivers libwayland-client \
-            libxkbcommon "avb-endpointd >= $endpointd" | list
+            libxkbcommon libX11 libX11-xcb libXcursor libXi libxkbcommon-x11 \
+            "avb-endpointd >= $endpointd" | list
         echo "    suggests:"
         printf '%s\n' yt-dlp | list
     } >>"$config"

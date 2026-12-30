@@ -155,6 +155,8 @@ info-format-cuts-off = 新しいフォーマットにすると、{ $count ->
 dialog-open = 開く
 dialog-filter-media = ビデオとオーディオ
 dialog-filter-all = すべてのファイル
+open-from-library = フォトライブラリ
+open-from-files = ファイル
 
 address-title = アドレスを開く
 address-note = YouTubeの動画ページのような、動画のあるWebページ。または、https://example.com/live.m3u8のような、ネットワーク上のストリームやファイル。
@@ -762,6 +764,7 @@ settings-assistant-looking = モデルを探しています…
 # $example is a model name, such as claude-sonnet-5-5.
 settings-assistant-model = モデル（例：{ $example }）
 settings-assistant-no-server = このコンピュータで動作している{ $provider }が見つかりませんでした。{ $provider }を起動するか、下にアドレスを入力してください。
+settings-assistant-https = Androidでは、plaaはhttpsでのみ{ $provider }に接続します。https://で始まるアドレスを下に入力し、サーバーが動作していることを確認してください。
 settings-assistant-no-tools = ツールを使用できません（アシスタントに必要です）
 settings-assistant-none = モデルはまだありません。下で追加してください。Ollamaなどのローカルモデルはこのコンピュータ内で動作し、クラウドモデルにはプロバイダのAPIキーが必要です。
 settings-assistant-note = アシスタントパネルが使えるモデルです。キーはシステムのキーチェーンに保管されます。

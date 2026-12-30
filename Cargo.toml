@@ -22,7 +22,7 @@ scramble-media = { git = "https://github.com/scrambletools/scramble-media", rev 
 # Material Design 3 for iced, shared by Scramble Tools apps. A git-ignored
 # .cargo/scramble-ui-local.toml can point it at a local checkout while
 # changing both (see the README).
-scramble-ui = { git = "https://github.com/scrambletools/scramble-ui", rev = "d5f5df31ba6914475dab29324b80448f2f8e11c9", version = "0.1.0" }
+scramble-ui = { git = "https://github.com/scrambletools/scramble-ui", rev = "722a9238663221f2286d8187b73c3d87be49d97f", version = "0.1.0" }
 
 [workspace.lints.rust]
 unsafe_code = "deny"
@@ -38,10 +38,10 @@ strip = true
 # Right to left text in text inputs and the keyboard layout in use; the
 # copies live with scramble-ui, see its vendor/PATCHES.md.
 [patch.crates-io]
-iced_graphics = { git = "https://github.com/scrambletools/scramble-ui", rev = "d5f5df31ba6914475dab29324b80448f2f8e11c9" }
-iced_widget = { git = "https://github.com/scrambletools/scramble-ui", rev = "d5f5df31ba6914475dab29324b80448f2f8e11c9" }
-winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "d5f5df31ba6914475dab29324b80448f2f8e11c9" }
-iced_winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "d5f5df31ba6914475dab29324b80448f2f8e11c9" }
+iced_graphics = { git = "https://github.com/scrambletools/scramble-ui", rev = "722a9238663221f2286d8187b73c3d87be49d97f" }
+iced_widget = { git = "https://github.com/scrambletools/scramble-ui", rev = "722a9238663221f2286d8187b73c3d87be49d97f" }
+winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "722a9238663221f2286d8187b73c3d87be49d97f" }
+iced_winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "722a9238663221f2286d8187b73c3d87be49d97f" }
 android-activity = { git = "https://github.com/Santuzius/android-activity", tag = "iced_android-v0.1.2" }
 # Drag and drop on Wayland, on the data device iced's clipboard makes; see
 # vendor/PATCHES.md.
@@ -52,5 +52,5 @@ smithay-clipboard = { path = "vendor/smithay-clipboard" }
 iced_core = "0.14"
 iced_futures = "0.14"
 iced_runtime = "0.14"
-iced_widget = { git = "https://github.com/scrambletools/scramble-ui", rev = "d5f5df31ba6914475dab29324b80448f2f8e11c9" }
-iced_winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "d5f5df31ba6914475dab29324b80448f2f8e11c9" }
+iced_widget = { git = "https://github.com/scrambletools/scramble-ui", rev = "722a9238663221f2286d8187b73c3d87be49d97f" }
+iced_winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "722a9238663221f2286d8187b73c3d87be49d97f" }

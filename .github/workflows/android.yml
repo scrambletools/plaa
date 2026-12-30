@@ -71,6 +71,16 @@ jobs:
         with:
           name: plaa-${{ matrix.abi }}
           path: dist/
+      - if: matrix.abi == 'x86_64'
+        name: The assistant's tests
+        run: |
+          abi=x86_64
+          . packaging/android/ndk.sh
+          export CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER=$tools/$target$api-clang
+          export CC_x86_64_linux_android=$tools/$target$api-clang AR_x86_64_linux_android=$tools/llvm-ar
+          tests=$(cargo test --release --locked --no-run --lib -p plaa-assist --target "$target" --message-format json |
+            jq -r 'select(.executable != null) | .executable')
+          echo "PLAA_ASSIST_TESTS=$tests" >>"$GITHUB_ENV"
       # Big Buck Bunny, (c) 2008 Blender Foundation, CC BY 3.0.
       - if: matrix.abi == 'x86_64'
         id: film

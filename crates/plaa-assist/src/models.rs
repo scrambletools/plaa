@@ -85,10 +85,7 @@ pub fn find_server(provider: Provider, given: Option<&str>) -> Option<String> {
         (None, Provider::OpenAiCompatible) => COMPATIBLE_ADDRESSES.map(str::to_owned).to_vec(),
         (None, _) => return None,
     };
-    let client = reqwest::blocking::Client::builder()
-        .timeout(LOCAL_WAIT)
-        .build()
-        .ok()?;
+    let client = crate::web::blocking().timeout(LOCAL_WAIT).build().ok()?;
     addresses.into_iter().find(|address| {
         let probe = match provider {
             Provider::Ollama => format!("{address}/api/tags"),
@@ -138,6 +135,7 @@ fn listed_models(
     key: Option<&str>,
     address: Option<&str>,
 ) -> Result<Vec<ModelInfo>, Problem> {
+    use crate::web;
     use rig_core::providers::{anthropic, gemini, openai};
     let key = key.unwrap_or_default().to_owned();
     if provider.needs_key() && key.trim().is_empty() {
@@ -149,26 +147,41 @@ fn listed_models(
         .map_err(|error| Problem::Other(error.to_string()))?;
     let listed = runtime.block_on(async {
         match (provider, address) {
-            (Provider::Anthropic, None) => anthropic::Anthropic::new(key).list_models().await,
-            (Provider::OpenAi, None) => openai::OpenAI::new(key).list_models().await,
-            (Provider::Gemini, None) => gemini::Gemini::new(key).list_models().await,
+            (Provider::Anthropic, None) => {
+                anthropic::AnthropicConfig::new(key)
+                    .connect(web::client())
+                    .list_models()
+                    .await
+            }
+            (Provider::OpenAi, None) => {
+                openai::OpenAIConfig::new(key)
+                    .connect(web::client())
+                    .list_models()
+                    .await
+            }
+            (Provider::Gemini, None) => {
+                gemini::GeminiConfig::new(key)
+                    .connect(web::client())
+                    .list_models()
+                    .await
+            }
             // Elsewhere, as the recorded tests' server.
             (Provider::Anthropic, Some(address)) => {
                 let mut config = anthropic::AnthropicConfig::new(key);
                 config.base_url = address.to_owned();
-                config.client().list_models().await
+                config.connect(web::client()).list_models().await
             }
             (Provider::Gemini, Some(address)) => {
                 let mut config = gemini::GeminiConfig::new(key);
                 config.base_url = address.to_owned();
-                config.client().list_models().await
+                config.connect(web::client()).list_models().await
             }
             _ => {
                 let mut config = openai::OpenAIConfig::new(key);
                 if let Some(address) = address.or(provider.default_address()) {
                     config.base_url = address.to_owned();
                 }
-                config.client().list_models().await
+                config.connect(web::client()).list_models().await
             }
         }
     });
@@ -243,7 +256,7 @@ fn ollama_models(address: Option<&str>) -> Result<Vec<ModelInfo>, Problem> {
     let address = address
         .unwrap_or("http://localhost:11434")
         .trim_end_matches('/');
-    let client = reqwest::blocking::Client::builder()
+    let client = crate::web::blocking()
         .timeout(Duration::from_secs(10))
         .build()
         .map_err(|error| Problem::Other(error.to_string()))?;

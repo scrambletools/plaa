@@ -162,6 +162,8 @@ info-format-cuts-off = Un format nou desconnecta { $count ->
 dialog-open = Obre
 dialog-filter-media = Vídeo i àudio
 dialog-filter-all = Tots els fitxers
+open-from-library = Fototeca
+open-from-files = Fitxers
 
 address-title = Obre una adreça
 address-note = Una pàgina web amb un vídeo, com ara la d'un vídeo de YouTube, o un flux o un fitxer a la xarxa, com ara https://example.com/live.m3u8.
@@ -776,6 +778,7 @@ settings-assistant-looking = S'estan cercant models…
 # $example is a model name, such as claude-sonnet-5-5.
 settings-assistant-model = Model, com ara { $example }
 settings-assistant-no-server = El plaa no ha trobat { $provider } en execució en aquest ordinador. Inicia'l o indica'n l'adreça a sota.
+settings-assistant-https = A Android, el plaa només es connecta a { $provider } per https. Escriviu a sota una adreça que comenci per https:// i comproveu que el servidor estigui en marxa.
 settings-assistant-no-tools = No pot fer servir eines, i l'assistent les necessita
 settings-assistant-none = Encara no hi ha cap model. Afegeix-ne un a sota: un model local, com els d'Ollama, es queda en aquest ordinador; un model al núvol necessita una clau d'API del seu proveïdor.
 settings-assistant-note = Els models amb què pot parlar el plafó de l'assistent. Les claus es desen al clauer del sistema.

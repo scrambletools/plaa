@@ -427,6 +427,12 @@ impl PlayerWindow {
     /// Opens `sheet`, in place of another, or closes it.
     pub fn toggle_sheet(&mut self, sheet: Sheet) {
         self.sheet = (self.sheet != Some(sheet)).then_some(sheet);
+        self.close_menus();
+    }
+
+    pub fn close_menus(&mut self) {
+        self.menu = None;
+        self.overflow_open = false;
     }
 
     /// Takes the player's latest status and subtitle.
@@ -575,6 +581,9 @@ pub struct Context {
     pub renderers: Option<Arc<Vec<plaa_cast::Renderer>>>,
     /// The assistant's panel is open beside the window.
     pub assistant_open: bool,
+    /// A panel is open under the picture, as on a phone, so its bars take less room.
+    pub panel_below: bool,
+    pub safe: iced::Padding,
 }
 
 /// The window: the picture with bars over it or around it, or for sound,
@@ -588,7 +597,7 @@ pub fn view<'a>(window: &'a PlayerWindow, context: &Context) -> Element<'a, Cont
         ))
         .style(style::surface);
         return container(column![docked(toolbar(window, context)), body])
-            .padding(crate::safe_area::safe_area())
+            .padding(context.safe)
             .style(style::chrome)
             .into();
     }
@@ -693,7 +702,8 @@ fn toolbar<'a>(window: &'a PlayerWindow, context: &Context) -> Element<'a, Contr
     }
     // Where it plays: a TV or speaker, and the AVB network. A stream plaa
     // listens to plays here alone.
-    if !window.source().is_live() {
+    // iOS finds no TVs without Apple's multicast entitlement.
+    if !window.source().is_live() && !cfg!(target_os = "ios") {
         slots.push((cast_menu(window, context), 1, Some(5)));
     }
     if context.avb.is_some() {
@@ -760,7 +770,7 @@ fn toolbar<'a>(window: &'a PlayerWindow, context: &Context) -> Element<'a, Contr
     // assistant's panel beside it, the bar's insets, what is on the left
     // and the close button, and the dividers. Tools here are TOOL_SPACING
     // apart, where fitting_slots counts TOOLBAR_GAP.
-    let panel = if context.assistant_open {
+    let panel = if context.assistant_open && !context.panel_below {
         crate::app::assistant::PANEL_WIDTH
     } else {
         0.0
@@ -838,14 +848,20 @@ fn bars<'a>(
     context: &Context,
     body: Element<'a, Control>,
 ) -> Element<'a, Control> {
-    let safe = crate::safe_area::safe_area();
-    let top = container(component::toolbar(toolbar(window, context))).padding(iced::Padding {
-        bottom: 0.0,
-        ..safe
-    });
+    let safe = context.safe;
+    let top: Element<'a, Control> = if context.panel_below {
+        space().into()
+    } else {
+        container(component::toolbar(toolbar(window, context)))
+            .padding(iced::Padding {
+                bottom: 0.0,
+                ..safe
+            })
+            .into()
+    };
     let bottom = container(playback(window, context, component::toolbar))
         .padding(iced::Padding { top: 0.0, ..safe });
-    component::window_bars(top.into(), Some(bottom.into()), body, window.overlay_shown)
+    component::window_bars(top, Some(bottom.into()), body, window.overlay_shown)
 }
 
 fn playback<'a>(
@@ -855,6 +871,12 @@ fn playback<'a>(
 ) -> Element<'a, Control> {
     if !context.phone {
         return bar(transport(window, context));
+    }
+    if context.panel_below && window.editor.mode.is_none() {
+        let seekable = window.info.as_ref().is_some_and(|info| info.seekable);
+        let parts =
+            std::iter::once(play_button(window)).chain(timeline_parts(window, context, seekable));
+        return bar(row(parts).spacing(4).align_y(Center).width(Fill).into());
     }
     let (time, buttons) = match window.editor.mode {
         Some(mode) => {
@@ -1708,14 +1730,15 @@ fn audio_view<'a>(window: &'a PlayerWindow, context: &Context) -> Element<'a, Co
     let body = container(middle).center(Fill).style(style::surface);
     let body = with_spinner(body.into(), window);
     if !component::floating_bars_enabled() {
-        return container(column![
-            docked(toolbar(window, context)),
-            body,
-            playback(window, context, docked)
-        ])
-        .padding(crate::safe_area::safe_area())
-        .style(style::chrome)
-        .into();
+        let top: Element<'a, Control> = if context.panel_below {
+            space().into()
+        } else {
+            docked(toolbar(window, context))
+        };
+        return container(column![top, body, playback(window, context, docked)])
+            .padding(context.safe)
+            .style(style::chrome)
+            .into();
     }
     // Floating, the bars come and go as over a picture.
     let body = crate::watch::watch(body, window.activity.clone(), Control::Activity);
@@ -1868,7 +1891,7 @@ pub fn side_sheet<'a>(window: &'a PlayerWindow, context: &Context) -> Option<Ele
     }
     match window.sheet? {
         Sheet::Inspector => Some(inspector(window, context)),
-        Sheet::Playlist => Some(playlist_sheet(window)),
+        Sheet::Playlist => Some(playlist_sheet(window, context)),
         Sheet::Network => Some(crate::network::sheet(
             context.avb.clone()?,
             window.menu,
@@ -1877,8 +1900,16 @@ pub fn side_sheet<'a>(window: &'a PlayerWindow, context: &Context) -> Option<Ele
     }
 }
 
+fn sheet_width(context: &Context) -> Length {
+    if context.panel_below {
+        Fill
+    } else {
+        Length::Fixed(component::SIDE_SHEET_WIDTH)
+    }
+}
+
 /// The list: each item, the one playing marked, played when chosen.
-fn playlist_sheet(window: &PlayerWindow) -> Element<'_, Control> {
+fn playlist_sheet<'a>(window: &'a PlayerWindow, context: &Context) -> Element<'a, Control> {
     let current = window.playlist.current();
     let rows = window
         .playlist
@@ -1916,7 +1947,7 @@ fn playlist_sheet(window: &PlayerWindow) -> Element<'_, Control> {
         crate::fl!("playlist-title"),
         Control::TogglePlaylist,
         iced::widget::Column::with_children(rows).spacing(2),
-        Length::Fixed(component::SIDE_SHEET_WIDTH),
+        sheet_width(context),
     )
 }
 
@@ -1969,7 +2000,7 @@ fn inspector<'a>(window: &'a PlayerWindow, context: &Context) -> Element<'a, Con
             crate::fl!("info-title"),
             Control::ToggleInspector,
             crate::network::stream_inspector(snapshot, talker, window.menu),
-            Length::Fixed(component::SIDE_SHEET_WIDTH),
+            sheet_width(context),
         );
     }
     let mut content = column![].spacing(6).width(Fill);
@@ -2078,7 +2109,7 @@ fn inspector<'a>(window: &'a PlayerWindow, context: &Context) -> Element<'a, Con
         crate::fl!("info-title"),
         Control::ToggleInspector,
         content,
-        Length::Fixed(component::SIDE_SHEET_WIDTH),
+        sheet_width(context),
     )
 }
 

@@ -12,8 +12,8 @@
 # PACKAGE is a .deb, .rpm or Arch package. PREVIOUS, an older package of
 # the same kind, goes in first, so PACKAGE upgrades it.
 # PLAA_TEST_FIRST names a directory of the packages plaa depends on that
-# no distribution carries, avb-endpointd's and, but for Arch, gptpd's,
-# which go in before either; without it, PACKAGE goes in alone and AVB is off.
+# no distribution carries, avb-endpointd's and gptpd's, which go in
+# before either; without it, PACKAGE goes in alone and AVB is off.
 # PLAA_TEST_LATER names a directory of the same, put in after an Arch PACKAGE tested alone.
 # PLAA_TEST_EMULATED=1, for an architecture running under QEMU, leaves
 # out raw Ethernet and the window. PLAA_TEST_SHOTS names a directory for
@@ -86,9 +86,7 @@ depended() {
     arch) bsdtar -xOf "$1" .PKGINFO | sed -n 's/^depend = //p' ;;
     esac
 }
-# The packages no distribution carries. Arch has no gptpd package to put
-# in with avb-endpointd's, so that goes in without its dependency check,
-# after the rest of what it needs.
+# The packages no distribution carries.
 install_first() {
     local packages=()
     case $kind in
@@ -100,14 +98,7 @@ install_first() {
     case $kind in
     deb) apt-get install -y --no-install-recommends "${packages[@]}" ;;
     rpm) dnf install -y --setopt=install_weak_deps=False "${packages[@]}" ;;
-    arch)
-        for package_file in "${packages[@]}"; do
-            bsdtar -xOf "$package_file" .PKGINFO | sed -n 's/^depend = //p' |
-                sed 's/[<>=].*//' | { grep -vx gptpd || true; } |
-                xargs -r pacman -S --noconfirm --needed
-        done
-        pacman -Udd --noconfirm "${packages[@]}"
-        ;;
+    arch) pacman -U --noconfirm "${packages[@]}" ;;
     esac
 }
 
@@ -199,6 +190,18 @@ section "Shared libraries"
 missing=$(ldd /usr/bin/plaa | grep 'not found' || true)
 [ -z "$missing" ] || fail "/usr/bin/plaa needs libraries the package does not bring: $missing"
 echo "all found"
+if [ $kind != arch ] || compgen -G '/usr/lib/plaa/libavcodec.so.*' >/dev/null; then
+    for library in libX11.so.6 libX11-xcb.so.1 libXcursor.so.1 libXi.so.6 libxkbcommon-x11.so.0; do
+        ldconfig -p | grep -F "$library " >/dev/null || fail "plaa cannot start on X11 without $library"
+    done
+    echo "X11's are there"
+fi
+if compgen -G '/usr/lib/plaa/libavcodec.so.*' >/dev/null; then
+    ! depended "$package" | grep -qx ffmpeg || fail "the package depends on ffmpeg, though it carries its own"
+    outside=$(ldd /usr/bin/plaa /usr/lib/plaa/lib*.so.* | grep -E '^\s*lib(av|sw)' | grep -v '=> /usr/lib/plaa/' || true)
+    [ -z "$outside" ] || fail "plaa finds FFmpeg outside /usr/lib/plaa: $outside"
+    echo "FFmpeg is the package's own"
+fi
 
 # Its version line names the FFmpeg it found, so FFmpeg's libraries load.
 section "plaa, as a regular user"

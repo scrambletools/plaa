@@ -14,6 +14,8 @@ mod awake;
 mod awake_ios;
 mod control;
 mod default_app;
+#[cfg(windows)]
+mod desktop_windows;
 mod dialog;
 #[cfg(target_os = "ios")]
 mod dialog_ios;
@@ -62,6 +64,9 @@ mod shortcuts;
 #[cfg(windows)]
 mod smtc_windows;
 mod spinner;
+#[cfg(windows)]
+mod store_windows;
+mod swipe;
 mod timeline;
 #[cfg(target_os = "macos")]
 mod title_bar_macos;
@@ -86,6 +91,8 @@ pub enum External {
     /// Another launch of plaa, or the system, asked to play these.
     OpenSources(Vec<Source>),
     OmarchyThemeChanged,
+    #[cfg(target_os = "android")]
+    Accent,
     /// What a window's player says.
     Player(iced::window::Id, scramble_media::Event),
     /// The files dropped on a window have all arrived.
@@ -235,6 +242,18 @@ fn external_events() -> impl iced::futures::Stream<Item = External> {
     iced::futures::stream::iter(receiver).flatten()
 }
 
+/// Whether the Microsoft Store installed this plaa, and so updates it.
+pub(crate) fn from_store() -> bool {
+    #[cfg(windows)]
+    {
+        store_windows::family_name().is_some()
+    }
+    #[cfg(not(windows))]
+    {
+        false
+    }
+}
+
 fn version() -> String {
     let build = if plaa_store::paths::PRODUCTION {
         concat!(" (", env!("PLAA_COMMIT"), ")")
@@ -250,8 +269,13 @@ fn version() -> String {
     let libass = scramble_media::libass_version()
         .map(|version| format!(", libass {version}"))
         .unwrap_or_default();
+    let store = if from_store() {
+        ", Microsoft Store"
+    } else {
+        ""
+    };
     format!(
-        "plaa {}{build}, FFmpeg {}{libass}",
+        "plaa {}{build}, FFmpeg {}{libass}{store}",
         env!("CARGO_PKG_VERSION"),
         scramble_media::ffmpeg_version()
     )
@@ -410,6 +434,12 @@ fn main() -> iced::Result {
         Err(error) => eprintln!("plaa: running without single instance: {error}"),
     }
 
+    #[cfg(windows)]
+    if !desktop_windows::is_visible() {
+        eprintln!("plaa: there is no desktop here to open a window on");
+        return Ok(());
+    }
+
     // Files dropped on windows on Wayland, where winit gives none.
     #[cfg(target_os = "linux")]
     {
@@ -421,6 +451,8 @@ fn main() -> iced::Result {
     #[cfg(target_os = "ios")]
     {
         now_playing_apple::prepare_sound();
+        dialog_ios::forget_copies();
+        safe_area_ios::watch_keyboard();
         open_ios::install(|files| {
             post(External::OpenSources(
                 files.into_iter().map(Source::File).collect(),

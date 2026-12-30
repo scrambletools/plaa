@@ -11,10 +11,10 @@ on:
       only:
         description: Packages to build
         type: choice
-        options: [all, linux, windows, macos, app-store, app-store-screenshots, app-store-upload, ios-upload, google-play]
+        options: [all, linux, arch, windows, macos, app-store, app-store-screenshots, app-store-sign, ios, ios-sign, google-play]
         default: all
       run:
-        description: For app-store-screenshots, app-store-upload and ios-upload, the number in the address of the run that built and tested it
+        description: For app-store-screenshots, app-store-sign and ios-sign, the number in the address of the run that built and tested it
         type: string
 
 env:
@@ -272,13 +272,10 @@ jobs:
           name: windows-${{ matrix.arch }}
           path: packages/*
 
-  windows-ffmpeg-sources:
-    # The sources of the FFmpeg build the Windows packages carry, as its
-    # GPL asks: FFmpeg's at its commit, BtbN's build scripts at theirs, and
-    # each library those scripts build for x64 and arm64, fetched as the
-    # scripts fetch them.
+  ffmpeg-sources:
+    # The sources of the FFmpeg builds the Windows and Arch packages carry, as the GPL asks.
     runs-on: ubuntu-24.04
-    if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'windows' }}
+    if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'windows' || inputs.only == 'arch' }}
     steps:
       - uses: actions/checkout@v4
       - name: Tools the scripts fetch with
@@ -287,13 +284,13 @@ jobs:
           sudo apt-get install -y -q subversion autoconf automake libtool meson
       - name: Sources
         run: |
-          packaging/windows/ffmpeg-sources.sh sources
+          FFMPEG_TARGETS='win64 winarm64 linux64 linuxarm64' packaging/windows/ffmpeg-sources.sh sources
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
           mkdir -p dist
-          tar -cf "dist/plaa-$version-windows-ffmpeg-sources.tar" -C sources .
+          tar -cf "dist/plaa-$version-ffmpeg-sources.tar" -C sources .
       - uses: actions/upload-artifact@v4
         with:
-          name: windows-ffmpeg-sources
+          name: ffmpeg-sources
           path: dist/*
 
   macos:
@@ -571,6 +568,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PLAA_TEST_FIRST: first
           PLAA_TEST_SHOTS: shots
+      - name: The one download with its helpers
+        run: packaging/tests/linux/run-download.sh "$IMAGE" packages first
+        env:
+          IMAGE: ${{ steps.fedora.outputs.image || matrix.image }}
       - if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -580,12 +581,31 @@ jobs:
           retention-days: 7
 
   arch-install:
-    # The PKGBUILD, built from this tree in a fresh Arch container as
-    # someone building it would, and its package tested like the others.
-    if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'linux' }}
-    runs-on: ubuntu-24.04
+    # The PKGBUILD, and the website's package with its own FFmpeg, on Arch and Arch Linux ARM.
+    name: arch-install (${{ matrix.arch }}, ${{ matrix.recipe }})
+    if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'linux' || inputs.only == 'arch' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86_64, aarch64]
+        recipe: [plaa, website]
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+            image: archlinux:latest
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+            image: plaa-test/archlinux:aarch64
+    runs-on: ${{ matrix.runner }}
+    env:
+      IMAGE: ${{ matrix.image }}
     steps:
       - uses: actions/checkout@v4
+      - if: matrix.arch != 'x86_64'
+        name: The Arch port's system
+        run: packaging/tests/linux/arch-port-image.sh "$ARCH" "$IMAGE"
+        env:
+          ARCH: ${{ matrix.arch }}
       - name: Build the package
         run: |
           pkgver=$(sed -n 's/^pkgver=//p' packaging/arch/plaa/PKGBUILD)
@@ -595,27 +615,44 @@ jobs:
             exit 1
           fi
           git archive --prefix="plaa-$pkgver/" -o "plaa-$pkgver.tar.gz" HEAD
-          docker run --rm -v "$PWD:/work" -w /work archlinux:latest \
+          docker run --rm -v "$PWD:/work" -w /work -e PLAA_ARCH_RECIPE "$IMAGE" \
             packaging/tests/linux/build-arch.sh "plaa-$pkgver.tar.gz" dist-arch
-      # Arch carries neither avb-endpointd nor gptpd: avb-endpointd's
-      # package is built from its release's PKGBUILD, and goes in first.
-      - name: avb-endpointd's package
+        env:
+          PLAA_ARCH_RECIPE: ${{ matrix.recipe }}
+      # Arch carries neither avb-endpointd nor gptpd.
+      - name: gptpd's and avb-endpointd's packages
         run: |
+          gh release download "v$GPTPD_VERSION" -R scrambletools/gptp -D gptpd-arch -p PKGBUILD
           gh release download "avb-endpointd-v$AVB_ENDPOINTD_VERSION" \
             -R scrambletools/Linux-AVB-Endpoint -D endpointd-arch -p PKGBUILD -p avb-endpointd.install
-          docker run --rm -v "$PWD:/work" -w /work archlinux:latest \
-            packaging/tests/linux/build-arch-first.sh endpointd-arch first
+          for recipe in gptpd-arch endpointd-arch; do
+            docker run --rm -v "$PWD:/work" -w /work "$IMAGE" \
+              packaging/tests/linux/build-arch-first.sh "$recipe" first
+          done
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Install, run, play and remove
-        run: packaging/tests/linux/run.sh archlinux:latest dist-arch/plaa-[0-9]*.pkg.tar.zst
+        run: packaging/tests/linux/run.sh "$IMAGE" dist-arch/plaa-[0-9]*.pkg.tar.*
         env:
           PLAA_TEST_FIRST: first
           PLAA_TEST_SHOTS: shots
+      - if: matrix.recipe == 'website'
+        name: The packages for the release
+        run: |
+          mkdir -p packages
+          cp dist-arch/plaa-[0-9]*.pkg.tar.* first/*.pkg.tar.* packages/
+      - if: matrix.recipe == 'website'
+        name: The one download with its helpers
+        run: packaging/tests/linux/run-download.sh "$IMAGE" packages
+      - if: matrix.recipe == 'website'
+        uses: actions/upload-artifact@v4
+        with:
+          name: arch-${{ matrix.arch }}
+          path: packages/*
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: shots-arch
+          name: shots-arch-${{ matrix.arch }}-${{ matrix.recipe }}
           path: shots/
           if-no-files-found: ignore
           retention-days: 7
@@ -651,6 +688,9 @@ jobs:
         run: packaging\tests\windows\test-msi.ps1 -Msi (Get-Item packages\*.msi).FullName -Previous "$env:PREVIOUS"
         env:
           PREVIOUS: ${{ steps.previous.outputs.msi }}
+      - name: Start without a desktop
+        shell: pwsh
+        run: packaging\tests\windows\test-no-desktop.ps1 -Zip (Get-Item packages\plaa-*-windows.zip).FullName
 
   windows-clean:
     # A Windows Server container, which has neither the Visual C++ runtime
@@ -672,6 +712,39 @@ jobs:
             powershell -NoProfile -ExecutionPolicy Bypass -File C:\work\packaging\tests\windows\test-msi.ps1 `
             -Msi "C:\work\packages\$msi" -NoWindow
           if ($LASTEXITCODE -ne 0) { throw "the test failed in the container" }
+
+  windows-store:
+    # The Microsoft Store's package, kept out of the GitHub release; until the Store gives plaa its identity it carries a test one.
+    needs: windows
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: windows-2025
+          - arch: arm64
+            runner: windows-11-arm
+    runs-on: ${{ matrix.runner }}
+    env:
+      NAME: ${{ vars.MSSTORE_IDENTITY_NAME || 'ScrambleTools.plaa.Test' }}
+      PUBLISHER: ${{ vars.MSSTORE_IDENTITY_PUBLISHER || 'CN=plaa Store test' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: windows-*64
+          path: packages
+      - name: Pack
+        shell: pwsh
+        run: packaging\windows\store\build.ps1 -Zips packages -Out store -Name $env:NAME -Publisher $env:PUBLISHER
+      - if: matrix.arch == 'x64'
+        uses: actions/upload-artifact@v4
+        with:
+          name: store-windows
+          path: store/*.msixbundle
+      - name: Install, run, open a file and remove
+        shell: pwsh
+        run: packaging\tests\windows\test-store.ps1 -Bundle (Get-Item store\*.msixbundle).FullName -Name $env:NAME -Publisher $env:PUBLISHER
 
   macos-install:
     # Each macOS that GitHub runs, each a fresh machine, with the package
@@ -712,34 +785,82 @@ jobs:
           path: ${{ runner.temp }}/kept
           if-no-files-found: ignore
 
-  app-store:
-    # The edition for the Mac App Store, in Apple's sandbox, without AVB
-    # and with an FFmpeg under the LGPL, built by packaging/macos/
-    # ffmpeg.sh. It is signed ad hoc, to be tried; app-store-upload signs
-    # it for the store (docs/RELEASING.md, "The App Store edition").
+  app-store-half:
+    # The Mac App Store edition for each processor (docs/RELEASING.md).
+    name: app-store-half (${{ matrix.arch }})
     if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'app-store' }}
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-15
+          - arch: x86_64
+            runner: macos-15-intel
+    runs-on: ${{ matrix.runner }}
+    env:
+      FORMULAE: dav1d fontconfig freetype harfbuzz lame libass libvpx opus pkgconf srt svt-av1 zimg
     steps:
       - uses: actions/checkout@v4
+      - if: matrix.arch == 'x86_64'
+        run: echo "FORMULAE=$FORMULAE nasm" >>"$GITHUB_ENV"
+      - name: Homebrew's formulae
+        id: formulae
+        run: |
+          brew update
+          echo "HOMEBREW_NO_AUTO_UPDATE=1" >>"$GITHUB_ENV"
+          # shellcheck disable=SC2086
+          echo "key=$(packaging/macos/homebrew-cache.sh key $FORMULAE)" >>"$GITHUB_OUTPUT"
+      - if: matrix.arch == 'x86_64'
+        id: kegs
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/homebrew-kegs
+          key: homebrew-app-store-${{ matrix.arch }}-${{ steps.formulae.outputs.key }}
+      - if: steps.kegs.outputs.cache-hit == 'true'
+        name: Homebrew's builds, from the cache
+        run: packaging/macos/homebrew-cache.sh restore ~/homebrew-kegs
+      - if: matrix.arch == 'x86_64'
+        name: The runner's Python out of Homebrew's way
+        run: find /usr/local/bin -maxdepth 1 -lname '*Library/Frameworks/Python.framework/*' -print -delete
       - name: The libraries FFmpeg uses, and libass
         id: brew
         run: |
-          formulae="dav1d fontconfig freetype harfbuzz lame libass libvpx opus pkgconf srt svt-av1 zimg"
-          brew update
-          brew install $formulae
-          echo "versions=$( (brew list --versions $formulae; cat packaging/macos/ffmpeg.sh) | shasum -a 256 | cut -c1-16)" >>"$GITHUB_OUTPUT"
+          # Some post-install steps fail harmlessly on Intel.
+          # shellcheck disable=SC2086
+          brew install $FORMULAE || echo "::warning::brew install exited $?"
+          for formula in $FORMULAE; do
+              [ -n "$(brew list --versions "$formula")" ] || {
+                  echo "::error::$formula is not installed"
+                  exit 1
+              }
+          done
+          # shellcheck disable=SC2086
+          echo "versions=$( (brew list --versions $FORMULAE; cat packaging/macos/ffmpeg.sh) | shasum -a 256 | cut -c1-16)" >>"$GITHUB_OUTPUT"
+      - if: matrix.arch == 'x86_64' && steps.kegs.outputs.cache-hit != 'true'
+        name: Keep Homebrew's builds
+        id: keep
+        continue-on-error: true
+        # shellcheck disable=SC2086
+        run: packaging/macos/homebrew-cache.sh save ~/homebrew-kegs $FORMULAE
+      - if: steps.keep.outcome == 'success'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ~/homebrew-kegs
+          key: homebrew-app-store-${{ matrix.arch }}-${{ steps.formulae.outputs.key }}
       - id: ffmpeg
         uses: actions/cache@v4
         with:
           path: ~/plaa-ffmpeg
-          key: ffmpeg-app-store-${{ steps.brew.outputs.versions }}
+          key: ffmpeg-app-store-${{ matrix.arch }}-${{ steps.brew.outputs.versions }}
       - if: steps.ffmpeg.outputs.cache-hit != 'true'
         name: FFmpeg
         run: packaging/macos/ffmpeg.sh ~/plaa-ffmpeg
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
-          key: app-store-${{ steps.brew.outputs.versions }}
+          key: app-store-${{ matrix.arch }}-${{ steps.brew.outputs.versions }}
           cache-directories: target/app-store
       - name: libclang for bindgen
         run: echo "LIBCLANG_PATH=$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/lib" >>"$GITHUB_ENV"
@@ -750,10 +871,25 @@ jobs:
           PLAA_BUILD: ${{ github.run_number }}
       - uses: actions/upload-artifact@v4
         with:
+          name: app-store-half-${{ matrix.arch }}
+          path: dist/*.pkg
+
+  app-store:
+    # The two joined into one app, signed ad hoc.
+    needs: app-store-half
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: app-store-half-*
+          path: halves
+      - name: One app for Apple Silicon and Intel
+        run: packaging/macos/universal.sh halves/app-store-half-arm64/*.pkg halves/app-store-half-x86_64/*.pkg dist
+      - uses: actions/upload-artifact@v4
+        with:
           name: app-store
           path: dist/*.pkg
-      # Here as well as on the other macOS below, as GitHub's Macs can be
-      # hours in coming.
       - name: Install, run, play and export in the sandbox
         run: packaging/tests/macos/test-app-store.sh dist/*.pkg
         env:
@@ -761,7 +897,7 @@ jobs:
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: app-store-install-macos-15
+          name: app-store-install-macos-26
           path: ${{ runner.temp }}/kept
           if-no-files-found: ignore
 
@@ -771,7 +907,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-26]
+        runner: [macos-15, macos-15-intel]
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
@@ -826,64 +962,78 @@ jobs:
           name: app-store-screenshots-${{ matrix.runner }}
           path: screenshots
 
-  app-store-upload:
-    # The edition, once it passed its tests, signed for the App Store and
-    # uploaded to App Store Connect: each tag's, or by hand, one an earlier
-    # run built. Nothing goes to review. The GitHub release does not wait
-    # for it.
+  app-store-sign:
+    # The tested edition signed for the App Store; the private publishing repository uploads it.
     needs: [app-store, app-store-install]
     if: >-
-      ${{ !cancelled() && (inputs.only == 'app-store-upload' || (github.ref_type == 'tag' && !inputs.only
+      ${{ !cancelled() && (inputs.only == 'app-store-sign' || (github.ref_type == 'tag' && !inputs.only
       && needs.app-store.result == 'success' && needs.app-store-install.result == 'success')) }}
     environment: release
-    runs-on: macos-15
+    runs-on: macos-26
     permissions:
       contents: read
       actions: read
     steps:
       - uses: actions/checkout@v4
-      # Without the key that may sign for the store, a release goes on
-      # without it, and says so.
-      - name: The App Store's key
-        id: key
+      - name: The App Store's certificates
+        id: certificates
         run: |
-          if [ -n "$KEY_ID" ] || [ "$BY_HAND" = true ]; then
+          missing=
+          for name in APP_STORE_P12 APP_STORE_P12_PASSWORD APP_STORE_PROFILE; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -z "$missing" ]; then
             echo "ready=true" >>"$GITHUB_OUTPUT"
+          elif [ "$BY_HAND" = true ]; then
+            echo "Not set:$missing; see docs/RELEASING.md" >&2
+            exit 1
           else
-            echo "::warning title=Not in the App Store::APP_STORE_API_KEY and APP_STORE_API_KEY_ID are not set, so this version was not uploaded to App Store Connect. Set them and rerun this job."
+            echo "::warning title=Not signed for the App Store::Not set:$missing. The Mac App Store edition was built and tested, but not signed. Set them and rerun this job."
           fi
         env:
-          KEY_ID: ${{ vars.APP_STORE_API_KEY_ID }}
-          BY_HAND: ${{ inputs.only == 'app-store-upload' }}
-      - if: steps.key.outputs.ready
+          APP_STORE_P12: ${{ secrets.APP_STORE_P12 }}
+          APP_STORE_P12_PASSWORD: ${{ secrets.APP_STORE_P12_PASSWORD }}
+          APP_STORE_PROFILE: ${{ secrets.APP_STORE_PROFILE }}
+          BY_HAND: ${{ inputs.only == 'app-store-sign' }}
+      - if: steps.certificates.outputs.ready && inputs.run
+        name: Its tests passed
+        run: '[ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" --jq .conclusion)" = success ]'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.run }}
+      - if: steps.certificates.outputs.ready
         uses: actions/download-artifact@v4
         with:
           name: app-store
           path: packages
           run-id: ${{ inputs.run || github.run_id }}
           github-token: ${{ github.token }}
-      - if: inputs.run
-        name: Its tests passed
-        run: '[ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" --jq .conclusion)" = success ]'
+      - if: steps.certificates.outputs.ready
+        name: Sign
+        run: packaging/macos/app-store-sign.sh packages/*.pkg dist
         env:
-          GH_TOKEN: ${{ github.token }}
-          RUN: ${{ inputs.run }}
-      - if: steps.key.outputs.ready
-        name: Sign and upload
-        run: packaging/macos/app-store-upload.sh packages/*.pkg dist
-        env:
-          APP_IDENTITY: ${{ vars.MACOS_APP_IDENTITY }}
-          API_KEY: ${{ secrets.APP_STORE_API_KEY || secrets.APPLE_API_KEY }}
-          API_KEY_ID: ${{ vars.APP_STORE_API_KEY_ID || vars.APPLE_API_KEY_ID }}
-          API_ISSUER: ${{ vars.APPLE_API_ISSUER }}
-      - if: steps.key.outputs.ready
+          PLAA_BUILD: ${{ github.run_number }}.${{ github.run_attempt }}
+          APP_STORE_P12: ${{ secrets.APP_STORE_P12 }}
+          APP_STORE_P12_PASSWORD: ${{ secrets.APP_STORE_P12_PASSWORD }}
+          APP_STORE_PROFILE: ${{ secrets.APP_STORE_PROFILE }}
+      - if: steps.certificates.outputs.ready
         uses: actions/upload-artifact@v4
         with:
-          name: app-store-signed
+          name: app-store-package
           path: dist/*.pkg
+          retention-days: 1
+          if-no-files-found: error
 
-  ios-upload:
-    if: ${{ inputs.only == 'ios-upload' }}
+  ios:
+    if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'ios' }}
+    uses: ./.github/workflows/ios.yml
+
+  ios-sign:
+    # The tested app signed for the App Store; the private publishing repository uploads it.
+    needs: ios
+    if: >-
+      ${{ !cancelled() && (inputs.only == 'ios-sign' || (github.ref_type == 'tag' && !inputs.only
+      && needs.ios.result == 'success')) }}
     environment: release
     runs-on: macos-15
     permissions:
@@ -891,30 +1041,54 @@ jobs:
       actions: read
     steps:
       - uses: actions/checkout@v4
-      - name: Xcode
-        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
-      - uses: actions/download-artifact@v4
-        with:
-          name: iphoneos
-          path: app
-          run-id: ${{ inputs.run }}
-          github-token: ${{ github.token }}
-      - name: Its tests passed
+      - name: The App Store's certificates
+        id: certificates
+        run: |
+          missing=
+          for name in APP_STORE_P12 APP_STORE_P12_PASSWORD APP_STORE_PROFILE_IOS; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -z "$missing" ]; then
+            echo "ready=true" >>"$GITHUB_OUTPUT"
+          elif [ "$BY_HAND" = true ]; then
+            echo "Not set:$missing; see docs/RELEASING.md" >&2
+            exit 1
+          else
+            echo "::warning title=iPhone app not signed for the App Store::Not set:$missing. The iPhone and iPad app was built and tested, but not signed. Set them and rerun this job."
+          fi
+        env:
+          APP_STORE_P12: ${{ secrets.APP_STORE_P12 }}
+          APP_STORE_P12_PASSWORD: ${{ secrets.APP_STORE_P12_PASSWORD }}
+          APP_STORE_PROFILE_IOS: ${{ secrets.APP_STORE_PROFILE_IOS }}
+          BY_HAND: ${{ inputs.only == 'ios-sign' }}
+      - if: steps.certificates.outputs.ready && inputs.run
+        name: Its tests passed
         run: '[ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" --jq .conclusion)" = success ]'
         env:
           GH_TOKEN: ${{ github.token }}
           RUN: ${{ inputs.run }}
-      - name: Sign and upload
-        run: packaging/ios/app-store-upload.sh "$(find app -name plaa.app | head -1)" dist
-        env:
-          APP_IDENTITY: ${{ vars.MACOS_APP_IDENTITY }}
-          API_KEY: ${{ secrets.APP_STORE_API_KEY || secrets.APPLE_API_KEY }}
-          API_KEY_ID: ${{ vars.APP_STORE_API_KEY_ID || vars.APPLE_API_KEY_ID }}
-          API_ISSUER: ${{ vars.APPLE_API_ISSUER }}
-      - uses: actions/upload-artifact@v4
+      - if: steps.certificates.outputs.ready
+        uses: actions/download-artifact@v4
         with:
-          name: ios-signed
+          name: iphoneos
+          path: app
+          run-id: ${{ inputs.run || github.run_id }}
+          github-token: ${{ github.token }}
+      - if: steps.certificates.outputs.ready
+        name: Sign
+        run: packaging/ios/app-store-sign.sh "$(find app -name plaa.app | head -1)" dist
+        env:
+          PLAA_BUILD: ${{ github.run_number }}.${{ github.run_attempt }}
+          APP_STORE_P12: ${{ secrets.APP_STORE_P12 }}
+          APP_STORE_P12_PASSWORD: ${{ secrets.APP_STORE_P12_PASSWORD }}
+          APP_STORE_PROFILE_IOS: ${{ secrets.APP_STORE_PROFILE_IOS }}
+      - if: steps.certificates.outputs.ready
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-store-package-ios
           path: dist/*.ipa
+          retention-days: 1
+          if-no-files-found: error
 
   google-play:
     if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'google-play' }}
@@ -1026,7 +1200,7 @@ jobs:
 
   release:
     if: github.ref_type == 'tag'
-    needs: [linux, aur, windows, windows-ffmpeg-sources, macos, linux-install, arch-install, windows-install, windows-clean, macos-install]
+    needs: [linux, aur, windows, ffmpeg-sources, macos, linux-install, arch-install, windows-install, windows-clean, macos-install]
     # For UPDATE_SIGNING_KEY, which signs the update manifest.
     environment: release
     runs-on: ubuntu-24.04
@@ -1040,9 +1214,10 @@ jobs:
       - name: Collect files and notes
         run: |
           mkdir -p upload
-          cp artifacts/linux-*/* artifacts/windows-*/* artifacts/macos-*/* upload/
+          cp artifacts/linux-*/* artifacts/windows-*/* artifacts/macos-*/* artifacts/ffmpeg-sources/* upload/
           # The PKGBUILD and its install file, to build the Arch package.
           cp artifacts/aur/* upload/
+          cp artifacts/arch-*/* upload/
           # avb-endpointd's packages, which the Linux packages depend on,
           # and gptpd's, which avb-endpointd's depend on; their PKGBUILDs
           # stay with their own releases, as this one has a PKGBUILD of
@@ -1056,8 +1231,9 @@ jobs:
             [ -e "$file" ] || continue
             mv "$file" "${file//'~'/.}"
           done
-          (cd upload && sha256sum * >SHA256SUMS)
           version=${GITHUB_REF_NAME#v}
+          packaging/linux/downloads.sh upload "$version"
+          (cd upload && sha256sum * >SHA256SUMS)
           # This version's section of the changelog, without its heading.
           touch notes.md
           if [ -f CHANGELOG.md ]; then

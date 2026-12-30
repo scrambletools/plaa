@@ -4,17 +4,29 @@
 
 ### Added
 
-- An edition for the Mac App Store, for Apple Silicon, in Apple's
-  sandbox. It leaves out AVB, web pages through yt-dlp, the check for new
+- An edition for the Mac App Store, for Apple Silicon and Intel, in
+  Apple's sandbox. It leaves out AVB, web pages through yt-dlp, the check for new
   versions and Make Default, and encodes H.264 and HEVC with the Mac's
   own encoders. The download from plaa.run keeps everything.
+- An edition for the Microsoft Store, for x64 and ARM64, which the Store
+  keeps up to date in place of plaa's own updates.
 - plaa for Android 11 and later, laid out for touch: it plays, trims,
   exports, and records sound and the camera, and plays on behind other
-  apps with its controls in the notifications.
+  apps with its controls in the notifications. Its assistant reaches
+  models over https only, a server of your own included. It follows the
+  dark theme and, from Android 12, the system's accent color.
 - plaa for iPhone and iPad, laid out for touch: it plays, trims, exports,
-  and records sound and the camera. It leaves out AVB, SRT, DASH and
-  screen recording.
+  and records sound and the camera. It leaves out AVB, SRT, DASH, casting
+  and screen recording.
+- On a phone, the assistant, the inspector and the playlist open from the
+  bottom, with what plays above them. Sweeping up opens the assistant or
+  the inspector, whichever was open last, and sweeping down closes it.
+- On iPhone, iPad and Android, Open asks whether to choose from the photo
+  library or from files.
 - Settings links to the privacy policy.
+- For Linux, one download holds plaa, avb-endpointd and gptpd, and `sh
+  install.sh` in it installs them. A newer avb-endpointd or gptpd stays.
+- Ready-made Arch packages, for x86-64 and ARM64, with their own FFmpeg.
 
 ### Changed
 
@@ -25,8 +37,12 @@
 
 ### Fixed
 
+- On Windows, plaa started without a desktop, as by a service or winget's
+  check of new packages, says so and ends instead of crashing.
 - On a Mac whose FFmpeg has no x264 or x265, Export still offers H.264
   and HEVC with graphics cards turned off.
+- On Linux, plaa's packages ask for the libraries it needs on X11.
+  Without them plaa quit as it started there.
 
 ## [0.9.0] - 2026-12-28
 
