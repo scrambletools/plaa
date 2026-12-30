@@ -21,8 +21,8 @@ foreach ($arch in 'x64', 'arm64') {
     $zip = @(Get-ChildItem $Zips -Recurse -Filter "plaa-*-$arch-windows.zip")
     if ($zip.Count -ne 1) { throw "$($zip.Count) zips for $arch in $Zips" }
     $version = [version] ($zip[0].Name -replace "^plaa-(.*)-$arch-windows\.zip$", '$1')
-    # The Store refuses a first number of 0 and keeps the fourth for itself, so 0.9.0 is 1.9.0.0 there.
-    $storeVersion = "$($version.Major + 1).$($version.Minor).$($version.Build).0"
+    # The Store refuses a first number of 0, so a build before 1.0 takes 1, only to be tested.
+    $storeVersion = "$([Math]::Max(1, $version.Major)).$($version.Minor).$($version.Build).0"
     $files = "$work\$arch"
     Expand-Archive $zip[0].FullName $files
     Copy-Item -Recurse "$here\assets" "$files\assets"

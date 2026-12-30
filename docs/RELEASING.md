@@ -298,9 +298,9 @@ Store signs it, so it is uploaded unsigned.
 
 It holds the same plaa.exe as the MSI, which sees at run time that it is
 the Store's copy, leaves out Settings' own updates and says
-`Microsoft Store` in `plaa --version`. The Store refuses a version that
-starts with 0, so it shows 0.9.0 as 1.9.0.0: the first number is always one
-higher there.
+`Microsoft Store` in `plaa --version`. The Store needs four numbers,
+the last of them 0, so 1.0.0 is 1.0.0.0 there. It refuses versions that
+start with 0, so upload none from before 1.0.
 
 In Partner Center, this edition is a product of the type "MSIX or PWA app",
 not the "EXE or MSI app" above. Once its name is reserved, set the
