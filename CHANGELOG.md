@@ -44,6 +44,10 @@
   and HEVC with graphics cards turned off.
 - On Linux, plaa's packages ask for the libraries it needs on X11.
   Without them plaa quit as it started there.
+- On Linux without a graphics card, plaa starts on RISC-V and on PCs from
+  before about 2012, where it quit as it opened its window.
+- plaa draws on the processor where the graphics card can't show its
+  window, instead of quitting.
 
 ## [0.9.0] - 2026-12-28
 
