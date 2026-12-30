@@ -21,6 +21,12 @@ server=
 
 section() { printf '\n== %s\n' "$*"; }
 picture() { screencapture -x "$keep/$1.png" || true; }
+in_log() {
+    sips -s format jpeg -s formatOptions 40 -Z 1000 "$keep/$1.png" --out "$work/$1.jpg" >/dev/null 2>&1 || return 0
+    echo "$1, as a base64 JPEG:"
+    base64 -i "$work/$1.jpg"
+    echo
+}
 fail() {
     picture failed
     for name in plaa Installer SecurityAgent; do
@@ -28,8 +34,7 @@ fail() {
         "$work/screen" read "$name" | sed 's/^/  /' || true
     done
     [ ! -f "$helper_log" ] || { cp "$helper_log" "$keep/"; cat "$helper_log"; }
-    sips -s format jpeg -s formatOptions 40 -Z 1000 "$keep/failed.png" --out "$work/failed.jpg" >/dev/null 2>&1 &&
-        { echo "the screen, as a base64 JPEG:"; base64 -i "$work/failed.jpg"; }
+    in_log failed
     printf 'FAIL: %s\n' "$*" >&2
     exit 1
 }
@@ -92,14 +97,6 @@ open "$app"
 until_true 60 "$work/screen" windows plaa || fail "plaa's window did not open"
 sleep 5
 picture 1-opened
-if [ -z "$("$work/screen" read plaa)" ]; then
-    echo "Vision reads nothing in plaa's window, so Tesseract does"
-    brew install --quiet tesseract >/dev/null
-    export PLAA_TESSERACT=1
-fi
-"$work/screen" read plaa
-open "$app"
-sleep 2
 "$work/screen" settings
 sleep 3
 # From 0.9.0 on the tabs are icons, so General's is found from the heading.
@@ -112,19 +109,20 @@ for _ in $(seq 20); do
     sleep 1
 done
 "$work/screen" click plaa "Check for Updates" || fail "no Check for Updates in plaa's settings"
-until_true 60 shows "is available" || fail "plaa did not offer $new"
+until_true 60 shows "$new is available" || fail "plaa did not offer $new"
 picture 2-offered
 "$work/screen" click plaa "Update and Restart" || fail "no Update and Restart in plaa's settings"
 until_true 300 "$work/screen" windows Installer || fail "plaa did not open its package in Apple's Installer"
 report "- plaa $before found $new, checked its signature and notarization, and opened it in Apple's Installer."
 picture 3-installer
+cp "$updates"/files/*.pkg "$work/"
 
 section "Apple's Installer"
 clicked=0
 for _ in $(seq 90); do
     relaunched && break
-    for button in Agree Continue Install Close Keep; do
-        "$work/screen" press Installer "$button" && clicked=$((clicked + 1)) && break
+    for button in OK Agree Continue Install Close Keep; do
+        "$work/screen" press Installer "$button" && picture "4-$clicked-$button" && clicked=$((clicked + 1)) && break
     done
     if [ "$("$work/screen" windows SecurityAgent | wc -l)" -gt 0 ]; then
         echo "macOS asks for a password"
@@ -139,17 +137,17 @@ if relaunched && [ "$(version)" = "$new" ]; then
     until_true 60 "$work/screen" windows plaa || fail "plaa $new did not open again by itself"
     sleep 5
     picture 6-reopened
+    in_log 6-reopened
     report "- Installer put $new in, and plaa opened again by itself."
 else
     picture 5-stopped
+    in_log 5-stopped
     "$work/screen" read Installer | sed 's/^/  Installer: /' || true
     pkill -x SecurityAgent || true
     pkill -x Installer || true
     until_true 60 relaunched || fail "plaa's updater did not end"
     quit_plaa
-    package=$(find "$updates/files" -name '*.pkg' | head -1)
-    [ -n "$package" ] || fail "no downloaded package to finish with"
-    sudo installer -pkg "$package" -target /
+    sudo installer -pkg "$work"/*.pkg -target /
     [ "$(version)" = "$new" ] || fail "installed $(version), not $new"
     open "$app"
     until_true 60 "$work/screen" windows plaa || fail "plaa $new did not open"

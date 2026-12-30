@@ -4,6 +4,8 @@ import Foundation
 import ImageIO
 import Vision
 
+let arguments = Array(CommandLine.arguments.dropFirst())
+
 struct Window {
     let number: Int
     let bounds: CGRect
@@ -23,60 +25,6 @@ func windows(of owner: String) -> [Window] {
     }
 }
 
-struct Word {
-    let line: String
-    let text: String
-    let box: CGRect
-}
-
-var words: [Word] = []
-
-func tool(_ words: [String]) -> String {
-    let run = Process(), pipe = Pipe()
-    run.executableURL = URL(fileURLWithPath: "/usr/bin/env")
-    run.arguments = words
-    run.standardOutput = pipe
-    run.standardError = FileHandle.nullDevice
-    guard (try? run.run()) != nil else { return "" }
-    let output = pipe.fileHandleForReading.readDataToEndOfFile()
-    run.waitUntilExit()
-    return String(decoding: output, as: UTF8.self)
-}
-
-// Laid out as a page it finds the filled buttons, and as scattered text the rest.
-func tesseract(_ file: String, width: Int) -> [Word] {
-    let large = file + ".large.png"
-    defer { try? FileManager.default.removeItem(atPath: large) }
-    _ = tool(["sips", "--resampleWidth", String(width), file, "--out", large])
-    return ["3", "11"].flatMap { read(tool(["tesseract", large, "-", "--psm", $0, "tsv"]), as: $0) }
-}
-
-func read(_ output: String, as mode: String) -> [Word] {
-    let rows = output.split(separator: "\n").dropFirst().map {
-        $0.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
-    }
-    guard let page = rows.first(where: { $0[0] == "1" }), let width = Double(page[8]), let height = Double(page[9])
-    else { return [] }
-    return rows.compactMap { row in
-        guard row.count == 12, row[0] == "5", !row[11].trimmingCharacters(in: .whitespaces).isEmpty,
-            let x = Double(row[6]), let y = Double(row[7]), let w = Double(row[8]), let h = Double(row[9])
-        else { return nil }
-        return Word(
-            line: mode + "." + row[2...4].joined(separator: "."), text: row[11],
-            box: CGRect(x: x / width, y: 1 - (y + h) / height, width: w / width, height: h / height))
-    }
-}
-
-func boxes(of text: String, in words: [Word]) -> [CGRect] {
-    let wanted = text.lowercased().split(separator: " ").map(String.init)
-    guard words.count >= wanted.count else { return [] }
-    return (0...(words.count - wanted.count)).compactMap { start in
-        let run = words[start..<(start + wanted.count)]
-        guard run.map({ $0.text.lowercased().trimmingCharacters(in: .punctuationCharacters) }) == wanted, Set(run.map(\.line)).count == 1 else { return nil }
-        return run.dropFirst().reduce(run.first!.box) { $0.union($1.box) }
-    }
-}
-
 func picture(of window: Window) -> CGImage? {
     let file = NSTemporaryDirectory() + "screen-\(getpid()).png"
     defer { try? FileManager.default.removeItem(atPath: file) }
@@ -85,9 +33,6 @@ func picture(of window: Window) -> CGImage? {
     capture.arguments = ["-x", "-o", "-l", String(window.number), file]
     guard (try? capture.run()) != nil else { return nil }
     capture.waitUntilExit()
-    if ProcessInfo.processInfo.environment["PLAA_TESSERACT"] != nil {
-        words = tesseract(file, width: Int(window.bounds.width) * 3)
-    }
     // In memory, as the file is gone before the picture is first decoded.
     guard let data = try? Data(contentsOf: URL(fileURLWithPath: file)),
         let source = CGImageSourceCreateWithData(data as CFData, nil)
@@ -100,20 +45,16 @@ func lines(in window: Window) -> [VNRecognizedText] {
         complain("no picture of window \(window.number)")
         return []
     }
-    for level in [VNRequestTextRecognitionLevel.accurate, .fast] {
-        let request = VNRecognizeTextRequest()
-        request.recognitionLevel = level
-        request.recognitionLanguages = ["en-US"]
-        request.usesLanguageCorrection = false
-        do {
-            try VNImageRequestHandler(cgImage: image).perform([request])
-        } catch {
-            complain("text recognition: \(error)")
-        }
-        let found = (request.results ?? []).compactMap { $0.topCandidates(1).first }
-        if !found.isEmpty { return found }
+    let request = VNRecognizeTextRequest()
+    request.recognitionLevel = .accurate
+    request.recognitionLanguages = ["en-US"]
+    request.usesLanguageCorrection = false
+    do {
+        try VNImageRequestHandler(cgImage: image).perform([request])
+    } catch {
+        complain("text recognition: \(error)")
     }
-    return []
+    return (request.results ?? []).compactMap { $0.topCandidates(1).first }
 }
 
 func complain(_ text: String) {
@@ -122,8 +63,7 @@ func complain(_ text: String) {
 
 func area(of text: String, in owner: String, whole: Bool) -> CGRect? {
     for window in windows(of: owner) {
-        let read = lines(in: window)
-        let found = !words.isEmpty ? boxes(of: text, in: words) : read.compactMap { line -> CGRect? in
+        let found = lines(in: window).compactMap { line -> CGRect? in
             guard let range = line.string.range(of: text, options: .caseInsensitive) else { return nil }
             if whole && line.string.trimmingCharacters(in: .whitespaces).count != text.count { return nil }
             return try? line.boundingBox(for: range)?.boundingBox
@@ -139,7 +79,7 @@ func area(of text: String, in owner: String, whole: Bool) -> CGRect? {
 }
 
 func click(_ point: CGPoint) {
-    print("clicked at \(Int(point.x)),\(Int(point.y))")
+    print("clicked \(arguments[2]) at \(Int(point.x)),\(Int(point.y))")
     mouse(.mouseMoved, point)
     mouse(.leftMouseDown, point)
     mouse(.leftMouseUp, point)
@@ -151,17 +91,13 @@ func mouse(_ type: CGEventType, _ point: CGPoint) {
     usleep(150_000)
 }
 
-let arguments = Array(CommandLine.arguments.dropFirst())
 switch (arguments.first ?? "", arguments.count) {
 case ("windows", 2):
     let open = windows(of: arguments[1])
     open.forEach { print($0.number, $0.bounds) }
     exit(open.isEmpty ? 1 : 0)
 case ("read", 2):
-    for window in windows(of: arguments[1]) {
-        lines(in: window).forEach { print($0.string) }
-        if !words.isEmpty { print(words.map(\.text).joined(separator: " ")) }
-    }
+    windows(of: arguments[1]).flatMap(lines).forEach { print($0.string) }
 case ("find", 3):
     exit(area(of: arguments[2], in: arguments[1], whole: false) == nil ? 1 : 0)
 case ("click", 3), ("press", 3):
