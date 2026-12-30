@@ -45,6 +45,9 @@ func lines(in window: Window) -> [VNRecognizedText] {
         complain("no picture of window \(window.number)")
         return []
     }
+    // A sheet's picture is of the whole window it hangs on, which the list has too.
+    let shape = Double(image.width) / Double(image.height)
+    guard abs(shape * window.bounds.height / window.bounds.width - 1) < 0.02 else { return [] }
     let request = VNRecognizeTextRequest()
     request.recognitionLevel = .accurate
     request.recognitionLanguages = ["en-US"]
