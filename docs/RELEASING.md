@@ -40,7 +40,7 @@ GitHub has no RISC-V runners, so the RISC-V packages, .debs for Debian
 13 and Ubuntu 24.04 and 26.04 and an .rpm for Fedora 44, are built on
 x86_64 against each release's riscv64 libraries (`PLAA_CROSS=riscv64
 packaging/linux/build.sh IMAGE OUT`), and tested under QEMU, which
-leaves out raw Ethernet and the window. Debian and Ubuntu install them
+leaves out raw Ethernet. Debian and Ubuntu install them
 beside their own; Fedora builds RISC-V as an alternative architecture,
 whose libraries come from its RISC-V koji
 (`riscv-koji.fedoraproject.org/repos-dist/f44`), unsigned, into a root
