@@ -75,7 +75,7 @@
  "f96ddf323d80": "Arch",
  "288047c3ec16": "<code>tar xf plaa-{v}-arch-*.tar &amp;&amp; sh plaa-{v}-arch-*/install.sh</code>",
  "5c2ceb011c6e": ".deb: <span1></span1>",
- "3be06e476ff0": "<code>sudo apt install ./gptpd_*.deb ./avb-endpointd_*.deb ./plaa_{v}-1.{distro}_*.deb</code>",
+ "433fe0357c71": "<code>sudo apt install --no-remove ./gptpd_*.deb ./avb-endpointd_*.deb ./plaa_{v}-1.{distro}_*.deb</code>",
  "cce5a375a053": ".rpm: <span1></span1>",
  "6294571b556f": "<code>sudo dnf install ./gptpd-*.rpm ./avb-endpointd-*.rpm ./plaa-{v}-1.{distro}.*.rpm</code>",
  "f96a01b367af": "<a1>PKGBUILD</a1> og <a2>plaa.install</a2>: <span1></span1>",
