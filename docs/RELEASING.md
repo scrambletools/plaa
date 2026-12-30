@@ -185,8 +185,9 @@ x264 and x265 encoders, as other free players' downloads do
 5. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`. The workflow
    checks that the tag matches `Cargo.toml`, builds the packages and
    drafts a release with them, `SHA256SUMS`, and a `PKGBUILD` with the
-   source checksum filled in, beside its `plaa.install`. Check the draft
-   and publish it. Publishing rebuilds plaa.run, whose download table
+   source checksum filled in, beside its `plaa.install`. Check the draft,
+   try the update to it on a Mac with
+   `gh workflow run mac-update.yml -f draft=vX.Y.Z`, and publish it. Publishing rebuilds plaa.run, whose download table
    lists the release's files: a row for each kind of package it has, a
    .deb or .rpm row for each distribution, and the Arch row's processors
    from the PKGBUILD's `arch=()`. The pages need a change only
