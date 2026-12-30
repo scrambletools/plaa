@@ -52,7 +52,7 @@ final class Shots: XCTestCase {
         tap(phone ? 201 : 400, phone ? -234 : -200, 0.5)
         if phone { tap(92, -82) } else { tap(40, -70) }
         // The same frame however long the Mac took.
-        if phone { tap(size.width > 420 ? 117 : 108, -154, 2) } else { tap(323, -70, 2) }
+        if phone { tap(size.width > 420 ? 117 : 112, -154, 2) } else { tap(323, -70, 2) }
     }
 
     func testPlaying() {

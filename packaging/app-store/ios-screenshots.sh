@@ -43,9 +43,12 @@ take() {
     TEST_RUNNER_PLAA=$id TEST_RUNNER_KIND=$kind TEST_RUNNER_SHOTS=$shots \
         TEST_RUNNER_DOCUMENTS="$data/Documents" \
         TEST_RUNNER_SETTINGS="$data/Library/Application Support" \
-        xcodebuild test -quiet -project "$work/project/Shots.xcodeproj" -scheme Shots \
-        -destination "id=$device" -derivedDataPath "$work/derived" ||
+        xcodebuild test -project "$work/project/Shots.xcodeproj" -scheme Shots \
+        -destination "id=$device" -derivedDataPath "$work/derived" >"$work/$kind.log" 2>&1 || {
         failed="$failed $kind"
+        grep -E "error:|Test Case|crash" "$work/$kind.log" || true
+        find "$HOME/Library/Logs/DiagnosticReports" -name 'plaa*.ips' -newer "$work/cover.jpg" -exec cat {} + || true
+    }
     xcrun simctl delete "$device"
     device=
     for shot in "$shots/$kind"-[0-9]*.png; do
