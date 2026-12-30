@@ -298,7 +298,7 @@ jobs:
           name: ffmpeg-notices
           path: THIRD-PARTY-FFMPEG.txt
       - name: The packages carry these libraries' licenses
-        run: cmp THIRD-PARTY-FFMPEG.txt docs/THIRD-PARTY-FFMPEG.txt
+        run: diff -uN docs/THIRD-PARTY-FFMPEG.txt THIRD-PARTY-FFMPEG.txt
 
   macos:
     # plaa.app in an installer package for Apple Silicon and one for Intel
