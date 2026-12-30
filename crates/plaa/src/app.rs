@@ -514,7 +514,7 @@ impl Plaa {
         #[cfg(not(target_os = "android"))]
         let accent = Task::perform(scramble_ui::desktop::accent_color(), Message::SystemAccent);
         #[cfg(target_os = "android")]
-        let accent = Task::done(Message::SystemAccent(crate::android::accent_color()));
+        let accent = Task::done(Message::External(External::Accent));
         (
             plaa,
             Task::batch([task, system, motion, accent, models, crate::redraws()]),

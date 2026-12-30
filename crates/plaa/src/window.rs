@@ -859,9 +859,15 @@ fn bars<'a>(
             })
             .into()
     };
-    let topmost = context.panel_below && !component::floating_bars_enabled();
+    // Docked, the playback controls sit under the toolbar, not at the bottom.
+    let (above, below) = match (component::floating_bars_enabled(), context.panel_below) {
+        (true, _) => (0.0, safe.bottom),
+        (false, true) => (safe.top, 0.0),
+        (false, false) => (0.0, 0.0),
+    };
     let bottom = container(playback(window, context, component::toolbar)).padding(iced::Padding {
-        top: if topmost { safe.top } else { 0.0 },
+        top: above,
+        bottom: below,
         ..safe
     });
     component::window_bars(top, Some(bottom.into()), body, window.overlay_shown)
