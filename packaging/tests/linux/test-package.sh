@@ -140,6 +140,7 @@ for file in \
     "/usr/share/icons/hicolor/scalable/apps/$id.svg" \
     /usr/share/licenses/plaa/LICENSE \
     /usr/share/licenses/plaa/THIRD-PARTY.md \
+    /usr/share/licenses/plaa/THIRD-PARTY-LICENSES.txt \
     /usr/share/licenses/plaa/fonts/OFL.txt \
     /usr/share/licenses/plaa/fonts/LICENSE-MaterialSymbols.txt; do
     [ -f "$file" ] || fail "$file is missing"

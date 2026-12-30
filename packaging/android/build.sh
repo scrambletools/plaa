@@ -36,7 +36,7 @@ done
 
 licenses="$main/assets/licenses"
 mkdir -p "$licenses/fonts" "$licenses/ffmpeg"
-cp "$root/LICENSE" "$root/docs/THIRD-PARTY.md" "$licenses/"
+cp "$root/LICENSE" "$root/docs/THIRD-PARTY.md" "$root/docs/THIRD-PARTY-LICENSES.txt" "$licenses/"
 cp "$root"/packaging/licenses/* "$licenses/fonts/"
 cp "$ffmpegs/$1"/licenses/* "$ffmpegs/$1/options.txt" "$licenses/ffmpeg/"
 

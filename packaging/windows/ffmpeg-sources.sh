@@ -7,6 +7,8 @@
 #   FFMPEG_COMMIT=... FFMPEG_BUILDS_COMMIT=... \
 #       packaging/windows/ffmpeg-sources.sh OUT
 #
+# With FFMPEG_NOTICES, the license texts found in them go to that file.
+#
 # FFMPEG_TARGETS (win64 winarm64) and FFMPEG_VARIANT (gpl-shared) name
 # the builds. It needs git, svn, wget, curl, python3, the autotools
 # (autoconf, automake, libtool), meson and cargo, as BtbN's download
@@ -28,7 +30,7 @@ fetch "$out/ffmpeg-$FFMPEG_COMMIT.tar.gz" \
     "https://github.com/FFmpeg/FFmpeg/archive/$FFMPEG_COMMIT.tar.gz"
 fetch "$out/ffmpeg-builds-$FFMPEG_BUILDS_COMMIT.tar.gz" \
     "https://github.com/BtbN/FFmpeg-Builds/archive/$FFMPEG_BUILDS_COMMIT.tar.gz"
-mkdir "$work/builds" "$work/bin" "$work/src"
+mkdir "$work/builds" "$work/bin" "$work/src" "$work/notices"
 tar -xzf "$out/ffmpeg-builds-$FFMPEG_BUILDS_COMMIT.tar.gz" -C "$work/builds" --strip-components=1
 
 # BtbN's download helpers, which its scripts' download commands call.
@@ -36,6 +38,9 @@ for helper in git-mini-clone retry-tool check-wget; do
     install -m755 "$work/builds/images/base/$helper.sh" "$work/bin/$helper"
 done
 export PATH="$work/bin:$PATH"
+# Git's own clean-up in the background would race with removing a clone.
+export GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=gc.auto GIT_CONFIG_VALUE_0=0 \
+    GIT_CONFIG_KEY_1=maintenance.auto GIT_CONFIG_VALUE_1=false
 cd "$work/builds"
 
 # Each script's download commands for each target it is enabled for, as
@@ -89,7 +94,11 @@ for script in scripts.d/**/*.sh; do
                 "$(tail -1 "$work/fetch.log")" >&2
         fi
         tar -C "$work/src" --exclude=.git --exclude=.svn -czf "$out/$(basename "$dir").tar.gz" "$(basename "$dir")"
+        (cd "$work/src" && find "${dir##*/}" -name .git -prune -o -type f \( -iname 'licen[cs]e*' -o -iname 'unlicense*' \
+            -o -iname 'copying*' -o -iname 'copyright*' -o -iname 'notice*' \) -exec cp --parents -t "$work/notices" {} +)
         rm -rf "$dir"
     done
 done
+[ -z "${FFMPEG_NOTICES:-}" ] ||
+    python3 "$here/../../scripts/third-party.py" --folders "$work/notices" "$FFMPEG_NOTICES"
 du -sh "$out"

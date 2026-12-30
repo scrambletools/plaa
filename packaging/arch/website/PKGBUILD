@@ -34,6 +34,8 @@ package() {
         [ -L "$library" ] || patchelf --set-rpath '$ORIGIN' "$library"
     done
     install -Dm644 "$ffmpeg/LICENSE.txt" "$pkgdir/usr/share/licenses/plaa/ffmpeg/LICENSE.txt"
+    install -Dm644 -t "$pkgdir/usr/share/licenses/plaa/ffmpeg" \
+        "$srcdir/$pkgname-$pkgver/docs/THIRD-PARTY-FFMPEG.txt"
     printf '%s\n' "$_ffmpeg, from $_ffmpeg_url" \
         "Its source is beside this package at $url/releases/tag/v$pkgver" \
         >"$pkgdir/usr/share/licenses/plaa/ffmpeg/SOURCE"

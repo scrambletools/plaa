@@ -120,6 +120,7 @@ installed=$(pkgutil --pkg-info "$id" | awk '$1 == "version:" {print $2}')
 # carries load.
 section "What it installed"
 [ -d "$app" ] || fail "$app is missing"
+[ -f "$app/Contents/Resources/licenses/THIRD-PARTY-LICENSES.txt" ] || fail "the crates' licenses are missing"
 codesign --verify --strict --deep "$app" || fail "the installed app's signature does not hold"
 [ "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = "$want" ] ||
     fail "the installed app is not $want"

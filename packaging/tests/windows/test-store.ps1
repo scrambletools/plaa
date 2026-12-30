@@ -20,6 +20,8 @@ if ($LASTEXITCODE) { Fail 'the bundle did not install' }
 $package = powershell -NoProfile -Command "Get-AppxPackage '$Name' | Select-Object PackageFamilyName, InstallLocation, Version, Architecture | ConvertTo-Json" | ConvertFrom-Json
 if (-not $package) { Fail 'the package is not installed' }
 Write-Host "$($package.PackageFamilyName) $($package.Version) in $($package.InstallLocation)"
+$licenses = @(Get-ChildItem $package.InstallLocation -Recurse -Filter 'THIRD-PARTY*')
+if ($licenses.Count -ne 3) { Fail "it carries $($licenses.Count) of the 3 third-party license files" }
 
 $alias = "$env:LOCALAPPDATA\Microsoft\WindowsApps\plaa.exe"
 $run = Start-Process $alias -ArgumentList '--version' -PassThru -Wait -NoNewWindow -RedirectStandardOutput version.txt

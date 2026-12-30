@@ -3,6 +3,7 @@
 set -euo pipefail
 
 app=$(cd "$1" && pwd)
+[ -f "$app/licenses/THIRD-PARTY-LICENSES.txt" ] || { echo "the crates' licenses are missing" >&2; exit 1; }
 mkdir -p "$2"
 shots=$(cd "$2" && pwd)
 here=$(cd "$(dirname "$0")" && pwd)

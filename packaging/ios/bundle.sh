@@ -40,7 +40,7 @@ app="$out/$sdk/$name.app"
 rm -rf "$app"
 mkdir -p "$app/licenses/fonts" "$app/licenses/ffmpeg"
 cp "$root/target/$target/release/plaa" "$app/plaa"
-cp "$root/LICENSE" "$root/docs/THIRD-PARTY.md" "$app/licenses/"
+cp "$root/LICENSE" "$root/docs/THIRD-PARTY.md" "$root/docs/THIRD-PARTY-LICENSES.txt" "$app/licenses/"
 cp "$root"/packaging/licenses/* "$app/licenses/fonts/"
 cp "$ffmpeg"/licenses/* "$ffmpeg/options.txt" "$app/licenses/ffmpeg/"
 

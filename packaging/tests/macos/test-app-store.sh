@@ -90,6 +90,7 @@ ls "$app/Contents/Frameworks" | grep -E 'x26[45]' && problem "it carries x264 or
 [ -e /Library/LaunchDaemons/$id.bpf.plist ] && problem "the package installed the AVB helper"
 echo "$((${#binaries[@]} - 1)) libraries"
 grep -E '^[^ ]' "$app/Contents/Resources/licenses/libraries.txt" | tail -n +2
+[ -f "$app/Contents/Resources/licenses/THIRD-PARTY-LICENSES.txt" ] || problem "the crates' licenses are missing"
 
 section "Its version"
 printed=$("$plaa" --version) || fail "plaa --version failed"
