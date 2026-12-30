@@ -76,6 +76,11 @@ for binary in "${binaries[@]}"; do
     if grep -E 'CGSMainConnectionID|CGSSetWindowBackgroundBlurRadius|PrivateFrameworks' "$work/strings"; then
         problem "$(basename "$binary") names private functions"
     fi
+    LC_ALL=C grep -aoE '_wantsKeyDownForEvent:|busyButClickableCursor|_(help|zoom|move|wait|window)[A-Za-z]*Cursor' "$binary" | sort -u >"$work/methods" || true
+    if [ -s "$work/methods" ]; then
+        cat "$work/methods"
+        problem "$(basename "$binary") names private methods"
+    fi
 done
 strings -a "$app"/Contents/Frameworks/libavutil.*.dylib >"$work/avutil"
 grep -m1 'LGPL version' "$work/avutil" || problem "its FFmpeg is not under the LGPL"
