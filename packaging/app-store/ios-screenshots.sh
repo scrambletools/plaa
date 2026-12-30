@@ -43,7 +43,7 @@ take() {
     TEST_RUNNER_PLAA=$id TEST_RUNNER_KIND=$kind TEST_RUNNER_SHOTS=$shots \
         TEST_RUNNER_DOCUMENTS="$data/Documents" \
         TEST_RUNNER_SETTINGS="$data/Library/Application Support" \
-        xcodebuild test -project "$work/project/Shots.xcodeproj" -scheme Shots \
+        xcodebuild test -retry-tests-on-failure -test-iterations 3 -project "$work/project/Shots.xcodeproj" -scheme Shots \
         -destination "id=$device" -derivedDataPath "$work/derived" >"$work/$kind.log" 2>&1 || {
         failed="$failed $kind"
         grep -E "error:|Test Case|crash" "$work/$kind.log" || true
