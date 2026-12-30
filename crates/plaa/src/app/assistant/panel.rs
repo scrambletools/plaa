@@ -165,8 +165,11 @@ impl Plaa {
         let (open, input) = (panel.open, panel.input_id.clone());
         let below = super::super::phone(window.size.width);
         // The side has room for one panel: a sheet open closes.
-        if open && let super::super::Content::Player(player) = &mut window.content {
-            player.sheet = None;
+        if let super::super::Content::Player(player) = &mut window.content {
+            player.menu = None;
+            if open {
+                player.sheet = None;
+            }
         }
         if open {
             self.inspector_last = false;
