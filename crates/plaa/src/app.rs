@@ -1243,7 +1243,9 @@ impl Plaa {
         crate::safe_area::dress_screen(crate::safe_area::Screen {
             full: window.fullscreen,
             sideways: window.fullscreen && wide == Some(true),
-            dark: player.is_some() || self.theme.extended_palette().is_dark,
+            // Docked, the bars are behind the clock, not the picture.
+            dark: (player.is_some() && component::floating_bars_enabled())
+                || self.theme.extended_palette().is_dark,
         });
     }
 
@@ -3055,6 +3057,12 @@ fn remember_position(positions: &mut Positions, player: &PlayerWindow) {
 /// What a source's position is kept by: its path or its address.
 fn position_key(source: &Source) -> String {
     match source {
+        // An update of plaa moves its home on iOS.
+        #[cfg(target_os = "ios")]
+        Source::File(path) => plaa_store::paths::abbreviate_home(path)
+            .to_string_lossy()
+            .into_owned(),
+        #[cfg(not(target_os = "ios"))]
         Source::File(path) => path.to_string_lossy().into_owned(),
         Source::Url(url) | Source::Live { id: url, .. } => url.clone(),
     }

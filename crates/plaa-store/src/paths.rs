@@ -33,7 +33,11 @@ fn known_dir(variable: &str) -> Option<PathBuf> {
 /// The home folder: `$HOME`, or `%USERPROFILE%` on Windows.
 pub fn home() -> Option<PathBuf> {
     let variable = if cfg!(windows) { "USERPROFILE" } else { "HOME" };
-    env::var_os(variable).map(PathBuf::from)
+    let home = env::var_os(variable).map(PathBuf::from);
+    // An iPhone's is behind a link, which the paths of opened files resolve.
+    #[cfg(target_os = "ios")]
+    let home = home.map(|home| canonical(&home));
+    home
 }
 
 /// `$XDG_CONFIG_HOME/plaa.toml`, the settings file (`plaa-dev.toml` for
