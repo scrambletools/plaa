@@ -91,6 +91,6 @@ Post this sentence as a comment on your pull request:
 
 > I have read the Contributor License Agreement and I agree to it.
 
-We record your GitHub user name and account number, the date, the version
-of this agreement and a link to your comment. The record is public, as the
-comment is.
+Your comment, which is public, is the record that you accepted. We may also
+keep a public list with your GitHub user name and account number, the date,
+the version of this agreement and a link to your comment.

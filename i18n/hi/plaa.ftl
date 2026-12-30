@@ -192,6 +192,7 @@ settings-tab-agents = एजेंट
 settings-tab-assistant = असिस्टेंट
 settings-version = plaa { $version } ({ $build })
 settings-version-development = plaa { $version } (डेवलपमेंट बिल्ड, { $build })
+settings-privacy = गोपनीयता नीति
 settings-choose = चुनें…
 
 settings-appearance-system = सिस्टम का पालन करें

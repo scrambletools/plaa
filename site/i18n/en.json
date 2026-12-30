@@ -303,9 +303,9 @@
   "page": "index.html",
   "text": ".deb: <span1></span1>"
  },
- "3be06e476ff0": {
+ "433fe0357c71": {
   "page": "index.html",
-  "text": "<code>sudo apt install ./gptpd_*.deb ./avb-endpointd_*.deb ./plaa_{v}-1.{distro}_*.deb</code>"
+  "text": "<code>sudo apt install --no-remove ./gptpd_*.deb ./avb-endpointd_*.deb ./plaa_{v}-1.{distro}_*.deb</code>"
  },
  "cce5a375a053": {
   "page": "index.html",

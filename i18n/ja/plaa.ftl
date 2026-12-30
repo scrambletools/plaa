@@ -191,6 +191,7 @@ settings-tab-agents = エージェント
 settings-tab-assistant = アシスタント
 settings-version = plaa { $version }（{ $build }）
 settings-version-development = plaa { $version }（開発版、{ $build }）
+settings-privacy = プライバシーポリシー
 settings-choose = 選択…
 
 settings-appearance-system = システムに従う

@@ -193,6 +193,7 @@ settings-tab-agents = Mawakala
 settings-tab-assistant = Msaidizi
 settings-version = plaa { $version } ({ $build })
 settings-version-development = plaa { $version } (toleo la usanidi, { $build })
+settings-privacy = Sera ya faragha
 settings-choose = Chagua…
 
 settings-appearance-system = Fuata mfumo

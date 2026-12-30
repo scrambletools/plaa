@@ -192,6 +192,7 @@ settings-tab-agents = Ügynökök
 settings-tab-assistant = Asszisztens
 settings-version = plaa { $version } ({ $build })
 settings-version-development = plaa { $version } (fejlesztői változat, { $build })
+settings-privacy = Adatvédelmi irányelvek
 settings-choose = Tallózás…
 
 settings-appearance-system = A rendszer szerint

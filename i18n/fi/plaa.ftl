@@ -199,6 +199,7 @@ settings-tab-agents = Agentit
 settings-tab-assistant = Avustaja
 settings-version = plaa { $version } ({ $build })
 settings-version-development = plaa { $version } (kehitysversio, { $build })
+settings-privacy = Tietosuojakäytäntö
 settings-choose = Valitse…
 
 settings-appearance-system = Seuraa järjestelmää

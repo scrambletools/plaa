@@ -17,6 +17,8 @@ use scramble_ui::{Icon, Scheme, Type, button, column, row, style};
 use crate::app::{Message, Plaa};
 use crate::default_app;
 
+const PRIVACY: &str = "https://plaa.run/privacy.html";
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum SettingsTab {
     #[default]
@@ -482,11 +484,17 @@ impl Plaa {
             )
         };
         let footer = container(
-            scramble_ui::styled(
-                format!("{build} · FFmpeg {}", scramble_media::ffmpeg_version()),
-                Type::BodySmall,
-            )
-            .style(style::on_surface_variant),
+            column![
+                scramble_ui::styled(
+                    format!("{build} · FFmpeg {}", scramble_media::ffmpeg_version()),
+                    Type::BodySmall,
+                )
+                .style(style::on_surface_variant),
+                scramble_ui::button(Kind::Text, crate::fl!("settings-privacy")).on_press(
+                    SettingsMessage::Model(crate::app::assistant::ModelMessage::OpenLink(PRIVACY))
+                ),
+            ]
+            .align_x(Center),
         )
         .padding(iced::Padding {
             top: 12.0,

@@ -201,6 +201,7 @@ settings-tab-agents = סוכנים
 settings-tab-assistant = עוזר
 settings-version = plaa { $version } ({ $build })
 settings-version-development = plaa { $version } (גרסת פיתוח, { $build })
+settings-privacy = מדיניות פרטיות
 settings-choose = בחירה…
 
 settings-appearance-system = לפי המערכת

@@ -198,6 +198,7 @@ settings-tab-agents = Agentes
 settings-tab-assistant = Asistente
 settings-version = plaa { $version } ({ $build })
 settings-version-development = plaa { $version } (versión de desarrollo, { $build })
+settings-privacy = Política de privacidad
 settings-choose = Elegir…
 
 settings-appearance-system = Seguir el sistema

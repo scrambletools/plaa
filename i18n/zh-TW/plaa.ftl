@@ -190,6 +190,7 @@ settings-tab-agents = 代理程式
 settings-tab-assistant = 助理
 settings-version = plaa { $version }（{ $build }）
 settings-version-development = plaa { $version }（開發版，{ $build }）
+settings-privacy = 隱私權政策
 settings-choose = 選擇…
 
 settings-appearance-system = 依照系統

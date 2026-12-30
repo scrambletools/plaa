@@ -192,6 +192,7 @@ settings-tab-agents = ایجنٹ
 settings-tab-assistant = اسسٹنٹ
 settings-version = plaa { $version } ({ $build })
 settings-version-development = plaa { $version } (ڈیولپمنٹ بلڈ، { $build })
+settings-privacy = رازداری کی پالیسی
 settings-choose = منتخب کریں…
 
 settings-appearance-system = سسٹم کے مطابق

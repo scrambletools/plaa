@@ -204,6 +204,7 @@ settings-tab-agents = Agenti
 settings-tab-assistant = Asistent
 settings-version = plaa { $version } ({ $build })
 settings-version-development = plaa { $version } (vývojové sestavení, { $build })
+settings-privacy = Zásady ochrany osobních údajů
 settings-choose = Vybrat…
 
 settings-appearance-system = Podle systému

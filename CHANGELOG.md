@@ -13,6 +13,7 @@
 - plaa for Android 11 and later, laid out for touch: it plays, trims,
   exports, and records sound and the camera, and plays on behind other
   apps with its controls in the notifications.
+- Settings links to the privacy policy.
 
 ### Changed
 
