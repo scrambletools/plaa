@@ -1294,8 +1294,8 @@ impl Plaa {
             general = general.push(self.camera_row());
         }
         general = general.push(self.language_settings());
-        // The App Store updates the plaa it sells.
-        if self.updater.shown() && !APP_STORE {
+        // A store updates the plaa it sells.
+        if self.updater.shown() && !APP_STORE && !crate::from_store() {
             general = general.push(
                 column![
                     component::section(self.updater.title()),

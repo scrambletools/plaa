@@ -469,7 +469,11 @@ mod platform {
     const PAGE: &str = "ms-settings:defaultapps?registeredAppUser=plaa";
 
     pub async fn make_default() -> Result<Outcome, Failure> {
-        crate::dialog::open_link(PAGE.to_owned())
+        let page = crate::store_windows::family_name().map_or_else(
+            || PAGE.to_owned(),
+            |name| format!("ms-settings:defaultapps?registeredAUMID={name}!plaa"),
+        );
+        crate::dialog::open_link(page)
             .await
             .map(|()| Outcome::OpenedSettings)
             .map_err(Failure::Other)
@@ -541,6 +545,17 @@ mod tests {
             .flat_map(installer_list)
             .collect();
         assert_eq!(registered, EXTENSIONS);
+    }
+
+    #[test]
+    fn the_store_package_offers_the_same_extensions() {
+        let manifest = include_str!("../../../packaging/windows/store/AppxManifest.xml");
+        let offered: Vec<&str> = manifest
+            .split("<uap:FileType>")
+            .skip(1)
+            .filter_map(|rest| rest.split('<').next())
+            .collect();
+        assert_eq!(offered, EXTENSIONS);
     }
 
     #[cfg(not(any(windows, target_vendor = "apple")))]

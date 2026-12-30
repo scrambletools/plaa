@@ -2858,7 +2858,11 @@ impl Plaa {
 /// to show with what plays. Returns where.
 fn save_cover(source: &Source, cover: &scramble_media::Picture) -> Option<PathBuf> {
     use std::hash::{Hash, Hasher};
-    let folder = plaa_store::paths::cache_dir()?.join("covers");
+    #[cfg(windows)]
+    let cache = crate::store_windows::cache_dir().or_else(plaa_store::paths::cache_dir);
+    #[cfg(not(windows))]
+    let cache = plaa_store::paths::cache_dir();
+    let folder = cache?.join("covers");
     std::fs::create_dir_all(&folder).ok()?;
     let mut hasher = std::collections::hash_map::DefaultHasher::new();
     source.hash(&mut hasher);

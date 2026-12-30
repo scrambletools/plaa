@@ -8,6 +8,8 @@
   sandbox. It leaves out AVB, web pages through yt-dlp, the check for new
   versions and Make Default, and encodes H.264 and HEVC with the Mac's
   own encoders. The download from plaa.run keeps everything.
+- An edition for the Microsoft Store, for x64 and ARM64, which the Store
+  keeps up to date in place of plaa's own updates.
 - plaa for Android 11 and later, laid out for touch: it plays, trims,
   exports, and records sound and the camera, and plays on behind other
   apps with its controls in the notifications.

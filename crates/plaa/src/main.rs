@@ -62,6 +62,8 @@ mod shortcuts;
 #[cfg(windows)]
 mod smtc_windows;
 mod spinner;
+#[cfg(windows)]
+mod store_windows;
 mod timeline;
 #[cfg(target_os = "macos")]
 mod title_bar_macos;
@@ -235,6 +237,18 @@ fn external_events() -> impl iced::futures::Stream<Item = External> {
     iced::futures::stream::iter(receiver).flatten()
 }
 
+/// Whether the Microsoft Store installed this plaa, and so updates it.
+pub(crate) fn from_store() -> bool {
+    #[cfg(windows)]
+    {
+        store_windows::family_name().is_some()
+    }
+    #[cfg(not(windows))]
+    {
+        false
+    }
+}
+
 fn version() -> String {
     let build = if plaa_store::paths::PRODUCTION {
         concat!(" (", env!("PLAA_COMMIT"), ")")
@@ -250,8 +264,13 @@ fn version() -> String {
     let libass = scramble_media::libass_version()
         .map(|version| format!(", libass {version}"))
         .unwrap_or_default();
+    let store = if from_store() {
+        ", Microsoft Store"
+    } else {
+        ""
+    };
     format!(
-        "plaa {}{build}, FFmpeg {}{libass}",
+        "plaa {}{build}, FFmpeg {}{libass}{store}",
         env!("CARGO_PKG_VERSION"),
         scramble_media::ffmpeg_version()
     )
