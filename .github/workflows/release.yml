@@ -651,6 +651,9 @@ jobs:
         run: packaging\tests\windows\test-msi.ps1 -Msi (Get-Item packages\*.msi).FullName -Previous "$env:PREVIOUS"
         env:
           PREVIOUS: ${{ steps.previous.outputs.msi }}
+      - name: Start without a desktop
+        shell: pwsh
+        run: packaging\tests\windows\test-no-desktop.ps1 -Zip (Get-Item packages\plaa-*-windows.zip).FullName
 
   windows-clean:
     # A Windows Server container, which has neither the Visual C++ runtime

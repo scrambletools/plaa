@@ -14,6 +14,8 @@ mod awake;
 mod awake_ios;
 mod control;
 mod default_app;
+#[cfg(windows)]
+mod desktop_windows;
 mod dialog;
 #[cfg(target_os = "ios")]
 mod dialog_ios;
@@ -427,6 +429,12 @@ fn main() -> iced::Result {
             serve_control();
         }
         Err(error) => eprintln!("plaa: running without single instance: {error}"),
+    }
+
+    #[cfg(windows)]
+    if !desktop_windows::is_visible() {
+        eprintln!("plaa: there is no desktop here to open a window on");
+        return Ok(());
     }
 
     // Files dropped on windows on Wayland, where winit gives none.

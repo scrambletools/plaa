@@ -22,6 +22,8 @@
 
 ### Fixed
 
+- On Windows, plaa started without a desktop, as by a service or winget's
+  check of new packages, says so and ends instead of crashing.
 - On a Mac whose FFmpeg has no x264 or x265, Export still offers H.264
   and HEVC with graphics cards turned off.
 
