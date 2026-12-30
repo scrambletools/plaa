@@ -24,6 +24,9 @@
 - On iPhone, iPad and Android, Open asks whether to choose from the photo
   library or from files.
 - Settings links to the privacy policy.
+- For Linux, one download holds plaa, avb-endpointd and gptpd, and `sh
+  install.sh` in it installs them. A newer avb-endpointd or gptpd stays.
+- Ready-made Arch packages, for x86-64 and ARM64, with their own FFmpeg.
 
 ### Changed
 
