@@ -11,6 +11,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 id=$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")
 work=$(mktemp -d)
 device=
+failed=
 trap '[ -z "$device" ] || xcrun simctl delete "$device"; rm -rf "$work"' EXIT
 
 curl -fsSL --retry 5 -o "$work/film.zip" \
@@ -43,7 +44,8 @@ take() {
         TEST_RUNNER_DOCUMENTS="$data/Documents" \
         TEST_RUNNER_SETTINGS="$data/Library/Application Support" \
         xcodebuild test -quiet -project "$work/project/Shots.xcodeproj" -scheme Shots \
-        -destination "id=$device" -derivedDataPath "$work/derived"
+        -destination "id=$device" -derivedDataPath "$work/derived" ||
+        failed="$failed $kind"
     xcrun simctl delete "$device"
     device=
     for shot in "$shots/$kind"-[0-9]*.png; do
@@ -58,3 +60,4 @@ take() {
 take iPhone "iPhone 17 Pro"
 take iPhone-large "iPhone 17 Pro Max"
 take iPad "iPad Pro 13-inch (M5)"
+[ -z "$failed" ] || { echo "Not all taken:$failed" >&2; exit 1; }
