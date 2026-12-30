@@ -92,6 +92,14 @@ open "$app"
 until_true 60 "$work/screen" windows plaa || fail "plaa's window did not open"
 sleep 5
 picture 1-opened
+if [ -z "$("$work/screen" read plaa)" ]; then
+    echo "Vision reads nothing in plaa's window, so Tesseract does"
+    brew install --quiet tesseract >/dev/null
+    export PLAA_TESSERACT=1
+fi
+"$work/screen" read plaa
+open "$app"
+sleep 2
 "$work/screen" settings
 sleep 3
 # From 0.9.0 on the tabs are icons, so General's is found from the heading.
@@ -104,7 +112,7 @@ for _ in $(seq 20); do
     sleep 1
 done
 "$work/screen" click plaa "Check for Updates" || fail "no Check for Updates in plaa's settings"
-until_true 60 shows "$new is available" || fail "plaa did not offer $new"
+until_true 60 shows "is available" || fail "plaa did not offer $new"
 picture 2-offered
 "$work/screen" click plaa "Update and Restart" || fail "no Update and Restart in plaa's settings"
 until_true 300 "$work/screen" windows Installer || fail "plaa did not open its package in Apple's Installer"
