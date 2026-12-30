@@ -1,6 +1,7 @@
 #import <Foundation/Foundation.h>
 #import <AudioVideoBridging/AudioVideoBridging.h>
 #import <IOKit/IOKitLib.h>
+#import <sys/wait.h>
 int sandbox_check(pid_t, const char *, int, ...);
 int main(int c, char **v) { @autoreleasepool {
   setvbuf(stdout, 0, _IONBF, 0);
@@ -15,10 +16,15 @@ int main(int c, char **v) { @autoreleasepool {
     }
     IOObjectRelease(s);
   }
-  const char *n[] = {"IOAVB17221ACMPServiceUserClient", "IOAVB17221AECPServiceUserClient", "IOAVB17221EntityDiscoveryUserClient", "IOAVB1722ApplicationControlServiceUserClient", "IOAVBNubUserClient", "IOTimeSyncClockManagerUserClient", "IOAVBValidateUserClient"};
+  const char *n[] = {"IOSurfaceRootUserClient", "IOAVBValidateUserClient", "IOAVB17221ACMPServiceUserClient", "IOAVB17221AECPServiceUserClient", "IOAVB17221EntityDiscoveryUserClient", "IOAVBNubUserClient", "IOTimeSyncClockManagerUserClient"};
   for (int i = 0; i < 7; i++) {
     printf("%s allowed by filters:", n[i]);
-    for (int f = 1; f < 80; f++) if (sandbox_check(getpid(), "iokit-open-user-client", f, n[i]) == 0) printf(" %d", f);
+    for (int f = 1; f < 160; f++) {
+      pid_t parent = getpid(), p = fork();
+      if (!p) _exit(sandbox_check(parent, "iokit-open-user-client", f, n[i]) == 0 ? 7 : 0);
+      int st = 0; waitpid(p, &st, 0);
+      if (WIFSIGNALED(st)) printf(" %d!", f); else if (WEXITSTATUS(st) == 7) printf(" %d", f);
+    }
     printf("\n");
   }
 } return 0; }
