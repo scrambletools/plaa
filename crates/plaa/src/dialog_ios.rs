@@ -335,7 +335,7 @@ pub async fn save_file(
     folder: Option<PathBuf>,
 ) -> Result<Option<PathBuf>, String> {
     let folder = folder
-        .filter(|folder| folder.is_dir())
+        .filter(|folder| folder.is_dir() && !folder.starts_with(copies()))
         .unwrap_or_else(plaa_store::paths::default_video_recordings);
     Ok(Some(unused(&folder, &name)))
 }
