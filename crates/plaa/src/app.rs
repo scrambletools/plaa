@@ -511,7 +511,10 @@ impl Plaa {
             scramble_ui::desktop::animations_enabled(),
             Message::AnimationsEnabled,
         );
+        #[cfg(not(target_os = "android"))]
         let accent = Task::perform(scramble_ui::desktop::accent_color(), Message::SystemAccent);
+        #[cfg(target_os = "android")]
+        let accent = Task::done(Message::SystemAccent(crate::android::accent_color()));
         (
             plaa,
             Task::batch([task, system, motion, accent, models, crate::redraws()]),
@@ -1589,6 +1592,10 @@ impl Plaa {
                 Some(id) => window::gain_focus(*id),
                 None => self.open_window(None),
             },
+            #[cfg(target_os = "android")]
+            Message::External(External::Accent) => {
+                self.handle(Message::SystemAccent(crate::android::accent_color()))
+            }
             #[cfg(target_os = "macos")]
             Message::External(External::Reopen) => match self.windows.keys().last() {
                 Some(id) => Task::batch([window::minimize(*id, false), window::gain_focus(*id)]),

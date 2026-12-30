@@ -87,6 +87,8 @@ pub enum External {
     /// Another launch of plaa, or the system, asked to play these.
     OpenSources(Vec<Source>),
     OmarchyThemeChanged,
+    #[cfg(target_os = "android")]
+    Accent,
     /// What a window's player says.
     Player(iced::window::Id, scramble_media::Event),
     /// The files dropped on a window have all arrived.

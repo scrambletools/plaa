@@ -161,6 +161,42 @@ fresh
 tap 1005 208 4 settings
 tap 854 653 4 assistant
 
+color() {
+    ffmpeg -v error -i "$shots/$1.png" -vf "crop=$2,scale=1:1:flags=area,format=rgb24" -f rawvideo - |
+        od -An -tu1 | xargs
+}
+brightness() {
+    read -r red green blue <<<"$(color "$1" 40:40:20:300)"
+    echo $((red + green + blue))
+}
+fresh
+shot light
+"$adb" shell cmd uimode night yes
+sleep 3
+shot dark
+fresh
+shot dark-start
+"$adb" shell settings put secure theme_customization_overlay_packages \
+    "'{\"android.theme.customization.system_palette\":\"00B050\",\"android.theme.customization.accent_color\":\"00B050\",\"android.theme.customization.color_source\":\"preset\",\"android.theme.customization.theme_style\":\"VIBRANT\"}'"
+sleep 6
+shot green
+"$adb" shell cmd uimode night no
+sleep 3
+shot light-again
+for name in light dark dark-start green light-again; do
+    echo "$name: brightness $(brightness "$name")"
+done
+if [ "$(brightness light)" -lt 600 ] || [ "$(brightness light-again)" -lt 600 ] ||
+    [ "$(brightness dark)" -gt 200 ] || [ "$(brightness dark-start)" -gt 200 ]; then
+    echo "plaa does not follow Android's dark theme" >&2
+    failed=1
+fi
+below() { ffmpeg -v error -i "$shots/$1.png" -vf crop=iw:ih-400:0:200 -f md5 -; }
+if [ "$(below dark-start)" = "$(below green)" ]; then
+    echo "plaa does not follow Android's colors" >&2
+    failed=1
+fi
+
 fresh
 tap 540 1541 4 sound
 tap 540 1740 4 recording

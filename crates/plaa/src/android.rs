@@ -114,6 +114,22 @@ extern "system" fn Java_run_plaa_PlaaActivity_nativeTurned(_: JNIEnv, _: JClass,
     scramble_media::android::set_display_rotation(rotation.rem_euclid(4) as u8);
 }
 
+static ACCENT: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+
+#[unsafe(no_mangle)]
+extern "system" fn Java_run_plaa_PlaaActivity_nativeAccent(_: JNIEnv, _: JClass, color: i32) {
+    if ACCENT.swap(color, std::sync::atomic::Ordering::Relaxed) != color {
+        crate::post(External::Accent);
+    }
+}
+
+pub fn accent_color() -> Option<(u8, u8, u8)> {
+    let [_, red, green, blue] = ACCENT
+        .load(std::sync::atomic::Ordering::Relaxed)
+        .to_be_bytes();
+    ((red, green, blue) != (0, 0, 0)).then_some((red, green, blue))
+}
+
 pub fn take_early() -> Vec<Source> {
     std::mem::take(&mut *EARLY.lock().unwrap_or_else(PoisonError::into_inner))
 }

@@ -8,6 +8,7 @@ import android.content.ContentResolver;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.database.Cursor;
 import android.hardware.display.DisplayManager;
 import android.net.Uri;
@@ -35,6 +36,8 @@ public class PlaaActivity extends IcedActivity {
 
     static native void nativeAnswered();
 
+    static native void nativeAccent(int color);
+
     private static boolean awake;
     private static boolean full;
     private static boolean sideways;
@@ -52,6 +55,24 @@ public class PlaaActivity extends IcedActivity {
         if (state == null) {
             open(getIntent());
         }
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        reportAccent();
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration config) {
+        super.onConfigurationChanged(config);
+        reportAccent();
+    }
+
+    private void reportAccent() {
+        nativeAccent(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                ? getColor(android.R.color.system_accent1_500)
+                : 0);
     }
 
     @Override
