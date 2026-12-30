@@ -1,59 +1,30 @@
-name: winget launch test
+name: Store package test
 on:
   push:
     branches: [winget-launch-test]
 permissions:
   contents: read
+  actions: read
 jobs:
-  launch:
+  store:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { arch: x64, runner: windows-2025 }
-          - { arch: arm64, runner: windows-11-arm }
+        runner: [windows-2025, windows-11-arm]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
-    defaults:
-      run:
-        shell: pwsh
     steps:
       - uses: actions/checkout@v4
-      - name: Graphics and sound
+      - uses: actions/download-artifact@v4
+        with:
+          name: store-windows
+          path: store
+          run-id: 52679365893
+          github-token: ${{ github.token }}
+      - shell: pwsh
+        run: packaging\tests\windows\test-store.ps1 -Bundle (Get-Item store\*.msixbundle).FullName -Name ScrambleTools.plaa.Test -Publisher 'CN=plaa Store test'
+      - if: failure()
+        shell: pwsh
         run: |
-          Get-CimInstance Win32_VideoController | Format-Table Name, DriverVersion, Status
-          Get-CimInstance Win32_SoundDevice | Format-Table Name, Status
-          Get-Service Audiosrv | Format-Table Name, Status
-          New-Item -ItemType Directory C:\t | Out-Null
-          icacls C:\t /grant '*S-1-1-0:(OI)(CI)F' | Out-Null
-          Copy-Item winget-test\launch.ps1 C:\t
-          Invoke-WebRequest "https://github.com/scrambletools/plaa/releases/download/v0.9.0/plaa-0.9.0-${{ matrix.arch }}.msi" -OutFile C:\t\plaa.msi
-      - name: No desktop, own user, session 0
-        run: |
-          $password = 'Aa1!' + [guid]::NewGuid().ToString('N').Substring(0, 10)
-          net user Validator $password /add | Out-Null
-          net localgroup Administrators Validator /add | Out-Null
-          $action = New-ScheduledTaskAction -Execute powershell.exe -Argument '-NoProfile -ExecutionPolicy Bypass -File C:\t\launch.ps1 -Label session0 -Out C:\t -Msi C:\t\plaa.msi'
-          Register-ScheduledTask -TaskName session0 -Action $action -User Validator -Password $password | Out-Null
-          Start-ScheduledTask session0
-          for ($i = 0; $i -lt 50; $i++) { Start-Sleep 3; if ((Test-Path C:\t\session0.txt) -and (Select-String finished C:\t\session0.txt -Quiet)) { break } }
-          Get-ScheduledTaskInfo session0 | Format-List LastTaskResult
-          Get-Content C:\t\session0.txt
-      - name: Install with winget and start on the runner's desktop
-        if: always()
-        run: |
-          if (Get-Command winget -ErrorAction SilentlyContinue) {
-            winget --version
-            winget settings --enable LocalManifestFiles
-            winget validate --manifest winget-test\manifests
-            winget install --manifest winget-test\manifests --scope user --accept-package-agreements --accept-source-agreements --disable-interactivity
-            "winget ended with $LASTEXITCODE"
-          } else { 'no winget here'; Start-Process msiexec.exe -ArgumentList '/i C:\t\plaa.msi /qn /norestart' -Wait }
-          C:\t\launch.ps1 -Label desktop -Out C:\t
-          Get-Content C:\t\desktop.txt
-          exit 0
-      - name: Crash records
-        if: always()
-        run: |
-          Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'Application Error', 'Windows Error Reporting' } -MaxEvents 6 -ErrorAction SilentlyContinue | ForEach-Object { $_.Message }
-          exit 0
+          Get-WinEvent -LogName Microsoft-Windows-AppXDeploymentServer/Operational -MaxEvents 15 | Format-List TimeCreated, Message
+          Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'Application Error' } -MaxEvents 2 -ErrorAction SilentlyContinue | Format-List Message
