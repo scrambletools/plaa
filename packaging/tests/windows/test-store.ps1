@@ -66,8 +66,11 @@ Write-Host 'the window opened'
 Stop-Process -Id $process.Id
 $process.WaitForExit()
 $types = (Get-Item 'Registry::HKEY_CLASSES_ROOT\.webm\OpenWithProgids').GetValueNames() | Where-Object { $_ -like 'AppX*' }
-$type = $types | Where-Object { (Get-ItemProperty "Registry::HKEY_CLASSES_ROOT\$_\Application" -ErrorAction SilentlyContinue).ApplicationUserModelID -eq $id }
-if (-not $type) { Fail "Open With for .webm offers $types, none of them plaa" }
+$type = $types | Where-Object { (reg query "HKCR\$_" /s | Out-String).Contains($package.PackageFamilyName) } | Select-Object -First 1
+if (-not $type) {
+    $types | ForEach-Object { reg query "HKCR\$_" /s | Out-Host }
+    Fail "Open With for .webm offers $types, none of them plaa"
+}
 [Shell]::Open($clip, $type)
 $process = Wait-Title 'test-clip.webm'
 Write-Host 'the file opened'
