@@ -859,8 +859,11 @@ fn bars<'a>(
             })
             .into()
     };
-    let bottom = container(playback(window, context, component::toolbar))
-        .padding(iced::Padding { top: 0.0, ..safe });
+    let topmost = context.panel_below && !component::floating_bars_enabled();
+    let bottom = container(playback(window, context, component::toolbar)).padding(iced::Padding {
+        top: if topmost { safe.top } else { 0.0 },
+        ..safe
+    });
     component::window_bars(top, Some(bottom.into()), body, window.overlay_shown)
 }
 
