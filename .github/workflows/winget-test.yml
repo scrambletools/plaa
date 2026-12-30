@@ -30,7 +30,7 @@ jobs:
           Invoke-WebRequest "https://github.com/scrambletools/plaa/releases/download/v0.9.0/plaa-0.9.0-${{ matrix.arch }}.msi" -OutFile C:\t\plaa.msi
       - name: No desktop, own user, session 0
         run: |
-          $password = 'Aa1!' + [guid]::NewGuid().ToString('N')
+          $password = 'Aa1!' + [guid]::NewGuid().ToString('N').Substring(0, 10)
           net user Validator $password /add | Out-Null
           net localgroup Administrators Validator /add | Out-Null
           $action = New-ScheduledTaskAction -Execute powershell.exe -Argument '-NoProfile -ExecutionPolicy Bypass -File C:\t\launch.ps1 -Label session0 -Out C:\t -Msi C:\t\plaa.msi'
