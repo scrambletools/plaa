@@ -427,6 +427,12 @@ impl PlayerWindow {
     /// Opens `sheet`, in place of another, or closes it.
     pub fn toggle_sheet(&mut self, sheet: Sheet) {
         self.sheet = (self.sheet != Some(sheet)).then_some(sheet);
+        self.close_menus();
+    }
+
+    pub fn close_menus(&mut self) {
+        self.menu = None;
+        self.overflow_open = false;
     }
 
     /// Takes the player's latest status and subtitle.

@@ -135,20 +135,27 @@ pub struct Screen {
 }
 
 thread_local! {
-    static NOW: Cell<Option<Screen>> = const { Cell::new(None) };
+    static NOW: Cell<Option<(Screen, bool)>> = const { Cell::new(None) };
 }
 
 pub fn dress_screen(screen: Screen) {
-    if NOW.get() == Some(screen) {
-        return;
-    }
-    let Some(controller) = MainThreadMarker::new()
-        .and_then(window)
-        .and_then(|window| window.rootViewController())
-    else {
+    let Some(main) = MainThreadMarker::new() else {
         return;
     };
-    NOW.set(Some(screen));
+    let Some(window) = window(main) else {
+        return;
+    };
+    // An iPhone on its side leaves the status bar no room.
+    let size = window.bounds().size;
+    let bare = size.width > size.height
+        && UIDevice::currentDevice(main).userInterfaceIdiom() == UIUserInterfaceIdiom::Phone;
+    if NOW.get() == Some((screen, bare)) {
+        return;
+    }
+    let Some(controller) = window.rootViewController() else {
+        return;
+    };
+    NOW.set(Some((screen, bare)));
     let style = if screen.dark {
         UIStatusBarStyle::LightContent
     } else {
@@ -161,7 +168,7 @@ pub fn dress_screen(screen: Screen) {
     };
     // SAFETY: setters of scramble-ui's copy of winit, with the types it gives them.
     unsafe {
-        let _: () = msg_send![&*controller, setPrefersStatusBarHidden: screen.full];
+        let _: () = msg_send![&*controller, setPrefersStatusBarHidden: screen.full || bare];
         let _: () = msg_send![&*controller, setPrefersHomeIndicatorAutoHidden: screen.full];
         let _: () = msg_send![&*controller, setPreferredStatusBarStyle: style];
         let _: () = msg_send![&*controller, setSupportedInterfaceOrientations: ways];

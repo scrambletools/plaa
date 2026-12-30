@@ -122,12 +122,13 @@ final class Touch: XCTestCase {
     func testPhotoLibrary() throws {
         open([])
         choose("Photo Library")
-        let video = plaa.scrollViews.images.firstMatch
+        let video = plaa.images["PXGGridLayout-Info"].firstMatch
         XCTAssertTrue(video.waitForExistence(timeout: 30), "the photo library shows no video")
         shot("library")
         video.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         Thread.sleep(forTimeInterval: 1)
-        plaa.buttons["Add"].firstMatch.tap()
+        // "Add" up to iOS 26, "Done" from iOS 27.
+        plaa.buttons.matching(NSPredicate(format: "label IN {'Add', 'Done'}")).firstMatch.tap()
         Thread.sleep(forTimeInterval: 6)
         shot("from-library")
     }
