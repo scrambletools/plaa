@@ -1,0 +1,39 @@
+# The website's package: the shared recipe's, with FFmpeg in /usr/lib/plaa.
+# shellcheck shell=bash disable=SC1091,SC2034,SC2154
+. ./PKGBUILD.shared
+
+_ffmpeg=ffmpeg-n9.0.1-11-ge47273f4d9
+_ffmpeg_url=https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-08-31-13-27
+arch=('x86_64' 'aarch64')
+# FFmpeg aborts when it cannot load these as it looks for graphics cards.
+depends=("${depends[@]/#ffmpeg/libva}" 'libdrm' 'libx11' 'libxcb')
+makedepends+=('patchelf')
+source_x86_64=("$_ffmpeg_url/$_ffmpeg-linux64-gpl-shared-9.0.tar.xz")
+source_aarch64=("$_ffmpeg_url/$_ffmpeg-linuxarm64-gpl-shared-9.0.tar.xz")
+sha256sums_x86_64=('30801e00d25f823c6da339378ea63c38e5265f237741909e1d6164b6b5bd3d33')
+sha256sums_aarch64=('d4689b273822c77b985d441618aa433da4b9bda370484c63b7ac963686dc7da6')
+
+eval "$(declare -f build | sed '1s/^build/_shared_build/')"
+eval "$(declare -f package | sed '1s/^package/_shared_package/')"
+
+build() {
+    FFMPEG_DIR=$(echo "$srcdir/$_ffmpeg"-linux*)
+    export FFMPEG_DIR
+    export RUSTFLAGS="${RUSTFLAGS:-} -C link-arg=-Wl,-rpath,/usr/lib/plaa"
+    _shared_build
+}
+
+package() {
+    _shared_package
+    local ffmpeg library
+    ffmpeg=$(echo "$srcdir/$_ffmpeg"-linux*)
+    cp -P "$ffmpeg"/lib/lib*.so.* "$pkgdir/usr/lib/plaa/"
+    for library in "$pkgdir"/usr/lib/plaa/lib*.so.*; do
+        # shellcheck disable=SC2016
+        [ -L "$library" ] || patchelf --set-rpath '$ORIGIN' "$library"
+    done
+    install -Dm644 "$ffmpeg/LICENSE.txt" "$pkgdir/usr/share/licenses/plaa/ffmpeg/LICENSE.txt"
+    printf '%s\n' "$_ffmpeg, from $_ffmpeg_url" \
+        "Its source is beside this package at $url/releases/tag/v$pkgver" \
+        >"$pkgdir/usr/share/licenses/plaa/ffmpeg/SOURCE"
+}

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds an Arch package plaa depends on that Arch does not carry,
-# avb-endpointd's, from the PKGBUILD and install file its release
-# carries, in a fresh Arch container, for test-package.sh to put in
+# avb-endpointd's or gptpd's, from the PKGBUILD and install file its
+# release carries, in a fresh Arch container, for test-package.sh to put in
 # before plaa's. The PKGBUILD fetches its own source.
 #
 #   docker run --rm -v "$PWD:/work" -w /work archlinux:latest \
@@ -25,6 +25,7 @@ build=$(mktemp -d)
 cp "$recipe"/* "$build/"
 chown -R builder "$build"
 mkdir -p "$out"
+export PACKAGER="Scramble Tools <162384439+scrambletoolsdev@users.noreply.github.com>"
 (cd "$build" && runuser -u builder -- makepkg --nocheck --noconfirm --nodeps)
 # Not the debug package makepkg splits off beside it.
 find "$build" -maxdepth 1 -name '*.pkg.tar.*' ! -name '*-debug-*' -exec cp {} "$out/" \;

@@ -161,6 +161,19 @@ echo "a file nobody chose: $state"
 [ "$state" = failed ] || problem "plaa opened a file outside what the sandbox gives it"
 rm -f "$HOME/Desktop/plaa-test-other.webm"
 
+cat >"$work/encoder.swift" <<'SWIFT'
+import VideoToolbox
+let codec = CommandLine.arguments[1] == "h264" ? kCMVideoCodecType_H264 : kCMVideoCodecType_HEVC
+let hardware = [kVTVideoEncoderSpecification_RequireHardwareAcceleratedVideoEncoder: true] as CFDictionary
+var session: VTCompressionSession?
+let status = VTCompressionSessionCreate(
+    allocator: nil, width: 640, height: 360, codecType: codec, encoderSpecification: hardware,
+    imageBufferAttributes: nil, compressedDataAllocator: nil, outputCallback: nil, refcon: nil,
+    compressionSessionOut: &session)
+exit(status == noErr ? 0 : 1)
+SWIFT
+xcrun swiftc -O -o "$work/encoder" "$work/encoder.swift"
+
 section "Exports into Movies"
 for format in h264 hevc av1 gif aac mp3 opus; do
     case $format in gif) end=gif ;; h264 | hevc | av1) end=mp4 ;; aac) end=m4a ;; *) end=$format ;; esac
@@ -169,6 +182,8 @@ for format in h264 hevc av1 gif aac mp3 opus; do
     if ask export "{\"window\": $window, \"file\": \"$file\", \"format\": \"$format\"}" && [ -s "$file" ]; then
         echo "$format: $(stat -f %z "$file") bytes"
         rm -f "$file"
+    elif [[ $format == h264 || $format == hevc ]] && ! "$work/encoder" "$format"; then
+        echo "::warning::$format not tested: this Mac has no hardware encoder for it"
     else
         failed="${failed:-} $format"
     fi

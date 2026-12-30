@@ -614,14 +614,16 @@ jobs:
           git archive --prefix="plaa-$pkgver/" -o "plaa-$pkgver.tar.gz" HEAD
           docker run --rm -v "$PWD:/work" -w /work "$IMAGE" \
             packaging/tests/linux/build-arch.sh "plaa-$pkgver.tar.gz" dist-arch
-      # Arch carries neither avb-endpointd nor gptpd: avb-endpointd's
-      # package is built from its release's PKGBUILD, and goes in first.
-      - name: avb-endpointd's package
+      # Arch carries neither avb-endpointd nor gptpd.
+      - name: gptpd's and avb-endpointd's packages
         run: |
+          gh release download "v$GPTPD_VERSION" -R scrambletools/gptp -D gptpd-arch -p PKGBUILD
           gh release download "avb-endpointd-v$AVB_ENDPOINTD_VERSION" \
             -R scrambletools/Linux-AVB-Endpoint -D endpointd-arch -p PKGBUILD -p avb-endpointd.install
-          docker run --rm -v "$PWD:/work" -w /work "$IMAGE" \
-            packaging/tests/linux/build-arch-first.sh endpointd-arch first
+          for recipe in gptpd-arch endpointd-arch; do
+            docker run --rm -v "$PWD:/work" -w /work "$IMAGE" \
+              packaging/tests/linux/build-arch-first.sh "$recipe" first
+          done
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Install, run, play and remove
@@ -629,6 +631,14 @@ jobs:
         env:
           PLAA_TEST_FIRST: first
           PLAA_TEST_SHOTS: shots
+      - name: The packages for the release
+        run: |
+          mkdir -p packages
+          cp dist-arch/plaa-[0-9]*.pkg.tar.* first/*.pkg.tar.* packages/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arch-${{ matrix.arch }}
+          path: packages/*
       - if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -1197,6 +1207,7 @@ jobs:
           cp artifacts/linux-*/* artifacts/windows-*/* artifacts/macos-*/* upload/
           # The PKGBUILD and its install file, to build the Arch package.
           cp artifacts/aur/* upload/
+          cp artifacts/arch-*/* upload/
           # avb-endpointd's packages, which the Linux packages depend on,
           # and gptpd's, which avb-endpointd's depend on; their PKGBUILDs
           # stay with their own releases, as this one has a PKGBUILD of
