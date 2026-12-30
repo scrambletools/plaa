@@ -9,7 +9,7 @@ function Fail([string] $Text) { throw "FAIL: $Text" }
 $clip = (Resolve-Path (Join-Path $PSScriptRoot '..\media\test-clip.webm')).Path
 
 $certificate = New-SelfSignedCertificate -Type CodeSigningCert -Subject $Publisher -CertStoreLocation Cert:\CurrentUser\My
-Export-Certificate $certificate -FilePath store.cer | Out-Null
+Export-Certificate -Cert $certificate -FilePath store.cer | Out-Null
 Import-Certificate store.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
 $signtool = (Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64\signtool.exe" | Select-Object -Last 1).FullName
 & $signtool sign /fd SHA256 /sha1 $certificate.Thumbprint $Bundle
