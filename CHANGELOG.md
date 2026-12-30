@@ -22,7 +22,8 @@
   bottom, with what plays above them. Sweeping up opens the assistant or
   the inspector, whichever was open last, and sweeping down closes it.
 - On iPhone, iPad and Android, Open asks whether to choose from the photo
-  library or from files.
+  library or from files. On a Mac, Photo Library in the File menu opens
+  videos from the library.
 - Settings links to the privacy policy.
 
 ### Changed
