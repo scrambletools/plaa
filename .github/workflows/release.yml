@@ -625,7 +625,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Install, run, play and remove
-        run: packaging/tests/linux/run.sh "$IMAGE" dist-arch/plaa-[0-9]*.pkg.tar.zst
+        run: packaging/tests/linux/run.sh "$IMAGE" dist-arch/plaa-[0-9]*.pkg.tar.*
         env:
           PLAA_TEST_FIRST: first
           PLAA_TEST_SHOTS: shots
