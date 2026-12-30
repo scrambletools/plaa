@@ -95,6 +95,30 @@ final class Touch: XCTestCase {
         open([])
         tap(374, 90, 3, "settings")
         open([])
-        tap(201, 431, 5, "picker")
+        choose("Files")
+        shot("picker")
+    }
+
+    func testPhotoLibrary() throws {
+        open([])
+        choose("Photo Library")
+        let video = plaa.scrollViews.images.firstMatch
+        XCTAssertTrue(video.waitForExistence(timeout: 30), "the photo library shows no video")
+        shot("library")
+        video.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        Thread.sleep(forTimeInterval: 1)
+        plaa.buttons["Add"].firstMatch.tap()
+        Thread.sleep(forTimeInterval: 6)
+        shot("from-library")
+    }
+
+    func choose(_ from: String) {
+        let open = given["KIND"] == "iPhone" ? CGVector(dx: 0.5, dy: 0.493) : CGVector(dx: 0.407, dy: 0.539)
+        plaa.coordinate(withNormalizedOffset: open).tap()
+        let choice = plaa.buttons[from].firstMatch
+        XCTAssertTrue(choice.waitForExistence(timeout: 10), "Open does not offer \(from)")
+        shot("open")
+        choice.tap()
+        Thread.sleep(forTimeInterval: 5)
     }
 }

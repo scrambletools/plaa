@@ -421,6 +421,7 @@ fn main() -> iced::Result {
     #[cfg(target_os = "ios")]
     {
         now_playing_apple::prepare_sound();
+        dialog_ios::forget_copies();
         open_ios::install(|files| {
             post(External::OpenSources(
                 files.into_iter().map(Source::File).collect(),

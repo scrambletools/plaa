@@ -15,6 +15,8 @@
 - plaa for iPhone and iPad, laid out for touch: it plays, trims, exports,
   and records sound and the camera. It leaves out AVB, SRT, DASH, casting
   and screen recording.
+- On iPhone and iPad, Open asks whether to choose from the photo library
+  or from Files.
 - Settings links to the privacy policy.
 
 ### Changed
