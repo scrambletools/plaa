@@ -82,9 +82,10 @@ are development builds, which keep their own.
   release carries their debs and rpms too, of the versions
   `AVB_ENDPOINTD_VERSION` and `GPTPD_VERSION` in release.yml name, and
   the Arch package needs avb-endpointd's PKGBUILD built first. Never
-  carry an avb-endpointd older than 0.8.0, nor either of them older than
-  triib's current release needs: apt would refuse to update plaa 0.9.0
-  on a computer that also has triib. The
+  carry either older than the newest one in any Scramble Tools app's
+  current release, as updating plaa beside that app could then fail. On
+  30 December 2026 those were gptpd 0.2.5 and avb-endpointd 0.8.0; check
+  again just before tagging. The
   packages say when no wired interface has a PTP hardware clock, stop
   the ptp4l services and plaa-link@ an older plaa ran, and say as they
   install what they change on the system and why. The macOS installer's
