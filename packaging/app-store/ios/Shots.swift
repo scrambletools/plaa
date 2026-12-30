@@ -1,0 +1,91 @@
+// plaa draws its own controls, so they are found by their distance from the screen's edges, in points.
+import XCTest
+
+final class Shots: XCTestCase {
+    let given = ProcessInfo.processInfo.environment
+    var phone: Bool { given["KIND"] == "iPhone" }
+    var plaa: XCUIApplication!
+    var size = CGSize.zero
+
+    override func setUp() {
+        plaa = XCUIApplication(bundleIdentifier: given["PLAA"]!)
+    }
+
+    func open(_ file: String?, _ orientation: UIDeviceOrientation, visualizer: String = "spectrum", overlay: Bool = true) {
+        let settings = """
+            appearance = "dark"
+            language = "en"
+            overlay-delay = 10.0
+            resume = false
+            folder-playlists = false
+            visualizer = "\(visualizer)"
+            overlay = \(overlay)
+            """
+        plaa.terminate()
+        try? settings.write(toFile: given["SETTINGS"]!, atomically: true, encoding: .utf8)
+        XCUIDevice.shared.orientation = orientation
+        plaa.launchArguments = file.map { ["\(given["DOCUMENTS"]!)/\($0)"] } ?? []
+        plaa.launch()
+        Thread.sleep(forTimeInterval: 6)
+        size = plaa.frame.size
+    }
+
+    // Below zero counts from the right or the bottom.
+    func tap(_ x: Double, _ y: Double, _ wait: Double = 1) {
+        let x = x < 0 ? size.width + x : x, y = y < 0 ? size.height + y : y
+        plaa.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y)).tap()
+        Thread.sleep(forTimeInterval: wait)
+    }
+
+    func shot(_ name: String) {
+        XCTAssertEqual(plaa.state, .runningForeground)
+        let file = "\(given["SHOTS"]!)/\(given["KIND"]!)-\(name).png"
+        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: file))
+    }
+
+    func film() {
+        open("Big Buck Bunny.mp4", phone ? .portrait : .landscapeLeft)
+        tap(phone ? 201 : 400, phone ? -234 : -200, 0.5)
+        if phone { tap(92, -82) } else { tap(40, -70) }
+    }
+
+    func testPlaying() {
+        film()
+        shot("1-playing")
+    }
+
+    func testTrimming() {
+        film()
+        tap(phone ? -245 : -423, phone ? 111 : 80, 2)
+        tap(phone ? -202 : -400, phone ? 161 : 130, 4)
+        shot("2-trimming")
+    }
+
+    func testExport() {
+        film()
+        tap(phone ? -201 : -378, phone ? 111 : 80, 3)
+        shot("3-export")
+    }
+
+    func testInspector() {
+        film()
+        if phone { tap(-92, 111, 2) }
+        shot("menu")
+        tap(phone ? -92 : -225, phone ? 161 : 80, 3)
+        shot("4-inspector")
+    }
+
+    func testSound() {
+        open("Big Buck Bunny.m4a", phone ? .portrait : .landscapeLeft, visualizer: "prism")
+        shot("5-prism")
+        open("Big Buck Bunny.m4a", phone ? .portrait : .landscapeLeft, overlay: false)
+        shot("6-sound")
+    }
+
+    func testFullScreen() throws {
+        try XCTSkipIf(!phone)
+        open("Big Buck Bunny.mp4", .landscapeLeft)
+        tap(size.width / 2, size.height * 0.6, 1)
+        shot("7-full-screen")
+    }
+}
