@@ -4,8 +4,8 @@
 
 ### Added
 
-- An edition for the Mac App Store, for Apple Silicon, in Apple's
-  sandbox. It leaves out AVB, web pages through yt-dlp, the check for new
+- An edition for the Mac App Store, for Apple Silicon and Intel, in
+  Apple's sandbox. It leaves out AVB, web pages through yt-dlp, the check for new
   versions and Make Default, and encodes H.264 and HEVC with the Mac's
   own encoders. The download from plaa.run keeps everything.
 - An edition for the Microsoft Store, for x64 and ARM64, which the Store
@@ -25,6 +25,9 @@
   library or from files. On a Mac, Photo Library in the File menu opens
   videos from the library.
 - Settings links to the privacy policy.
+- For Linux, one download holds plaa, avb-endpointd and gptpd, and `sh
+  install.sh` in it installs them. A newer avb-endpointd or gptpd stays.
+- Ready-made Arch packages, for x86-64 and ARM64, with their own FFmpeg.
 
 ### Changed
 
@@ -39,6 +42,8 @@
   check of new packages, says so and ends instead of crashing.
 - On a Mac whose FFmpeg has no x264 or x265, Export still offers H.264
   and HEVC with graphics cards turned off.
+- On Linux, plaa's packages ask for the libraries it needs on X11.
+  Without them plaa quit as it started there.
 
 ## [0.9.0] - 2026-12-28
 

@@ -12,6 +12,7 @@ Everything a release ships is built from this repository:
 | `scripts/dist-install.sh` | Installs a build of plaa and the files above into a system layout; the Linux packages use it |
 | `packaging/linux/` | Debian and RPM packages, each built by `build.sh` in a container of the release it is for and made with nfpm (`packaging/nfpm.yaml`); they depend on avb-endpointd and run `avb-check` |
 | `packaging/arch/plaa/` | AUR package, whose install script does the same |
+| `packaging/arch/website/` | The website's Arch package, the same with its own FFmpeg |
 | `packaging/windows/` | Windows MSI (WiX 5) and zip, made by `build.ps1`, carrying FFmpeg's DLLs and libass's, which `libass.ps1` builds with vcpkg; `ffmpeg-sources.sh` gathers the sources of the FFmpeg build |
 | `packaging/macos/` | plaa.app, carrying FFmpeg and libass, and its installer package, made by `bundle.sh --pkg` around `distribution.xml`, signed and notarized as [macOS signing](#macos-signing) says, with the BPF access helper |
 | `.github/workflows/release.yml` | Builds all of them for a tag and drafts the GitHub release once the installer tests pass |
@@ -45,9 +46,29 @@ whose libraries come from its RISC-V koji
 (`riscv-koji.fedoraproject.org/repos-dist/f44`), unsigned, into a root
 of their own, and the test runs in Fedora's RISC-V container image from
 its alternative architectures' downloads, checked against its published
-checksum. Arch's PKGBUILD lists aarch64 and riscv64 too, for Arch
-Linux ARM and Arch Linux RISC-V, which no test runs: Arch's own
-container, where the PKGBUILD is tested, is x86_64 only.
+checksum. Arch's PKGBUILD is built and tested on Arch and, as
+Docker Hub's Arch image is x86_64 only, on Arch Linux ARM from the
+system it offers for download (`packaging/tests/linux/arch-port-image.sh`).
+The release also carries a ready-made package for each of the two
+processors, from `packaging/arch/website/PKGBUILD`, which takes the
+shared PKGBUILD and puts BtbN's FFmpeg in `/usr/lib/plaa`, so that a
+change to Arch's FFmpeg does not stop plaa; avb-endpointd's and gptpd's
+packages go beside it. The PKGBUILD attached to the release, which
+Omarchy uses, keeps the system's FFmpeg. BtbN's ARM64 build has no
+VA-API.
+The PKGBUILD lists riscv64 too, for Arch Linux RISC-V, which no test runs.
+
+Windows has no 32-bit x86 packages: Windows 11 has no 32-bit edition,
+and neither does the FFmpeg build plaa carries. On a Raspberry Pi with
+the 64-bit Raspberry Pi OS, which is built on Debian 13, the package to
+install is Debian 13's ARM64 one.
+
+Each Linux package also goes in one download with the avb-endpointd and
+gptpd it needs, such as `plaa-X.Y.Z-debian13-amd64.tar.gz`, made by
+`packaging/linux/downloads.sh`. `sh install.sh` in it installs them and
+leaves a helper alone where a newer one is installed. They stay packages
+of their own, so that triib and foon, which use the same ones, install
+beside plaa.
 
 Packages are built with `PLAA_PRODUCTION=1`, which makes the installed
 copy: settings in `plaa.toml` (`~/.config` on Linux, `%APPDATA%\plaa` on
@@ -129,10 +150,10 @@ Windows jobs attach the source archives vcpkg built from
 (`*-windows-library-sources.zip`) and, for FFmpeg, FFmpeg's source at
 the commit of the build, BtbN's scripts at theirs and each library
 they build for x64 and ARM64, fetched as the scripts fetch them
-(`*-windows-ffmpeg-sources.tar`).
+(`*-ffmpeg-sources.tar`), with those the Arch packages' builds add.
 
 The FFmpeg build is pinned by its tag, version and SHA-256 in
-`release.yml` and `ci.yml`. BtbN keeps daily builds for 14 days and
+`release.yml`, `ci.yml` and `packaging/arch/website/PKGBUILD`. BtbN keeps daily builds for 14 days and
 each month's last build for two years, so pin a month's last build,
 and try its ARM64 one: September 2026's crashes as it loads
 (BtbN/FFmpeg-Builds#675). To move to a newer one, take its tag from
@@ -158,7 +179,9 @@ x264 and x265 encoders, as other free players' downloads do
    artifact and runs the installer tests on them, or with "Packages to
    build" only one system's, such as
    `gh workflow run release.yml -f only=windows`.
-4. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`. The workflow
+4. Before plaa's next release, check that a triib newer than 1.8.0 is
+   out: 1.8.0 cannot be installed beside plaa's Linux packages.
+5. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`. The workflow
    checks that the tag matches `Cargo.toml`, builds the packages and
    drafts a release with them, `SHA256SUMS`, and a `PKGBUILD` with the
    source checksum filled in, beside its `plaa.install`. Check the draft
@@ -170,14 +193,14 @@ x264 and x265 encoders, as other free players' downloads do
    new kind of package. For the Mac App Store, run the publishing
    repository's upload within a day, while GitHub keeps the signed
    package, as [The App Store edition](#the-app-store-edition) says.
-5. AUR: in a clone of `ssh://aur@aur.archlinux.org/plaa.git`, replace
+6. AUR: in a clone of `ssh://aur@aur.archlinux.org/plaa.git`, replace
    `PKGBUILD` with the one from the release and copy
    `packaging/arch/plaa/plaa.install`, run
    `makepkg --printsrcinfo >.SRCINFO`, build it once with `makepkg`,
    commit and push.
-6. winget and the Microsoft Store: publishing prepares both and submits to
+7. winget and the Microsoft Store: publishing prepares both and submits to
    neither. Submit each by hand, as the section on them says.
-7. Omarchy: on hold until the shared release steps are ready. Publishing a
+8. Omarchy: on hold until the shared release steps are ready. Publishing a
    release does nothing for it, as [Omarchy](#omarchy) says.
 
 ## Omarchy
@@ -325,8 +348,8 @@ meet it, and drafts the release only once every test passes. Each test
 installs the last release's package first, when there is an older one,
 so the new one upgrades it, and removes plaa at the end. The Linux tests
 put avb-endpointd's and gptpd's packages in before plaa's, from their
-releases, as no distribution carries them; the Arch test has no gptpd
-package to put in. Each also plays
+releases, as no distribution carries them; on Arch both are built from
+their releases' PKGBUILDs. Each also plays
 `packaging/tests/media/test-clip.webm`, a few seconds of VP9 and Opus,
 which every FFmpeg decodes, Fedora's without patented codecs too, and
 looks for the yellow, cyan and magenta bars of its test pattern in the
@@ -335,7 +358,7 @@ window.
 | Package | Where | What |
 |---|---|---|
 | .deb, .rpm | Fresh containers of Debian 13, Ubuntu 24.04 and 26.04 and Fedora 44, x86_64 and ARM64, and of the Debian, Ubuntu and Fedora releases for RISC-V under QEMU, each with its own package | `packaging/tests/linux/test-package.sh`: installs with the package's dependencies only, then checks its files, that none an older plaa installed for AVB is left, its dependency on avb-endpointd, that only avb-endpointd's `avb-netraw` holds `CAP_NET_RAW`, the AVB check's warning, that every shared library is found, the version line and the FFmpeg it names as a regular user, raw Ethernet as that user through `avb-netraw` (`plaa --interfaces`), and the window opening, drawing and playing the clip under a headless sway, with no sound device; then that removing leaves nothing |
-| Arch | A fresh Arch container, x86_64 | `build-arch.sh` builds the PKGBUILD from this tree and `build-arch-first.sh` avb-endpointd's from its release, then the same test |
+| Arch | A fresh container of Arch, x86_64, and of Arch Linux ARM | `build-arch.sh` builds the PKGBUILD from this tree and `build-arch-first.sh` gptpd's and avb-endpointd's from their releases, then the same test |
 | MSI | GitHub's Windows Server 2025 and Windows 11 ARM runners | `packaging/tests/windows/test-msi.ps1`: checks every DLL plaa, FFmpeg and libass import against those Windows itself provides, then installs and checks the files, the entry in Apps, the Start menu shortcut, Open With, Default apps, the version line and the FFmpeg and libass it names, the window and the clip played; then that uninstalling leaves nothing |
 | MSI, x64 | A Windows Server 2022 container, which has nothing installed | The same, without the window and the clip |
 | .pkg | Fresh macOS 15 and 26 runners on Apple Silicon and a macOS 15 runner on Intel, each with its package | `packaging/tests/macos/test-pkg.sh`: Gatekeeper's verdict on a downloaded copy, that plaa and every library it carries link only macOS's own libraries and each other, look nowhere outside the app, and run on the oldest macOS the app claims, then installs and checks the app, the version line, the BPF launch daemon and access for the user, the window and the clip played, keeping the window's picture and plaa's FFmpeg log when it does not; then that the uninstall script leaves nothing |
@@ -385,7 +408,7 @@ certificate profile.
 ## The App Store edition
 
 `packaging/macos/bundle.sh --app-store FFMPEG` builds plaa for the Mac
-App Store, for Apple Silicon. It differs from plaa.run's:
+App Store. It differs from plaa.run's:
 
 - It runs in Apple's sandbox, as `packaging/macos/app-store.entitlements`
   opens it: the network, the microphone, the camera, the music, movies
@@ -403,10 +426,15 @@ App Store, for Apple Silicon. It differs from plaa.run's:
   VideoToolbox encodes H.264 and HEVC. `bundle.sh` stops if any library
   the app carries is under the GPL.
 
-The release workflow builds it signed ad hoc, and
+The App Store takes one app for every Mac, so the release workflow
+builds it on Apple Silicon and on Intel, where Homebrew builds the
+libraries from source as for the download, and
+`packaging/macos/universal.sh` joins the two, which must carry the same
+libraries. It is signed ad hoc, and
 `packaging/tests/macos/test-app-store.sh` installs it and plays and
-exports in the sandbox; run the workflow by hand with only app-store to
-try it. Once a tag's edition has passed its tests,
+exports in the sandbox, on both processors, though GitHub's Intel Macs
+have no hardware encoder to test H.264 and HEVC exports with. Run the
+workflow by hand with only app-store to try it. Once a tag's edition has passed its tests,
 `packaging/macos/app-store-sign.sh` signs it with Scramble Tools' shared
 Apple certificates and the run keeps it as the artifact
 `app-store-package`. The release for plaa.run does not wait for it. The
