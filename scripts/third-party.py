@@ -30,6 +30,7 @@ BUNDLED = [
     ("smithay-clipboard", "MIT", "vendored with a drag and drop patch, see vendor/PATCHES.md", "https://github.com/Smithay/smithay-clipboard"),
     ("iced_graphics, iced_widget", "MIT", "with right to left text input patches, from scramble-ui's vendor/", "https://github.com/iced-rs/iced"),
     ("winit", "Apache-2.0", "with patches from scramble-ui's vendor/", "https://github.com/rust-windowing/winit"),
+    ("KDE's window blur protocol", "LGPL-2.1-or-later", "the description winit's wayland-protocols-plasma is generated from, on Linux", "https://github.com/KDE/plasma-wayland-protocols"),
 ]
 
 OWN = {"plaa", "plaa-assist", "plaa-cast", "plaa-store"}
