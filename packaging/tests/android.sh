@@ -251,6 +251,38 @@ panel gone-back closed
 sleep 1
 session | grep -qE 'state=(PLAYING|3)' || { echo "Back closed the video too" >&2; failed=1; }
 
+clock() {
+    local low high
+    shot "$1"
+    read -r low high <<<"$(ffmpeg -v error -i "$shots/$1.png" -vf crop=150:50:80:40,format=gray -f rawvideo - |
+        od -An -v -tu1 -w1 | sort -n | sed -n '1p;$p' | xargs)"
+    echo "$1: the clock is from $low to $high"
+    [ $((high - low)) -gt 130 ] || { echo "$1: the clock is hard to read" >&2; failed=1; }
+}
+play
+clock floating-light
+"$adb" shell cmd uimode night yes
+sleep 3
+clock floating-dark
+"$adb" shell cmd uimode night no
+fresh
+tap 1005 208 4 floating
+tap 880 1640 3 docked
+play
+clock docked-light
+"$adb" shell input swipe 540 1500 540 900 250
+sleep 2
+clock docked-panel-light
+"$adb" shell cmd uimode night yes
+sleep 3
+clock docked-panel-dark
+play
+clock docked-dark
+"$adb" shell cmd uimode night no
+fresh
+tap 1005 208 4 docked-settings
+tap 880 1640 3 floating-again
+
 play
 tap 540 1800 2 paused
 tap 322 261 3 edits
