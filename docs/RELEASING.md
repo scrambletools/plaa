@@ -381,18 +381,29 @@ App Store, for Apple Silicon. It differs from plaa.run's:
 The release workflow builds it signed ad hoc, and
 `packaging/tests/macos/test-app-store.sh` installs it and plays and
 exports in the sandbox; run the workflow by hand with only app-store to
-try it. Each tag's edition goes to App Store Connect once it has passed
-its tests, beside the download for plaa.run, whose release does not wait
-for it. A build an earlier run made is sent by hand: run the workflow
-with app-store-upload and that run's number. Either way
-`packaging/macos/app-store-upload.sh` has Xcode sign it with Apple's cloud-managed distribution certificates, through the App
-Store Connect API key, which makes the provisioning profile, and uploads
-it to App Store Connect. Nothing goes to review. The build's number is
-that run's count, as the App Store takes each number once.
-Apple lets only an API key with the Admin role use those certificates: it
-is the secret `APP_STORE_API_KEY`, the .p8 file's text, and the variable
-`APP_STORE_API_KEY_ID`, both in the environment `release`. Until they are
-there, a tag's run warns that it left the App Store out.
+try it. Once a tag's edition has passed its tests,
+`packaging/macos/app-store-sign.sh` signs it with Scramble Tools' shared
+Apple certificates and the run keeps it as the artifact
+`app-store-package`. The release for plaa.run does not wait for it. The
+private publishing repository uploads that package to App Store Connect,
+which sends nothing to review. No App Store Connect key that can upload
+belongs in this repository. A build an earlier run made is signed by
+hand: run the workflow with app-store-sign and that run's number. The
+build's number is the count of the run that built it, as the App Store
+takes each number once.
+
+Signing takes three secrets, each file in Base64:
+
+- `APP_STORE_P12`, one password-protected .p12 file with the Apple
+  Distribution and Mac Installer Distribution certificates and their
+  private keys, shared by the apps as an organization secret
+- `APP_STORE_P12_PASSWORD`, its password, shared the same way
+- `APP_STORE_PROFILE`, plaa's own Mac App Store provisioning profile, for
+  `run.plaa`
+
+While any is missing, a tag's run warns that the edition is not signed,
+and the rest of the release goes on. The certificates and the profile
+last a year.
 
 An upload reaches nobody by itself, and preparing a version in App Store
 Connect can be automated. Two steps each need Scramble Tools' owner to
@@ -497,9 +508,8 @@ warning in the workflow. To set it up:
 `ios`, and `packaging/tests/ios.sh` opens it in Apple's simulators, plays,
 trims, exports and records there by touch. Once a run has passed, run the
 release workflow with ios-upload and that run's number:
-`packaging/ios/app-store-upload.sh` has Xcode sign the app as it does the
-Mac's and uploads it to App Store Connect, for TestFlight. Nothing goes to
-review.
+`packaging/ios/app-store-upload.sh` has Xcode sign the app and uploads it
+to App Store Connect, for TestFlight. Nothing goes to review.
 
 `packaging/ios/bundle.sh` takes the build's number from `PLAA_BUILD`, the
 version unless given. With `PLAA_PRODUCTION=1` it makes plaa itself, as CI
@@ -509,8 +519,8 @@ version 2.1 or later: H.264 and HEVC are encoded by VideoToolbox, and
 dav1d decodes the AV1 a device does not. The libraries are linked into
 plaa, whose source and build are public, so anyone can link it with
 another FFmpeg, as the license asks. `packaging/ios/app-store-upload.sh`
-uses the team's cloud-managed distribution certificate through the App
-Store Connect key the Mac's upload uses.
+uses the team's cloud-managed distribution certificate through an App
+Store Connect key.
 
 ## macOS signing
 

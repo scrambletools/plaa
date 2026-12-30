@@ -28,7 +28,7 @@
 # FFmpeg that ffmpeg.sh put in the folder FFMPEG: in Apple's sandbox, as
 # app-store.entitlements opens it, without AVB, yt-dlp or a check for new
 # versions, and with no library under the GPL. Its package, from --pkg,
-# holds only the app, which app-store-upload.sh signs for the store.
+# holds only the app, which app-store-sign.sh signs for the store.
 #
 # PLAA_BUILD is the build's number, the version unless given; the App
 # Store takes each number once.
