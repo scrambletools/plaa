@@ -1928,6 +1928,9 @@ impl Plaa {
             let escape = Key::Named(keyboard::key::Named::Escape);
             return self.key(id, escape, Modifiers::empty());
         }
+        if window.assistant.as_ref().is_some_and(|panel| panel.open) {
+            return self.swept(id, false);
+        }
         if matches!(window.content, Content::Start) {
             #[cfg(target_os = "android")]
             crate::android::move_to_background();

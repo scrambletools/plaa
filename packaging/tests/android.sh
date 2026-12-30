@@ -166,7 +166,8 @@ color() {
         od -An -tu1 | xargs
 }
 brightness() {
-    read -r red green blue <<<"$(color "$1" 40:40:20:300)"
+    local red green blue
+    read -r red green blue <<<"$(color "$1" "${2:-40:40:20:300}")"
     echo $((red + green + blue))
 }
 fresh
@@ -219,6 +220,36 @@ play() {
     "$adb" shell cmd media_session dispatch pause
     sleep 2
 }
+
+panel() {
+    sleep 2
+    shot "$1"
+    if [ "$(brightness "$1" 60:60:200:1500)" -gt 600 ]; then is=open; else is=closed; fi
+    echo "$1: the panel is $is"
+    [ "$is" = "$2" ] || { echo "$1: the panel is not $2" >&2; failed=1; }
+}
+play
+"$adb" shell input swipe 540 1500 540 900 250
+panel swept-up open
+"$adb" shell input swipe 540 400 540 800 250
+panel swept-down closed
+"$adb" shell input swipe 540 1500 540 900 250
+panel swept-again open
+"$adb" shell input tap 995 1050
+panel crossed closed
+"$adb" shell input swipe 540 1500 540 900 250
+sleep 2
+"$adb" shell input tap 450 1990
+sleep 3
+shot keyboard
+"$adb" shell dumpsys input_method | grep -m1 -o 'mInputShown=[a-z]*' || true
+"$adb" shell input keyevent KEYCODE_BACK
+panel keyboard-gone open
+"$adb" shell input keyevent KEYCODE_BACK
+panel gone-back closed
+"$adb" shell cmd media_session dispatch play
+sleep 1
+session | grep -qE 'state=(PLAYING|3)' || { echo "Back closed the video too" >&2; failed=1; }
 
 play
 tap 540 1800 2 paused
