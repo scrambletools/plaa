@@ -171,19 +171,20 @@ x264 and x265 encoders, as other free players' downloads do
    commit and push.
 6. winget and the Microsoft Store: publishing prepares both and submits to
    neither. Submit each by hand, as the section on them says.
-7. Publishing it also prepares it for Omarchy, without sending it: open the
-   pull requests from the links in the Omarchy run's summary, which
-   approves the version for Omarchy.
+7. Omarchy: on hold until the shared release steps are ready. Publishing a
+   release does nothing for it, as [Omarchy](#omarchy) says.
 
 ## Omarchy
 
-Omarchy installs apps from its own package repository, whose recipes are in
+Omarchy's Install > Package menu installs apps from the Omarchy Package
+Repository, whose recipes are in
 [omacom/omarchy-pkgs](https://github.com/omacom/omarchy-pkgs); new ones and
 updates go in as pull requests, which its maintainers accept or not. plaa
 needs avb-endpointd there, which needs gptpd, so there are three packages,
 each with a pull request of its own, gptpd's first.
 
-Publishing a release runs `.github/workflows/omarchy.yml`.
+`.github/workflows/omarchy.yml` runs only by hand for now, and no pull
+request is to be opened until the shared release steps are ready.
 `packaging/omarchy/prepare.sh` takes the `PKGBUILD`s of the release and of
 the avb-endpointd and gptpd it carries, and for each that Omarchy lacks or
 has an older version of makes a branch on Omarchy's master. The workflow
@@ -191,7 +192,7 @@ builds them with Omarchy's own tools for x86_64 and ARM64, puts the
 branches on our fork, `scrambletools/omarchy-pkgs`, and lists a link for
 each in the run's summary that opens its pull request filled in. Nothing
 is sent to Omarchy until someone opens it. Open the next one once the one
-before is merged and published. Prepare a release again with
+before is merged and published. Prepare a release with
 `gh workflow run omarchy.yml -f tag=vX.Y.Z -f push=true`; without `push`,
 the branches are only patches in the artifact `omarchy`.
 
