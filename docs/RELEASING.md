@@ -179,7 +179,9 @@ x264 and x265 encoders, as other free players' downloads do
    artifact and runs the installer tests on them, or with "Packages to
    build" only one system's, such as
    `gh workflow run release.yml -f only=windows`.
-4. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`. The workflow
+4. Before plaa's next release, check that a triib newer than 1.8.0 is
+   out: 1.8.0 cannot be installed beside plaa's Linux packages.
+5. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`. The workflow
    checks that the tag matches `Cargo.toml`, builds the packages and
    drafts a release with them, `SHA256SUMS`, and a `PKGBUILD` with the
    source checksum filled in, beside its `plaa.install`. Check the draft
@@ -191,14 +193,14 @@ x264 and x265 encoders, as other free players' downloads do
    new kind of package. For the Mac App Store, run the publishing
    repository's upload within a day, while GitHub keeps the signed
    package, as [The App Store edition](#the-app-store-edition) says.
-5. AUR: in a clone of `ssh://aur@aur.archlinux.org/plaa.git`, replace
+6. AUR: in a clone of `ssh://aur@aur.archlinux.org/plaa.git`, replace
    `PKGBUILD` with the one from the release and copy
    `packaging/arch/plaa/plaa.install`, run
    `makepkg --printsrcinfo >.SRCINFO`, build it once with `makepkg`,
    commit and push.
-6. winget and the Microsoft Store: publishing prepares both and submits to
+7. winget and the Microsoft Store: publishing prepares both and submits to
    neither. Submit each by hand, as the section on them says.
-7. Omarchy: on hold until the shared release steps are ready. Publishing a
+8. Omarchy: on hold until the shared release steps are ready. Publishing a
    release does nothing for it, as [Omarchy](#omarchy) says.
 
 ## Omarchy
