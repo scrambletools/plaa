@@ -762,6 +762,7 @@ settings-assistant-looking = กำลังค้นหาโมเดล…
 # $example is a model name, such as claude-sonnet-5-5.
 settings-assistant-model = โมเดล เช่น { $example }
 settings-assistant-no-server = plaa ไม่พบ { $provider } ที่ทำงานอยู่บนคอมพิวเตอร์เครื่องนี้ เริ่ม { $provider } หรือใส่ที่อยู่ด้านล่าง
+settings-assistant-https = บน Android นั้น plaa เชื่อมต่อกับ { $provider } ผ่าน https เท่านั้น ใส่ที่อยู่ที่ขึ้นต้นด้วย https:// ด้านล่าง และตรวจสอบว่าเซิร์ฟเวอร์ทำงานอยู่
 settings-assistant-no-tools = ใช้เครื่องมือไม่ได้ ซึ่งผู้ช่วยจำเป็นต้องใช้
 settings-assistant-none = ยังไม่มีโมเดล เพิ่มได้ด้านล่าง โมเดลภายในเครื่อง เช่น โมเดลของ Ollama จะทำงานอยู่บนคอมพิวเตอร์เครื่องนี้เท่านั้น ส่วนโมเดลบนคลาวด์ต้องใช้คีย์ API จากผู้ให้บริการ
 settings-assistant-note = โมเดลที่แผงผู้ช่วยใช้งานได้ คีย์จะเก็บไว้ในพวงกุญแจของระบบ

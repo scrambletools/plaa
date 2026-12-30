@@ -762,6 +762,7 @@ settings-assistant-looking = Đang tìm mô hình…
 # $example is a model name, such as claude-sonnet-5-5.
 settings-assistant-model = Mô hình, ví dụ { $example }
 settings-assistant-no-server = plaa không tìm thấy { $provider } nào đang chạy trên máy tính này. Hãy khởi động nó, hoặc nhập địa chỉ của nó bên dưới.
+settings-assistant-https = Trên Android, plaa chỉ kết nối với { $provider } qua https. Hãy nhập bên dưới một địa chỉ bắt đầu bằng https:// và kiểm tra xem máy chủ có đang chạy không.
 settings-assistant-no-tools = Không dùng được công cụ, điều mà trợ lý cần
 settings-assistant-none = Chưa có mô hình nào. Hãy thêm một mô hình bên dưới: mô hình cục bộ, như mô hình của Ollama, chỉ ở trên máy tính này; mô hình đám mây cần khóa API từ nhà cung cấp của nó.
 settings-assistant-note = Các mô hình mà bảng trợ lý có thể trò chuyện. Khóa được lưu trong kho thông tin xác thực của hệ thống.

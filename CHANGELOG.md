@@ -10,7 +10,8 @@
   own encoders. The download from plaa.run keeps everything.
 - plaa for Android 11 and later, laid out for touch: it plays, trims,
   exports, and records sound and the camera, and plays on behind other
-  apps with its controls in the notifications.
+  apps with its controls in the notifications. Its assistant reaches
+  models over https only, a server of your own included.
 - plaa for iPhone and iPad, laid out for touch: it plays, trims, exports,
   and records sound and the camera. It leaves out AVB, SRT, DASH, casting
   and screen recording.

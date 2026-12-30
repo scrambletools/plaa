@@ -774,6 +774,7 @@ settings-assistant-looking = மாடல்களைத் தேடுகி�
 # $example is a model name, such as claude-sonnet-5-5.
 settings-assistant-model = மாடல், எ.கா. { $example }
 settings-assistant-no-server = இந்தக் கணினியில் இயங்கும் { $provider } எதையும் plaa கண்டறியவில்லை. அதைத் தொடங்கவும், அல்லது கீழே அதன் முகவரியைக் கொடுக்கவும்.
+settings-assistant-https = Android-இல், plaa https வழியாக மட்டுமே { $provider } உடன் இணைகிறது. https:// எனத் தொடங்கும் முகவரியைக் கீழே கொடுத்து, சேவையகம் இயங்குகிறதா எனச் சரிபார்க்கவும்.
 settings-assistant-no-tools = கருவிகளைப் பயன்படுத்த முடியாது; உதவியாளருக்கு அவை தேவை
 settings-assistant-none = இன்னும் மாடல்கள் இல்லை. கீழே ஒன்றைச் சேர்க்கவும்: Ollama போன்றவற்றின் உள்ளூர் மாடல் இந்தக் கணினியிலேயே இருக்கும்; மேகக்கணி மாடலுக்கு அதன் வழங்குநரிடமிருந்து API விசை தேவை.
 settings-assistant-note = உதவியாளர் பலகம் பேசக்கூடிய மாடல்கள். விசைகள் கணினியின் கீசெயினில் வைக்கப்படுகின்றன.

@@ -776,6 +776,7 @@ settings-assistant-looking = Recherche des modèles…
 # $example is a model name, such as claude-sonnet-5-5.
 settings-assistant-model = Modèle, par exemple { $example }
 settings-assistant-no-server = plaa n’a trouvé aucun { $provider } en cours d’exécution sur cet ordinateur. Lancez-le, ou indiquez son adresse ci-dessous.
+settings-assistant-https = Sur Android, plaa se connecte à { $provider } uniquement en https. Indiquez ci-dessous une adresse commençant par https:// et vérifiez que le serveur est en marche.
 settings-assistant-no-tools = Ne peut pas utiliser d’outils, ce dont l’assistant a besoin
 settings-assistant-none = Aucun modèle pour l’instant. Ajoutez-en un ci-dessous : un modèle local, comme ceux d’Ollama, reste sur cet ordinateur ; un modèle dans le cloud nécessite une clé API de son fournisseur.
 settings-assistant-note = Les modèles avec lesquels le panneau de l’assistant peut discuter. Les clés sont conservées dans le trousseau du système.

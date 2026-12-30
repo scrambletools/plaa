@@ -800,6 +800,7 @@ settings-assistant-looking = جارٍ البحث عن النماذج…
 # $example is a model name, such as claude-sonnet-5-5.
 settings-assistant-model = النموذج، مثل { $example }
 settings-assistant-no-server = لم يجد plaa أي { $provider } يعمل على هذا الكمبيوتر. شغّله، أو أدخل عنوانه أدناه.
+settings-assistant-https = على أندرويد، يتصل plaa بـ { $provider } عبر https فقط. أدخل أدناه عنوانًا يبدأ بـ https://، وتأكد من أن الخادم يعمل.
 settings-assistant-no-tools = لا يمكنه استخدام الأدوات، وهي ما يحتاج إليه المساعد
 settings-assistant-none = لا توجد نماذج بعد. أضف نموذجًا أدناه: النموذج المحلي، مثل نماذج Ollama، يبقى على هذا الكمبيوتر؛ والنموذج السحابي يحتاج إلى مفتاح API من مزوّده.
 settings-assistant-note = النماذج التي يمكن للوحة المساعد التحدث إليها. تُحفظ المفاتيح في سلسلة مفاتيح النظام.

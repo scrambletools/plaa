@@ -8,6 +8,7 @@
 //! knows it, so a new rig version touches only this file.
 
 mod models;
+mod web;
 
 use std::collections::HashMap;
 use std::sync::{Arc, mpsc};
@@ -29,6 +30,7 @@ use serde_json::Value;
 pub use models::{
     ModelInfo, billing_page, find_server, friendly_name, key_page, list, server_page,
 };
+pub use web::HTTPS_ONLY;
 
 /// Who serves a model.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -87,6 +89,13 @@ impl Provider {
             Provider::Ollama => Some("http://localhost:11434"),
             Provider::OpenAiCompatible => Some("http://localhost:8080/v1"),
             _ => None,
+        }
+    }
+
+    pub fn example_address(self) -> Option<&'static str> {
+        match self.default_address() {
+            Some(_) if HTTPS_ONLY => Some("https://ai.example.com"),
+            usual => usual,
         }
     }
 }
@@ -186,7 +195,7 @@ impl ModelChoice {
                 // and the conversation so far, so Anthropic reads most of it
                 // from its cache, which it does only when asked. The other
                 // providers cache a prefix they have seen on their own.
-                let mut model = config.client().completion(model);
+                let mut model = config.connect(web::client()).completion(model);
                 model.wire = model.wire.with_automatic_caching();
                 model.erase()
             }
@@ -195,21 +204,21 @@ impl ModelChoice {
                 if let Some(address) = address {
                     config.base_url = address;
                 }
-                config.client().completion(model).erase()
+                config.connect(web::client()).completion(model).erase()
             }
             Provider::Gemini => {
                 let mut config = gemini::GeminiConfig::new(key);
                 if let Some(address) = address {
                     config.base_url = address;
                 }
-                config.client().completion(model).erase()
+                config.connect(web::client()).completion(model).erase()
             }
             Provider::Ollama => {
                 let mut config = ollama::OllamaConfig::new();
                 if let Some(address) = address {
                     config.base_url = address;
                 }
-                config.client().completion(model).erase()
+                config.connect(web::client()).completion(model).erase()
             }
             // Chat Completions, which compatible servers speak, rather than
             // the Responses API rig picks for OpenAI's own.
@@ -218,7 +227,7 @@ impl ModelChoice {
                 if let Some(address) = address {
                     config.base_url = address;
                 }
-                config.client().chat(model).erase()
+                config.connect(web::client()).chat(model).erase()
             }
         })
     }

@@ -788,6 +788,7 @@ settings-assistant-looking = Поиск моделей…
 # $example is a model name, such as claude-sonnet-5-5.
 settings-assistant-model = Модель, например { $example }
 settings-assistant-no-server = На этом компьютере не найден работающий сервер { $provider }. Запустите его или укажите его адрес ниже.
+settings-assistant-https = На Android plaa подключается к { $provider } только по https. Укажите ниже адрес, начинающийся с https://, и проверьте, что сервер запущен.
 settings-assistant-no-tools = Не умеет использовать инструменты, нужные ассистенту
 settings-assistant-none = Моделей пока нет. Добавьте модель ниже: локальная модель, например в Ollama, остаётся на этом компьютере; облачной модели нужен ключ API от её поставщика.
 settings-assistant-note = Модели, с которыми может общаться панель ассистента. Ключи хранятся в системной связке ключей.

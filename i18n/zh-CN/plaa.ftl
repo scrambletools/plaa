@@ -761,6 +761,7 @@ settings-assistant-looking = 正在查找模型…
 # $example is a model name, such as claude-sonnet-5-5.
 settings-assistant-model = 模型，例如 { $example }
 settings-assistant-no-server = plaa 未在这台电脑上找到正在运行的 { $provider }。请启动它，或在下方输入它的地址。
+settings-assistant-https = 在 Android 上，plaa 只通过 https 连接 { $provider }。请在下方输入以 https:// 开头的地址，并确认服务器正在运行。
 settings-assistant-no-tools = 无法使用工具，而助手需要工具
 settings-assistant-none = 还没有模型。请在下方添加：本地模型（例如 Ollama 的模型）只在这台电脑上运行；云端模型需要其提供商的 API 密钥。
 settings-assistant-note = 助手面板可以使用的模型。密钥保存在系统密钥环中。

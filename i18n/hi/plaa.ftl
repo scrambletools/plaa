@@ -767,6 +767,7 @@ settings-assistant-looking = मॉडल खोजे जा रहे है�
 # $example is a model name, such as claude-sonnet-5-5.
 settings-assistant-model = मॉडल, जैसे { $example }
 settings-assistant-no-server = plaa को इस कंप्यूटर पर कोई चलता हुआ { $provider } नहीं मिला। इसे शुरू करें, या नीचे इसका पता दें।
+settings-assistant-https = Android पर plaa { $provider } से केवल https पर जुड़ता है। नीचे https:// से शुरू होने वाला पता दें और देखें कि सर्वर चल रहा है।
 settings-assistant-no-tools = टूल का उपयोग नहीं कर सकता, जिनकी असिस्टेंट को ज़रूरत है
 settings-assistant-none = अभी कोई मॉडल नहीं है। नीचे एक जोड़ें: स्थानीय मॉडल, जैसे Ollama का, इसी कंप्यूटर पर रहता है; क्लाउड मॉडल को अपने प्रदाता से API कुंजी चाहिए।
 settings-assistant-note = वे मॉडल जिनसे असिस्टेंट पैनल बात कर सकता है। कुंजियाँ सिस्टम के कीचेन में रखी जाती हैं।

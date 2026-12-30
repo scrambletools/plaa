@@ -1,5 +1,6 @@
 #!/bin/bash
 # PLAA_STORE_FILM and PLAA_STORE_SOUND also make Google Play's pictures, in SHOTS/store.
+# PLAA_ASSIST_TESTS is plaa-assist's test program for Android, to run too.
 set -euo pipefail
 
 apk=${1:?usage: android.sh APK SHOTS}
@@ -125,6 +126,14 @@ failed=0
 keys=$("$adb" shell am instrument -w "$app/run.plaa.TryKeys" | tr -d '\r')
 echo "$keys"
 grep -q 'keys=good$' <<<"$keys" || { echo "keys are not kept" >&2; failed=1; }
+
+if [ -n "${PLAA_ASSIST_TESTS:-}" ]; then
+    "$adb" push "$PLAA_ASSIST_TESTS" /data/local/tmp/assist-tests >/dev/null
+    "$adb" shell 'cd /data/local/tmp && chmod 755 assist-tests &&
+        for file in /apex/com.android.conscrypt/cacerts/*; do cat "$file"; echo; done >authorities.pem &&
+        SSL_CERT_FILE=$PWD/authorities.pem ./assist-tests --include-ignored --nocapture web::' ||
+        { echo "the assistant does not reach a provider over https" >&2; failed=1; }
+fi
 
 fresh
 tap 540 1184 4 picker

@@ -786,6 +786,7 @@ settings-assistant-looking = Se caută modele…
 # $example is a model name, such as claude-sonnet-5-5.
 settings-assistant-model = Model, de exemplu { $example }
 settings-assistant-no-server = plaa nu a găsit { $provider } pornit pe acest computer. Pornește-l sau introdu mai jos adresa lui.
+settings-assistant-https = Pe Android, plaa se conectează la { $provider } doar prin https. Introduceți mai jos o adresă care începe cu https:// și verificați că serverul rulează.
 settings-assistant-no-tools = Nu poate folosi instrumente, de care asistentul are nevoie
 settings-assistant-none = Încă nu există modele. Adaugă unul mai jos: un model local, precum cel din Ollama, rămâne pe acest computer; un model în cloud are nevoie de o cheie API de la furnizorul său.
 settings-assistant-note = Modelele cu care poate vorbi panoul asistentului. Cheile sunt păstrate în depozitul de chei al sistemului.

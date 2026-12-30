@@ -4325,6 +4325,7 @@ dependencies = [
  "keyring-core",
  "reqwest",
  "rig-core",
+ "rig-reqwest",
  "serde",
  "serde_json",
  "tokio",

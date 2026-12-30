@@ -776,6 +776,7 @@ settings-assistant-looking = Αναζήτηση μοντέλων…
 # $example is a model name, such as claude-sonnet-5-5.
 settings-assistant-model = Μοντέλο, π.χ. { $example }
 settings-assistant-no-server = Το plaa δεν βρήκε διακομιστή { $provider } σε λειτουργία σε αυτόν τον υπολογιστή. Ξεκινήστε τον ή δώστε τη διεύθυνσή του παρακάτω.
+settings-assistant-https = Στο Android, το plaa συνδέεται με { $provider } μόνο μέσω https. Δώστε παρακάτω μια διεύθυνση που αρχίζει με https:// και ελέγξτε ότι ο διακομιστής εκτελείται.
 settings-assistant-no-tools = Δεν μπορεί να χρησιμοποιήσει εργαλεία, που τα χρειάζεται ο βοηθός
 settings-assistant-none = Δεν υπάρχουν ακόμη μοντέλα. Προσθέστε ένα παρακάτω: ένα τοπικό μοντέλο, όπως ένα του Ollama, μένει σε αυτόν τον υπολογιστή· ένα μοντέλο cloud χρειάζεται κλειδί API από τον πάροχό του.
 settings-assistant-note = Τα μοντέλα με τα οποία μπορεί να μιλά ο πίνακας του βοηθού. Τα κλειδιά φυλάσσονται στην κλειδοθήκη του συστήματος.

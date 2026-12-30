@@ -762,6 +762,7 @@ settings-assistant-looking = 모델을 찾는 중…
 # $example is a model name, such as claude-sonnet-5-5.
 settings-assistant-model = 모델(예: { $example })
 settings-assistant-no-server = prev가 이 컴퓨터에서 실행 중인 { $provider }을(를) 찾지 못했습니다. { $provider }을(를) 시작하거나 아래에 주소를 입력하세요.
+settings-assistant-https = Android에서 plaa는 https로만 { $provider }에 연결합니다. 아래에 https://로 시작하는 주소를 입력하고 서버가 실행 중인지 확인하세요.
 settings-assistant-no-tools = 도구를 사용할 수 없음(어시스턴트에 필요함)
 settings-assistant-none = 아직 모델이 없습니다. 아래에서 추가하세요. Ollama 같은 로컬 모델은 이 컴퓨터 안에서만 실행되고, 클라우드 모델은 제공업체의 API 키가 필요합니다.
 settings-assistant-note = 어시스턴트 패널에서 사용할 수 있는 모델입니다. 키는 시스템 키체인에 보관됩니다.

@@ -781,6 +781,7 @@ settings-assistant-looking = מחפש מודלים…
 # $example is a model name, such as claude-sonnet-5-5.
 settings-assistant-model = מודל, למשל { $example }
 settings-assistant-no-server = plaa לא מצא { $provider } שפועל במחשב הזה. אפשר להפעיל אותו, או לתת את הכתובת שלו למטה.
+settings-assistant-https = ב-Android, plaa מתחבר אל { $provider } רק דרך https. הזינו למטה כתובת שמתחילה ב-https:// ובדקו שהשרת פועל.
 settings-assistant-no-tools = לא יכול להשתמש בכלים, והעוזר זקוק להם
 settings-assistant-none = אין עדיין מודלים. אפשר להוסיף אחד למטה: מודל מקומי, כמו של Ollama, נשאר במחשב הזה; מודל בענן צריך מפתח API מהספק שלו.
 settings-assistant-note = המודלים שחלונית העוזר יכולה לדבר איתם. המפתחות נשמרים בצרור המפתחות של המערכת.

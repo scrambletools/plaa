@@ -768,6 +768,7 @@ settings-assistant-looking = Inatafuta modeli…
 # $example is a model name, such as claude-sonnet-5-5.
 settings-assistant-model = Modeli, kwa mfano { $example }
 settings-assistant-no-server = plaa haikupata { $provider } ikiendeshwa kwenye kompyuta hii. Iwashe, au weka anwani yake hapa chini.
+settings-assistant-https = Kwenye Android, plaa huunganishwa na { $provider } kupitia https pekee. Weka hapa chini anwani inayoanza na https://, na uhakikishe kuwa seva inafanya kazi.
 settings-assistant-no-tools = Haiwezi kutumia zana, ambazo msaidizi anahitaji
 settings-assistant-none = Bado hakuna modeli. Ongeza moja hapa chini: modeli ya ndani, kama ile ya Ollama, hubaki kwenye kompyuta hii; modeli ya wingu inahitaji ufunguo wa API kutoka kwa mtoa huduma wake.
 settings-assistant-note = Modeli ambazo kidirisha cha msaidizi kinaweza kuzungumza nazo. Funguo huhifadhiwa katika hifadhi ya funguo ya mfumo.

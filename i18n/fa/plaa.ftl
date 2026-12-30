@@ -764,6 +764,7 @@ settings-assistant-looking = در حال جستجوی مدل‌ها…
 # $example is a model name, such as claude-sonnet-5-5.
 settings-assistant-model = مدل، مانند { $example }
 settings-assistant-no-server = plaa هیچ { $provider } در حال اجرایی روی این رایانه پیدا نکرد. آن را اجرا کنید، یا نشانی‌اش را در پایین وارد کنید.
+settings-assistant-https = در اندروید، plaa فقط از راه https به { $provider } وصل می‌شود. در زیر نشانی‌ای بنویسید که با https:// آغاز شود و مطمئن شوید سرور در حال اجراست.
 settings-assistant-no-tools = نمی‌تواند از ابزارها استفاده کند، که دستیار به آن‌ها نیاز دارد
 settings-assistant-none = هنوز مدلی نیست. یکی را در پایین اضافه کنید: مدل محلی، مانند مدل‌های Ollama، روی همین رایانه می‌ماند؛ مدل ابری به کلید API از ارائه‌دهندهٔ خود نیاز دارد.
 settings-assistant-note = مدل‌هایی که پنل دستیار می‌تواند با آن‌ها گفتگو کند. کلیدها در جاکلیدی سیستم نگه داشته می‌شوند.

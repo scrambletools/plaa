@@ -763,6 +763,7 @@ settings-assistant-looking = Mencari model…
 # $example is a model name, such as claude-sonnet-5-5.
 settings-assistant-model = Model, contohnya { $example }
 settings-assistant-no-server = plaa tidak menemui { $provider } yang berjalan pada komputer ini. Mulakannya, atau berikan alamatnya di bawah.
+settings-assistant-https = Pada Android, plaa hanya bersambung ke { $provider } melalui https. Berikan alamat yang bermula dengan https:// di bawah, dan pastikan pelayan sedang berjalan.
 settings-assistant-no-tools = Tidak boleh menggunakan alat, yang diperlukan oleh pembantu
 settings-assistant-none = Belum ada model. Tambah satu di bawah: model setempat, seperti model Ollama, kekal pada komputer ini; model awan memerlukan kunci API daripada penyedianya.
 settings-assistant-note = Model yang boleh dihubungi oleh panel pembantu. Kunci disimpan dalam storan kelayakan sistem.
