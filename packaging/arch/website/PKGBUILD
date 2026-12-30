@@ -6,7 +6,8 @@ _ffmpeg=ffmpeg-n9.0.1-11-ge47273f4d9
 _ffmpeg_url=https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-08-31-13-27
 arch=('x86_64' 'aarch64')
 # FFmpeg aborts when it cannot load these as it looks for graphics cards.
-depends=("${depends[@]/#ffmpeg/libva}" 'libdrm' 'libx11' 'libxcb')
+depends=("${depends[@]/#ffmpeg/libva}" 'libdrm' 'libx11' 'libxcb'
+         'libxcursor' 'libxi' 'libxkbcommon-x11')
 makedepends+=('patchelf')
 source_x86_64=("$_ffmpeg_url/$_ffmpeg-linux64-gpl-shared-9.0.tar.xz")
 source_aarch64=("$_ffmpeg_url/$_ffmpeg-linuxarm64-gpl-shared-9.0.tar.xz")

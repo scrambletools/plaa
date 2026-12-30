@@ -190,6 +190,12 @@ section "Shared libraries"
 missing=$(ldd /usr/bin/plaa | grep 'not found' || true)
 [ -z "$missing" ] || fail "/usr/bin/plaa needs libraries the package does not bring: $missing"
 echo "all found"
+if [ $kind != arch ] || compgen -G '/usr/lib/plaa/libavcodec.so.*' >/dev/null; then
+    for library in libX11.so.6 libX11-xcb.so.1 libXcursor.so.1 libXi.so.6 libxkbcommon-x11.so.0; do
+        ldconfig -p | grep -F "$library " >/dev/null || fail "plaa cannot start on X11 without $library"
+    done
+    echo "X11's are there"
+fi
 if compgen -G '/usr/lib/plaa/libavcodec.so.*' >/dev/null; then
     ! depended "$package" | grep -qx ffmpeg || fail "the package depends on ffmpeg, though it carries its own"
     outside=$(ldd /usr/bin/plaa /usr/lib/plaa/lib*.so.* | grep -E '^\s*lib(av|sw)' | grep -v '=> /usr/lib/plaa/' || true)

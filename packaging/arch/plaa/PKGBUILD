@@ -14,7 +14,8 @@ optdepends=('vulkan-driver: drawing on the graphics card, or vulkan-swrast witho
             'yt-dlp: playing videos from web pages'
             'libx11: running under X11'
             'libxcursor: running under X11'
-            'libxi: running under X11')
+            'libxi: running under X11'
+            'libxkbcommon-x11: running under X11')
 install=plaa.install
 # makepkg's link-time optimization makes GCC's objects, such as libspa's
 # C wrapper, ones Rust's linker cannot read.
