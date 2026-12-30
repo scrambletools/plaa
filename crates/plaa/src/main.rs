@@ -97,8 +97,8 @@ pub enum External {
     OmarchyThemeChanged,
     #[cfg(target_os = "android")]
     Accent,
-    /// Another app comes to the front, and iOS may end plaa without a word.
-    #[cfg(target_os = "ios")]
+    /// Another app comes to the front, and the system may end plaa without a word.
+    #[cfg(mobile)]
     Leaving,
     /// What a window's player says.
     Player(iced::window::Id, scramble_media::Event),

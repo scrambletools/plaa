@@ -324,6 +324,27 @@ else
     echo "the video does not show" >&2
     exit 1
 fi
+"$adb" push "$shots/video.mp4" /sdcard/Movies/plaa-left.mp4 >/dev/null
+"$adb" shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null
+left=$("$adb" shell content query --uri content://media/external/video/media \
+    --projection _id --where "_display_name=\'plaa-left.mp4\'" | sed -n 's/.*_id=\([0-9]*\).*/\1/p' | head -1)
+at() { session | sed -n 's/.*, position=\([0-9]*\).*/\1/p'; }
+id=$left play
+"$adb" shell cmd media_session dispatch play
+sleep 15
+"$adb" shell cmd media_session dispatch pause
+sleep 2
+was=$(at)
+"$adb" shell input keyevent KEYCODE_HOME
+sleep 2
+id=$left play
+now=$(at)
+echo "left at $was ms, opened again at $now ms"
+if [ "${was:-0}" -lt 12000 ] || [ "${now:-0}" -lt "$was" ]; then
+    echo "plaa forgets where it was when Android ends it" >&2
+    failed=1
+fi
+
 if [ -n "${PLAA_STORE_FILM:-}" ]; then
     mkdir -p "$shots/store"
     "$adb" shell wm size 1080x1920

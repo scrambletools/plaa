@@ -1590,7 +1590,7 @@ impl Plaa {
             }
             #[cfg(unix)]
             Message::External(External::Terminate) => self.quit(),
-            #[cfg(target_os = "ios")]
+            #[cfg(mobile)]
             Message::External(External::Leaving) => {
                 self.save_positions();
                 Task::none()

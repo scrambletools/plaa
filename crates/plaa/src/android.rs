@@ -123,6 +123,11 @@ extern "system" fn Java_run_plaa_PlaaActivity_nativeAccent(_: JNIEnv, _: JClass,
     }
 }
 
+#[unsafe(no_mangle)]
+extern "system" fn Java_run_plaa_PlaaActivity_nativeLeaving(_: JNIEnv, _: JClass) {
+    crate::post(External::Leaving);
+}
+
 pub fn accent_color() -> Option<(u8, u8, u8)> {
     let [_, red, green, blue] = ACCENT
         .load(std::sync::atomic::Ordering::Relaxed)
