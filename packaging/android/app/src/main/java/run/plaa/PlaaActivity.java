@@ -38,6 +38,8 @@ public class PlaaActivity extends IcedActivity {
 
     static native void nativeAccent(int color);
 
+    static native void nativeLeaving();
+
     private static boolean awake;
     private static boolean full;
     private static boolean sideways;
@@ -61,6 +63,12 @@ public class PlaaActivity extends IcedActivity {
     protected void onStart() {
         super.onStart();
         reportAccent();
+    }
+
+    @Override
+    protected void onPause() {
+        nativeLeaving();
+        super.onPause();
     }
 
     @Override
