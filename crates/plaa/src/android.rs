@@ -294,7 +294,19 @@ pub async fn open_files() -> Result<Vec<PathBuf>, String> {
     let (sender, receiver) = oneshot::channel();
     *CHOOSING.lock().unwrap_or_else(PoisonError::into_inner) = Some(sender);
     let asked = with_activity(|env, activity| {
-        env.call_method(activity, "chooseFiles", "()V", &[])?;
+        let library = env.new_string(crate::fl!("open-from-library"))?;
+        let files = env.new_string(crate::fl!("open-from-files"))?;
+        let cancel = env.new_string(crate::fl!("common-cancel"))?;
+        env.call_method(
+            activity,
+            "chooseFiles",
+            "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
+            &[
+                JValue::Object(&library),
+                JValue::Object(&files),
+                JValue::Object(&cancel),
+            ],
+        )?;
         Ok(())
     });
     if asked.is_none() {

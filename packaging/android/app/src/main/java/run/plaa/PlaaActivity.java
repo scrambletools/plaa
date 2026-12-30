@@ -1,6 +1,7 @@
 package run.plaa;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ContentResolver;
@@ -10,7 +11,10 @@ import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.hardware.display.DisplayManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.ext.SdkExtensions;
+import android.provider.MediaStore;
 import android.provider.OpenableColumns;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -91,19 +95,58 @@ public class PlaaActivity extends IcedActivity {
         nativeOpened(pairs(files));
     }
 
-    void chooseFiles() {
-        runOnUiThread(() -> {
-            Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT)
-                    .addCategory(Intent.CATEGORY_OPENABLE)
-                    .setType("*/*")
-                    .putExtra(Intent.EXTRA_MIME_TYPES, new String[] {"video/*", "audio/*", "application/ogg"})
-                    .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
-            try {
-                startActivityForResult(intent, CHOOSE_FILES);
-            } catch (ActivityNotFoundException error) {
-                nativeChosen(new String[0]);
+    void chooseFiles(String library, String files, String cancel) {
+        runOnUiThread(() -> new AlertDialog.Builder(this, dark
+                        ? android.R.style.Theme_DeviceDefault_Dialog_Alert
+                        : android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
+                .setItems(new String[] {library, files}, (dialog, choice) -> {
+                    if (choice == 0) {
+                        chooseFrom(photoPicker(), gallery(), documents("video/*"));
+                    } else {
+                        chooseFrom(documents("video/*", "audio/*", "application/ogg"));
+                    }
+                })
+                .setNegativeButton(cancel, (dialog, button) -> nativeChosen(new String[0]))
+                .setOnCancelListener(dialog -> nativeChosen(new String[0]))
+                .show());
+    }
+
+    private void chooseFrom(Intent... pickers) {
+        for (Intent picker : pickers) {
+            if (picker == null) {
+                continue;
             }
-        });
+            try {
+                startActivityForResult(picker, CHOOSE_FILES);
+                return;
+            } catch (ActivityNotFoundException ignored) {
+            }
+        }
+        nativeChosen(new String[0]);
+    }
+
+    private static Intent photoPicker() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+                && SdkExtensions.getExtensionVersion(Build.VERSION_CODES.R) < 2) {
+            return null;
+        }
+        return new Intent(MediaStore.ACTION_PICK_IMAGES)
+                .setType("video/*")
+                .putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, MediaStore.getPickImagesMaxLimit());
+    }
+
+    private static Intent gallery() {
+        return new Intent(Intent.ACTION_PICK)
+                .setDataAndType(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, "video/*")
+                .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+    }
+
+    private static Intent documents(String... types) {
+        return new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("*/*")
+                .putExtra(Intent.EXTRA_MIME_TYPES, types)
+                .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
     }
 
     @Override

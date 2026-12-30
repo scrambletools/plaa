@@ -135,8 +135,27 @@ if [ -n "${PLAA_ASSIST_TESTS:-}" ]; then
         { echo "the assistant does not reach a provider over https" >&2; failed=1; }
 fi
 
+choose() {
+    local spot front left top right bottom
+    "$adb" shell uiautomator dump /sdcard/window.xml >/dev/null
+    spot=$("$adb" shell cat /sdcard/window.xml | tr '>' '\n' | grep "text=\"$1\"" | head -1 |
+        sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p') || true
+    [ -n "$spot" ] || { echo "$1 is not on the screen" >&2; failed=1; return; }
+    read -r left top right bottom <<<"$spot"
+    tap $(((left + right) / 2)) $(((top + bottom) / 2)) 4 "$2"
+    front=$("$adb" shell dumpsys activity activities | grep 'ResumedActivity') || true
+    echo "$1: $front"
+    if [ -z "$front" ] || grep -q "$app/" <<<"$front"; then
+        echo "$1 opened nothing" >&2
+        failed=1
+    fi
+}
 fresh
-tap 540 1184 4 picker
+tap 540 1184 3 open
+choose Files picker
+fresh
+tap 540 1184 3 open
+choose "Photo Library" library
 
 fresh
 tap 1005 208 4 settings
