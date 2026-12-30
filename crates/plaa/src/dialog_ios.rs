@@ -23,6 +23,8 @@ use objc2_ui_kit::{
 };
 use objc2_uniform_type_identifiers::{UTType, UTTypeFolder, UTTypeItem, UTTypeMovie};
 
+use plaa_store::paths::canonical;
+
 type Answer = oneshot::Sender<Vec<PathBuf>>;
 
 struct Ivars {
@@ -335,7 +337,7 @@ pub async fn save_file(
     folder: Option<PathBuf>,
 ) -> Result<Option<PathBuf>, String> {
     let folder = folder
-        .filter(|folder| folder.is_dir() && !folder.starts_with(copies()))
+        .filter(|folder| folder.is_dir() && canonical(folder) != canonical(&copies()))
         .unwrap_or_else(plaa_store::paths::default_video_recordings);
     Ok(Some(unused(&folder, &name)))
 }
