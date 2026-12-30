@@ -781,6 +781,9 @@ jobs:
           path: packages
       - name: Install, run, play and export in the sandbox
         run: packaging/tests/macos/test-app-store.sh packages/*.pkg
+      - name: Undocumented functions, for a look
+        if: always()
+        run: packaging/tests/macos/private-apis.sh /Applications/plaa.app || true
         env:
           PLAA_TEST_KEEP: ${{ runner.temp }}/kept
       - if: failure()
