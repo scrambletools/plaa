@@ -326,7 +326,7 @@ packs the programs and DLLs of the two portable zips into
 `plaa-X.Y.Z-store.msixbundle`, for x64 and ARM64. release.yml's
 `windows-store` job builds it, installs it on both with a throwaway
 certificate, opens plaa and a video file, and removes it. The bundle is the
-run's artifact `store-windows` and is no part of the GitHub release. The
+run's artifact `microsoft-store-package` and is no part of the GitHub release. The
 Store signs it, so it is uploaded unsigned.
 
 It holds the same plaa.exe as the MSI, which sees at run time that it is
@@ -502,7 +502,9 @@ records.
 
 The release workflow builds the bundle for each tag and signs it with
 plaa's upload key; run it by hand with only google-play to have the bundle
-alone. It is the run's artifact google-play-signed.
+alone. It is the run's artifact `google-play-package`,
+kept for one day. If the release is published later than that, rerun the
+run's `google-play-sign` job first.
 
 Publishing a release runs `.github/workflows/google-play.yml`, whose
 `scripts/play-draft.py` uploads that bundle and leaves it as a draft on the

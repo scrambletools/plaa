@@ -740,8 +740,9 @@ jobs:
       - if: matrix.arch == 'x64'
         uses: actions/upload-artifact@v4
         with:
-          name: store-windows
+          name: microsoft-store-package
           path: store/*.msixbundle
+          retention-days: 7
       - name: Install, run, open a file and remove
         shell: pwsh
         run: packaging\tests\windows\test-store.ps1 -Bundle (Get-Item store\*.msixbundle).FullName -Name $env:NAME -Publisher $env:PUBLISHER
@@ -1221,8 +1222,9 @@ jobs:
       - if: steps.key.outputs.ready
         uses: actions/upload-artifact@v4
         with:
-          name: google-play-signed
-          path: dist/
+          name: google-play-package
+          path: dist/plaa.aab
+          retention-days: 1
 
   aur:
     # The AUR package builds from GitHub's source archive of the tag; its
