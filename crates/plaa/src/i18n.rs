@@ -83,6 +83,13 @@ fn with_aliases(languages: Vec<LanguageIdentifier>) -> Vec<LanguageIdentifier> {
 pub fn set_language(tag: Option<&str>) {
     *CHOSEN.write().unwrap_or_else(PoisonError::into_inner) = tag.and_then(|tag| tag.parse().ok());
     select(&LOADER);
+    #[cfg(target_os = "ios")]
+    crate::fonts_ios::install(
+        &std::iter::once(LOADER.current_language())
+            .chain(requested_languages())
+            .map(|language| language.to_string())
+            .collect::<Vec<_>>(),
+    );
     // scramble-ui's components name their own buttons.
     scramble_ui::labels::set(scramble_ui::labels::Labels {
         close: crate::fl!("common-close"),

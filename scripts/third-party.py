@@ -35,6 +35,7 @@ BUNDLED = [
     ("FriBidi", "LGPL-2.1-or-later", "right to left text for libass; carried on Windows and macOS", "https://github.com/fribidi/fribidi"),
     ("Microsoft Visual C++ runtime", "Microsoft Visual Studio license, distributable code", "DLLs that libass and the libraries it needs load, carried on Windows as Microsoft signs them", "https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files"),
     ("Roboto Flex", "OFL-1.1", "interface font, from scramble-ui", "https://github.com/googlefonts/roboto-flex"),
+    ("Noto Sans SC, Noto Sans TC", "OFL-1.1", "Chinese text, carried on iOS", "https://github.com/notofonts/noto-cjk"),
     ("Material Symbols Rounded", "Apache-2.0", "icons, from scramble-ui", "https://github.com/google/material-design-icons"),
     ("smithay-clipboard", "MIT", "vendored with a drag and drop patch, see vendor/PATCHES.md", "https://github.com/Smithay/smithay-clipboard"),
     ("iced_graphics, iced_wgpu, iced_widget", "MIT", "with patches, from scramble-ui's vendor/", "https://github.com/iced-rs/iced"),

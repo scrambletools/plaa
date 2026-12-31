@@ -119,6 +119,18 @@ final class Touch: XCTestCase {
         shot("picker")
     }
 
+    func testLanguages() throws {
+        try XCTSkipIf(given["KIND"] != "iPhone")
+        let languages = given["LANGUAGES"] ?? "ar bn fa he hi ja ko ta th ur zh-CN zh-TW"
+        for language in languages.split(separator: " ") {
+            plaa.launchEnvironment["PLAA_LANG"] = String(language)
+            open([])
+            shot("language-\(language)")
+            let right = ["ar", "fa", "he", "ur"].contains(language)
+            tap(right ? 28 : 374, 90, 2, "language-\(language)-settings")
+        }
+    }
+
     func testPhotoLibrary() throws {
         open([])
         choose("Photo Library")

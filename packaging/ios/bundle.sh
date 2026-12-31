@@ -42,7 +42,26 @@ mkdir -p "$app/licenses/fonts" "$app/licenses/ffmpeg"
 cp "$root/target/$target/release/plaa" "$app/plaa"
 cp "$root/LICENSE" "$root/docs/THIRD-PARTY.md" "$root/docs/THIRD-PARTY-LICENSES.txt" "$app/licenses/"
 cp "$root"/packaging/licenses/* "$app/licenses/fonts/"
+cp "$root/packaging/ios/OFL-NotoSansCJK.txt" "$app/licenses/fonts/"
 cp "$ffmpeg"/licenses/* "$ffmpeg/options.txt" "$app/licenses/ffmpeg/"
+
+# iOS has Chinese only in a font format plaa's text library can't draw.
+fonts="$root/target/fonts"
+mkdir -p "$app/fonts" "$fonts"
+while read -r sum language; do
+    font="NotoSans$language-Regular.otf"
+    [ -f "$fonts/$font" ] || curl -sSLf --retry 3 --retry-all-errors -o "$fonts/$font" \
+        "https://raw.githubusercontent.com/notofonts/noto-cjk/Sans2.004/Sans/SubsetOTF/$language/$font"
+    echo "$sum  $fonts/$font" | shasum -a 256 -c - >/dev/null || {
+        echo "bundle.sh: $font is not the release" >&2
+        rm -f "$fonts/$font"
+        exit 1
+    }
+    cp "$fonts/$font" "$app/fonts/"
+done <<END
+faa6c9df652116dde789d351359f3d7e5d2285a2b2a1f04a2d7244df706d5ea9 SC
+5bab0cb3c1cf89dde07c4a95a4054b195afbcfe784d69d75c340780712237537 TC
+END
 
 # The App Store refuses an icon with transparency.
 work=$(mktemp -d)

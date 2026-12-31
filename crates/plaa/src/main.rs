@@ -21,6 +21,8 @@ mod dialog;
 mod dialog_ios;
 mod edit_bar;
 mod editing;
+#[cfg(target_os = "ios")]
+mod fonts_ios;
 mod format;
 mod i18n;
 #[cfg(unix)]
