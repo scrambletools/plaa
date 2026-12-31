@@ -32,7 +32,7 @@ $SystemDlls = @(
     'mmdevapi.dll', 'msimg32.dll', 'ncrypt.dll', 'ntdll.dll', 'ole32.dll', 'oleaut32.dll',
     'opengl32.dll', 'propsys.dll', 'rpcrt4.dll', 'secur32.dll', 'shcore.dll', 'shell32.dll',
     'shlwapi.dll', 'user32.dll', 'userenv.dll', 'usp10.dll', 'uxtheme.dll', 'version.dll',
-    'winmm.dll', 'ws2_32.dll'
+    'winmm.dll', 'winsqlite3.dll', 'ws2_32.dll'
 )
 
 function Section([string] $Text) { Write-Host "`n== $Text" }
