@@ -81,7 +81,7 @@ light() {
 }
 
 try() {
-    local kind=$1 device seen=0 data dark light
+    local kind=$1 device seen=0 data dark light told
     device=$(newest "$kind")
     echo "== $kind: $device"
     device=$(xcrun simctl create "plaa-$kind" "$device" "$runtime")
@@ -94,6 +94,7 @@ try() {
         --stdout="$shots/$kind-first.log" --stderr="$shots/$kind-first.log" "$device" "$id"
     sleep 12
     xcrun simctl io "$device" screenshot "$shots/$kind-first.png"
+    told=$(xcrun simctl ui "$device" appearance)
     xcrun simctl spawn "$device" launchctl list >"$work/running"
     grep -q "$id" "$work/running" || problem "$kind: plaa quit after it opened"
     xcrun simctl ui "$device" appearance light
@@ -101,7 +102,7 @@ try() {
     xcrun simctl io "$device" screenshot "$shots/$kind-light.png"
     dark=$(light "$shots/$kind-first.png") light=$(light "$shots/$kind-light.png")
     echo "$kind: $dark of 255 in the dark, $light in the light"
-    [ "$dark" -lt 100 ] || problem "$kind: plaa is light on a dark $kind"
+    [ "$dark" -lt 100 ] || problem "$kind: plaa is light on a $told $kind"
     [ "$light" -gt 155 ] || problem "$kind: plaa stays dark as the $kind turns light"
 
     kill -TERM "$(awk -v id="$id" 'index($3, id) { print $1; exit }' "$work/running")"

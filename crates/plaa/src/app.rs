@@ -298,6 +298,8 @@ pub enum Message {
     CloseDismissed(window::Id),
     ScreenshotSaved(window::Id, Result<PathBuf, String>),
     SystemTheme(iced::theme::Mode),
+    /// The system's theme as plaa asked for it, which a change can overtake.
+    FirstTheme(iced::theme::Mode),
     SystemAccent(Option<(u8, u8, u8)>),
     AnimationsEnabled(Option<bool>),
     Settings(SettingsMessage),
@@ -499,7 +501,7 @@ impl Plaa {
         } else {
             plaa.open_sources(sources, None)
         };
-        let system = iced::system::theme().map(Message::SystemTheme);
+        let system = iced::system::theme().map(Message::FirstTheme);
         #[cfg(target_os = "linux")]
         let system = Task::batch([
             system,
@@ -1734,6 +1736,13 @@ impl Plaa {
             Message::SystemTheme(mode) => {
                 self.system_mode = mode;
                 self.refresh_theme();
+                Task::none()
+            }
+            Message::FirstTheme(mode) => {
+                if self.system_mode == iced::theme::Mode::None {
+                    self.system_mode = mode;
+                    self.refresh_theme();
+                }
                 Task::none()
             }
             Message::SystemAccent(accent) => {
