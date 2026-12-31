@@ -348,6 +348,9 @@ fi
 if [ -n "${PLAA_STORE_FILM:-}" ]; then
     mkdir -p "$shots/store"
     "$adb" shell wm size 1080x1920
+    "$adb" shell settings put secure theme_customization_overlay_packages \
+        "'{\"android.theme.customization.system_palette\":\"7048E8\",\"android.theme.customization.accent_color\":\"7048E8\",\"android.theme.customization.color_source\":\"preset\",\"android.theme.customization.theme_style\":\"TONAL_SPOT\"}'"
+    sleep 6
     "$adb" shell settings put secure immersive_mode_confirmations confirmed
     "$adb" shell settings put global sysui_demo_allowed 1
     demo() { "$adb" shell am broadcast -a com.android.systemui.demo "$@" >/dev/null; }
@@ -391,6 +394,44 @@ if [ -n "${PLAA_STORE_FILM:-}" ]; then
     shot store/3-trimming
     show audio 'Big Buck Bunny' 12
     shot store/5-sound
+
+    "$adb" shell wm size 2560x1440
+    "$adb" shell wm density 320
+    sleep 5
+    fresh
+    bar() {
+        "$adb" shell dumpsys window | tr -d '\r' |
+            sed -n "s/.*type=$1 frame=\[[0-9]*,\([0-9]*\)\]\[[0-9]*,\([0-9]*\)\].*/\1 \2/p" |
+            awk '$2 > $1 { print $2 - $1; exit }'
+    }
+    top=$(bar statusBars)
+    bottom=$(bar navigationBars)
+    echo "the tablet's bars: ${top:=48} and ${bottom:=48}"
+    up() { "$adb" shell input tap $(($1 * 2)) $(($2 * 2 + top)); }
+    ends=$((672 * 2 - bottom))
+    demo -e command clock -e hhmm 1000
+    shot store/tablet-5-start
+    show video 'Big Buck Bunny' 14
+    up 640 300
+    sleep 8
+    shot store/tablet-1-playing
+    up 838 48
+    sleep 10
+    shot store/tablet-3-export
+    show video 'Big Buck Bunny' 14
+    up 640 300
+    sleep 8
+    up 794 48
+    sleep 5
+    up 839 100
+    sleep 12
+    "$adb" shell input swipe 2096 "$ends" 1700 "$ends" 4000
+    sleep 5
+    "$adb" shell input swipe 276 "$ends" 660 "$ends" 4000
+    sleep 8
+    shot store/tablet-2-trimming
+    show audio 'Big Buck Bunny' 12
+    shot store/tablet-4-sound
     demo -e command exit
 fi
 

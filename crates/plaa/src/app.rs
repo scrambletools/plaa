@@ -2968,8 +2968,40 @@ impl Plaa {
             closing,
             prompt
         ];
-        scramble_ui::smooth::smooth(stack![body, container(layers).padding(safe)])
+        let edges = if window.settings_open
+            || window.address.is_some()
+            || window.closing.is_some()
+            || (window.export.is_some() && window.player().is_some())
+            || self.shows_agent_prompt(id)
+        {
+            dimmed_edges(safe)
+        } else {
+            full()
+        };
+        scramble_ui::smooth::smooth(stack![body, edges, container(layers).padding(safe)])
     }
+}
+
+/// What a dialog's scrim leaves undimmed: the edges outside the safe area.
+fn dimmed_edges<'a>(safe: iced::Padding) -> Element<'a, Message> {
+    let across = |height: f32| {
+        container(space())
+            .width(Fill)
+            .height(height)
+            .style(style::scrim)
+    };
+    let along = |width: f32| {
+        container(space())
+            .width(width)
+            .height(Fill)
+            .style(style::scrim)
+    };
+    column![
+        across(safe.top),
+        iced::widget::row![along(safe.left), space().width(Fill), along(safe.right)].height(Fill),
+        across(safe.bottom),
+    ]
+    .into()
 }
 
 /// Saves a file's cover as a picture in the cache folder, for the system
