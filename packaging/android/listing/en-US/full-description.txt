@@ -4,7 +4,7 @@ PLAYS ALMOST ANYTHING
 • MP4, MKV, WebM, MOV, AVI, MP3, FLAC, AAC, Opus and many more, decoded by your phone's own hardware where it can
 • Subtitles of every kind, with styled ASS subtitles shown as they were made
 • The file's chapters, and its sound and subtitle tracks in the languages you prefer
-• Streams: HTTP, HLS, DASH, RTSP and SRT addresses
+• Streams: HTTP, HLS and RTSP addresses
 • Goes on playing behind other apps and with the screen off, with controls in your notifications, on the lock screen and on headphones
 
 EDIT AND EXPORT
