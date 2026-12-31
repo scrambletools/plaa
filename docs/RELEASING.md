@@ -582,8 +582,9 @@ that can upload belongs in this repository.
 
 To sign by hand, run the release workflow with only ios, then with ios-sign
 and that run's number. For the publishing repository, start both runs from
-the version's tag; from main they only try it. The build's number is set
-as the Mac's is.
+the version's tag; from main they only try it, and the app is signed with
+`TFInternalTestingOnly`, which limits it to TestFlight's internal testers.
+The build's number is set as the Mac's is.
 
 Signing takes `APP_STORE_P12` and `APP_STORE_P12_PASSWORD`, as the Mac's
 does, and `APP_STORE_PROFILE_IOS`, the iOS App Store provisioning profile
