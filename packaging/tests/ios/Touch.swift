@@ -126,8 +126,7 @@ final class Touch: XCTestCase {
             plaa.launchEnvironment["PLAA_LANG"] = String(language)
             open([])
             shot("language-\(language)")
-            let right = ["ar", "fa", "he", "ur"].contains(language)
-            tap(right ? 28 : 374, 90, 2, "language-\(language)-settings")
+            tap(374, 90, 2, "language-\(language)-settings")
         }
     }
 

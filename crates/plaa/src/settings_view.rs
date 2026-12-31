@@ -567,14 +567,13 @@ impl Plaa {
             || (self.omarchy.is_none() && self.system_accent.is_none());
         let chosen = scramble_ui::appearance::color_to_hex(chosen_accent(&self.settings));
         let swatches = picking.then(|| {
-            scramble_ui::dir::row(ACCENT_SWATCHES.iter().map(|&swatch| {
+            let swatches = ACCENT_SWATCHES.iter().map(|&swatch| {
                 accent_swatch(
                     swatch,
                     scramble_ui::appearance::color_to_hex(swatch) == chosen,
                 )
-            }))
-            .spacing(4)
-            .wrap()
+            });
+            scramble_ui::dir::wrapping(swatches, 4.0)
         });
         // iOS has no accent color of its own to follow.
         let system_accent = cfg!(not(target_os = "ios")).then(|| {

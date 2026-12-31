@@ -2785,6 +2785,8 @@ impl Plaa {
             !scramble_ui::desktop::draws_title_bars()
         };
         let safe = crate::safe_area::safe_area();
+        #[cfg(mobile)]
+        scramble_ui::dropdown::set_clear(safe.top, safe.bottom);
         let panel_open = window.panel_open();
         let panel_below = panel_open && phone(window.size.width);
         let panel_beside = panel_open && !panel_below;
@@ -3549,6 +3551,7 @@ fn start_view(
         .align_x(Center),
     )
     .center(Fill)
+    .padding([0, 24])
     .style(style::surface);
     if close_button {
         stack![

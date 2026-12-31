@@ -72,20 +72,31 @@ pub fn install(languages: &[String]) {
     };
     let database = fonts.raw().db_mut();
     let mut added = ADDED.lock().unwrap_or_else(PoisonError::into_inner);
-    for id in added.han.drain(..) {
+    for id in added.han.drain(..).rev() {
         database.remove_face(id);
     }
     for han in order(languages) {
         let faces = match han {
             Han::Simplified => carried("NotoSansSC-Regular.otf"),
             Han::Traditional => carried("NotoSansTC-Regular.otf"),
-            Han::Japanese => system("あ"),
+            Han::Japanese => system("あ", Some("ja")),
         };
         added.han.extend(add(database, &faces, &HAN));
     }
     if !std::mem::replace(&mut added.scripts, true) {
+        // Medium text finds Roboto Flex only at a weight a face registers.
+        for file in scramble_ui::font::files() {
+            let mut own = Database::new();
+            own.load_font_source(Source::Binary(std::sync::Arc::new(file)));
+            for face in own.faces().filter(|face| face.weight == Weight::NORMAL) {
+                database.push_face_info(FaceInfo {
+                    weight: Weight::MEDIUM,
+                    ..face.clone()
+                });
+            }
+        }
         for (name, letter) in SCRIPTS {
-            add(database, &system(letter), &[name]);
+            add(database, &system(letter, None), &[name]);
         }
     }
 }
@@ -150,15 +161,17 @@ fn carried(name: &str) -> Vec<FaceInfo> {
     path.map(faces).unwrap_or_default()
 }
 
-fn system(letter: &str) -> Vec<FaceInfo> {
+fn system(letter: &str, language: Option<&str>) -> Vec<FaceInfo> {
     let letter = CFString::from_str(letter);
+    let language = language.map(CFString::from_str);
     let range = CFRange {
         location: 0,
         length: letter.length(),
     };
     // SAFETY: the range is the string's own.
     let (name, url) = unsafe {
-        let Some(font) = CTFont::new_ui_font_for_language(CTFontUIFontType::System, 16.0, None)
+        let Some(font) =
+            CTFont::new_ui_font_for_language(CTFontUIFontType::System, 16.0, language.as_deref())
         else {
             return Vec::new();
         };

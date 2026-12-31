@@ -10,7 +10,7 @@ use std::collections::BTreeSet;
 use std::sync::{LazyLock, Mutex, PoisonError, RwLock};
 
 use i18n_embed::fluent::{FluentLanguageLoader, fluent_language_loader};
-use i18n_embed::unic_langid::{CharacterDirection, LanguageIdentifier};
+use i18n_embed::unic_langid::LanguageIdentifier;
 use i18n_embed::{DesktopLanguageRequester, LanguageLoader};
 use rust_embed::RustEmbed;
 
@@ -34,10 +34,15 @@ fn select(loader: &FluentLanguageLoader) {
     // Values placed in a sentence are wrapped in direction marks so a
     // Latin file name keeps its order inside right to left text; left to
     // right languages need no marks.
-    let right_to_left = loader.current_language().character_direction() == CharacterDirection::RTL;
+    let right_to_left = reads_right_to_left(&loader.current_language());
     loader.set_use_isolating(right_to_left);
     scramble_ui::dir::set_right_to_left(right_to_left);
     scramble_ui::update::set_language(&loader.current_language().to_string());
+}
+
+/// `character_direction` takes Malay for its Arabic script.
+fn reads_right_to_left(language: &LanguageIdentifier) -> bool {
+    matches!(language.language.as_str(), "ar" | "fa" | "he" | "ur")
 }
 
 /// The languages the user asks for, most wanted first: `PLAA_LANG` (a
@@ -103,7 +108,7 @@ pub fn set_language(tag: Option<&str>) {
 /// right to left.
 pub fn current() -> (String, bool) {
     let language = LOADER.current_language();
-    let right_to_left = language.character_direction() == CharacterDirection::RTL;
+    let right_to_left = reads_right_to_left(&language);
     (language.to_string(), right_to_left)
 }
 
