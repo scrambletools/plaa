@@ -1028,12 +1028,17 @@ jobs:
           BY_HAND: ${{ inputs.only == 'app-store-sign' }}
       - if: steps.certificates.outputs.ready && inputs.run
         name: Its tests passed
-        # A trial needs the edition's own job only, as macOS 15's tests can wait hours for a machine.
+        # A trial waits for the edition's own job only, as macOS 15's tests can take hours to get a machine.
         run: |
           if [ "$GITHUB_REF_TYPE" = tag ]; then
             [ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" --jq .conclusion)" = success ]
           else
-            [ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/jobs?per_page=100" --jq '.jobs[] | select(.name == "app-store") | .conclusion')" = success ]
+            for _ in {1..120}; do
+              result=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/jobs?per_page=100" --jq '.jobs[] | select(.name == "app-store") | .conclusion // empty')
+              [ -z "$result" ] || break
+              sleep 30
+            done
+            [ "$result" = success ]
           fi
         env:
           GH_TOKEN: ${{ github.token }}
