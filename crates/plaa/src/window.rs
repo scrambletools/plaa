@@ -136,7 +136,7 @@ impl Activity {
 }
 
 pub struct PlayerWindow {
-    pub player: Player,
+    pub player: Arc<Player>,
     /// Tells this window's pictures from others' on the graphics card.
     pub surface: u64,
     pub info: Option<Arc<MediaInfo>>,
@@ -210,7 +210,13 @@ pub struct PlayerWindow {
 }
 
 impl PlayerWindow {
-    pub fn new(player: Player, playlist: Playlist, surface: u64, volume: f32, muted: bool) -> Self {
+    pub fn new(
+        player: Arc<Player>,
+        playlist: Playlist,
+        surface: u64,
+        volume: f32,
+        muted: bool,
+    ) -> Self {
         Self {
             status: player.status(),
             player,
@@ -586,6 +592,13 @@ pub struct Context {
     pub safe: iced::Padding,
 }
 
+impl Context {
+    /// The whole window is the small one over other apps, too small for bars.
+    fn floats(&self) -> bool {
+        self.pip && cfg!(target_os = "android")
+    }
+}
+
 /// The window: the picture with bars over it or around it, or for sound,
 /// the cover with bars over it or docked above and below.
 pub fn view<'a>(window: &'a PlayerWindow, context: &Context) -> Element<'a, Control> {
@@ -636,6 +649,9 @@ pub fn view<'a>(window: &'a PlayerWindow, context: &Context) -> Element<'a, Cont
         None => picture.into(),
     };
     let body = with_spinner(with_subtitles, window);
+    if context.floats() {
+        return body;
+    }
     bars(window, context, body)
 }
 
@@ -738,7 +754,7 @@ fn toolbar<'a>(window: &'a PlayerWindow, context: &Context) -> Element<'a, Contr
         2,
         Some(7),
     ));
-    if window.is_video() && !crate::app::one_window() {
+    if window.is_video() && crate::app::can_float() {
         slots.push((
             component::toggle_tool(
                 Icon::PictureInPicture,
@@ -1441,12 +1457,28 @@ fn cast_menu<'a>(window: &'a PlayerWindow, context: &Context) -> Element<'a, Con
 
 fn speed_menu(window: &PlayerWindow) -> Element<'_, Control> {
     let current = window.status.speed;
+    let item = |label: String, action| Entry::item(label, Control::Action(action));
+    // A computer has keys for these.
+    let mut without_keys = Vec::new();
+    if crate::app::one_window() {
+        without_keys.extend([
+            Entry::divider(),
+            item(crate::fl!("menu-ab-loop"), Action::AbLoop).checked(window.ab_loop.is_some()),
+        ]);
+        if window.is_video() {
+            without_keys.extend([
+                item(crate::fl!("menu-previous-frame"), Action::PreviousFrame),
+                item(crate::fl!("menu-next-frame"), Action::NextFrame),
+            ]);
+        }
+    }
     let entries = SPEEDS
         .iter()
         .map(|&speed| {
             Entry::item(format::speed(speed), Control::Speed(speed))
                 .checked((speed - current).abs() < 1e-6)
         })
+        .chain(without_keys)
         .collect();
     dropdown::icon_menu(Icon::Speed, entries)
         .size(button::Size::Small)
@@ -1639,8 +1671,12 @@ fn subtitle_view<'a>(
     window: &PlayerWindow,
     context: &Context,
 ) -> Element<'a, Control> {
-    let size = (context.width * 0.028).clamp(16.0, 44.0);
-    let lifted = lifted(window, context, 32.0);
+    let (least, lifted) = if context.floats() {
+        (9.0, 8.0)
+    } else {
+        (16.0, lifted(window, context, 32.0))
+    };
+    let size = (context.width * 0.028).clamp(least, 44.0);
     container(
         container(
             text(cue.text.as_str())

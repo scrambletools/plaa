@@ -54,6 +54,8 @@ mod open_macos;
 mod phone;
 #[cfg_attr(target_vendor = "apple", path = "phone_tls_apple.rs")]
 mod phone_tls;
+#[cfg(target_os = "ios")]
+mod pip_ios;
 mod playlist;
 mod prism;
 mod recorder;
@@ -106,6 +108,12 @@ pub enum External {
     /// Another app comes to the front, and the system may end plaa without a word.
     #[cfg(mobile)]
     Leaving,
+    /// The picture went to a small window over other apps, or came back; `closed` there.
+    #[cfg(mobile)]
+    Floating {
+        floating: bool,
+        closed: bool,
+    },
     /// What a window's player says.
     Player(iced::window::Id, scramble_media::Event),
     /// The files dropped on a window have all arrived.

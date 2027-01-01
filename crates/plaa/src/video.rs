@@ -14,6 +14,7 @@ use iced::wgpu;
 #[cfg(target_vendor = "apple")]
 #[path = "video_metal.rs"]
 mod video_metal;
+use iced::touch::{self, Finger};
 use iced::widget::shader::{self, Action};
 use iced::{Element, Fill, Rectangle};
 use iced::{keyboard, mouse};
@@ -60,6 +61,13 @@ pub enum ZoomChange {
         moved: (f32, f32),
         extent: (f32, f32),
     },
+    /// Two fingers grew the picture by `factor` around `pointer`, then moved it.
+    Pinch {
+        factor: f32,
+        pointer: (f32, f32),
+        moved: (f32, f32),
+        extent: (f32, f32),
+    },
 }
 
 impl Zoom {
@@ -71,6 +79,12 @@ impl Zoom {
                 pointer,
                 extent,
             } => self.at(steps, pointer, extent),
+            ZoomChange::Pinch {
+                factor,
+                pointer,
+                moved,
+                extent,
+            } => self.grown(factor, pointer, extent).dragged(moved, extent),
             ZoomChange::Drag { moved, extent } => self.dragged(moved, extent),
         }
     }
@@ -98,7 +112,12 @@ impl Zoom {
     /// fractions of the widget from its middle, for a picture fitted to
     /// `extent` of it.
     fn at(self, steps: f32, pointer: (f32, f32), extent: (f32, f32)) -> Self {
-        let scale = (self.scale * ZOOM_STEP.powf(steps)).clamp(1.0, MOST_ZOOM);
+        self.grown(ZOOM_STEP.powf(steps), pointer, extent)
+    }
+
+    /// As [`Zoom::at`], by a factor.
+    fn grown(self, factor: f32, pointer: (f32, f32), extent: (f32, f32)) -> Self {
+        let scale = (self.scale * factor).clamp(1.0, MOST_ZOOM);
         // The picture's point under the pointer, before and after.
         let under = |center: f32, pointer: f32, extent: f32, scale: f32| {
             center + pointer / (extent * scale)
@@ -199,6 +218,56 @@ pub struct Held {
     modifiers: keyboard::Modifiers,
     /// Where the pointer was as it last dragged the zoomed picture.
     dragging: Option<iced::Point>,
+    /// The fingers on the picture, two at most.
+    fingers: Vec<(Finger, iced::Point)>,
+}
+
+impl Held {
+    /// Follows a finger, and says how that changes the zoom of a picture, `zoomed` or not.
+    fn touched(
+        &mut self,
+        event: &touch::Event,
+        bounds: Rectangle,
+        extent: (f32, f32),
+        zoomed: bool,
+    ) -> Option<ZoomChange> {
+        match *event {
+            touch::Event::FingerPressed { id, position } => {
+                if self.fingers.len() < 2 && bounds.contains(position) {
+                    self.fingers.push((id, position));
+                }
+                None
+            }
+            touch::Event::FingerLifted { id, .. } | touch::Event::FingerLost { id, .. } => {
+                self.fingers.retain(|(finger, _)| *finger != id);
+                None
+            }
+            touch::Event::FingerMoved { id, position } => {
+                let at = self.fingers.iter().position(|(finger, _)| *finger == id)?;
+                let from = std::mem::replace(&mut self.fingers[at].1, position);
+                let share =
+                    |x: f32, y: f32| (x / bounds.width.max(1.0), y / bounds.height.max(1.0));
+                let moved = position - from;
+                let Some((_, other)) = self.fingers.get(1 - at) else {
+                    return zoomed.then(|| ZoomChange::Drag {
+                        moved: share(moved.x, moved.y),
+                        extent,
+                    });
+                };
+                let (before, after) = (from.distance(*other), position.distance(*other));
+                let middle = (
+                    (from.x + other.x) / 2.0 - bounds.center_x(),
+                    (from.y + other.y) / 2.0 - bounds.center_y(),
+                );
+                Some(ZoomChange::Pinch {
+                    factor: after.max(1.0) / before.max(1.0),
+                    pointer: share(middle.0, middle.1),
+                    moved: share(moved.x / 2.0, moved.y / 2.0),
+                    extent,
+                })
+            }
+        }
+    }
 }
 
 impl<Message: Clone> shader::Program<Message> for Program<'_, Message> {
@@ -251,6 +320,13 @@ impl<Message: Clone> shader::Program<Message> for Program<'_, Message> {
             iced::Event::Keyboard(keyboard::Event::ModifiersChanged(modifiers)) => {
                 held.modifiers = *modifiers;
                 None
+            }
+            iced::Event::Touch(event) => {
+                let extent = self.player.picture().map_or((1.0, 1.0), |frame| {
+                    fitted_extent(&frame, self.transform, &bounds)
+                });
+                let change = held.touched(event, bounds, extent, self.zoom.is_zoomed())?;
+                Some(Action::publish((self.on_zoom)(change)))
             }
             iced::Event::Mouse(mouse::Event::WheelScrolled { delta })
                 if held.modifiers.command() =>
@@ -1094,7 +1170,9 @@ impl shader::Pipeline for Pipeline {
 
 #[cfg(test)]
 mod tests {
-    use super::Zoom;
+    use super::{Held, Zoom};
+    use iced::touch::{Event, Finger};
+    use iced::{Point, Rectangle};
 
     /// Where the picture's point `point`, from its middle in fractions,
     /// shows in the widget, from its middle in fractions.
@@ -1151,6 +1229,54 @@ mod tests {
         // Fitted, there is nothing to move.
         let fitted = Zoom::default();
         assert_eq!(fitted.dragged((0.3, 0.3), extent), fitted);
+    }
+
+    #[test]
+    fn two_fingers_keep_the_picture_under_them() {
+        let bounds = Rectangle::new(Point::new(100.0, 50.0), iced::Size::new(400.0, 200.0));
+        let extent = (1.0, 1.0);
+        let mut held = Held::default();
+        let mut zoom = Zoom::default();
+        let mut touch = |event| {
+            if let Some(change) = held.touched(&event, bounds, extent, zoom.is_zoomed()) {
+                zoom = zoom.changed(change);
+            }
+            zoom
+        };
+        let (first, second) = (Finger(1), Finger(2));
+        let place = |x: f32| Point::new(x, 150.0);
+        touch(Event::FingerPressed {
+            id: first,
+            position: place(250.0),
+        });
+        let still = touch(Event::FingerMoved {
+            id: first,
+            position: place(260.0),
+        });
+        assert_eq!(still, Zoom::default());
+        touch(Event::FingerPressed {
+            id: second,
+            position: place(340.0),
+        });
+        touch(Event::FingerMoved {
+            id: first,
+            position: place(220.0),
+        });
+        let pinched = touch(Event::FingerMoved {
+            id: second,
+            position: place(380.0),
+        });
+        assert!((pinched.scale - 2.0).abs() < 1e-3);
+        assert!(pinched.center.0.abs() < 1e-3);
+        touch(Event::FingerLifted {
+            id: second,
+            position: place(380.0),
+        });
+        let dragged = touch(Event::FingerMoved {
+            id: first,
+            position: place(180.0),
+        });
+        assert!((dragged.center.0 - pinched.center.0 - 0.05).abs() < 1e-3);
     }
 
     #[test]

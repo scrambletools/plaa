@@ -111,13 +111,19 @@ block2 = "0.6"
 dispatch2 = { version = "0.3", default-features = false, features = ["std", "objc2"] }
 metal = "0.32"
 objc2 = "0.6"
+objc2-av-foundation = { version = "0.3", default-features = false, features = ["std", "AVAnimation", "AVQueuedSampleBufferRendering", "AVSampleBufferDisplayLayer", "AVSampleBufferVideoRenderer", "objc2-core-media", "objc2-quartz-core"] }
+objc2-av-kit = { version = "0.3", default-features = false, features = ["std", "AVPictureInPictureController", "AVPictureInPictureController_AVSampleBufferDisplayLayerSupport", "block2", "objc2-av-foundation", "objc2-core-media"] }
 objc2-avf-audio = { version = "0.3", default-features = false, features = ["std", "AVAudioSession", "AVAudioSessionTypes"] }
-objc2-core-foundation = { version = "0.3", default-features = false, features = ["std", "CFCGTypes", "CFString", "CFURL"] }
+objc2-core-foundation = { version = "0.3", default-features = false, features = ["std", "CFArray", "CFCGTypes", "CFDictionary", "CFNumber", "CFString", "CFURL"] }
+objc2-core-media = { version = "0.3", default-features = false, features = ["std", "CMFormatDescription", "CMSampleBuffer", "CMSync", "CMTime", "CMTimeRange", "objc2-core-video"] }
 objc2-core-text = { version = "0.3", default-features = false, features = ["std", "CTFont", "CTFontDescriptor"] }
-objc2-foundation = { version = "0.3", default-features = false, features = ["std", "block2", "NSArray", "NSDictionary", "NSError", "NSItemProvider", "NSNotification", "NSOperation", "NSProgress", "NSSet", "NSString", "NSURL", "NSValue"] }
+objc2-core-video = { version = "0.3", default-features = false, features = ["std", "CVBase", "CVBuffer", "CVImageBuffer", "CVPixelBuffer", "CVReturn"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "block2", "NSArray", "NSDictionary", "NSError", "NSItemProvider", "NSNotification", "NSOperation", "NSProgress", "NSRunLoop", "NSSet", "NSString", "NSTimer", "NSURL", "NSValue"] }
 objc2-media-player = { version = "0.3", default-features = false, features = ["std", "block2", "MPMediaItem", "MPNowPlayingInfoCenter", "MPRemoteCommand", "MPRemoteCommandCenter", "MPRemoteCommandEvent", "objc2-core-foundation"] }
 objc2-photos-ui = { version = "0.3", default-features = false, features = ["std", "bitflags", "PHPicker"] }
-objc2-ui-kit = { version = "0.3", default-features = false, features = ["std", "block2", "UIAlertController", "UIApplication", "UIDevice", "UIGeometry", "UIDocumentPickerViewController", "UIImage", "UIOpenURLContext", "UIOrientation", "UIPopoverPresentationController", "UIPopoverSupport", "UIPresentationController", "UIResponder", "UIScene", "UISceneOptions", "UISceneSession", "UIViewController", "UIWindow", "UIWindowScene", "UIView", "objc2-core-foundation", "objc2-uniform-type-identifiers"] }
+objc2-quartz-core = { version = "0.3", default-features = false, features = ["std", "CALayer", "objc2-core-foundation"] }
+objc2-ui-kit = { version = "0.3", default-features = false, features = ["std", "block2", "UIAlertController", "UIApplication", "UIDevice", "UIGeometry", "UIDocumentPickerViewController", "UIImage", "UIOpenURLContext", "UIOrientation", "UIPopoverPresentationController", "UIPopoverSupport", "UIPresentationController", "UIResponder", "UIScene", "UISceneOptions", "UISceneSession", "UIViewController", "UIWindow", "UIWindowScene", "UIView", "objc2-core-foundation", "objc2-quartz-core", "objc2-uniform-type-identifiers"] }
+objc2-video-toolbox = { version = "0.3", default-features = false, features = ["std", "VTPixelRotationProperties", "VTPixelRotationSession", "VTSession", "objc2-core-video"] }
 objc2-uniform-type-identifiers = { version = "0.3", default-features = false, features = ["std", "UTType", "UTCoreTypes"] }
 
 [target.'cfg(target_os = "android")'.dependencies]

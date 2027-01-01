@@ -348,6 +348,16 @@ fn window_icon() -> Option<window::Icon> {
     window::icon::from_rgba(pixels, frame.width, frame.height).ok()
 }
 
+/// The system can show a picture in a small window over others.
+pub(crate) fn can_float() -> bool {
+    #[cfg(target_os = "android")]
+    return crate::android::can_float();
+    #[cfg(target_os = "ios")]
+    return crate::pip_ios::can_float();
+    #[cfg(not(mobile))]
+    !one_window()
+}
+
 /// `PLAA_ONE_WINDOW` asks a development build for the phone's one window on a computer.
 pub(crate) fn one_window() -> bool {
     static ASKED: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| {
@@ -719,13 +729,20 @@ impl Plaa {
         Playlist::new(items, 0)
     }
 
+    /// The system moves the picture over other apps, and says so with `External::Floating`.
+    fn float_picture(&mut self, _id: window::Id, _aspect: f32) {
+        #[cfg(target_os = "android")]
+        crate::android::float(_aspect);
+        #[cfg(target_os = "ios")]
+        if let Some(player) = self.player_mut(_id) {
+            crate::pip_ios::float(&player.player, player.transform());
+        }
+    }
+
     /// Shrinks a video's window to a corner and keeps it over others, or
     /// brings it back. Wayland lets apps do neither of the last two: there
     /// it only shrinks, and a compositor rule can pin it.
     fn toggle_pip(&mut self, id: window::Id) -> Task<Message> {
-        if one_window() {
-            return Task::none();
-        }
         let overlay = self.settings.overlay;
         let Some(window) = self.windows.get_mut(&id) else {
             return Task::none();
@@ -748,6 +765,13 @@ impl Plaa {
         }) else {
             return Task::none();
         };
+        if one_window() {
+            let (width, height, aspect, turns) = video;
+            if let Some((width, height)) = shown_size(width, height, aspect, turns) {
+                self.float_picture(id, width / height);
+            }
+            return Task::none();
+        }
         window.pip = Some(window.size);
         let (leave_fullscreen, place) = if window.fullscreen {
             (self.set_fullscreen(id, false), Task::done(None))
@@ -1050,7 +1074,7 @@ impl Plaa {
         self.next_surface += 1;
         if let Some(window) = self.windows.get_mut(&id) {
             let mut playing = PlayerWindow::new(
-                player,
+                std::sync::Arc::new(player),
                 list,
                 surface,
                 self.settings.volume,
@@ -1094,6 +1118,11 @@ impl Plaa {
     pub fn update(&mut self, message: Message) -> Task<Message> {
         let task = self.handle(message);
         self.keep_awake();
+        #[cfg(target_os = "ios")]
+        crate::pip_ios::follow(self.windows.values().find_map(|window| {
+            let player = window.player()?;
+            Some((&player.player, player.transform()))
+        }));
         #[cfg(mobile)]
         self.dress_screen();
         self.hold_updates();
@@ -1354,9 +1383,9 @@ impl Plaa {
                 Task::none()
             }
             #[cfg(target_os = "android")]
-            Message::Answered(id, Action::RecordCamera) => return self.show_camera_recorder(id),
+            Message::Answered(id, Action::RecordCamera) => self.show_camera_recorder(id),
             #[cfg(target_os = "android")]
-            Message::Answered(id, _) => return self.open_sound_recorder(id),
+            Message::Answered(id, _) => self.open_sound_recorder(id),
             Message::ExportFormat(id, format) => {
                 self.choose_format(id, format);
                 self.find_encoder(id);
@@ -1609,6 +1638,16 @@ impl Plaa {
             #[cfg(mobile)]
             Message::External(External::Leaving) => {
                 self.save_positions();
+                Task::none()
+            }
+            #[cfg(mobile)]
+            Message::External(External::Floating { floating, closed }) => {
+                for window in self.windows.values_mut() {
+                    window.pip = floating.then_some(window.size);
+                    if closed && let Content::Player(player) = &window.content {
+                        player.player.pause();
+                    }
+                }
                 Task::none()
             }
             #[cfg(target_os = "linux")]
@@ -2810,7 +2849,9 @@ impl Plaa {
         let safe = crate::safe_area::safe_area();
         #[cfg(mobile)]
         scramble_ui::dropdown::set_clear(safe.top, safe.bottom);
-        let panel_open = window.panel_open();
+        // A small window over other apps has the picture alone.
+        let small = cfg!(target_os = "android") && window.pip.is_some();
+        let panel_open = window.panel_open() && !small;
         let panel_below = panel_open && phone(window.size.width);
         let panel_beside = panel_open && !panel_below;
         // The panel takes the edges it is at.
@@ -2944,7 +2985,8 @@ impl Plaa {
         // The one panel at the side, the window's whole height: the
         // assistant's, or a sheet such as the inspector. Each is in the
         // same place, so one taking another's keeps its slide in.
-        let side = self.panel_view(id).or_else(|| match &window.content {
+        let panel = (!small).then(|| self.panel_view(id)).flatten();
+        let side = panel.or_else(|| match &window.content {
             Content::Player(player) => Some(
                 player_window::side_sheet(player, &player_context)?
                     .map(move |control| Message::Control(id, control)),
@@ -3155,6 +3197,21 @@ fn screen_lines(id: window::Id) -> Task<Message> {
     })
 }
 
+/// A picture's size with square pixels, turned as it shows.
+fn shown_size(width: u32, height: u32, aspect: f64, turns: u8) -> Option<(f32, f32)> {
+    let shown_width = if aspect.is_finite() && aspect > 0.0 {
+        height as f32 * aspect as f32
+    } else {
+        width as f32
+    };
+    let size = if turns % 2 == 1 {
+        (height as f32, shown_width)
+    } else {
+        (shown_width, height as f32)
+    };
+    (size.0 > 0.0 && size.1 > 0.0).then_some(size)
+}
+
 /// A window the video's size, made smaller to fit a typical screen, with
 /// room for docked bars.
 /// A window that shows a `width` by `height` picture whole, at most
@@ -3167,18 +3224,9 @@ fn fitted_window(
     overlay: bool,
     room: Size,
 ) -> Size {
-    let shown_width = if aspect.is_finite() && aspect > 0.0 {
-        height as f32 * aspect as f32
-    } else {
-        width as f32
-    };
-    let (mut width, mut height) = (shown_width, height as f32);
-    if width <= 0.0 || height <= 0.0 {
+    let Some((width, height)) = shown_size(width, height, aspect, turns) else {
         return Size::new(960.0, 600.0);
-    }
-    if turns % 2 == 1 {
-        std::mem::swap(&mut width, &mut height);
-    }
+    };
     let scale = (room.width / width).min(room.height / height).min(1.0);
     let bars = if overlay {
         0.0
@@ -3645,6 +3693,7 @@ fn platform_settings() -> PlatformSpecific {
 }
 
 #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+#[allow(clippy::default_constructed_unit_structs)]
 fn platform_settings() -> PlatformSpecific {
     PlatformSpecific::default()
 }

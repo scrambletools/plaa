@@ -2,6 +2,7 @@ package run.plaa;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.PictureInPictureParams;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ContentResolver;
@@ -19,6 +20,7 @@ import android.os.ParcelFileDescriptor;
 import android.os.ext.SdkExtensions;
 import android.provider.MediaStore;
 import android.provider.OpenableColumns;
+import android.util.Rational;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
@@ -43,10 +45,14 @@ public class PlaaActivity extends IcedActivity {
 
     static native void nativeLeaving();
 
+    static native void nativeFloating(boolean floating, boolean closed);
+
     private static boolean awake;
     private static boolean full;
     private static boolean sideways;
     private static boolean dark;
+
+    private boolean started;
 
     private static final int CHOOSE_FILES = 1;
     private static final int ASK = 2;
@@ -65,6 +71,7 @@ public class PlaaActivity extends IcedActivity {
     @Override
     protected void onStart() {
         super.onStart();
+        started = true;
         reportAccent();
     }
 
@@ -72,6 +79,33 @@ public class PlaaActivity extends IcedActivity {
     protected void onPause() {
         nativeLeaving();
         super.onPause();
+    }
+
+    @Override
+    protected void onStop() {
+        started = false;
+        super.onStop();
+    }
+
+    @Override
+    public void onPictureInPictureModeChanged(boolean floating, Configuration config) {
+        super.onPictureInPictureModeChanged(floating, config);
+        nativeFloating(floating, !floating && !started);
+    }
+
+    boolean canFloat() {
+        return getPackageManager().hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE);
+    }
+
+    void floatPicture(int width, int height) {
+        runOnUiThread(() -> {
+            try {
+                enterPictureInPictureMode(new PictureInPictureParams.Builder()
+                        .setAspectRatio(new Rational(width, height))
+                        .build());
+            } catch (IllegalStateException | IllegalArgumentException ignored) {
+            }
+        });
     }
 
     @Override

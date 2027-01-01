@@ -1564,7 +1564,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
 dependencies = [
  "libc",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2560,7 +2560,7 @@ dependencies = [
 [[package]]
 name = "iced_graphics"
 version = "0.14.0"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=f648ea2564e4cd92ac93da5e9ac7dfc58f88c3dc#f648ea2564e4cd92ac93da5e9ac7dfc58f88c3dc"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=5e812fb7f73fbb9f239cd4fdf42371fcc4586df4#5e812fb7f73fbb9f239cd4fdf42371fcc4586df4"
 dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
@@ -2634,7 +2634,7 @@ dependencies = [
 [[package]]
 name = "iced_wgpu"
 version = "0.14.0"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=f648ea2564e4cd92ac93da5e9ac7dfc58f88c3dc#f648ea2564e4cd92ac93da5e9ac7dfc58f88c3dc"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=5e812fb7f73fbb9f239cd4fdf42371fcc4586df4#5e812fb7f73fbb9f239cd4fdf42371fcc4586df4"
 dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
@@ -2654,7 +2654,7 @@ dependencies = [
 [[package]]
 name = "iced_widget"
 version = "0.14.2"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=f648ea2564e4cd92ac93da5e9ac7dfc58f88c3dc#f648ea2564e4cd92ac93da5e9ac7dfc58f88c3dc"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=5e812fb7f73fbb9f239cd4fdf42371fcc4586df4#5e812fb7f73fbb9f239cd4fdf42371fcc4586df4"
 dependencies = [
  "iced_renderer",
  "log",
@@ -2669,7 +2669,7 @@ dependencies = [
 [[package]]
 name = "iced_winit"
 version = "0.14.1"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=f648ea2564e4cd92ac93da5e9ac7dfc58f88c3dc#f648ea2564e4cd92ac93da5e9ac7dfc58f88c3dc"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=5e812fb7f73fbb9f239cd4fdf42371fcc4586df4#5e812fb7f73fbb9f239cd4fdf42371fcc4586df4"
 dependencies = [
  "iced_debug",
  "iced_program",
@@ -3755,6 +3755,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "objc2-av-kit"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "15b375b013b8a710c67770ca8b45993f0fc22ad7a4ff88e95101b1efbc0b7de4"
+dependencies = [
+ "block2 0.6.2",
+ "objc2 0.6.5",
+ "objc2-av-foundation",
+ "objc2-core-media",
+ "objc2-foundation 0.3.2",
+]
+
+[[package]]
 name = "objc2-avf-audio"
 version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4136,6 +4149,7 @@ dependencies = [
  "objc2 0.6.5",
  "objc2-core-foundation",
  "objc2-foundation 0.3.2",
+ "objc2-quartz-core 0.3.2",
  "objc2-uniform-type-identifiers 0.3.2",
 ]
 
@@ -4456,14 +4470,20 @@ dependencies = [
  "naga",
  "objc2 0.6.5",
  "objc2-app-kit 0.3.2",
+ "objc2-av-foundation",
+ "objc2-av-kit",
  "objc2-avf-audio",
  "objc2-core-foundation",
+ "objc2-core-media",
  "objc2-core-text",
+ "objc2-core-video",
  "objc2-foundation 0.3.2",
  "objc2-media-player",
  "objc2-photos-ui",
+ "objc2-quartz-core 0.3.2",
  "objc2-ui-kit 0.3.2",
  "objc2-uniform-type-identifiers 0.3.2",
+ "objc2-video-toolbox",
  "plaa-assist",
  "plaa-cast",
  "plaa-store",
@@ -4754,7 +4774,7 @@ dependencies = [
  "once_cell",
  "socket2",
  "tracing",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -5214,7 +5234,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys 0.12.1",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -5272,7 +5292,7 @@ dependencies = [
  "security-framework",
  "security-framework-sys",
  "webpki-root-certs",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -5386,7 +5406,7 @@ dependencies = [
 [[package]]
 name = "scramble-ui"
 version = "0.1.0"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=f648ea2564e4cd92ac93da5e9ac7dfc58f88c3dc#f648ea2564e4cd92ac93da5e9ac7dfc58f88c3dc"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=5e812fb7f73fbb9f239cd4fdf42371fcc4586df4#5e812fb7f73fbb9f239cd4fdf42371fcc4586df4"
 dependencies = [
  "ashpd",
  "fluent-bundle",
@@ -5404,7 +5424,7 @@ dependencies = [
 [[package]]
 name = "scramble-update"
 version = "0.1.0"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=f648ea2564e4cd92ac93da5e9ac7dfc58f88c3dc#f648ea2564e4cd92ac93da5e9ac7dfc58f88c3dc"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=5e812fb7f73fbb9f239cd4fdf42371fcc4586df4#5e812fb7f73fbb9f239cd4fdf42371fcc4586df4"
 dependencies = [
  "ed25519-dalek",
  "fluent-bundle",
@@ -6039,10 +6059,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "once_cell",
  "rustix 1.1.5",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -7033,7 +7053,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -7408,7 +7428,7 @@ checksum = "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
 [[package]]
 name = "winit"
 version = "0.30.13"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=f648ea2564e4cd92ac93da5e9ac7dfc58f88c3dc#f648ea2564e4cd92ac93da5e9ac7dfc58f88c3dc"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=5e812fb7f73fbb9f239cd4fdf42371fcc4586df4#5e812fb7f73fbb9f239cd4fdf42371fcc4586df4"
 dependencies = [
  "ahash",
  "android-activity",

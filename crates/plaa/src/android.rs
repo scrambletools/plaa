@@ -129,6 +129,45 @@ extern "system" fn Java_run_plaa_PlaaActivity_nativeLeaving(_: JNIEnv, _: JClass
     crate::post(External::Leaving);
 }
 
+#[unsafe(no_mangle)]
+extern "system" fn Java_run_plaa_PlaaActivity_nativeFloating(
+    _: JNIEnv,
+    _: JClass,
+    floating: jni::sys::jboolean,
+    closed: jni::sys::jboolean,
+) {
+    crate::post(External::Floating {
+        floating: floating != 0,
+        closed: closed != 0,
+    });
+}
+
+pub fn can_float() -> bool {
+    static CAN: OnceLock<bool> = OnceLock::new();
+    *CAN.get_or_init(|| {
+        with_activity(|env, activity| env.call_method(activity, "canFloat", "()Z", &[])?.z())
+            .unwrap_or(false)
+    })
+}
+
+/// Shows plaa in a small window over other apps, shaped as a picture `aspect` wide for its height.
+pub fn float(aspect: f32) {
+    // Android takes none wider or taller.
+    let aspect = aspect.clamp(0.42, 2.38);
+    with_activity(|env, activity| {
+        env.call_method(
+            activity,
+            "floatPicture",
+            "(II)V",
+            &[
+                JValue::Int((aspect * 1000.0).round() as i32),
+                JValue::Int(1000),
+            ],
+        )?;
+        Ok(())
+    });
+}
+
 pub fn accent_color() -> Option<(u8, u8, u8)> {
     let [_, red, green, blue] = ACCENT
         .load(std::sync::atomic::Ordering::Relaxed)
