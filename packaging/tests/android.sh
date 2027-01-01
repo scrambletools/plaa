@@ -30,6 +30,10 @@ finish() {
         echo "plaa's log:"
         grep -E " +$pid +[0-9]+ [A-Z] " "$shots/log.txt" | grep -v 'MESA\|gralloc\|HWUI\|EGL_emul' | tail -n 80 || true
     fi
+    if grep -q 'AndroidRuntime: FATAL\|F DEBUG' "$shots/log.txt"; then
+        echo "the crash:"
+        grep 'AndroidRuntime\|F DEBUG\|F libc\|RustStd\|RustPanic\|linker' "$shots/log.txt" | head -n 60
+    fi
     tail -n 20 "$shots/emulator.txt"
     kill "$emulator" 2>/dev/null || true
 }
