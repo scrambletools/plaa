@@ -1,4 +1,5 @@
 // plaa draws its own controls, so they are found by place, in points, on an iPhone of 402 by 874.
+import UIKit
 import XCTest
 
 final class Touch: XCTestCase {
@@ -25,6 +26,35 @@ final class Touch: XCTestCase {
         point(x, y).tap()
         Thread.sleep(forTimeInterval: wait)
         shot(name)
+    }
+
+    func color(_ x: Double, _ y: Double) -> [Int] {
+        guard let picture = XCUIScreen.main.screenshot().image.cgImage else { return [0, 0, 0] }
+        let scale = Double(picture.width) / 402
+        guard let pixel = picture.cropping(to: CGRect(x: x * scale, y: y * scale, width: 1, height: 1)),
+            let one = CGContext(
+                data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        else { return [0, 0, 0] }
+        one.draw(pixel, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        guard let found = one.data?.assumingMemoryBound(to: UInt8.self) else { return [0, 0, 0] }
+        return [Int(found[0]), Int(found[1]), Int(found[2])]
+    }
+
+    func light(_ x: Double, _ y: Double) -> Bool {
+        color(x, y).min()! > 150
+    }
+
+    // The controls hide after a few seconds, on a slow Mac before the tap that follows them.
+    func menu(_ x: Double, _ y: Double, over: (Double, Double), _ name: String) {
+        for _ in 0..<5 {
+            tap(x, y, 1, name)
+            if light(over.0, over.1) { return }
+            if light(201, 696) { point(201, 640).tap() }
+            Thread.sleep(forTimeInterval: 0.5)
+            point(201, 640).tap()
+        }
+        XCTFail("no menu opened: \(name)")
     }
 
     func open(_ files: [String]) {
@@ -59,7 +89,7 @@ final class Touch: XCTestCase {
         open([given["VIDEO"]!])
         tap(201, 640, 0.5, "bars")
         tap(92, 792, 1, "paused")
-        tap(157, 111, 2, "edits")
+        menu(157, 111, over: (295, 200), "edits")
         tap(200, 161, 3, "trimming")
         point(312, 720).press(forDuration: 0.2, thenDragTo: point(210, 720))
         Thread.sleep(forTimeInterval: 2)
@@ -116,7 +146,7 @@ final class Touch: XCTestCase {
         try XCTSkipIf(given["KIND"] != "iPhone" || given["CASTING"] != "1")
         open([given["VIDEO"]!])
         tap(201, 640, 0.5, "cast-bars")
-        tap(310, 110, 1, "more")
+        menu(310, 110, over: (300, 296), "more")
         tap(322, 270, 8, "cast-menu")
         tap(345, 322, 8, "casting")
     }
@@ -125,7 +155,7 @@ final class Touch: XCTestCase {
         try XCTSkipIf(given["KIND"] != "iPhone")
         open([given["VIDEO"]!])
         tap(201, 640, 0.5, "frame-bars")
-        tap(310, 792, 1, "speed")
+        menu(310, 792, over: (380, 650), "speed")
         tap(300, 740, 1, "next-frame")
         plaa.pinch(withScale: 2, velocity: 2)
         Thread.sleep(forTimeInterval: 1)
@@ -152,8 +182,16 @@ final class Touch: XCTestCase {
         try XCTSkipIf(given["KIND"] != "iPhone")
         open([])
         tap(201, 567, 4, "sound")
+        for _ in 0..<15 where !ready() { Thread.sleep(forTimeInterval: 2) }
+        shot("sound")
         tap(201, 638, 4, "recording")
         tap(201, 638, 4, "recorded")
+    }
+
+    // The record button is red once the microphone is open.
+    func ready() -> Bool {
+        let found = color(178, 638)
+        return found[0] > 150 && found[1] < 80
     }
 
     func testOpening() throws {

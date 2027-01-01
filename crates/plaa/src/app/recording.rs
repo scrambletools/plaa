@@ -184,7 +184,7 @@ impl Plaa {
 
     /// How much louder the recording input is taken, in decibels, as
     /// Settings keep it for that input.
-    fn gain(&self) -> f32 {
+    pub(super) fn gain(&self) -> f32 {
         let input = self.settings.microphone.as_deref().unwrap_or_default();
         self.settings.input_gains.get(input).copied().unwrap_or(0.0)
     }
@@ -682,6 +682,7 @@ impl Plaa {
                 }
                 // The old device closes before the new one opens.
                 recorder.microphone = None;
+                recorder.retry = None;
                 recorder.microphone = Some(Microphone::open(device.as_deref()));
                 recorder.levels.clear();
                 if let Some(microphone) = recorder.microphone() {
