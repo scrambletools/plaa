@@ -4,6 +4,7 @@ set -euo pipefail
 
 python3 - "${1:?usage: check-encryption.sh APP}" <<'END'
 import pathlib
+import re
 import sys
 
 APP = pathlib.Path(sys.argv[1])
@@ -20,6 +21,11 @@ MARKS = {
     "FFmpeg's ciphers": [b"_av_rc4_init", b"_av_blowfish_init", b"_av_twofish_init", b"_av_camellia_init",
                          b"_av_cast5_init", b"_av_tea_init", b"_av_xtea_init"],
 }
+# A round of AES on ARM's chips and on Intel's.
+INSTRUCTIONS = re.compile(
+    rb"[\x00-\xff][\x48-\x4b]\x28\x4e[\x00-\xff][\x68-\x6b]\x28\x4e"
+    rb"|[\x00-\xff][\x58-\x5b]\x28\x4e[\x00-\xff][\x78-\x7b]\x28\x4e"
+    rb"|(?:\x66[\x40-\x4f]?\x0f\x38[\xdc\xde].{1,9}?){2}", re.DOTALL)
 MAGIC = {bytes.fromhex(magic) for magic in ("cffaedfe", "cafebabe", "cafebabf")}
 
 found = []
@@ -43,6 +49,8 @@ for path in sorted(APP.rglob("*")):
         for name, marks in MARKS.items()
         if any(mark in content for mark in marks)
     ]
+    if INSTRUCTIONS.search(content):
+        found.append(f"{path.name} has AES's instructions")
 if not checked:
     sys.exit(f"check-encryption.sh: no programs in {APP}")
 if not common_crypto:
