@@ -12,11 +12,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: slots, kind: desktop, channel: 3, args: "-gpu swiftshader_indirect -feature -HasSharedSlotsHostMemoryAllocator" }
-          - { name: swangle, kind: desktop, channel: 3, args: "-gpu swangle" }
-          - { name: lavapipe, kind: desktop, channel: 3, args: "-gpu lavapipe" }
-          - { name: stable, kind: desktop, channel: 0, args: "-gpu swiftshader_indirect -feature -HasSharedSlotsHostMemoryAllocator,-GLDMA,-GLDMA2" }
-          - { name: tablet, kind: tablet, channel: 0, args: "-gpu swiftshader_indirect" }
+          - { name: dma, kind: desktop, channel: 3, args: "-gpu swiftshader_indirect -feature -GLDMA,-GLDMA2,-HasSharedSlotsHostMemoryAllocator" }
+          - { name: direct, kind: desktop, channel: 3, args: "-gpu swiftshader_indirect -feature GLDirectMem,-Minigbm" }
+          - { name: first, kind: desktop0, channel: 3, args: "-gpu swiftshader_indirect" }
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:

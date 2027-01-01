@@ -2,7 +2,7 @@
 set -uo pipefail
 apk=$1; shots=$2; mkdir -p "$shots"
 kind=$3; channel=$4; shift 4
-if [ $kind = desktop ]; then image="system-images;android-37.1;android-desktop;x86_64"; device=desktop_medium; else image="system-images;android-35;google_apis;x86_64"; device=pixel_tablet; fi
+if [ $kind = desktop0 ]; then image="system-images;android-37.0;android-desktop;x86_64"; device=desktop_medium; elif [ $kind = desktop ]; then image="system-images;android-37.1;android-desktop;x86_64"; device=desktop_medium; else image="system-images;android-35;google_apis;x86_64"; device=pixel_tablet; fi
 bin="$ANDROID_HOME/cmdline-tools/latest/bin"; adb="$ANDROID_HOME/platform-tools/adb"; app=run.plaa.dev
 export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
 printf 'y\n%.0s' {1..50} | "$bin/sdkmanager" --channel=$channel --install emulator platform-tools "$image" >/dev/null
