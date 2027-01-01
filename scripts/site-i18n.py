@@ -27,8 +27,8 @@ each distribution it has packages for, the processors the Arch row
 names from PKGBUILD, the release's own, and the links to avb-endpointd's
 and gptpd's PKGBUILDs for the versions it carries. A row whose files the
 release lacks is left out. What is marked data-when="bundles" shows once
-a release has downloads that hold plaa with its helpers, and what is
-marked "packages" until then.
+a release has downloads that hold plaa with its helpers, "helpers" once
+it has the helpers' Arch packages too, and "packages" until then.
 """
 
 import hashlib
@@ -554,15 +554,30 @@ def fill_release(out, release, pkgbuild, shown):
             "<span data-release-links></span>", links(matches, mac=kind == "pkg")
         ) + "</tr>"
 
-    shown_when = "bundles" if all(map(found, ("debs", "rpms", "pacman"))) else "packages"
+    arch_packages = {
+        f"{match[1]} {match[2]}": url
+        for name, url in files.items()
+        if (match := re.fullmatch(r"(gptpd|avb-endpointd)-[\d.]+-\d+-(\w+)\.pkg\.tar\.\w+", name))
+    }
+    wanted = re.findall(r'data-arch-package="([^"]+)"', out)
+    bundles = all(map(found, ("debs", "rpms", "pacman")))
+    shown_when = {"bundles"} if bundles else {"packages"}
+    if bundles and all(package in arch_packages for package in wanted):
+        shown_when.add("helpers")
     out = re.sub(
         r'<(p|tr) data-when="(\w+)"([^>]*)>(.*?)</\1>\s*',
-        lambda m: m.group(0).replace(f' data-when="{shown_when}"', "", 1)
-        if m.group(2) == shown_when else "",
+        lambda m: m.group(0).replace(f' data-when="{m.group(2)}"', "", 1)
+        if m.group(2) in shown_when else "",
         out,
         flags=re.S,
     )
     out = re.sub(r'<tr data-release="([a-z]+)">(.*?)</tr>', row, out, flags=re.S)
+
+    out = re.sub(
+        r'href="[^"]*" data-arch-package="([^"]+)"',
+        lambda m: f'href="{arch_packages[m.group(1)]}"',
+        out,
+    )
 
     def asset_link(match):
         name = match.group(1)
