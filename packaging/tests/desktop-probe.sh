@@ -47,7 +47,7 @@ find() { sh uiautomator dump /data/local/tmp/w.xml >/dev/null 2>&1; sh cat /data
 words() { sh uiautomator dump /data/local/tmp/w.xml >/dev/null 2>&1; sh cat /data/local/tmp/w.xml | tr '>' '\n' | grep -oE 'text="[^"]+"' | tr '\n' ' '; echo; }
 sh 'am start -W -a android.intent.action.VIEW -t vnd.android.document/directory -d content://com.android.externalstorage.documents/document/primary:Movies' >/dev/null; sleep 6; shot 04-files
 at=$(find plaa-test.mp4); echo "file at $at"; words
-sh "input mouse tap $at; input mouse tap $at"; sleep 6; shot 04-opening; words
+sh input tap $at; sleep 6; shot 04-opening; words
 for w in "plaa dev" "Just once" "JUST ONCE"; do at=$(find "$w"); [ -n "$at" ] && { sh input tap $at; sleep 4; }; done
 sleep 6; shot 04-video; echo "opened: $(state) $(bounds)"
 t=$(tid)
