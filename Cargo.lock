@@ -5373,7 +5373,7 @@ checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 [[package]]
 name = "scramble-media"
 version = "0.1.0"
-source = "git+https://github.com/scrambletools/scramble-media?rev=0459ab6b78e6028403c7820f93f2374f78d4d1b8#0459ab6b78e6028403c7820f93f2374f78d4d1b8"
+source = "git+https://github.com/scrambletools/scramble-media?rev=b0e76ab662c5f39209e9b4c6a54048390661b4d1#b0e76ab662c5f39209e9b4c6a54048390661b4d1"
 dependencies = [
  "block2 0.6.2",
  "cpal",
