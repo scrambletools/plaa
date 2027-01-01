@@ -12,7 +12,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: tablet, kind: tablet, channel: 0, args: "-gpu swiftshader_indirect" }
+          - { name: desktop, kind: desktop, channel: 3, args: "-gpu swiftshader_indirect -feature GLDirectMem" }
+          - { name: desktopv, kind: desktop, channel: 3, args: "-gpu swiftshader_indirect -feature GLDirectMem,Vulkan" }
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
