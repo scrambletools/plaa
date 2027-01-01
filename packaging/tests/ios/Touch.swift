@@ -135,6 +135,7 @@ final class Touch: XCTestCase {
     // The iPhone simulator has no picture in picture.
     func testSmallWindow() throws {
         try XCTSkipIf(given["KIND"] != "iPad")
+        if given["FRONT"] == "1" { plaa.launchEnvironment["PLAA_TRIAL_FRONT"] = "1" }
         open([given["VIDEO"]!])
         plaa.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75)).tap()
         Thread.sleep(forTimeInterval: 0.5)

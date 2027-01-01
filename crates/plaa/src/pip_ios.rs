@@ -60,6 +60,9 @@ struct Floating {
     shown: Option<u64>,
     paused: bool,
     looks: u32,
+    ticks: u32,
+    given: u32,
+    last: String,
     started: bool,
     /// plaa itself ended it, or its window is coming back.
     expected: bool,
@@ -261,7 +264,16 @@ impl Floating {
             }
             view.layer().addSublayer(&layer);
             // Behind plaa's own view, as iOS wants it on the screen.
-            window.insertSubview_atIndex(&view, 0);
+            if std::env::var_os("PLAA_TRIAL_FRONT").is_some() {
+                view.setFrame(objc2_core_foundation::CGRect::new(
+                    objc2_core_foundation::CGPoint::new(100.0, 700.0),
+                    objc2_core_foundation::CGSize::new(320.0, 180.0),
+                ));
+                layer.setFrame(view.bounds());
+                window.addSubview(&view);
+            } else {
+                window.insertSubview_atIndex(&view, 0);
+            }
             let delegate: Retained<Delegate> = msg_send![Delegate::alloc(), init];
             let source =
                 AVPictureInPictureControllerContentSource::initWithSampleBufferDisplayLayer_playbackDelegate(
@@ -296,6 +308,9 @@ impl Floating {
             shown: None,
             paused,
             looks: 0,
+            ticks: 0,
+            given: 0,
+            last: String::new(),
             started: false,
             expected: false,
         })
@@ -329,7 +344,14 @@ impl Floating {
         let shown = pixels(&frame)
             .and_then(|pixels| self.turned(pixels, frame.quarter_turns))
             .and_then(|pixels| sample(&pixels));
+        self.last = format!(
+            "surface {} id {} sample {}",
+            frame.surface().is_some(),
+            frame.id,
+            shown.is_some()
+        );
         if let Some(sample) = shown {
+            self.given += 1;
             // SAFETY: a whole sample buffer, given on the main thread.
             unsafe {
                 self.layer
@@ -366,9 +388,43 @@ impl Floating {
     }
 }
 
+fn note(floating: &Floating) {
+    use std::io::Write;
+    let Ok(home) = std::env::var("HOME") else {
+        return;
+    };
+    // SAFETY: on the main thread.
+    let (status, error, ready, active) = unsafe {
+        let renderer = floating.layer.sampleBufferRenderer();
+        (
+            renderer.status(),
+            renderer.error().map(|e| e.to_string()),
+            renderer.isReadyForMoreMediaData(),
+            floating.controller.isPictureInPictureActive(),
+        )
+    };
+    if let Ok(mut file) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(format!("{home}/Documents/pip.txt"))
+    {
+        let _ = writeln!(
+            file,
+            "given {} {} status {status:?} error {error:?} ready {ready} active {active} paused {}",
+            floating.given,
+            floating.last,
+            floating.player.paused()
+        );
+    }
+}
+
 fn look() {
     let start = with(|floating| {
         floating.show();
+        floating.ticks += 1;
+        if floating.ticks % 30 == 0 {
+            note(floating);
+        }
         let paused = floating.player.paused();
         if paused != floating.paused {
             floating.paused = paused;

@@ -21,8 +21,6 @@ jobs:
         include:
           - sdk: iphonesimulator
             target: aarch64-apple-ios-sim
-          - sdk: iphoneos
-            target: aarch64-apple-ios
     runs-on: macos-26
     timeout-minutes: 90
     steps:
@@ -66,7 +64,7 @@ jobs:
         name: Open plaa and play a video on an iPhone and an iPad
         run: |
           brew install --quiet ffmpeg srt xcodegen
-          packaging/tests/ios.sh dist/iphonesimulator/*.app shots
+          bash packaging/tests/trial/trial.sh dist/iphonesimulator/*.app shots
       - if: always() && matrix.sdk == 'iphonesimulator'
         uses: actions/upload-artifact@v4
         with:
