@@ -1,21 +1,23 @@
 #!/bin/bash
 set -uo pipefail
 apk=$1; shots=$2; mkdir -p "$shots"
-image="system-images;android-37.1;android-desktop;x86_64"
+kind=$3
+if [ $kind = desktop ]; then image="system-images;android-37.1;android-desktop;x86_64"; device=desktop_medium; else image="system-images;android-36.1;google_apis;x86_64"; device=pixel_tablet; fi
 bin="$ANDROID_HOME/cmdline-tools/latest/bin"; adb="$ANDROID_HOME/platform-tools/adb"; app=run.plaa.dev
 export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
-printf 'y\n%.0s' {1..50} | "$bin/sdkmanager" --channel=3 --install emulator platform-tools "$image" | tail -3
-"$bin/avdmanager" list device | grep -A4 desktop
-echo no | "$bin/avdmanager" create avd --force --name desk --package "$image" --device desktop_medium
-cat "$ANDROID_AVD_HOME/desk.avd/config.ini"
+printf 'y\n%.0s' {1..50} | "$bin/sdkmanager" --channel=3 --install emulator platform-tools "$image" >/dev/null
+echo no | "$bin/avdmanager" create avd --force --name desk --package "$image" --device $device
+sed -i "/^hw.lcd\.\(width\|height\|density\)=/d;/^hw.cpu.ncore/d;/^hw.keyboard=/d;/^disk.dataPartition.size/d" "$ANDROID_AVD_HOME/desk.avd/config.ini"
+printf "hw.lcd.width=1920\nhw.lcd.height=1200\nhw.lcd.density=160\nhw.cpu.ncore=4\nhw.keyboard=yes\ndisk.dataPartition.size=4G\n" >>"$ANDROID_AVD_HOME/desk.avd/config.ini"
 "$ANDROID_HOME/emulator/emulator" -avd desk -no-window -no-audio -no-snapshot -no-boot-anim -memory 6144 -gpu swiftshader_indirect >"$shots/emulator.txt" 2>&1 &
 emulator=$!
-trap '"$adb" logcat -d >"$shots/log.txt"; grep -E "RustStd|AndroidRuntime|F DEBUG|plaa" "$shots/log.txt" | tail -n 120; tail -20 "$shots/emulator.txt"; kill $emulator' EXIT
+trap '"$adb" logcat -d >"$shots/log.txt"; grep -E "RustStd|AndroidRuntime|F DEBUG|plaa" "$shots/log.txt" | tail -n 120; grep -iE "F system_server|FATAL EXCEPTION|F DEBUG|Abort message|watchdog|gralloc.*rror|vulkan.*rror|System zygote died" "$shots/log.txt" | head -60; tail -20 "$shots/emulator.txt"; kill $emulator' EXIT
 timeout 400 "$adb" wait-for-device || exit 1
 for _ in $(seq 200); do [ "$("$adb" shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done
 echo "booted after $SECONDS s"; sleep 20
 sh() { "$adb" shell "$@"; }
 shot() { "$adb" exec-out screencap -p >"$shots/$1.png"; echo "== $1 alive: $(sh pidof $app)"; }
+if [ $kind = tablet ]; then sh settings put global enable_freeform_support 1; sh settings put global force_resizable_activities 1; sh wm set-display-windowing-mode freeform; fi
 sh wm size; sh wm density; sh pm list features | grep -iE 'pc|desktop|freeform|touch|picture'; sh getprop ro.build.version.release_or_codename
 "$adb" root; sleep 5
 "$adb" install "$apk"

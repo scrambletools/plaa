@@ -7,6 +7,10 @@ permissions:
   actions: read
 jobs:
   probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [desktop, tablet]
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -20,7 +24,7 @@ jobs:
       - run: |
           sudo apt-get update >/dev/null; sudo apt-get install -y --no-install-recommends ffmpeg >/dev/null
           sudo chmod 666 /dev/kvm
-          packaging/tests/desktop-probe.sh dist/plaa-x86_64.apk shots
+          packaging/tests/desktop-probe.sh dist/plaa-x86_64.apk shots ${{ matrix.kind }}
       - if: always()
         run: |
           for shot in shots/*.png; do
