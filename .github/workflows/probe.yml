@@ -26,7 +26,7 @@ jobs:
           make -j4 >make.log 2>&1 || { tail -40 make.log; exit 1; }
           make fate-aes fate-aes_ctr fate-des 2>&1 | tail -5
           brewed=$(brew --prefix ffmpeg)/bin/ffmpeg
-          $brewed -v error -f lavfi -i testsrc2=s=320x240:d=6 -f lavfi -i sine=d=6 -c:v mpeg4 -c:a aac -flags +bitexact clear.mp4
+          $brewed -v error -f lavfi -i testsrc2=s=320x240:d=6 -f lavfi -i sine=d=6 -c:v libx264 -c:a aac -flags +bitexact clear.mp4
           head -c 16 /dev/urandom >key.bin
           printf 'https://localhost:9443/key.bin\nkey.bin\n' >key.info
           hash() { "$1" -v error ${4:-} -i "$2" -map 0 -f streamhash ${3:-} -; }
@@ -41,13 +41,14 @@ jobs:
           server.socket = context.wrap_socket(server.socket, server_side=True); server.serve_forever()
           P
           sed 's#https://localhost:9443/##' hls.m3u8 >local.m3u8
+          head -c 16 /dev/urandom >wrong.bin; sed 's#key.bin#wrong.bin#' local.m3u8 >wrong.m3u8
           python3 serve.py >/dev/null 2>&1 &
           sleep 2
           for f in "$brewed" ./ffmpeg; do
             echo "== $f"
-            "$f" -v error -allowed_extensions ALL -tls_verify 0 -i https://localhost:9443/hls.m3u8 -map 0 -c copy -f streamhash - || echo FAILED
-            "$f" -v error -i clear.mp4 -map 0 -c copy -f streamhash -
-            "$f" -v error -allowed_extensions ALL -protocol_whitelist file,crypto,data -i local.m3u8 -map 0 -c copy -f streamhash - || echo FAILED
+            "$f" -v error -i clear.mp4 -map 0 -f streamhash -
+            "$f" -v error -allowed_extensions ALL -protocol_whitelist file,crypto,data -i local.m3u8 -map 0 -f streamhash - || echo FAILED
+            "$f" -v error -allowed_extensions ALL -protocol_whitelist file,crypto,data -i wrong.m3u8 -map 0 -f null - >/dev/null 2>&1 && echo "played with a wrong key"
             "$f" -v error -decryption_key 00112233445566778899aabbccddeeff -i cenc.mp4 -map 0 -f streamhash - || echo FAILED
           done
           ./ffmpeg -v error -i https://github.com/favicon.ico -f null - && echo "https to github works"
