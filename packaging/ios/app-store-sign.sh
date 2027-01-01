@@ -36,8 +36,12 @@ mkdir -p "$work/Payload"
 ditto "$source" "$app"
 info() { plutil -extract "$1" raw "$app/Info.plist"; }
 plutil -replace CFBundleVersion -string "${PLAA_BUILD:?}" "$app/Info.plist"
-# Apple offers a build with this key to internal testers only, never to the App Store.
-[ "${GITHUB_REF_TYPE:-}" = tag ] || plutil -replace TFInternalTestingOnly -bool true "$app/Info.plist"
+# Apple offers a build with TFInternalTestingOnly to internal testers only, never to the App Store.
+if [ "${GITHUB_REF_TYPE:-}" != tag ]; then
+    "$(dirname "$0")/../apple/check-encryption.sh" "$app"
+    plutil -replace TFInternalTestingOnly -bool true "$app/Info.plist"
+    plutil -replace ITSAppUsesNonExemptEncryption -bool false "$app/Info.plist"
+fi
 
 profile="$app/embedded.mobileprovision"
 printf '%s' "${APP_STORE_PROFILE_IOS:?}" | base64 --decode >"$profile"
