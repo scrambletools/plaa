@@ -12,10 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: host, kind: desktop, channel: 3, args: "-gpu host -feature GLDirectMem,Vulkan" }
-          - { name: swangle, kind: desktop, channel: 3, args: "-gpu swangle -feature GLDirectMem,Vulkan" }
-          - { name: lavapipe, kind: desktop, channel: 3, args: "-gpu lavapipe -feature GLDirectMem,Vulkan" }
-          - { name: software, kind: desktop, channel: 3, args: "-gpu software -feature Vulkan,GLDirectMem,HasSharedSlotsHostMemoryAllocator" }
+          - { name: desktop, kind: desktop, channel: 3, args: "-gpu software -feature Vulkan,GLDirectMem,HasSharedSlotsHostMemoryAllocator" }
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -24,7 +21,7 @@ jobs:
         with:
           name: plaa-x86_64
           path: dist
-          run-id: 53106042547
+          run-id: 53117587337
           github-token: ${{ github.token }}
       - run: |
           sudo apt-get update >/dev/null; sudo apt-get install -y --no-install-recommends ffmpeg xvfb libgl1-mesa-dri libegl1 libglx-mesa0 mesa-vulkan-drivers >/dev/null

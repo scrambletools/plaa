@@ -28,8 +28,12 @@ echo "HEALTH server $pid -> $(sh pidof system_server) aborts $n shot $(stat -c %
 { [ "$n" = 0 ] && [ -n "$pid" ] && [ "$pid" = "$(sh pidof system_server)" ]; } || exit 3
 "$adb" install "$apk"; sh pm grant $app android.permission.POST_NOTIFICATIONS
 ffmpeg -v error -y -f lavfi -i "testsrc2=s=1280x720:r=30:d=300" -f lavfi -i "sine=440:d=300" -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac "$shots/video.mp4"
-"$adb" push "$shots/video.mp4" /sdcard/Movies/plaa-test.mp4
-sh content call --uri content://media --method scan_volume --arg external_primary >/dev/null
+"$adb" push "$shots/video.mp4" /data/local/tmp/plaa-test.mp4 >/dev/null
+me=$(sh am get-current-user | tr -d '\r'); echo "user $me"
+"$adb" root >/dev/null; sleep 4; "$adb" wait-for-device
+sh "mkdir -p /data/media/$me/Movies; cp /data/local/tmp/plaa-test.mp4 /data/media/$me/Movies/; chown -R media_rw:media_rw /data/media/$me/Movies; chmod 664 /data/media/$me/Movies/plaa-test.mp4; ls -l /data/media/$me/Movies"
+"$adb" unroot >/dev/null; sleep 4; "$adb" wait-for-device
+sh content call --user $me --uri content://media --method scan_volume --arg external_primary >/dev/null
 free=; [ $kind = tablet ] && free="--windowingMode 5"
 tid() { sh am stack list | grep "$app/" | head -1 | sed -n 's/.*taskId=\([0-9]*\).*/\1/p'; }
 bounds() { sh am stack list | grep "$app/" | grep -oE 'bounds=[^ ]*' | tr '\n' ' '; }
@@ -39,16 +43,21 @@ for s in "100 100 1700 1000" "200 100 800 900" "100 100 540 700" "100 100 400 40
   sh am task resize "$t" $s; sleep 4; shot "03-size-$(tr ' ' - <<<"$s")"; echo "$(bounds)"
 done
 sh am task resize "$t" 200 100 1500 900; sleep 3
-id=$(sh content query --uri content://media/external/video/media --projection _id --where "_display_name=\'plaa-test.mp4\'" | sed -n 's/.*_id=\([0-9]*\).*/\1/p' | head -1); echo "id=$id"
-video() { sh am start -W $free -a android.intent.action.VIEW -t video/mp4 -d content://media/external/video/media/$id --grant-read-uri-permission -n $app/run.plaa.PlaaActivity; }
-video; sleep 10; shot 04-video; echo "opened: $(state) $(bounds)"
+find() { sh uiautomator dump /data/local/tmp/w.xml >/dev/null 2>&1; sh cat /data/local/tmp/w.xml | tr '>' '\n' | grep -E "text=\"$1\"" | grep -oE 'bounds="[^"]*"' | head -1 | tr -c '0-9\n' ' ' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}'; }
+words() { sh uiautomator dump /data/local/tmp/w.xml >/dev/null 2>&1; sh cat /data/local/tmp/w.xml | tr '>' '\n' | grep -oE 'text="[^"]+"' | tr '\n' ' '; echo; }
+sh 'am start -W -a android.intent.action.VIEW -t vnd.android.document/directory -d content://com.android.externalstorage.documents/document/primary:Movies' >/dev/null; sleep 6; shot 04-files
+at=$(find plaa-test.mp4); echo "file at $at"; words
+sh "input mouse tap $at; input mouse tap $at"; sleep 6; shot 04-opening; words
+for w in "plaa dev" "Just once" "JUST ONCE"; do at=$(find "$w"); [ -n "$at" ] && { sh input tap $at; sleep 4; }; done
+sleep 6; shot 04-video; echo "opened: $(state) $(bounds)"
+t=$(tid)
 for s in "100 100 1700 1000" "200 100 800 900" "100 100 540 700" "200 100 1500 900"; do
   sh am task resize "$t" $s; sleep 3; shot "05-video-$(tr ' ' - <<<"$s")"; echo "$(bounds) $(state)"
 done
 key() { sh input keyevent "$1"; sleep 2; echo "$1: $(state)"; }
 key KEYCODE_SPACE; key KEYCODE_SPACE; key KEYCODE_DPAD_RIGHT; key KEYCODE_DPAD_RIGHT; key KEYCODE_K; key KEYCODE_SPACE
-key KEYCODE_TAB; key KEYCODE_TAB; shot 06-tab
-key KEYCODE_F; shot 07-key-f; key KEYCODE_ESCAPE; shot 08-escape; echo "$(bounds)"
+key KEYCODE_F; sleep 3; shot 07-key-f; echo "$(bounds)"; key KEYCODE_ESCAPE; sleep 3; shot 08-escape; echo "$(bounds)"
+key KEYCODE_TAB; key KEYCODE_TAB; shot 08-tab
 cat >"$shots/ui.py" <<'PY'
 import json
 def out(o): print(json.dumps(o))
@@ -69,6 +78,4 @@ sleep 7; shot 10-hover; echo "hover $(state)"; sleep 4; shot 11-wheel; echo "whe
 wait $u; sleep 3
 sh input keyevent KEYCODE_ESCAPE; sleep 2; shot 15-settled
 for k in O COMMA I; do sh input keycombination KEYCODE_CTRL_LEFT KEYCODE_$k; sleep 5; shot "16-ctrl-$k"; sh dumpsys activity activities | grep topResumedActivity; sh input keyevent KEYCODE_ESCAPE; sleep 2; done
-sh 'am start -W -a android.intent.action.VIEW -t vnd.android.document/directory -d content://com.android.externalstorage.documents/document/primary:Movies'; sleep 6; shot 17-files
-sh uiautomator dump /sdcard/w.xml; sh cat /sdcard/w.xml | tr '>' '\n' | grep -i plaa-test
 sh am start -W $free -n $app/run.plaa.PlaaActivity -f 0x18080000; sleep 4; echo "windows $(sh am stack list | grep -c "$app/")"; shot 18-second
