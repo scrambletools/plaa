@@ -11,9 +11,9 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
+use scramble_tls::{Identity, Stream};
 use scramble_ui::scheme::Scheme;
 
-use crate::phone_tls::{self, Identity, Tls};
 use crate::playlist::{self, Kind};
 
 /// The page, with its text and the extensions it sends put in as served.
@@ -147,7 +147,7 @@ impl Server {
             names.push(format!("{host}.local"));
             names.push(host.clone());
         }
-        let tls = Arc::new(phone_tls::identity(cert_dir, &names)?);
+        let tls = Identity::kept(cert_dir, &names).map_err(|err| err.to_string())?;
         let port = listener.local_addr().map_or(port, |a| a.port());
         let mut urls: Vec<String> = address
             .map(|ip| format!("https://{ip}:{port}/"))
@@ -213,7 +213,7 @@ impl Drop for Server {
 /// A key for the page's address: 20 random hex digits.
 pub fn new_key() -> String {
     let mut bytes = [0u8; 10];
-    if !phone_tls::random(&mut bytes) {
+    if scramble_tls::random(&mut bytes).is_err() {
         let nanos = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |since| since.as_nanos());
@@ -303,60 +303,19 @@ fn hostname() -> Option<String> {
     (!name.is_empty() && !name.contains(char::is_whitespace)).then(|| name.to_owned())
 }
 
-/// Every name the certificate kept in `dir` was made for, and `names`: an
-/// address that comes and goes keeps the certificate a phone was told to
-/// trust. False when it lacks one of `names`.
-pub(crate) fn certificate_names(dir: &Path, names: &[String]) -> (Vec<String>, bool) {
-    let kept = std::fs::read_to_string(dir.join("names.txt")).unwrap_or_default();
-    let mut all: Vec<String> = kept.lines().map(str::to_owned).collect();
-    let before = all.len();
-    for name in names {
-        if !all.contains(name) {
-            all.push(name.clone());
-        }
-    }
-    let same = all.len() == before;
-    (all, same)
-}
-
-/// Keeps a certificate made for `names` and its key in `dir`.
-pub(crate) fn keep_certificate(
-    dir: &Path,
-    names: &[String],
-    (cert_file, cert): (&str, &[u8]),
-    (key_file, key): (&str, &[u8]),
-) -> Result<(), String> {
-    std::fs::create_dir_all(dir).map_err(|err| format!("{}: {err}", dir.display()))?;
-    write_private(&dir.join(key_file), key)?;
-    std::fs::write(dir.join(cert_file), cert).map_err(|err| err.to_string())?;
-    std::fs::write(dir.join("names.txt"), names.join("\n") + "\n").map_err(|err| err.to_string())
-}
-
-/// Writes a private key only its owner may read.
-fn write_private(path: &Path, bytes: &[u8]) -> Result<(), String> {
-    let mut options = std::fs::OpenOptions::new();
-    options.write(true).create(true).truncate(true);
-    #[cfg(unix)]
-    std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
-    options
-        .open(path)
-        .and_then(|mut file| file.write_all(bytes))
-        .map_err(|err| format!("{}: {err}", path.display()))
-}
-
 fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 /// Accepts connections until told to stop, each on a thread of its own.
-fn run(listener: &TcpListener, tls: &Arc<Identity>, shared: &Arc<Shared>, stop: &AtomicBool) {
+fn run(listener: &TcpListener, tls: &Identity, shared: &Arc<Shared>, stop: &AtomicBool) {
     if listener.set_nonblocking(true).is_err() {
         return;
     }
     while !stop.load(Ordering::Acquire) {
         match listener.accept() {
             Ok((stream, _)) => {
-                let (tls, shared) = (Arc::clone(tls), Arc::clone(shared));
+                let (tls, shared) = (tls.clone(), Arc::clone(shared));
                 let _ = std::thread::Builder::new()
                     .name("phone-client".into())
                     .spawn(move || {
@@ -413,7 +372,7 @@ fn serve(stream: TcpStream, tls: &Identity, shared: &Shared) -> io::Result<()> {
     stream.set_nonblocking(false)?;
     stream.set_nodelay(true)?;
     stream.set_read_timeout(Some(QUIET_TIMEOUT))?;
-    let mut stream = phone_tls::accept(stream, tls)?;
+    let mut stream = tls.accept(stream)?;
     let head = read_head(&mut stream)?;
     let Some(request) = Request::parse(&head) else {
         return respond(&mut stream, "400 Bad Request", TEXT, b"bad request");
@@ -456,7 +415,7 @@ fn key_matches(key: &str, given: &str) -> bool {
 /// Takes the file a page sends, saving it in the folder for its kind
 /// under its own name, and tells the app once it has all come.
 fn receive(
-    mut stream: Tls,
+    mut stream: Stream,
     request: &Request,
     pairs: &[(String, String)],
     shared: &Shared,
@@ -467,7 +426,7 @@ fn receive(
         .unwrap_or(0);
     let name = file_name(query_value(pairs, "name").unwrap_or_default());
     let batch = query_value(pairs, "batch").unwrap_or_default().to_owned();
-    let refuse = |stream: &mut Tls, problem: String| {
+    let refuse = |stream: &mut Stream, problem: String| {
         respond_json(
             stream,
             "400 Bad Request",
@@ -544,7 +503,7 @@ fn receive(
 /// Writes the `size` bytes of a request's body to `path`, saying how many
 /// have come as they do.
 fn copy_body(
-    stream: &mut Tls,
+    stream: &mut Stream,
     path: &Path,
     size: u64,
     mut progress: impl FnMut(u64),
@@ -706,7 +665,7 @@ fn script_json(value: &serde_json::Value) -> String {
         .replace('&', "\\u0026")
 }
 
-fn respond_json(stream: &mut Tls, status: &str, body: &serde_json::Value) -> io::Result<()> {
+fn respond_json(stream: &mut Stream, status: &str, body: &serde_json::Value) -> io::Result<()> {
     respond(stream, status, JSON, body.to_string().as_bytes())
 }
 
@@ -753,7 +712,7 @@ fn decoded(text: &str) -> String {
 }
 
 /// Reads up to the blank line that ends a request's head.
-fn read_head(stream: &mut Tls) -> io::Result<String> {
+fn read_head(stream: &mut Stream) -> io::Result<String> {
     let mut head = Vec::with_capacity(1024);
     let mut byte = [0u8; 1];
     while !head.ends_with(b"\r\n\r\n") {
@@ -768,7 +727,7 @@ fn read_head(stream: &mut Tls) -> io::Result<String> {
     String::from_utf8(head).map_err(io::Error::other)
 }
 
-fn respond(stream: &mut Tls, status: &str, kind: &str, body: &[u8]) -> io::Result<()> {
+fn respond(stream: &mut Stream, status: &str, kind: &str, body: &[u8]) -> io::Result<()> {
     let head = format!(
         "HTTP/1.1 {status}\r\nContent-Type: {kind}\r\nContent-Length: {}\r\n\
          Cache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nConnection: close\r\n\r\n",
@@ -776,7 +735,7 @@ fn respond(stream: &mut Tls, status: &str, kind: &str, body: &[u8]) -> io::Resul
     );
     stream.write_all(head.as_bytes())?;
     stream.write_all(body)?;
-    phone_tls::close(stream)
+    stream.close()
 }
 
 #[cfg(test)]
@@ -785,7 +744,8 @@ mod tests {
 
     fn ask(port: u16, request: &[u8]) -> String {
         let socket = TcpStream::connect(("127.0.0.1", port)).unwrap();
-        let mut stream = phone_tls::tests::connect(socket);
+        let mut stream =
+            scramble_tls::connect("localhost", socket, scramble_tls::Trust::Anyone).unwrap();
         stream.write_all(request).unwrap();
         let mut answer = Vec::new();
         let _ = stream.read_to_end(&mut answer);

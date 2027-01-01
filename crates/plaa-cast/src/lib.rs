@@ -15,8 +15,6 @@ mod http;
 #[cfg_attr(target_os = "ios", path = "mdns_ios.rs")]
 mod mdns;
 mod serve;
-#[cfg_attr(target_vendor = "apple", path = "tls_apple.rs")]
-mod tls;
 mod upnp;
 
 use std::fs::File;

@@ -23,6 +23,8 @@ scramble-media = { git = "https://github.com/scrambletools/scramble-media", rev 
 # .cargo/scramble-ui-local.toml can point it at a local checkout while
 # changing both (see the README).
 scramble-ui = { git = "https://github.com/scrambletools/scramble-ui", rev = "5e812fb7f73fbb9f239cd4fdf42371fcc4586df4", version = "0.1.0" }
+# TLS, Apple's own on its systems and rustls elsewhere.
+scramble-tls = { git = "https://github.com/scrambletools/scramble-ui", rev = "9ea2ce7b452463bb2ff392812c84807dd6c299d2", version = "0.1.0" }
 
 [workspace.lints.rust]
 unsafe_code = "deny"
