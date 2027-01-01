@@ -81,6 +81,7 @@
  "f96a01b367af": "<a1>PKGBUILD</a1> 和 <a2>plaa.install</a2>：<span1></span1>",
  "670c9f082abe": "在包含这两个文件的文件夹中运行 <code>makepkg -si</code>。由于没有预编译的软件包，它会从源代码构建 plaa",
  "8ac1110b7751": "每个 Linux 下载文件都包含 plaa 以及负责其 AVB 工作的辅助程序 avb-endpointd 和 gptpd，旁边的命令会将三者一并安装。在 Arch 上，与在 Windows 和 macOS 上一样，plaa 自带 FFmpeg；在 Debian、Ubuntu 和 Fedora 上，它使用发行版的 FFmpeg。这些软件包也单独放在<a1>发布页面</a1>上，并附有可在 Arch 上从源代码构建 plaa 的 <a2>PKGBUILD</a2>。",
+ "ef8d0a041a2c": "Arch：如果 plaa 安装时不带辅助程序，要添加 AVB，只需安装这两个程序。下载适合您处理器的两个文件，x86_64 (<a1>gptpd</a1>, <a2>avb-endpointd</a2>) 或 ARM64 (<a3>gptpd</a3>, <a4>avb-endpointd</a4>)，然后在它们所在的文件夹中运行 <code>sudo pacman -U ./gptpd-*.pkg.tar.* ./avb-endpointd-*.pkg.tar.*</code>。plaa 本身保持不变。",
  "dda0f5e37d53": "在 Linux 上，plaa 需要 avb-endpointd 和 gptpd，目前还没有发行版提供它们：它们的软件包与 plaa 的软件包一起放在<a1>发布页面</a1>上，上面的命令会同时安装这三个软件包。在 Arch 上，先构建 gptpd 的 <a2>PKGBUILD</a2>，再构建 avb-endpointd 的 <a3>PKGBUILD</a3> 及 <a4>avb-endpointd.install</a4>，每个都用 <code>makepkg -si</code>。每次发布前，plaa 的 PKGBUILD 仅在 x86_64 上构建和测试。",
  "19585a33a02f": "Windows 安装程序和 <code>plaa.exe</code> 由 Scramble Tools LLC 签名，macOS 软件包使用其 Developer ID 签名，并经过 Apple 公证。每次发布之前，每个安装程序都会在测试机上完成安装、运行和卸载的测试，测试机能显示画面时还会播放视频，有上一个版本时还会测试从它升级。各软件包之间的差异请参阅<a1>各系统的要求</a1>，Windows 和 macOS 软件包所附带库的源代码请参阅发布页面。",
  "321062598d1b": "代码签名政策",

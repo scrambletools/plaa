@@ -81,6 +81,7 @@
  "f96a01b367af": "<a1>PKGBUILD</a1>와 <a2>plaa.install</a2>: <span1></span1>",
  "670c9f082abe": "두 파일이 있는 폴더에서 <code>makepkg -si</code>. 미리 빌드된 패키지가 없으므로 소스에서 plaa를 빌드합니다",
  "8ac1110b7751": "각 Linux 다운로드에는 plaa와 함께 AVB 작업을 맡는 도우미 프로그램인 avb-endpointd와 gptpd가 들어 있으며, 옆에 있는 명령으로 세 가지를 모두 설치합니다. Arch에서는 Windows와 macOS에서처럼 plaa가 자체 FFmpeg를 포함하고, Debian, Ubuntu, Fedora에서는 배포판의 FFmpeg를 사용합니다. 패키지는 <a1>릴리스 페이지</a1>에 하나씩 따로도 있으며, Arch에서 plaa를 소스에서 빌드하는 <a2>PKGBUILD</a2>도 함께 있습니다.",
+ "ef8d0a041a2c": "Arch: 도우미 프로그램 없이 설치한 plaa에 AVB를 추가하려면 이 두 가지만 설치하세요. 사용 중인 프로세서에 맞는 두 파일, x86_64 (<a1>gptpd</a1>, <a2>avb-endpointd</a2>) 또는 ARM64 (<a3>gptpd</a3>, <a4>avb-endpointd</a4>)을 내려받아 해당 폴더에서 <code>sudo pacman -U ./gptpd-*.pkg.tar.* ./avb-endpointd-*.pkg.tar.*</code> 명령을 실행하세요. plaa 자체는 그대로 유지됩니다.",
  "dda0f5e37d53": "Linux에서 plaa에는 아직 어떤 배포판에도 들어 있지 않은 avb-endpointd와 gptpd가 필요합니다. 이 패키지들은 <a1>릴리스 페이지</a1>의 plaa 패키지 옆에 있으며, 위의 명령으로 세 가지를 모두 설치합니다. Arch에서는 먼저 gptpd의 <a2>PKGBUILD</a2>를, 그다음 avb-endpointd의 <a3>PKGBUILD</a3>를 <a4>avb-endpointd.install</a4>과 함께 각각 <code>makepkg -si</code>로 빌드하세요. 각 릴리스 전에 plaa의 PKGBUILD는 x86_64에서만 빌드하고 테스트합니다.",
  "19585a33a02f": "Windows 설치 프로그램과 <code>plaa.exe</code>는 Scramble Tools LLC가 서명하고, macOS 패키지는 해당 Developer ID로 서명해 Apple의 공증을 받습니다. 릴리스 전에는 각 설치 프로그램을 테스트 컴퓨터에서 설치, 실행, 제거하며, 화면을 표시할 수 있는 컴퓨터에서는 동영상을 재생하고, 이전 릴리스가 있으면 그것에서 업그레이드도 해 봅니다. 패키지 간 차이는 <a1>시스템별 요구 사항</a1>을, Windows와 macOS 패키지에 포함된 라이브러리의 소스는 릴리스를 참고하세요.",
  "321062598d1b": "코드 서명 정책",

@@ -468,7 +468,9 @@ the upload has to follow within it; after that, rerun app-store-sign in
 the tag's run to sign it again. No App Store Connect key that can upload
 belongs in this repository. A build an earlier run made is signed by
 hand: run the workflow with app-store-sign and that run's number. For the
-publishing repository, start both runs from the version's tag. Signing
+publishing repository, start both runs from the version's tag; from main
+they only try it, and the app is signed with `TFInternalTestingOnly`, which
+limits it to TestFlight's internal testers. Signing
 sets the build's number to its own run's count and attempt, such as 97.2,
 as the App Store takes each number once.
 

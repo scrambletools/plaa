@@ -45,6 +45,9 @@
 
 ### Fixed
 
+- A mistake in `plaa.toml` no longer costs the other settings: the file is
+  kept as `plaa.toml.bak` when plaa starts afresh. Settings also hold when
+  the file can't be written.
 - On Windows, plaa started without a desktop, as by a service or winget's
   check of new packages, says so and ends instead of crashing.
 - On a Mac whose FFmpeg has no x264 or x265, Export still offers H.264

@@ -42,6 +42,8 @@ app="$work/plaa.app"
 ditto "$(find "$work/package" -type d -name plaa.app | head -1)" "$app"
 info() { plutil -extract "$1" raw "$app/Contents/Info.plist"; }
 plutil -replace CFBundleVersion -string "${PLAA_BUILD:?}" "$app/Contents/Info.plist"
+# Apple offers a build with this key to internal testers only, never to the App Store.
+[ "${GITHUB_REF_TYPE:-}" = tag ] || plutil -replace TFInternalTestingOnly -bool true "$app/Contents/Info.plist"
 
 profile="$app/Contents/embedded.provisionprofile"
 printf '%s' "${APP_STORE_PROFILE:?}" | base64 --decode >"$profile"
@@ -76,5 +78,6 @@ codesign -d --entitlements - --xml "$checked" 2>/dev/null >"$work/signed.plist"
     echo "the signed app has no sandbox" >&2
     exit 1
 }
+echo "TFInternalTestingOnly $(plutil -extract TFInternalTestingOnly raw "$checked/Contents/Info.plist" 2>/dev/null || echo unset)"
 chmod 644 "$signed"
 echo "$signed"

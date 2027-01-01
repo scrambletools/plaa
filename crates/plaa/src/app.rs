@@ -394,11 +394,17 @@ impl Plaa {
         omarchy_dir: Option<PathBuf>,
         woken: bool,
     ) -> (Self, Task<Message>) {
-        let settings_path = settings::default_path();
+        let mut settings_path = settings::default_path();
         let (settings, settings_error) =
             match settings_path.as_deref().map(Settings::load_or_create) {
                 Some(Ok(settings)) => (settings, None),
-                Some(Err(error)) => (Settings::default(), Some(error.to_string())),
+                Some(Err(error)) => {
+                    if matches!(error, settings::LoadError::Io(_)) {
+                        // What can't be read must not be written over.
+                        settings_path = None;
+                    }
+                    (Settings::default(), Some(error.to_string()))
+                }
                 None => (Settings::default(), None),
             };
         let key_problems = shortcuts::configure(&settings.keys);

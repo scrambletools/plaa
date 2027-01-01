@@ -340,6 +340,9 @@ impl From<StreamQuality> for String {
     }
 }
 
+/// A settings file plaa couldn't make sense of goes by this name.
+const BACKUP: &str = "plaa.toml.bak";
+
 #[derive(Debug)]
 pub enum LoadError {
     Io(io::Error),
@@ -350,7 +353,10 @@ impl std::fmt::Display for LoadError {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::Io(error) => write!(formatter, "cannot read settings: {error}"),
-            Self::Parse(error) => write!(formatter, "invalid settings: {error}"),
+            Self::Parse(error) => write!(
+                formatter,
+                "invalid settings, kept in {BACKUP} beside the new ones: {error}"
+            ),
         }
     }
 }
@@ -364,20 +370,33 @@ pub fn default_path() -> Option<PathBuf> {
 impl Settings {
     /// Loads `path`, or the defaults when it does not exist yet, then
     /// writes it back if it lacks any setting, so the file lists them all.
+    /// After `LoadError::Parse` a copy of the file is kept and it may be
+    /// written over; after `LoadError::Io` it must not be.
     pub fn load_or_create(path: &Path) -> Result<Self, LoadError> {
-        if !path.exists() {
-            let settings = Self::default();
-            settings.save_to(path).map_err(LoadError::Io)?;
-            return Ok(settings);
-        }
-        let text = std::fs::read_to_string(path).map_err(LoadError::Io)?;
-        let mut settings: Self = toml::from_str(&text).map_err(LoadError::Parse)?;
-        let present = toml::from_str::<toml::Table>(&text).map_err(LoadError::Parse)?;
+        let text = match std::fs::read(path) {
+            Ok(bytes) => String::from_utf8_lossy(&bytes).into_owned(),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {
+                let settings = Self::default();
+                let _ = settings.save_to(path);
+                return Ok(settings);
+            }
+            Err(error) => return Err(LoadError::Io(error)),
+        };
+        let parsed = toml::from_str::<Self>(&text)
+            .and_then(|settings| Ok((settings, toml::from_str::<toml::Table>(&text)?)));
+        let (mut settings, present) = match parsed {
+            Ok(parsed) => parsed,
+            Err(error) => {
+                std::fs::copy(path, path.with_file_name(BACKUP)).map_err(LoadError::Io)?;
+                return Err(LoadError::Parse(error));
+            }
+        };
         settings.split_recordings(&present);
         let all = toml::Table::try_from(&settings)
             .map_err(|error| LoadError::Io(io::Error::other(error)))?;
         if all.keys().any(|key| !present.contains_key(key)) {
-            settings.save_to(path).map_err(LoadError::Io)?;
+            // The settings read hold even where they can't be written back.
+            let _ = settings.save_to(path);
         }
         Ok(settings)
     }
@@ -450,6 +469,31 @@ mod tests {
         let text = std::fs::read_to_string(&path).unwrap();
         assert!(text.contains("hardware-decoding"));
         assert!(text.contains("overlay = false"));
+    }
+
+    #[test]
+    fn settings_hold_where_they_cannot_be_written_back() {
+        let dir = tempfile::tempdir().unwrap();
+        // Too long a name for a temporary file beside it.
+        let path = dir.path().join("a".repeat(250));
+        std::fs::write(&path, "overlay = false\n").unwrap();
+        assert!(!Settings::load_or_create(&path).unwrap().overlay);
+        assert!(Settings::default().save_to(&path).is_err());
+    }
+
+    #[test]
+    fn a_file_that_makes_no_sense_is_kept() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("plaa.toml");
+        let text = "appearance = \"drak\"\noverlay = false\n";
+        std::fs::write(&path, text).unwrap();
+        assert!(matches!(
+            Settings::load_or_create(&path),
+            Err(LoadError::Parse(_))
+        ));
+        Settings::default().save_to(&path).unwrap();
+        let kept = std::fs::read_to_string(dir.path().join(BACKUP)).unwrap();
+        assert_eq!(kept, text);
     }
 
     #[test]
