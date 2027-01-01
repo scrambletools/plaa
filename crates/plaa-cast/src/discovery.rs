@@ -179,8 +179,12 @@ fn locations(
                     error.kind(),
                     io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut
                 ) => {}
-            // No one listens at an address that was asked.
-            Err(error) if error.kind() == io::ErrorKind::ConnectionRefused => {}
+            // No one listens at an address that was asked; Windows calls that a reset.
+            Err(error)
+                if matches!(
+                    error.kind(),
+                    io::ErrorKind::ConnectionRefused | io::ErrorKind::ConnectionReset
+                ) => {}
             Err(error) => return Err(error),
         }
     }
