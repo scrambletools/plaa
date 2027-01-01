@@ -7,10 +7,16 @@ permissions:
   actions: read
 jobs:
   probe:
+    name: ${{ matrix.name }}
     strategy:
       fail-fast: false
       matrix:
-        kind: [desktop, tablet]
+        include:
+          - { name: slots, kind: desktop, channel: 3, args: "-gpu swiftshader_indirect -feature -HasSharedSlotsHostMemoryAllocator" }
+          - { name: swangle, kind: desktop, channel: 3, args: "-gpu swangle" }
+          - { name: lavapipe, kind: desktop, channel: 3, args: "-gpu lavapipe" }
+          - { name: stable, kind: desktop, channel: 0, args: "-gpu swiftshader_indirect -feature -HasSharedSlotsHostMemoryAllocator,-GLDMA,-GLDMA2" }
+          - { name: tablet, kind: tablet, channel: 0, args: "-gpu swiftshader_indirect" }
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -24,7 +30,7 @@ jobs:
       - run: |
           sudo apt-get update >/dev/null; sudo apt-get install -y --no-install-recommends ffmpeg >/dev/null
           sudo chmod 666 /dev/kvm
-          packaging/tests/desktop-probe.sh dist/plaa-x86_64.apk shots ${{ matrix.kind }}
+          packaging/tests/desktop-probe.sh dist/plaa-x86_64.apk shots ${{ matrix.kind }} ${{ matrix.channel }} ${{ matrix.args }}
       - if: always()
         run: |
           for shot in shots/*.png; do
