@@ -1,7 +1,7 @@
 """renderer.py PORT LOG [FETCH]: a TV on the network that fetches what it is told to play.
 
-FETCH is a command that writes what is at the address {} to its output, for a device that this
-computer can't reach.
+FETCH is a command that connects its input and output to port {1} of {0}, for a device that
+this computer can't reach.
 """
 import re
 import socket
@@ -33,9 +33,15 @@ def note(text):
 def take(address):
     try:
         if fetch:
-            file = subprocess.run(
-                fetch.format(address), shell=True, check=True, stdout=subprocess.PIPE, timeout=40
+            host, their_port, path = re.fullmatch(r"http://([^:/]+):(\d+)(/.*)", address).groups()
+            answer = subprocess.run(
+                fetch.format(host, their_port),
+                shell=True,
+                input=("GET %s HTTP/1.1\r\nHost: tv\r\nConnection: close\r\n\r\n" % path).encode(),
+                stdout=subprocess.PIPE,
+                timeout=40,
             ).stdout
+            file = answer.partition(b"\r\n\r\n")[2]
         else:
             direct = urllib.request.build_opener(urllib.request.ProxyHandler({}))
             file = direct.open(address, timeout=20).read()

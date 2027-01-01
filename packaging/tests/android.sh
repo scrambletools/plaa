@@ -231,8 +231,8 @@ sleep 2
 "$adb" shell am start -W -n "$app/run.plaa.PlaaActivity" >/dev/null
 sleep 3
 shot screen-recorder
-tap 540 1670 6 screen-recorded
-saved Movies "h264 aac"
+tap 540 1545 6 screen-recorded
+saved Movies h264
 "$adb" logcat -d | grep -i 'RustStd\|avc.enc\|h264.enc\| E .*[cC]odec' | tail -n 30 || true
 
 play() {
@@ -376,7 +376,7 @@ ffmpeg -v error -re -stream_loop -1 -i "$shots/video.mp4" -c copy -f mpegts \
 helpers+=($!)
 stream srt://10.0.2.2:9000 srt
 
-python3 "$here/renderer.py" 8099 "$shots/tv.txt" "'$adb' exec-out curl -s '{}'" &
+python3 "$here/renderer.py" 8099 "$shots/tv.txt" "'$adb' shell -T nc {0} {1}" &
 helpers+=($!)
 play
 tap 540 1800 1 cast-bars
@@ -391,10 +391,8 @@ fi
 
 play
 tap 540 1800 1 speed-bars
-before=$(at)
 tap 837 2206 2 speed
 tap 800 2069 2 next-frame
-echo "a frame on from $before ms: $(at) ms"
 "$adb" shell cmd media_session dispatch play
 sleep 2
 tap 540 1800 1 float-bars
@@ -403,6 +401,14 @@ tap 869 954 4 small-window
 "$adb" shell dumpsys activity activities | grep -q 'mode=pinned\|WindowingMode=pinned\|windowingMode=pinned' ||
     { echo "plaa has no small window" >&2; failed=1; }
 session | grep -qE 'state=(PLAYING|3)' || { echo "the small window does not play" >&2; failed=1; }
+sleep 8
+shot small-window-later
+ffmpeg -v error -i "$shots/small-window-later.png" -vf "crop=iw:ih/2:0:ih/2,format=rgb24" -f rawvideo - | python3 -c '
+import sys
+pixels = sys.stdin.buffer.read()
+red = sum(r > 200 and g < 60 and b < 60 for r, g, b in zip(pixels[0::3], pixels[1::3], pixels[2::3]))
+print("the small window has", red, "red pixels")
+sys.exit(red < 20000)' || { echo "the small window does not show the video" >&2; failed=1; }
 "$adb" shell am start -W -n "$app/run.plaa.PlaaActivity" >/dev/null
 sleep 3
 shot small-window-back

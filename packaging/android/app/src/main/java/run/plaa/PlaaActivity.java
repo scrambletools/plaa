@@ -12,6 +12,7 @@ import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.database.Cursor;
+import android.graphics.Rect;
 import android.hardware.display.DisplayManager;
 import android.media.projection.MediaProjectionConfig;
 import android.media.projection.MediaProjectionManager;
@@ -23,6 +24,7 @@ import android.os.ext.SdkExtensions;
 import android.provider.MediaStore;
 import android.provider.OpenableColumns;
 import android.util.Rational;
+import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
@@ -105,9 +107,15 @@ public class PlaaActivity extends IcedActivity {
 
     void floatPicture(int width, int height) {
         runOnUiThread(() -> {
+            View view = getWindow().getDecorView();
+            int wide = Math.min(view.getWidth(), view.getHeight() * width / height);
+            int tall = Math.min(view.getHeight(), view.getWidth() * height / width);
+            int left = (view.getWidth() - wide) / 2;
+            int top = (view.getHeight() - tall) / 2;
             try {
                 enterPictureInPictureMode(new PictureInPictureParams.Builder()
                         .setAspectRatio(new Rational(width, height))
+                        .setSourceRectHint(new Rect(left, top, left + wide, top + tall))
                         .build());
             } catch (IllegalStateException | IllegalArgumentException ignored) {
             }
