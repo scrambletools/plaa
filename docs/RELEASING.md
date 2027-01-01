@@ -517,8 +517,9 @@ for Android 11 and later. It differs from plaa.run's downloads:
   (`Keys.java`).
 
 Pushing to `mobile` builds the app for phones, and tries it in Google's
-emulator with `packaging/tests/android.sh`, which plays, trims, exports and
-records.
+emulator with `packaging/tests/android.sh`, which plays, trims, exports,
+casts to a TV it makes up (`packaging/tests/renderer.py`) and records.
+`packaging/mobile/libraries.sh` builds what FFmpeg needs there and on iOS.
 
 The release workflow builds the bundle for each tag and signs it with
 plaa's upload key; run it by hand with only google-play to have the bundle

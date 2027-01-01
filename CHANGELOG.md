@@ -11,13 +11,18 @@
 - An edition for the Microsoft Store, for x64 and ARM64, which the Store
   keeps up to date in place of plaa's own updates.
 - plaa for Android 11 and later, laid out for touch: it plays, trims,
-  exports, and records sound and the camera, and plays on behind other
-  apps with its controls in the notifications. Its assistant reaches
+  exports, casts, and records sound, the camera and the screen, and plays
+  on behind other apps with its controls in the notifications. Its assistant reaches
   models over https only, a server of your own included. It follows the
   dark theme and, from Android 12, the system's accent color.
 - plaa for iPhone and iPad, laid out for touch: it plays, trims, exports,
-  and records sound and the camera. It leaves out AVB, SRT, DASH, casting
-  and screen recording.
+  casts, and records sound and the camera. It leaves out AVB, web pages
+  through yt-dlp and screen recording.
+- On phones and tablets plaa plays SRT and DASH streams, draws ASS
+  subtitles as their authors styled them, and exports AV1, Opus and MP3.
+- On phones and tablets, two fingers zoom into the picture, and the
+  speed menu steps by a frame and loops between two points. Picture in
+  Picture keeps the video in a small window over other apps.
 - On a phone, the assistant, the inspector and the playlist open from the
   bottom, with what plays above them. Sweeping up opens the assistant or
   the inspector, whichever was open last, and sweeping down closes it.

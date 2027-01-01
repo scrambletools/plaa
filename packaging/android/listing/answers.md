@@ -17,8 +17,9 @@ in the Play Console, under App content and Store settings.
 | Target audience | 13 to 15, 16 to 17, and 18 and over; not made for children |
 | Data safety | Collected, optional, not shared, not ephemeral, for app functionality: other in-app messages, photos, voice or sound recordings, music files, other audio files. All of it is what the assistant sends to the model the user sets up; Google counts what leaves the phone as collected, and Scramble Tools receives none of it. All encrypted in transit: on Android the assistant connects over https alone. No accounts |
 | Government, financial, health, news | None of these |
-| Foreground service | Media playback: plaa goes on playing behind other apps and with the screen off, until paused |
+| Foreground service | Media playback: plaa goes on playing behind other apps and with the screen off, until paused. Media projection, and microphone with it: plaa records the screen once the user asks and Android has asked them too, until they stop it |
 | Advertising ID | Not used |
 
 Foreground service asks for a short video of plaa playing on behind the home
-screen, with its controls in the notifications.
+screen, with its controls in the notifications, and one of a screen recording
+started in plaa and stopped from its notification.
