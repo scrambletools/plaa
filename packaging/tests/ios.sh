@@ -88,7 +88,8 @@ by_touch() {
     [ "$("$work/windows" bars "$shots/$kind-from-library.png")" -ge 100 ] ||
         problem "$kind: the video from the photo library did not show"
     if [ "$kind" = iPad ]; then
-        shows iPad-small-window red 50 "there is no small window"
+        # The simulator leaves the window itself black, any app's.
+        shows iPad-small-window black 300 "there is no small window"
         return 0
     fi
     for stream in styled emoji dash srt; do
@@ -115,6 +116,7 @@ red, green, blue = pixels[0::3], pixels[1::3], pixels[2::3]
 kinds = {
     "red": lambda r, g, b: r > 180 and g < 80 and b < 80,
     "green": lambda r, g, b: r < 120 and g > 180 and b < 120,
+    "black": lambda r, g, b: max(r, g, b) < 8,
     "yellow": lambda r, g, b: r > 200 and g > 140 and b < 110,
 }
 print(sum(map(kinds[sys.argv[1]], red, green, blue)) * 10000 // max(len(red), 1))' "$2"
