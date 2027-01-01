@@ -18,3 +18,8 @@ It targets:
 | Linux: Fedora | x86-64, ARM64, RISC-V | [plaa.run](https://plaa.run) |
 | Linux: Arch | x86-64, ARM64, RISC-V | [plaa.run](https://plaa.run) |
 | Linux: Omarchy | x86-64, ARM64 | Omarchy Package Repository |
+
+plaa.run's downloads come from this repository's releases. Every other
+build, test builds included, goes out through the shared process in
+`scrambletools/publishing`, as [docs/RELEASING.md](docs/RELEASING.md#stores)
+says.

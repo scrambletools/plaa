@@ -60,7 +60,11 @@ Tested by building it with \`bin/build\` for x86_64 and aarch64."
 {
     echo "## plaa $tag for Omarchy"
     echo
-    echo "Nothing is sent until you [open the pull request](https://github.com/omacom/omarchy-pkgs/compare/master...scrambletools:omarchy-pkgs:$branch?expand=1&title=$(jq -rn --arg v "$title" '$v|@uri')&body=$(jq -rn --arg v "$body" '$v|@uri'))."
+    echo "The patch is in the run's artifact, and nothing is sent to Omarchy. For its pull request:"
+    echo
+    echo "**$title**"
+    echo
+    echo "$body"
 } >"$out/summary.md"
 git checkout -q --detach "$base"
 cat "$out/summary.md"
