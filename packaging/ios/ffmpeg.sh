@@ -7,7 +7,7 @@ sdk=${1:?$usage}
 prefix=${2:?$usage}
 minimum=17.0
 here=$(cd "$(dirname "$0")" && pwd)
-apple="$here/../apple"
+apple=$("$here/../apple/shared.sh")
 case $sdk in
     iphoneos) target=arm64-apple-ios$minimum system=iPhoneOS ;;
     iphonesimulator) target=arm64-apple-ios$minimum-simulator system=iPhoneSimulator ;;

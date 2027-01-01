@@ -28,8 +28,8 @@ RUST = ROOT / "packaging" / "rust-library.json"
 
 # What is built in or carried but not a Rust crate, or a crate patched.
 BUNDLED = [
-    ("FFmpeg", "GPL-3.0-or-later, as built with its GPL parts", "plays, decodes and encodes; the system's on Linux, carried on Windows (BtbN's build), and on macOS and iOS (plaa's own, with packaging/apple/ffmpeg.patch) with the libraries it is built with, each package naming them and carrying their licenses", "https://ffmpeg.org"),
-    ("SRT", "MPL-2.0", "SRT streams; carried on macOS, iOS and Android, with packaging/apple/srt.patch on macOS and iOS", "https://github.com/Haivision/srt"),
+    ("FFmpeg", "GPL-3.0-or-later, as built with its GPL parts", "plays, decodes and encodes; the system's on Linux, carried on Windows (BtbN's build), and on macOS and iOS (plaa's own, with scramble-media's apple/ffmpeg.patch) with the libraries it is built with, each package naming them and carrying their licenses", "https://ffmpeg.org"),
+    ("SRT", "MPL-2.0", "SRT streams; carried on macOS, iOS and Android, with scramble-media's apple/srt.patch on macOS and iOS", "https://github.com/Haivision/srt"),
     ("libass", "ISC", "ASS and SSA subtitles; the system's on Linux, carried on Windows, macOS, iOS and Android", "https://github.com/libass/libass"),
     ("FreeType", "FTL OR GPL-2.0-or-later", "glyphs for libass; carried on Windows, macOS, iOS and Android", "https://freetype.org"),
     ("HarfBuzz", "MIT", "text shaping for libass; carried on Windows, macOS, iOS and Android", "https://harfbuzz.github.io"),
