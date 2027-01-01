@@ -24,6 +24,7 @@ MAGIC = {bytes.fromhex(magic) for magic in ("cffaedfe", "cafebabe", "cafebabf")}
 
 found = []
 checked = 0
+common_crypto = False
 for path in sorted(APP.rglob("*")):
     if path.is_symlink() or not path.is_file():
         continue
@@ -31,6 +32,10 @@ for path in sorted(APP.rglob("*")):
     if content[:4] not in MAGIC:
         continue
     checked += 1
+    uses = b"_CCCrypt\0" in content
+    common_crypto |= uses
+    if b"_av_aes_init\0" in content and not uses:
+        found.append(f"{path.name} has FFmpeg's AES")
     if path.name.startswith(LIBRARIES):
         found.append(f"{path.name} is an encryption library")
     found += [
@@ -40,6 +45,8 @@ for path in sorted(APP.rglob("*")):
     ]
 if not checked:
     sys.exit(f"check-encryption.sh: no programs in {APP}")
+if not common_crypto:
+    found.append("FFmpeg's AES isn't CommonCrypto's")
 if found:
     sys.exit("check-encryption.sh: not only Apple's encryption:\n  " + "\n  ".join(found))
 print(f"only Apple's encryption in {checked} programs and libraries")
