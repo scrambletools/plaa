@@ -50,8 +50,6 @@ mod open_ios;
 #[cfg(target_os = "macos")]
 mod open_macos;
 mod phone;
-#[cfg_attr(target_vendor = "apple", path = "phone_tls_apple.rs")]
-mod phone_tls;
 mod playlist;
 mod prism;
 mod recorder;
