@@ -12,7 +12,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: desktop, kind: desktop, channel: 3, args: "-gpu software -feature Vulkan,GLDirectMem,HasSharedSlotsHostMemoryAllocator" }
+          - { name: swift, kind: desktop, channel: 3, args: "-gpu swiftshader -feature Vulkan,GLDirectMem,HasSharedSlotsHostMemoryAllocator" }
+          - { name: swiftold, kind: desktop, channel: 3, args: "-gpu swiftshader_indirect -feature Vulkan,GLDirectMem,HasSharedSlotsHostMemoryAllocator" }
+          - { name: oldsoft, kind: tablet, channel: 3, args: "-gpu software -feature Vulkan,GLDirectMem,HasSharedSlotsHostMemoryAllocator" }
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
