@@ -249,7 +249,7 @@ mod tests {
     fn fetch(url: &str, range: Option<&str>) -> (String, Vec<u8>) {
         let url = crate::http::Url::parse(url).unwrap();
         let headers: Vec<(&str, &str)> = range.map(|range| ("Range", range)).into_iter().collect();
-        let response = crate::http::request("GET", &url, &headers, &[]).unwrap();
+        let response = crate::http::request("GET", &url, &headers, &[], IDLE).unwrap();
         (response.status.to_string(), response.body)
     }
 

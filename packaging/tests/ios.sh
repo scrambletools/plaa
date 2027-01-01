@@ -59,6 +59,8 @@ helpers+=($!)
 trap 'kill "${helpers[@]}" 2>/dev/null || true' EXIT
 streams="styled=http://127.0.0.1:8000/styled.mkv emoji=http://127.0.0.1:8000/emoji.mkv"
 streams+=" dash=http://127.0.0.1:8000/video.mpd srt=srt://127.0.0.1:9000"
+# Elsewhere than at GitHub there may be a real TV on the network, which the test would play on.
+casting=${GITHUB_ACTIONS:+1}
 cp -R "$here/ios" "$work/by-touch"
 xcodegen generate --quiet --spec "$work/by-touch/project.yml"
 
@@ -80,7 +82,7 @@ by_touch() {
     cp "$work/touch.mp4" "$documents/"
     xcrun simctl privacy "$device" grant microphone "$id"
     TEST_RUNNER_PLAA=$id TEST_RUNNER_KIND=$kind TEST_RUNNER_SHOTS=$shots \
-        TEST_RUNNER_VIDEO="$documents/touch.mp4" TEST_RUNNER_STREAMS="$streams" \
+        TEST_RUNNER_VIDEO="$documents/touch.mp4" TEST_RUNNER_STREAMS="$streams" TEST_RUNNER_CASTING=$casting \
         xcodebuild test -quiet -project "$work/by-touch/Touch.xcodeproj" -scheme Touch \
         -destination "id=$device" -derivedDataPath "$work/touch" >"$shots/$kind-touch.log" 2>&1 ||
         problem "$kind: using plaa by touch failed"
@@ -88,8 +90,9 @@ by_touch() {
     [ "$("$work/windows" bars "$shots/$kind-from-library.png")" -ge 100 ] ||
         problem "$kind: the video from the photo library did not show"
     if [ "$kind" = iPad ]; then
-        # The simulator leaves the window itself black, any app's.
-        shows iPad-small-window black 300 "there is no small window"
+        # Up to iOS 26, the simulator leaves the window itself black, any app's.
+        [ "$(hundredths "$shots/iPad-small-window.png" red)" -ge 50 ] ||
+            shows iPad-small-window black 300 "there is no small window"
         return 0
     fi
     for stream in styled emoji dash srt; do
@@ -98,7 +101,7 @@ by_touch() {
     shows iPhone-styled green 300 "styled subtitles do not show"
     shows iPhone-emoji yellow 5 "emoji do not show"
     cat "$shots/tv.txt" || true
-    grep -q "^fetched $(stat -f %z "$work/touch.mp4")$" "$shots/tv.txt" || problem "the TV did not get the video"
+    [ -z "$casting" ] || grep -q "^fetched $(stat -f %z "$work/touch.mp4")$" "$shots/tv.txt" || problem "the TV did not get the video"
     saved "$kind" "$documents/touch edited.mp4" "h264 aac"
     length=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$documents/touch edited.mp4" || echo 0)
     awk -v length_="$length" 'BEGIN { exit !(length_ > 20 && length_ < 45) }' ||

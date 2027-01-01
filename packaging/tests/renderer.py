@@ -8,6 +8,7 @@ import socket
 import subprocess
 import sys
 import threading
+import time
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -71,6 +72,8 @@ class Handler(BaseHTTPRequestHandler):
             address = re.search("<CurrentURI>(.*?)</CurrentURI>", body)[1]
             note("told to play")
             threading.Thread(target=take, args=(address,)).start()
+            # As slow as some TVs, which look at the video first.
+            time.sleep(6)
         elif action == "Play":
             state = "PLAYING"
         elif action == "Pause":

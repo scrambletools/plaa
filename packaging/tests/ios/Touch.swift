@@ -113,7 +113,7 @@ final class Touch: XCTestCase {
     }
 
     func testCasting() throws {
-        try XCTSkipIf(given["KIND"] != "iPhone")
+        try XCTSkipIf(given["KIND"] != "iPhone" || given["CASTING"] != "1")
         open([given["VIDEO"]!])
         tap(201, 640, 0.5, "cast-bars")
         tap(310, 110, 1, "more")

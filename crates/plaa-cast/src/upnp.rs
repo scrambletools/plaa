@@ -3,6 +3,7 @@
 //! RenderingControl's to set its volume. Each is a SOAP request.
 
 use std::io;
+use std::time::Duration;
 
 use crate::discovery::{Dlna, Service};
 use crate::http;
@@ -31,6 +32,10 @@ impl State {
     }
 }
 
+/// As long as UPnP gives a renderer: one may look at the media, or ask the people in the room,
+/// before it answers.
+const STARTING: Duration = Duration::from_secs(30);
+
 /// Calls `action` of `service` with `arguments`, returning the answer's
 /// body; a SOAP fault is an error with its description.
 fn call(service: &Service, action: &str, arguments: &[(&str, String)]) -> io::Result<String> {
@@ -53,6 +58,10 @@ fn call(service: &Service, action: &str, arguments: &[(&str, String)]) -> io::Re
             ("SOAPACTION", &soap_action),
         ],
         body.as_bytes(),
+        match action {
+            "SetAVTransportURI" | "Play" => STARTING,
+            _ => http::TIMEOUT,
+        },
     )?;
     let text = String::from_utf8_lossy(&response.body).into_owned();
     if response.status != 200 {

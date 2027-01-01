@@ -100,15 +100,16 @@ pub(crate) struct Response {
 }
 
 /// Sends `method` to `url` with `headers` and `body`, and reads the
-/// answer.
+/// answer, which may take `wait`.
 pub(crate) fn request(
     method: &str,
     url: &Url,
     headers: &[(&str, &str)],
     body: &[u8],
+    wait: Duration,
 ) -> io::Result<Response> {
     let mut stream = TcpStream::connect_timeout(&url.address()?, TIMEOUT)?;
-    stream.set_read_timeout(Some(TIMEOUT))?;
+    stream.set_read_timeout(Some(wait))?;
     stream.set_write_timeout(Some(TIMEOUT))?;
     let mut head = format!(
         "{method} {} HTTP/1.1\r\nHost: {}\r\nConnection: close\r\nUser-Agent: plaa/{}\r\nContent-Length: {}\r\n",
@@ -124,11 +125,17 @@ pub(crate) fn request(
     stream.write_all(head.as_bytes())?;
     stream.write_all(body)?;
     stream.flush()?;
-    read_response(BufReader::new(stream))
+    read_response(BufReader::new(stream)).map_err(|error| match error.kind() {
+        io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut => io::Error::new(
+            io::ErrorKind::TimedOut,
+            format!("{} did not answer", url.host),
+        ),
+        _ => error,
+    })
 }
 
 pub(crate) fn get(url: &Url) -> io::Result<Response> {
-    request("GET", url, &[], &[])
+    request("GET", url, &[], &[], TIMEOUT)
 }
 
 fn read_response(mut reader: impl BufRead) -> io::Result<Response> {
@@ -196,6 +203,14 @@ fn read_chunks(reader: &mut impl BufRead) -> io::Result<Vec<u8>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn silence_is_told_as_such() {
+        let silent = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = Url::parse(&format!("http://{}/", silent.local_addr().unwrap())).unwrap();
+        let error = request("GET", &url, &[], &[], Duration::from_millis(50)).unwrap_err();
+        assert_eq!(error.to_string(), "127.0.0.1 did not answer");
+    }
 
     #[test]
     fn addresses_are_taken_apart() {

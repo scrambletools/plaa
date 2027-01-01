@@ -55,6 +55,8 @@
   the file can't be written.
 - On Windows, plaa started without a desktop, as by a service or winget's
   check of new packages, says so and ends instead of crashing.
+- Casting waits up to 30 seconds for a TV to start, as DLNA allows. It
+  gave up on slower ones after 5.
 - On a Mac whose FFmpeg has no x264 or x265, Export still offers H.264
   and HEVC with graphics cards turned off.
 - On Linux, plaa's packages ask for the libraries it needs on X11.
