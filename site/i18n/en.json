@@ -327,6 +327,10 @@
   "page": "index.html",
   "text": "Each Linux download holds plaa with avb-endpointd and gptpd, the helpers that do its AVB work, and the command beside it installs all three. On Arch, as on Windows and macOS, plaa carries its own FFmpeg; on Debian, Ubuntu and Fedora it uses the distribution's. The packages are also on the <a1>release page</a1> one by one, with a <a2>PKGBUILD</a2> that builds plaa from source on Arch."
  },
+ "ef8d0a041a2c": {
+  "page": "index.html",
+  "text": "Arch: To add AVB to a plaa installed without the helpers, install only those two. Download both for your processor, x86_64 (<a1>gptpd</a1>, <a2>avb-endpointd</a2>) or ARM64 (<a3>gptpd</a3>, <a4>avb-endpointd</a4>), and run <code>sudo pacman -U ./gptpd-*.pkg.tar.* ./avb-endpointd-*.pkg.tar.*</code> in their folder. plaa itself stays as it is."
+ },
  "dda0f5e37d53": {
   "page": "index.html",
   "text": "On Linux, plaa needs avb-endpointd and gptpd, which no distribution carries yet: their packages are on the <a1>release page</a1> beside plaa's, and the commands above install all three. On Arch, first build gptpd's <a2>PKGBUILD</a2>, then avb-endpointd's <a3>PKGBUILD</a3> with <a4>avb-endpointd.install</a4>, each with <code>makepkg -si</code>. Before each release, plaa's PKGBUILD is built and tested on x86_64 only."
