@@ -103,7 +103,7 @@ fn camera_screen(camera: scramble_media::capture::Camera) -> recorder::Screen {
         window: false,
         offered: None,
         camera: Some(camera),
-        #[cfg(target_os = "linux")]
+        #[cfg(any(target_os = "linux", target_os = "android"))]
         _sharing: None,
     }
 }
@@ -257,11 +257,57 @@ impl Plaa {
             let recorder = Recorder::screen(offered_screen(first), sound);
             self.show_recorder(id, recorder, SCREEN_RECORDER_SIZE).1
         }
-        #[cfg(not(any(target_os = "linux", windows, target_os = "macos")))]
+        #[cfg(target_os = "android")]
+        {
+            let sound = self.settings.screen_sound;
+            if sound
+                && let Some(ask) =
+                    ask_first(id, Action::RecordScreen, &[crate::android::MICROPHONE])
+            {
+                return ask;
+            }
+            self.share_screen(id)
+        }
+        #[cfg(target_os = "ios")]
         {
             let _ = id;
             Task::none()
         }
+    }
+
+    #[cfg(target_os = "android")]
+    pub(super) fn share_screen(&mut self, id: window::Id) -> Task<Message> {
+        let sound =
+            self.settings.screen_sound && crate::android::allowed(&[crate::android::MICROPHONE]);
+        // Android shares the screen once for each time it is asked.
+        if let Some(window) = self.windows.get_mut(&id)
+            && let Content::Recorder(recorder) = &mut window.content
+        {
+            recorder.screen = None;
+        }
+        Task::perform(crate::android::share_screen(sound), move |shared| {
+            Message::ScreenShared(id, shared)
+        })
+    }
+
+    #[cfg(target_os = "android")]
+    pub(super) fn screen_shared(&mut self, id: window::Id, shared: bool) -> Task<Message> {
+        if !shared {
+            return Task::none();
+        }
+        let (capture, sharing) = crate::android::shared_screen();
+        let screen = recorder::Screen {
+            capture: Ok(capture),
+            window: false,
+            offered: None,
+            camera: None,
+            _sharing: Some(sharing),
+        };
+        let sound = (self.settings.screen_sound
+            && crate::android::allowed(&[crate::android::MICROPHONE]))
+        .then_some(self.settings.microphone.as_deref());
+        let recorder = Recorder::screen(screen, sound);
+        self.show_recorder(id, recorder, SCREEN_RECORDER_SIZE).1
     }
 
     /// What the system shared for window `id` to record: a recording
@@ -544,7 +590,10 @@ impl Plaa {
                     .is_some_and(|screen| !screen.window && screen.camera.is_none());
                 // macOS leaves plaa's own windows out of a screen's
                 // recording, so nothing needs to hide there.
-                let hides = whole_screen && can_hide && cfg!(not(target_os = "macos"));
+                let hides = whole_screen
+                    && can_hide
+                    && !super::one_window()
+                    && cfg!(not(target_os = "macos"));
                 let agreed =
                     recorder.warning.take().is_some() || matches!(control, RecorderControl::Hide);
                 if hides && !agreed {
@@ -557,7 +606,13 @@ impl Plaa {
                         recorder.hiding = true;
                         return window::close(id);
                     }
-                    Ok(()) => {}
+                    Ok(()) =>
+                    {
+                        #[cfg(target_os = "android")]
+                        if whole_screen {
+                            crate::android::move_to_background();
+                        }
+                    }
                     Err(error) => {
                         self.notify(id, crate::fl!("notice-record-failed", error = error));
                     }

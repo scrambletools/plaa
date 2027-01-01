@@ -313,6 +313,8 @@ pub enum Message {
         window::Id,
         Result<Option<crate::screen_share::Shared>, String>,
     ),
+    #[cfg(target_os = "android")]
+    ScreenShared(window::Id, bool),
     /// The user answered an agent asking to control plaa.
     AgentAnswered(bool),
     /// The user answered a tool call shown over a window.
@@ -346,6 +348,10 @@ fn window_icon() -> Option<window::Icon> {
     }
     pixels.truncate(frame.buffer_size());
     window::icon::from_rgba(pixels, frame.width, frame.height).ok()
+}
+
+pub(crate) fn can_record_screen() -> bool {
+    cfg!(target_os = "android") || !one_window()
 }
 
 /// The system can show a picture in a small window over others.
@@ -1385,6 +1391,8 @@ impl Plaa {
             #[cfg(target_os = "android")]
             Message::Answered(id, Action::RecordCamera) => self.show_camera_recorder(id),
             #[cfg(target_os = "android")]
+            Message::Answered(id, Action::RecordScreen) => self.share_screen(id),
+            #[cfg(target_os = "android")]
             Message::Answered(id, _) => self.open_sound_recorder(id),
             Message::ExportFormat(id, format) => {
                 self.choose_format(id, format);
@@ -1752,7 +1760,7 @@ impl Plaa {
                 Task::none()
             }
             Message::Recorder(id, control) => self.recorder_control(id, control),
-            #[cfg(target_os = "linux")]
+            #[cfg(any(target_os = "linux", target_os = "android"))]
             Message::ScreenShared(id, result) => self.screen_shared(id, result),
             Message::MeterTick => {
                 for window in self.windows.values_mut() {
@@ -3589,7 +3597,7 @@ fn start_view(
             Action::RecordCamera,
         ),
     ];
-    if one_window() {
+    if !can_record_screen() {
         recordings.retain(|(.., action)| *action != Action::RecordScreen);
     }
     let recording = buttons(recordings);

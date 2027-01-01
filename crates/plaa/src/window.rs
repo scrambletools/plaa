@@ -1390,7 +1390,7 @@ pub fn open_menu<'a>(open: bool) -> Element<'a, Control> {
             .icon(Icon::Videocam),
         ]
         .into_iter()
-        .chain((!crate::app::one_window()).then_some(screen))
+        .chain(crate::app::can_record_screen().then_some(screen))
         .collect(),
     )
     .size(button::Size::Small)

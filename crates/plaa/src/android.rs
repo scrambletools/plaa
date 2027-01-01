@@ -9,6 +9,7 @@ use iced_android::AndroidApp;
 use jni::objects::{GlobalRef, JClass, JObject, JObjectArray, JString, JValue};
 use jni::{JNIEnv, JavaVM};
 use scramble_media::Source;
+use scramble_media::capture::{Capture, Hand};
 
 use crate::External;
 use crate::awake::Awake;
@@ -457,6 +458,91 @@ pub async fn ask(permissions: &'static [&'static str]) {
     });
     if asked.is_some() {
         let _ = receiver.await;
+    }
+}
+
+static SHARING: Mutex<Option<oneshot::Sender<bool>>> = Mutex::new(None);
+static SCREEN: Mutex<Option<Hand>> = Mutex::new(None);
+
+/// Keeps the screen shared, until dropped.
+pub struct ScreenSharing(());
+
+impl Drop for ScreenSharing {
+    fn drop(&mut self) {
+        SCREEN.lock().unwrap_or_else(PoisonError::into_inner).take();
+        with_context(|env, context| {
+            let class = class(env, context, "run.plaa.ScreenService")?;
+            env.call_static_method(class, "stop", "()V", &[])?;
+            Ok(())
+        });
+    }
+}
+
+/// Asks to record the screen, with `sound` from the microphone: whether Android shares it.
+pub async fn share_screen(sound: bool) -> bool {
+    let (sender, receiver) = oneshot::channel();
+    *SHARING.lock().unwrap_or_else(PoisonError::into_inner) = Some(sender);
+    let asked = with_activity(|env, activity| {
+        let labels = strings(
+            env,
+            &[&crate::fl!("record-tray-title"), &crate::fl!("record-stop")],
+        )?;
+        env.call_method(
+            activity,
+            "shareScreen",
+            "(Z[Ljava/lang/String;)V",
+            &[JValue::Bool(sound.into()), JValue::Object(&labels)],
+        )?;
+        Ok(())
+    });
+    asked.is_some() && receiver.await.unwrap_or(false)
+}
+
+/// The screen [`share_screen`] got, to record.
+pub fn shared_screen() -> (Capture, ScreenSharing) {
+    let (capture, hand) = Capture::handed();
+    *SCREEN.lock().unwrap_or_else(PoisonError::into_inner) = Some(hand);
+    (capture, ScreenSharing(()))
+}
+
+#[unsafe(no_mangle)]
+extern "system" fn Java_run_plaa_ScreenService_nativeShared(
+    _: JNIEnv,
+    _: JClass,
+    shared: jni::sys::jboolean,
+) {
+    let waiting = SHARING
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .take();
+    if let Some(waiting) = waiting {
+        let _ = waiting.send(shared != 0);
+    } else if shared == 0
+        && let Some(hand) = SCREEN.lock().unwrap_or_else(PoisonError::into_inner).take()
+    {
+        hand.end(String::new());
+    }
+}
+
+#[unsafe(no_mangle)]
+extern "system" fn Java_run_plaa_ScreenService_nativePicture(
+    env: JNIEnv,
+    _: JClass,
+    pixels: jni::objects::JByteBuffer,
+    stride: i32,
+    width: i32,
+    height: i32,
+) {
+    let (Ok(start), Ok(length)) = (
+        env.get_direct_buffer_address(&pixels),
+        env.get_direct_buffer_capacity(&pixels),
+    ) else {
+        return;
+    };
+    // SAFETY: Java keeps the picture's buffer until this returns.
+    let pixels = unsafe { std::slice::from_raw_parts(start, length) };
+    if let Some(hand) = &*SCREEN.lock().unwrap_or_else(PoisonError::into_inner) {
+        hand.rgba((width as u32, height as u32), stride as usize, pixels);
     }
 }
 

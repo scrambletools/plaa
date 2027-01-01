@@ -13,6 +13,8 @@ import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.database.Cursor;
 import android.hardware.display.DisplayManager;
+import android.media.projection.MediaProjectionConfig;
+import android.media.projection.MediaProjectionManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -56,6 +58,10 @@ public class PlaaActivity extends IcedActivity {
 
     private static final int CHOOSE_FILES = 1;
     private static final int ASK = 2;
+    private static final int SHARE_SCREEN = 3;
+
+    private String[] screenLabels;
+    private boolean screenSound;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -218,6 +224,14 @@ public class PlaaActivity extends IcedActivity {
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if (request == SHARE_SCREEN) {
+            if (result == Activity.RESULT_OK && data != null) {
+                ScreenService.start(this, data, screenSound, screenLabels);
+            } else {
+                ScreenService.nativeShared(false);
+            }
+            return;
+        }
         if (request != CHOOSE_FILES) {
             return;
         }
@@ -233,6 +247,23 @@ public class PlaaActivity extends IcedActivity {
             }
         }
         nativeChosen(pairs(files));
+    }
+
+    void shareScreen(boolean sound, String[] labels) {
+        runOnUiThread(() -> {
+            screenSound = sound;
+            screenLabels = labels;
+            MediaProjectionManager manager = getSystemService(MediaProjectionManager.class);
+            Intent asking = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+                    ? manager.createScreenCaptureIntent(
+                            MediaProjectionConfig.createConfigForDefaultDisplay())
+                    : manager.createScreenCaptureIntent();
+            try {
+                startActivityForResult(asking, SHARE_SCREEN);
+            } catch (ActivityNotFoundException error) {
+                ScreenService.nativeShared(false);
+            }
+        });
     }
 
     boolean allowed(String[] permissions) {

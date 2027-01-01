@@ -149,6 +149,8 @@ pub struct Screen {
     /// Keeps a screen shared, until dropped.
     #[cfg(target_os = "linux")]
     pub _sharing: Option<crate::screen_share::Sharing>,
+    #[cfg(target_os = "android")]
+    pub _sharing: Option<crate::android::ScreenSharing>,
 }
 
 impl Recorder {
