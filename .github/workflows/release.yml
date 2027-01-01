@@ -376,7 +376,7 @@ jobs:
               }
           done
           # shellcheck disable=SC2086
-          echo "versions=$( (brew list --versions $FORMULAE; cat packaging/macos/ffmpeg.sh packaging/apple/*) | shasum -a 256 | cut -c1-16)" >>"$GITHUB_OUTPUT"
+          echo "versions=$( (brew list --versions $FORMULAE; cat packaging/macos/ffmpeg.sh "$(packaging/apple/shared.sh)"/{ffmpeg.sh,*.patch}) | shasum -a 256 | cut -c1-16)" >>"$GITHUB_OUTPUT"
       # Kept at once, so a later step that fails does not cost the build;
       # a cache that cannot be kept only costs the next run time.
       - if: matrix.arch == 'x86_64' && steps.kegs.outputs.cache-hit != 'true'
@@ -854,7 +854,7 @@ jobs:
               }
           done
           # shellcheck disable=SC2086
-          echo "versions=$( (brew list --versions $FORMULAE; cat packaging/macos/ffmpeg.sh packaging/apple/*) | shasum -a 256 | cut -c1-16)" >>"$GITHUB_OUTPUT"
+          echo "versions=$( (brew list --versions $FORMULAE; cat packaging/macos/ffmpeg.sh "$(packaging/apple/shared.sh)"/{ffmpeg.sh,*.patch}) | shasum -a 256 | cut -c1-16)" >>"$GITHUB_OUTPUT"
       - if: matrix.arch == 'x86_64' && steps.kegs.outputs.cache-hit != 'true'
         name: Keep Homebrew's builds
         id: keep

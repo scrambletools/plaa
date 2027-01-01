@@ -176,14 +176,18 @@ questions about it can be answered with the system's alone:
   Transport, in plaa's code through scramble-ui's
   `scramble-tls` and `native-tls`, and in FFmpeg. It speaks TLS 1.2 at most.
 - FFmpeg's AES and DES, for encrypted HLS, MP4 and SRTP, and SRT's
-  passphrases use CommonCrypto, by the patches in `packaging/apple`.
+  passphrases use CommonCrypto, by the patches in
+  scramble-media's `apple` folder.
   FFmpeg's other ciphers are left out, and with them Audible's .aa files.
 - What stays only hashes or checks signatures, as of updates.
 
-`packaging/apple/check-encryption.sh` runs on every app the bundle scripts
-make and stops when a program or library in it holds a cipher. The FFmpeg
-scripts also compare the patched ciphers with stock FFmpeg's results. A
-new FFmpeg or SRT needs its patch tried again.
+The patches and scripts are shared with the other Scramble Tools apps and
+come from scramble-media at the commit `Cargo.toml` pins, fetched by
+`packaging/apple/shared.sh`. Its `check-encryption.sh` runs on every app
+the bundle scripts make and stops when a program or library in it holds a
+cipher. Its `ffmpeg.sh` builds the Mac's FFmpeg and SRT and compares the
+patched ciphers with stock FFmpeg's results. A new FFmpeg or SRT needs its
+patch tried again, there first.
 
 Signing a trial from main runs that check again and answers Apple's question
 in the app, with `ITSAppUsesNonExemptEncryption` false. A version from a tag
