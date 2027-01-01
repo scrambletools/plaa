@@ -54,14 +54,8 @@ sleep 6; shot 04-video; echo "opened: $(state) $(bounds)"
 "$adb" logcat -d | grep -iE "goldfish|ccodec|mediacodec|c2\.|gralloc|RustStd" | tail -60
 open() { sh 'am start -W -a android.intent.action.VIEW -t vnd.android.document/directory -d content://com.android.externalstorage.documents/document/primary:Movies' >/dev/null; sleep 5; sh input tap $(find "$1"); sleep 6; sh input tap $(find "$2"); sleep 3; at=$(find "Just once"); [ -n "$at" ] && sh input tap $at; sleep 9; }
 sh getprop | grep -iE "vulkan|egl|gralloc|hwui|angle"; sh cmd gpu vkjson | grep -E "deviceName|driverInfo|driverName|apiVersion" | head; sh dumpsys SurfaceFlinger | grep -m3 GLES
-"$adb" root >/dev/null; sleep 4; "$adb" wait-for-device
-for b in none list listred; do
-  sh am force-stop $app; sh "setprop wrap.$app 'PLAA_DBG=$b'"
-  open plaa-soft.mp4 "plaa dev"; shot 20-$b
-  sh "cat /proc/\$(pidof $app)/environ" | tr '\0' '\n' | grep -a PLAA_DBG
-  "$adb" logcat -d | grep -a "RustStd" | grep -a "drew\|rror\|anic" | tail -4
-  sh input keyevent KEYCODE_SPACE; sleep 1
-done
+"$adb" logcat -d | grep -a "RustStd" | head -60
+sh input tap 850 500; sleep 1; shot 20-tapped; "$adb" logcat -d | grep -a "RustStd" | tail -5
 exit 0
 t=$(tid)
 for s in "100 100 1700 1000" "200 100 800 900" "100 100 540 700" "200 100 1500 900"; do

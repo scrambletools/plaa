@@ -353,7 +353,22 @@ impl<Message: Clone> shader::Program<Message> for Program<'_, Message> {
         }
     }
 
-    fn draw(&self, _held: &Self::State, _cursor: mouse::Cursor, _bounds: Rectangle) -> Primitive {
+    fn draw(&self, _held: &Self::State, _cursor: mouse::Cursor, bounds: Rectangle) -> Primitive {
+        static SEEN: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+        let count = SEEN.fetch_add(1, Ordering::Relaxed);
+        if count < 5 || count.is_multiple_of(50) {
+            let picture = self.player.picture();
+            eprintln!(
+                "plaa: widget {count} at {:?} picture {:?} bounds {bounds:?}",
+                self.player.position(),
+                picture.map(|picture| (
+                    picture.position,
+                    picture.width,
+                    picture.height,
+                    picture.layout
+                ))
+            );
+        }
         Primitive {
             surface: self.surface,
             frame: self.player.picture(),
@@ -567,6 +582,15 @@ impl shader::Primitive for Primitive {
     }
 
     fn draw(&self, pipeline: &Pipeline, render_pass: &mut wgpu::RenderPass<'_>) -> bool {
+        static SAID: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+        let count = SAID.fetch_add(1, Ordering::Relaxed);
+        if count < 5 || count.is_multiple_of(50) {
+            eprintln!(
+                "plaa: pass {count} frame {} surface {}",
+                self.frame.is_some(),
+                pipeline.surfaces.contains_key(&self.surface)
+            );
+        }
         let Some(surface) = pipeline.surfaces.get(&self.surface) else {
             return true;
         };
@@ -582,14 +606,6 @@ impl shader::Primitive for Primitive {
             .map_or(&pipeline.no_subtitle, |subtitle| &subtitle.group);
         render_pass.set_bind_group(1, subtitle, &[]);
         render_pass.draw(0..if probe().starts_with("list") { 6 } else { 4 }, 0..1);
-        static SAID: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
-        if SAID.fetch_add(1, Ordering::Relaxed) < 3 {
-            eprintln!(
-                "plaa: drew {:?} textures {}",
-                probe(),
-                surface.textures.len()
-            );
-        }
         true
     }
 }
