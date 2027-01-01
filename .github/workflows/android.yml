@@ -106,7 +106,7 @@ jobs:
           mv store.mp4 store.m4a ~/store-film/
       - if: matrix.abi == 'x86_64'
         name: Open plaa and play a video in an emulator
-        timeout-minutes: 20
+        timeout-minutes: 35
         run: |
           sudo chmod 666 /dev/kvm
           if [ -f ~/store-film/store.m4a ]; then

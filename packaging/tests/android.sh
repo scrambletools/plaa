@@ -18,7 +18,9 @@ echo no | "$bin/avdmanager" create avd --force --name plaa --package "$image" --
 "$ANDROID_HOME/emulator/emulator" -avd plaa -no-window -no-audio -no-snapshot \
     -no-boot-anim -gpu swiftshader_indirect >"$shots/emulator.txt" 2>&1 &
 emulator=$!
+helpers=()
 finish() {
+    [ ${#helpers[@]} -eq 0 ] || kill "${helpers[@]}" 2>/dev/null || true
     timeout 20 "$adb" logcat -d >"$shots/log.txt" 2>/dev/null || true
     pid=$(timeout 5 "$adb" shell pidof "$app" | tr -d '\r') || true
     if [ -n "${pid:-}" ]; then
@@ -70,6 +72,7 @@ shot controls
 
 "$adb" shell input keyevent KEYCODE_HOME
 sleep 3
+at() { session | sed -n 's/.*, position=\([0-9]*\).*/\1/p'; }
 session() { "$adb" shell dumpsys media_session | grep -A 25 "plaa $app" | grep -m1 'state=PlaybackState'; }
 playing=$(session) || { echo "Android has no media session of plaa's" >&2; exit 1; }
 echo "behind the home screen: $playing"
@@ -135,14 +138,18 @@ if [ -n "${PLAA_ASSIST_TESTS:-}" ]; then
         { echo "the assistant does not reach a provider over https" >&2; failed=1; }
 fi
 
-choose() {
-    local spot front left top right bottom
-    "$adb" shell uiautomator dump /sdcard/window.xml >/dev/null
-    spot=$("$adb" shell cat /sdcard/window.xml | tr '>' '\n' | grep "text=\"$1\"" | head -1 |
+press() {
+    local spot left top right bottom
+    "$adb" shell uiautomator dump /sdcard/window.xml >/dev/null || true
+    spot=$("$adb" shell cat /sdcard/window.xml | tr '>' '\n' | grep -E "text=\"($1)\"" | head -1 |
         sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p') || true
-    [ -n "$spot" ] || { echo "$1 is not on the screen" >&2; failed=1; return; }
+    [ -n "$spot" ] || { echo "$1 is not on the screen" >&2; failed=1; return 1; }
     read -r left top right bottom <<<"$spot"
     tap $(((left + right) / 2)) $(((top + bottom) / 2)) 4 "$2"
+}
+choose() {
+    local front
+    press "$1" "$2" || return 0
     front=$("$adb" shell dumpsys activity activities | grep 'ResumedActivity') || true
     echo "$1: $front"
     if [ -z "$front" ] || grep -q "$app/" <<<"$front"; then
@@ -151,10 +158,10 @@ choose() {
     fi
 }
 fresh
-tap 540 1184 3 open
+tap 540 1095 3 open
 choose Files picker
 fresh
-tap 540 1184 3 open
+tap 540 1095 3 open
 choose "Photo Library" library
 
 fresh
@@ -199,15 +206,28 @@ if [ "$(below dark-start)" = "$(below green)" ]; then
 fi
 
 fresh
-tap 540 1541 4 sound
+tap 540 1452 4 sound
 tap 540 1740 4 recording
 tap 540 1740 4 recorded
 saved Music aac
 
 fresh
-tap 540 1720 8 camera
+tap 540 1810 8 camera
 tap 540 1670 6 filming
 tap 540 1670 5 filmed
+saved Movies "h264 aac"
+
+fresh
+tap 540 1631 4 sharing
+press 'Next|Start|Start now|Share screen|Start recording' shared || true
+tap 540 1670 4 screen-recording
+"$adb" shell dumpsys activity services "$app" | grep -m1 'ScreenService' || { echo "no screen is being recorded" >&2; failed=1; }
+"$adb" shell input swipe 540 1800 540 900 300
+sleep 2
+"$adb" shell am start -W -n "$app/run.plaa.PlaaActivity" >/dev/null
+sleep 3
+shot screen-recorder
+tap 540 1670 6 screen-recorded
 saved Movies "h264 aac"
 "$adb" logcat -d | grep -i 'RustStd\|avc.enc\|h264.enc\| E .*[cC]odec' | tail -n 30 || true
 
@@ -324,11 +344,83 @@ else
     echo "the video does not show" >&2
     exit 1
 fi
+
+here=$(cd "$(dirname "$0")" && pwd)
+web=$(mktemp -d)
+cat >"$web/styled.ass" <<'E'
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 640
+PlayResY: 360
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Sans,40,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,2,10,10,10,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:01:00.00,Default,,0,0,0,,{\an7\pos(0,0)\c&H00FF00&\p1}m 0 0 l 640 0 640 120 0 120{\p0}
+Dialogue: 0,0:00:00.00,0:01:00.00,Default,,0,0,0,,{\frz20}Styled words
+E
+ffmpeg -v error -y -i "$shots/video.mp4" -i "$web/styled.ass" -map 0 -map 1 -c copy \
+    -disposition:s:0 default "$web/styled.mkv"
+ffmpeg -v error -y -i "$shots/video.mp4" -c copy -f dash "$web/video.mpd"
+python3 -m http.server -d "$web" 8000 >"$shots/web.txt" 2>&1 &
+helpers+=($!)
+stream() {
+    fresh
+    "$adb" shell am start -W -a android.intent.action.VIEW -d "$1" -n "$app/run.plaa.PlaaActivity" >/dev/null
+    sleep 10
+    shot "$2"
+    read -r red green blue <<<"$(color "$2" 300:60:100:1300)"
+    echo "$2: $red $green $blue"
+    [ "$red" -gt 150 ] && [ "$green" -lt 90 ] || { echo "$2 does not play" >&2; failed=1; }
+}
+stream http://10.0.2.2:8000/styled.mkv styled
+read -r red green blue <<<"$(color styled 800:60:100:940)"
+echo "the styled box: $red $green $blue"
+[ "$green" -gt 150 ] && [ "$red" -lt 90 ] || { echo "styled subtitles do not show" >&2; failed=1; }
+stream http://10.0.2.2:8000/video.mpd dash
+ffmpeg -v error -re -stream_loop -1 -i "$shots/video.mp4" -c copy -f mpegts \
+    "srt://127.0.0.1:9000?mode=listener" >"$shots/srt.txt" 2>&1 &
+helpers+=($!)
+stream srt://10.0.2.2:9000 srt
+
+python3 "$here/renderer.py" 8099 "$shots/tv.txt" "'$adb' exec-out curl -s '{}'" &
+helpers+=($!)
+play
+tap 540 1800 1 cast-bars
+tap 840 261 1 more
+tap 869 681 7 cast-menu
+tap 690 797 12 casting
+cat "$shots/tv.txt" || true
+if ! grep -q "^fetched $(stat -c %s "$shots/video.mp4")$" "$shots/tv.txt"; then
+    echo "the TV did not get the video" >&2
+    failed=1
+fi
+
+play
+tap 540 1800 1 speed-bars
+before=$(at)
+tap 837 2206 2 speed
+tap 800 2069 2 next-frame
+echo "a frame on from $before ms: $(at) ms"
+"$adb" shell cmd media_session dispatch play
+sleep 2
+tap 540 1800 1 float-bars
+tap 840 261 1 more-again
+tap 869 954 4 small-window
+"$adb" shell dumpsys activity activities | grep -q 'mode=pinned\|WindowingMode=pinned\|windowingMode=pinned' ||
+    { echo "plaa has no small window" >&2; failed=1; }
+session | grep -qE 'state=(PLAYING|3)' || { echo "the small window does not play" >&2; failed=1; }
+"$adb" shell am start -W -n "$app/run.plaa.PlaaActivity" >/dev/null
+sleep 3
+shot small-window-back
+
 "$adb" push "$shots/video.mp4" /sdcard/Movies/plaa-left.mp4 >/dev/null
 "$adb" shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null
 left=$("$adb" shell content query --uri content://media/external/video/media \
     --projection _id --where "_display_name=\'plaa-left.mp4\'" | sed -n 's/.*_id=\([0-9]*\).*/\1/p' | head -1)
-at() { session | sed -n 's/.*, position=\([0-9]*\).*/\1/p'; }
 id=$left play
 "$adb" shell cmd media_session dispatch play
 sleep 15

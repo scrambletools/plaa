@@ -96,8 +96,9 @@ fn discover_dlna(wait: Duration) -> io::Result<Vec<Renderer>> {
     let socket = UdpSocket::bind((Ipv4Addr::UNSPECIFIED, 0))?;
     socket.set_multicast_ttl_v4(2)?;
     let asked = ask(&socket, SSDP, wait);
-    // iOS keeps multicast from apps without Apple's leave, so each address is asked there.
-    let nearby = if cfg!(target_os = "ios") {
+    // iOS keeps multicast from apps without Apple's leave, and some phones' Wi-Fi loses it, so
+    // each address is asked there.
+    let nearby = if cfg!(any(target_os = "ios", target_os = "android")) {
         neighbors()
     } else {
         asked?;
@@ -131,7 +132,7 @@ fn ask(socket: &UdpSocket, whom: SocketAddr, wait: Duration) -> io::Result<()> {
     Ok(())
 }
 
-/// SSDP's port at the 254 addresses nearest this device's own.
+/// SSDP's port at this device's own address and the 253 nearest.
 fn neighbors() -> Vec<SocketAddr> {
     let Ok(IpAddr::V4(own)) = crate::serve::address_toward("192.0.2.1") else {
         return Vec::new();
@@ -139,7 +140,6 @@ fn neighbors() -> Vec<SocketAddr> {
     let [a, b, c, _] = own.octets();
     (1..=254)
         .map(|last| Ipv4Addr::new(a, b, c, last))
-        .filter(|address| *address != own)
         .map(|address| SocketAddr::new(address.into(), SSDP.port()))
         .collect()
 }
