@@ -9,10 +9,12 @@ printf 'y\n%.0s' {1..50} | "$bin/sdkmanager" --channel=$channel --install emulat
 echo no | "$bin/avdmanager" create avd --force --name desk --package "$image" --device $device
 sed -i "/^hw.lcd\.\(width\|height\|density\)=/d;/^hw.cpu.ncore/d;/^hw.keyboard=/d;/^disk.dataPartition.size/d" "$ANDROID_AVD_HOME/desk.avd/config.ini"
 printf "hw.lcd.width=1920\nhw.lcd.height=1200\nhw.lcd.density=160\nhw.cpu.ncore=4\nhw.keyboard=yes\ndisk.dataPartition.size=4G\n" >>"$ANDROID_AVD_HOME/desk.avd/config.ini"
-"$ANDROID_HOME/emulator/emulator" -avd desk -no-window -no-audio -no-snapshot -no-boot-anim -memory 6144 "$@" >"$shots/emulator.txt" 2>&1 &
+"$ANDROID_HOME/emulator/emulator" -avd desk -no-window -no-audio -no-snapshot -no-boot-anim -verbose -memory 6144 "$@" >"$shots/emulator.txt" 2>&1 &
 emulator=$!
 trap '"$adb" logcat -d >"$shots/log.txt"; grep -E "RustStd|AndroidRuntime|F DEBUG|plaa" "$shots/log.txt" | tail -n 120; grep -iE "F system_server|FATAL EXCEPTION|F DEBUG|Abort message|watchdog|gralloc.*rror|vulkan.*rror|System zygote died" "$shots/log.txt" | head -60; tail -20 "$shots/emulator.txt"; kill $emulator' EXIT
 timeout 400 "$adb" wait-for-device || exit 1
+head -c 20000000 "$shots/emulator.txt" | grep -iE "version|feature|directmem|vulkan|renderer|gles|gpu" | head -80
+sleep 25; n=$("$adb" logcat -d | grep -c hasReadColorBufferDma); echo "early aborts $n"; [ "$n" = 0 ] || { grep -iE "directmem|renderer|ReadColor|feature" "$shots/emulator.txt" | head -80; exit 4; }
 for _ in $(seq 200); do [ "$("$adb" shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done
 echo "booted after $SECONDS s"; sleep 20
 sh() { "$adb" shell "$@"; }
