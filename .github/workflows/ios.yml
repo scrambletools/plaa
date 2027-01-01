@@ -65,7 +65,7 @@ jobs:
       - if: matrix.sdk == 'iphonesimulator'
         name: Open plaa and play a video on an iPhone and an iPad
         run: |
-          brew install --quiet ffmpeg xcodegen
+          brew install --quiet ffmpeg srt xcodegen
           packaging/tests/ios.sh dist/iphonesimulator/*.app shots
       - if: always() && matrix.sdk == 'iphonesimulator'
         uses: actions/upload-artifact@v4

@@ -347,21 +347,7 @@ fi
 
 here=$(cd "$(dirname "$0")" && pwd)
 web=$(mktemp -d)
-cat >"$web/styled.ass" <<'E'
-[Script Info]
-ScriptType: v4.00+
-PlayResX: 640
-PlayResY: 360
-
-[V4+ Styles]
-Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Default,Sans,40,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,2,10,10,10,1
-
-[Events]
-Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-Dialogue: 0,0:00:00.00,0:01:00.00,Default,,0,0,0,,{\an7\pos(0,0)\c&H00FF00&\p1}m 0 0 l 640 0 640 120 0 120{\p0}
-Dialogue: 0,0:00:00.00,0:01:00.00,Default,,0,0,0,,{\frz20}Styled words
-E
+cp "$here/media/styled.ass" "$web/"
 ffmpeg -v error -y -i "$shots/video.mp4" -i "$web/styled.ass" -map 0 -map 1 -c copy \
     -disposition:s:0 default "$web/styled.mkv"
 ffmpeg -v error -y -i "$shots/video.mp4" -c copy -f dash "$web/video.mpd"
@@ -392,7 +378,7 @@ play
 tap 540 1800 1 cast-bars
 tap 840 261 1 more
 tap 869 681 7 cast-menu
-tap 690 797 12 casting
+tap 929 817 12 casting
 cat "$shots/tv.txt" || true
 if ! grep -q "^fetched $(stat -c %s "$shots/video.mp4")$" "$shots/tv.txt"; then
     echo "the TV did not get the video" >&2

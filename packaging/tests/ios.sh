@@ -1,5 +1,5 @@
 #!/bin/bash
-# ios.sh APP SHOTS: tries plaa.app in the iPhone and iPad simulators; needs ffmpeg and xcodegen.
+# ios.sh APP SHOTS: tries plaa.app in the iPhone and iPad simulators; needs ffmpeg, srt and xcodegen.
 set -euo pipefail
 
 app=$(cd "$1" && pwd)
@@ -39,6 +39,26 @@ ffmpeg -v error -y -f lavfi -i "color=red:s=320x360:r=30:d=60" \
     -filter_complex "[0][1]hstack" -c:v libx264 -pix_fmt yuv420p -c:a aac "$work/touch.mp4"
 ffmpeg -v error -y -stream_loop 9 -i "$here/media/test-clip.webm" \
     -c:v libx264 -pix_fmt yuv420p -c:a aac "$work/library.mp4"
+mkdir "$work/web"
+cp "$here/media/styled.ass" "$work/web/"
+printf '1\n00:00:00,000 --> 00:01:00,000\n😀😀😀😀😀😀\n' >"$work/emoji.srt"
+for words in "$work/web/styled.ass" "$work/emoji.srt"; do
+    ffmpeg -v error -y -i "$work/touch.mp4" -i "$words" -map 0 -map 1 -c copy \
+        -disposition:s:0 default "$work/web/$(basename "${words%.*}").mkv"
+done
+ffmpeg -v error -y -i "$work/touch.mp4" -c copy -f dash "$work/web/video.mpd"
+python3 -m http.server -d "$work/web" 8000 >"$shots/web.txt" 2>&1 &
+helpers=($!)
+srt-live-transmit udp://127.0.0.1:9001 "srt://:9000?mode=listener" >"$shots/srt.txt" 2>&1 &
+helpers+=($!)
+ffmpeg -v error -re -stream_loop -1 -i "$work/touch.mp4" -c copy -f mpegts \
+    "udp://127.0.0.1:9001?pkt_size=1316" >>"$shots/srt.txt" 2>&1 &
+helpers+=($!)
+python3 "$here/renderer.py" 8099 "$shots/tv.txt" &
+helpers+=($!)
+trap 'kill "${helpers[@]}" 2>/dev/null || true' EXIT
+streams="styled=http://127.0.0.1:8000/styled.mkv emoji=http://127.0.0.1:8000/emoji.mkv"
+streams+=" dash=http://127.0.0.1:8000/video.mpd srt=srt://127.0.0.1:9000"
 cp -R "$here/ios" "$work/by-touch"
 xcodegen generate --quiet --spec "$work/by-touch/project.yml"
 
@@ -60,20 +80,51 @@ by_touch() {
     cp "$work/touch.mp4" "$documents/"
     xcrun simctl privacy "$device" grant microphone "$id"
     TEST_RUNNER_PLAA=$id TEST_RUNNER_KIND=$kind TEST_RUNNER_SHOTS=$shots \
-        TEST_RUNNER_VIDEO="$documents/touch.mp4" \
+        TEST_RUNNER_VIDEO="$documents/touch.mp4" TEST_RUNNER_STREAMS="$streams" \
         xcodebuild test -quiet -project "$work/by-touch/Touch.xcodeproj" -scheme Touch \
         -destination "id=$device" -derivedDataPath "$work/touch" >"$shots/$kind-touch.log" 2>&1 ||
         problem "$kind: using plaa by touch failed"
     ls -l "$documents"
     [ "$("$work/windows" bars "$shots/$kind-from-library.png")" -ge 100 ] ||
         problem "$kind: the video from the photo library did not show"
-    [ "$kind" = iPhone ] || return 0
+    if [ "$kind" = iPad ]; then
+        shows iPad-small-window red 50 "there is no small window"
+        return 0
+    fi
+    for stream in styled emoji dash srt; do
+        shows "iPhone-$stream" red 300 "it does not play"
+    done
+    shows iPhone-styled green 300 "styled subtitles do not show"
+    shows iPhone-emoji yellow 5 "emoji do not show"
+    cat "$shots/tv.txt" || true
+    grep -q "^fetched $(stat -f %z "$work/touch.mp4")$" "$shots/tv.txt" || problem "the TV did not get the video"
     saved "$kind" "$documents/touch edited.mp4" "h264 aac"
     length=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$documents/touch edited.mp4" || echo 0)
     awk -v length_="$length" 'BEGIN { exit !(length_ > 20 && length_ < 45) }' ||
         problem "$kind: the export is $length seconds long, not as it was trimmed"
     saved "$kind" "$documents/Sound recording.m4a" aac
     ls "$documents/"*" export.mp4" || problem "$kind: the export of the library's video is not with plaa's documents"
+}
+
+# hundredths PICTURE COLOR: how many hundredths of a percent of it are of that color
+hundredths() {
+    ffmpeg -v error -i "$1" -vf format=rgb24 -f rawvideo - | python3 -c '
+import sys
+pixels = sys.stdin.buffer.read()
+red, green, blue = pixels[0::3], pixels[1::3], pixels[2::3]
+kinds = {
+    "red": lambda r, g, b: r > 180 and g < 80 and b < 80,
+    "green": lambda r, g, b: r < 120 and g > 180 and b < 120,
+    "yellow": lambda r, g, b: r > 200 and g > 140 and b < 110,
+}
+print(sum(map(kinds[sys.argv[1]], red, green, blue)) * 10000 // max(len(red), 1))' "$2"
+}
+
+shows() {
+    local found
+    found=$(hundredths "$shots/$1.png" "$2")
+    echo "$1: $found hundredths of a percent are $2"
+    [ "$found" -ge "$3" ] || problem "$1: $4"
 }
 
 light() {

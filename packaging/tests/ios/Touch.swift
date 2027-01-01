@@ -102,6 +102,55 @@ final class Touch: XCTestCase {
         shot(name)
     }
 
+    func testStreams() throws {
+        try XCTSkipIf(given["KIND"] != "iPhone")
+        for stream in given["STREAMS"]!.split(separator: " ") {
+            let (name, address) = (stream.prefix { $0 != "=" }, stream.drop { $0 != "=" }.dropFirst())
+            open([String(address)])
+            Thread.sleep(forTimeInterval: 5)
+            shot(String(name))
+        }
+    }
+
+    func testCasting() throws {
+        try XCTSkipIf(given["KIND"] != "iPhone")
+        open([given["VIDEO"]!])
+        tap(201, 640, 0.5, "cast-bars")
+        tap(310, 110, 1, "more")
+        tap(322, 270, 8, "cast-menu")
+        tap(345, 322, 8, "casting")
+    }
+
+    func testFrames() throws {
+        try XCTSkipIf(given["KIND"] != "iPhone")
+        open([given["VIDEO"]!])
+        tap(201, 640, 0.5, "frame-bars")
+        tap(310, 792, 1, "speed")
+        tap(300, 740, 1, "next-frame")
+        plaa.pinch(withScale: 2, velocity: 2)
+        Thread.sleep(forTimeInterval: 1)
+        shot("pinched")
+    }
+
+    func testSmallWindow() throws {
+        open([given["VIDEO"]!])
+        plaa.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75)).tap()
+        Thread.sleep(forTimeInterval: 0.5)
+        if given["KIND"] == "iPhone" {
+            tap(310, 110, 1, "float-more")
+            tap(322, 426, 4, "floating")
+        } else {
+            tap(852, 80, 4, "floating")
+        }
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 4)
+        let file = "\(given["SHOTS"]!)/\(given["KIND"]!)-small-window.png"
+        try XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: file))
+        plaa.activate()
+        Thread.sleep(forTimeInterval: 3)
+        shot("small-window-back")
+    }
+
     func testRecordingSound() throws {
         try XCTSkipIf(given["KIND"] != "iPhone")
         open([])
