@@ -90,6 +90,7 @@ define_class!(
     unsafe impl AVPictureInPictureControllerDelegate for Delegate {
         #[unsafe(method(pictureInPictureControllerDidStartPictureInPicture:))]
         fn did_start(&self, _: &AVPictureInPictureController) {
+            with(|floating| floating.changed());
             crate::post(crate::External::Floating {
                 floating: true,
                 closed: false,
@@ -188,6 +189,8 @@ pub fn float(player: &Arc<Player>, transform: Transform) {
     let Some(floating) = Floating::new(main, player.clone(), transform) else {
         return;
     };
+    // iOS asked as the controller was made, before there were answers here.
+    floating.changed();
     FLOATING.with(|cell| *cell.borrow_mut() = Some(floating));
 }
 

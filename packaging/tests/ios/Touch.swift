@@ -132,16 +132,13 @@ final class Touch: XCTestCase {
         shot("pinched")
     }
 
+    // The iPhone simulator has no picture in picture.
     func testSmallWindow() throws {
+        try XCTSkipIf(given["KIND"] != "iPad")
         open([given["VIDEO"]!])
         plaa.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75)).tap()
         Thread.sleep(forTimeInterval: 0.5)
-        if given["KIND"] == "iPhone" {
-            tap(310, 110, 1, "float-more")
-            tap(322, 426, 4, "floating")
-        } else {
-            tap(852, 80, 4, "floating")
-        }
+        tap(852, 80, 4, "floating")
         XCUIDevice.shared.press(.home)
         Thread.sleep(forTimeInterval: 4)
         let file = "\(given["SHOTS"]!)/\(given["KIND"]!)-small-window.png"
