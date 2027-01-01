@@ -38,13 +38,17 @@ jobs:
           targets: x86_64-linux-android
       - uses: Swatinem/rust-cache@v2
         with:
-          key: x86_64
+          key: x86_64-noncompliant
           cache-on-failure: true
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.14.3"
       - name: App
         run: |
+          cargo fetch --locked
+          file=$(ls ~/.cargo/git/checkouts/scramble-ui-*/5e812fb/vendor/iced_wgpu/src/window/compositor.rs)
+          sed -i 's/wgpu::InstanceFlags::empty()/wgpu::InstanceFlags::ALLOW_UNDERLYING_NONCOMPLIANT_ADAPTER/' $file
+          grep -n ALLOW_UNDERLYING $file
           packaging/android/build.sh apk ~/plaa-ffmpeg x86_64
           mkdir -p dist
           cp packaging/android/app/build/outputs/apk/debug/*.apk dist/plaa-x86_64.apk
