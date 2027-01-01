@@ -13,6 +13,7 @@ use scramble_media::capture::{Capture, Hand};
 
 use crate::External;
 use crate::awake::Awake;
+use iced::wgpu;
 
 static APP: OnceLock<AndroidApp> = OnceLock::new();
 static CONTEXT: OnceLock<GlobalRef> = OnceLock::new();
@@ -44,6 +45,19 @@ impl log::Log for Say {
     fn flush(&self) {}
 }
 
+/// A window tried with Vulkan can't be drawn in with OpenGL afterwards.
+fn choose_graphics() {
+    let vulkan = wgpu::Instance::new(&wgpu::InstanceDescriptor {
+        backends: wgpu::Backends::VULKAN,
+        flags: wgpu::InstanceFlags::empty(),
+        ..Default::default()
+    });
+    if vulkan.enumerate_adapters(wgpu::Backends::VULKAN).is_empty() {
+        // SAFETY: nothing of plaa's reads the environment yet.
+        unsafe { std::env::set_var("WGPU_BACKEND", "gl") };
+    }
+}
+
 #[unsafe(no_mangle)]
 fn android_main(app: AndroidApp) {
     eprintln!("LOG set {}", log::set_logger(&Say).is_ok());
@@ -58,6 +72,13 @@ fn android_main(app: AndroidApp) {
         trust(&home.join("../cache/authorities.pem"));
         crate::fontconfig::install(&home.join("../cache"));
     }
+    let asked = std::time::Instant::now();
+    choose_graphics();
+    eprintln!(
+        "LOG chose in {:?}: {:?}",
+        asked.elapsed(),
+        std::env::var("WGPU_BACKEND")
+    );
     with_activity(|env, activity| {
         let context = env
             .call_method(

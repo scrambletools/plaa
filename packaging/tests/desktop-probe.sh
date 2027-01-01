@@ -39,9 +39,19 @@ free=; [ $kind = tablet ] && free="--windowingMode 5"
 tid() { sh am stack list | grep "$app/" | head -1 | sed -n 's/.*taskId=\([0-9]*\).*/\1/p'; }
 bounds() { sh am stack list | grep "$app/" | grep -oE 'bounds=[^ ]*' | tr '\n' ' '; }
 state() { sh dumpsys media_session | grep -A 25 "$app" | grep -m1 'state=PlaybackState' | grep -oE 'PLAYING|PAUSED|STOPPED|NONE|position=[0-9]*' | head -2 | xargs; }
-sh am start -W $free -n $app/run.plaa.PlaaActivity; sleep 12; shot 02-start
-"$adb" logcat -d | grep -a "LOG \|vulkan\|Vulkan" | head -400
-exit 0
+sh am start -W $free -n $app/run.plaa.PlaaActivity; sleep 12; shot 02-start; t=$(tid)
+"$adb" logcat -d | grep -a "LOG " | grep -a "chose\|Selected\|WARN\|name:" | head -40
+for s in "100 100 1700 1000" "200 100 800 900" "100 100 540 700" "100 100 400 400"; do
+  sh am task resize "$t" $s; sleep 4; shot "03-size-$(tr ' ' - <<<"$s")"; echo "$(bounds)"
+done
+sh am task resize "$t" 200 100 1500 900; sleep 3
+find() { sh uiautomator dump /data/local/tmp/w.xml >/dev/null 2>&1; sh cat /data/local/tmp/w.xml | tr '>' '\n' | grep -E "text=\"$1\"" | grep -oE 'bounds="[^"]*"' | head -1 | tr -c '0-9\n' ' ' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}'; }
+words() { sh uiautomator dump /data/local/tmp/w.xml >/dev/null 2>&1; sh cat /data/local/tmp/w.xml | tr '>' '\n' | grep -oE 'text="[^"]+"' | tr '\n' ' '; echo; }
+sh 'am start -W -a android.intent.action.VIEW -t vnd.android.document/directory -d content://com.android.externalstorage.documents/document/primary:Movies' >/dev/null; sleep 6; shot 04-files
+at=$(find plaa-test.mp4); echo "file at $at"; words
+sh input tap $at; sleep 6; shot 04-opening; words
+for w in "plaa dev" "Just once" "JUST ONCE"; do at=$(find "$w"); [ -n "$at" ] && { sh input tap $at; sleep 4; }; done
+sleep 6; shot 04-video; echo "opened: $(state) $(bounds)"
 t=$(tid)
 for s in "100 100 1700 1000" "200 100 800 900" "100 100 540 700" "200 100 1500 900"; do
   sh am task resize "$t" $s; sleep 3; shot "05-video-$(tr ' ' - <<<"$s")"; echo "$(bounds) $(state)"
