@@ -581,7 +581,15 @@ impl shader::Primitive for Primitive {
             .filter(|_| self.subtitle.is_some())
             .map_or(&pipeline.no_subtitle, |subtitle| &subtitle.group);
         render_pass.set_bind_group(1, subtitle, &[]);
-        render_pass.draw(0..4, 0..1);
+        render_pass.draw(0..if probe().starts_with("list") { 6 } else { 4 }, 0..1);
+        static SAID: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+        if SAID.fetch_add(1, Ordering::Relaxed) < 3 {
+            eprintln!(
+                "plaa: drew {:?} textures {}",
+                probe(),
+                surface.textures.len()
+            );
+        }
         true
     }
 }
@@ -1032,9 +1040,15 @@ fn probe() -> String {
 }
 
 fn probe_shader() -> String {
-    let source = include_str!("video.wgsl").to_owned();
+    let mut source = include_str!("video.wgsl").to_owned();
+    if probe().starts_with("list") {
+        source = source.replace(
+            "let corner = vec2<f32>(f32(index & 1u), f32(index >> 1u));",
+            "let at = select(index, 6u - index, index > 2u) & 3u;\n    let corner = vec2<f32>(f32(at & 1u), f32(at >> 1u));",
+        );
+    }
     let out = match probe().as_str() {
-        "red" | "full" => "vec4<f32>(1.0, 0.0, 0.0, 1.0)",
+        "red" | "full" | "listred" => "vec4<f32>(1.0, 0.0, 0.0, 1.0)",
         "uni" => "vec4<f32>(abs(uniforms.extent), uniforms.luma_scale * 0.5, 1.0)",
         "row" => "vec4<f32>(abs(uniforms.row_r.xyz), 1.0)",
         "luma" => "vec4<f32>(textureSampleLevel(plane0, picture_sampler, in.uv, 0.0).rrr, 1.0)",
@@ -1119,7 +1133,11 @@ impl shader::Pipeline for Pipeline {
                 compilation_options: wgpu::PipelineCompilationOptions::default(),
             },
             primitive: wgpu::PrimitiveState {
-                topology: wgpu::PrimitiveTopology::TriangleStrip,
+                topology: if probe().starts_with("list") {
+                    wgpu::PrimitiveTopology::TriangleList
+                } else {
+                    wgpu::PrimitiveTopology::TriangleStrip
+                },
                 ..wgpu::PrimitiveState::default()
             },
             depth_stencil: None,

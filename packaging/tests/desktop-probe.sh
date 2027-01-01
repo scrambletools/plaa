@@ -55,9 +55,11 @@ sleep 6; shot 04-video; echo "opened: $(state) $(bounds)"
 open() { sh 'am start -W -a android.intent.action.VIEW -t vnd.android.document/directory -d content://com.android.externalstorage.documents/document/primary:Movies' >/dev/null; sleep 5; sh input tap $(find "$1"); sleep 6; sh input tap $(find "$2"); sleep 3; at=$(find "Just once"); [ -n "$at" ] && sh input tap $at; sleep 9; }
 sh getprop | grep -iE "vulkan|egl|gralloc|hwui|angle"; sh cmd gpu vkjson | grep -E "deviceName|driverInfo|driverName|apiVersion" | head; sh dumpsys SurfaceFlinger | grep -m3 GLES
 "$adb" root >/dev/null; sleep 4; "$adb" wait-for-device
-for b in none red full uni row luma load pixel sampled direct; do
+for b in none list listred; do
   sh am force-stop $app; sh "setprop wrap.$app 'PLAA_DBG=$b'"
   open plaa-soft.mp4 "plaa dev"; shot 20-$b
+  sh "cat /proc/\$(pidof $app)/environ" | tr '\0' '\n' | grep -a PLAA_DBG
+  "$adb" logcat -d | grep -a "RustStd" | grep -a "drew\|rror\|anic" | tail -4
   sh input keyevent KEYCODE_SPACE; sleep 1
 done
 exit 0
