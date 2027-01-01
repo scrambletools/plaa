@@ -11,7 +11,7 @@ use objc2_core_foundation::{CFRange, CFString, CFURL};
 use objc2_core_text::{CTFont, CTFontUIFontType, kCTFontURLAttribute};
 
 // cosmic-text looks these names up by script on iOS, as on Linux.
-const SCRIPTS: [(&str, &str); 24] = [
+const SCRIPTS: [(&str, &str); 23] = [
     ("Noto Sans Arabic", "ع"),
     ("Noto Sans Armenian", "Ա"),
     ("Noto Sans Bengali", "অ"),
@@ -35,7 +35,6 @@ const SCRIPTS: [(&str, &str); 24] = [
     ("Noto Serif Tibetan", "ཀ"),
     ("Noto Sans Symbols", "♪"),
     ("Noto Sans Symbols2", "★"),
-    ("Noto Color Emoji", "😀"),
 ];
 
 const HAN: [&str; 5] = [
@@ -98,6 +97,11 @@ pub fn install(languages: &[String]) {
         for (name, letter) in SCRIPTS {
             add(database, &system(letter, None), &[name]);
         }
+        add(
+            database,
+            &carried("NotoColorEmoji.ttf"),
+            &["Noto Color Emoji"],
+        );
     }
 }
 

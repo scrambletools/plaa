@@ -21,6 +21,8 @@ mod dialog;
 mod dialog_ios;
 mod edit_bar;
 mod editing;
+#[cfg(mobile)]
+mod fontconfig;
 #[cfg(target_os = "ios")]
 mod fonts_ios;
 mod format;
@@ -343,6 +345,10 @@ fn arguments() -> impl Iterator<Item = std::ffi::OsString> {
 
 #[cfg_attr(target_os = "android", allow(dead_code))]
 fn main() -> iced::Result {
+    #[cfg(target_os = "ios")]
+    if let Some(home) = std::env::home_dir() {
+        fontconfig::install(&home.join("Library/Caches"));
+    }
     if let Some(code) = scramble_ui::update::run_helper(&update::APP) {
         std::process::exit(code);
     }

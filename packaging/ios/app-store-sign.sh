@@ -59,8 +59,9 @@ entitlements="$work/plaa.entitlements"
 
 chmod -R u+rwX,go+rX "$app"
 # GitHub's artifacts keep no modes.
-chmod 755 "$app/plaa"
+chmod 755 "$app/plaa" "$app"/Frameworks/*.framework/libass
 xattr -cr "$app"
+codesign --force --keychain "$keychain" --sign "$identity" "$app"/Frameworks/*.framework
 codesign --force --keychain "$keychain" --sign "$identity" --entitlements "$entitlements" "$app"
 
 signed="$out/plaa-$(info CFBundleShortVersionString)-$(info CFBundleVersion).ipa"

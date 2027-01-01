@@ -702,8 +702,7 @@ fn toolbar<'a>(window: &'a PlayerWindow, context: &Context) -> Element<'a, Contr
     }
     // Where it plays: a TV or speaker, and the AVB network. A stream plaa
     // listens to plays here alone.
-    // iOS finds no TVs without Apple's multicast entitlement.
-    if !window.source().is_live() && !cfg!(target_os = "ios") {
+    if !window.source().is_live() {
         slots.push((cast_menu(window, context), 1, Some(5)));
     }
     if context.avb.is_some() {

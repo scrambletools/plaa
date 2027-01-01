@@ -1268,7 +1268,15 @@ impl Plaa {
             })
         };
         let recording = self.recording(false);
-        let wanted = if playing(true) {
+        // iOS would stop plaa from serving the file to the TV once the screen is off.
+        let casting = cfg!(target_os = "ios")
+            && self.windows.values().any(|window| {
+                window
+                    .player()
+                    .and_then(|player| player.casting.as_ref())
+                    .is_some_and(|casting| casting.playing())
+            });
+        let wanted = if playing(true) || casting {
             Some(Awake::Screen)
         } else if playing(false) || recording {
             Some(Awake::Computer)

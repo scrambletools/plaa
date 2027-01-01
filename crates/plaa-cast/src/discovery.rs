@@ -38,6 +38,16 @@ pub(crate) enum Kind {
     Chromecast(SocketAddr),
 }
 
+/// A Chromecast, as mDNS describes it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Device {
+    /// Its name, as the user gave it: TXT's `fn`.
+    pub name: String,
+    /// Its id: TXT's `id`, else its instance name.
+    pub id: String,
+    pub address: SocketAddr,
+}
+
 /// A DLNA renderer's services.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Dlna {
@@ -85,36 +95,15 @@ pub fn discover(wait: Duration) -> io::Result<Vec<Renderer>> {
 fn discover_dlna(wait: Duration) -> io::Result<Vec<Renderer>> {
     let socket = UdpSocket::bind((Ipv4Addr::UNSPECIFIED, 0))?;
     socket.set_multicast_ttl_v4(2)?;
-    let search = format!(
-        "M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: \"ssdp:discover\"\r\nMX: {}\r\nST: {RENDERER}\r\n\r\n",
-        wait.as_secs().clamp(1, 5)
-    );
-    // Twice, as UDP may lose one.
-    for _ in 0..2 {
-        socket.send_to(search.as_bytes(), SSDP)?;
-    }
-    let deadline = Instant::now() + wait;
-    let mut locations = BTreeSet::new();
-    let mut buffer = [0u8; 2048];
-    while let Some(left) = deadline.checked_duration_since(Instant::now()) {
-        socket.set_read_timeout(Some(left.max(Duration::from_millis(1))))?;
-        match socket.recv_from(&mut buffer) {
-            Ok((length, _)) => {
-                if let Some(location) = location(&String::from_utf8_lossy(&buffer[..length])) {
-                    locations.insert(location);
-                }
-            }
-            Err(error)
-                if matches!(
-                    error.kind(),
-                    io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut
-                ) =>
-            {
-                break;
-            }
-            Err(error) => return Err(error),
-        }
-    }
+    let asked = ask(&socket, SSDP, wait);
+    // iOS keeps multicast from apps without Apple's leave, so each address is asked there.
+    let nearby = if cfg!(target_os = "ios") {
+        neighbors()
+    } else {
+        asked?;
+        Vec::new()
+    };
+    let locations = locations(&socket, &nearby, wait)?;
     // Each description read on a thread of its own, as some answer slowly.
     let reads: Vec<_> = locations
         .into_iter()
@@ -128,6 +117,74 @@ fn discover_dlna(wait: Duration) -> io::Result<Vec<Renderer>> {
     found.sort_by_key(|renderer| renderer.name.to_lowercase());
     found.dedup_by(|left, right| left.id == right.id);
     Ok(found)
+}
+
+fn ask(socket: &UdpSocket, whom: SocketAddr, wait: Duration) -> io::Result<()> {
+    let search = format!(
+        "M-SEARCH * HTTP/1.1\r\nHOST: {whom}\r\nMAN: \"ssdp:discover\"\r\nMX: {}\r\nST: {RENDERER}\r\n\r\n",
+        wait.as_secs().clamp(1, 5)
+    );
+    // Twice, as UDP may lose one.
+    for _ in 0..2 {
+        socket.send_to(search.as_bytes(), whom)?;
+    }
+    Ok(())
+}
+
+/// SSDP's port at the 254 addresses nearest this device's own.
+fn neighbors() -> Vec<SocketAddr> {
+    let Ok(IpAddr::V4(own)) = crate::serve::address_toward("192.0.2.1") else {
+        return Vec::new();
+    };
+    let [a, b, c, _] = own.octets();
+    (1..=254)
+        .map(|last| Ipv4Addr::new(a, b, c, last))
+        .filter(|address| *address != own)
+        .map(|address| SocketAddr::new(address.into(), SSDP.port()))
+        .collect()
+}
+
+/// Where the renderers that answer within `wait` describe themselves; those `nearby` are asked
+/// once a second.
+fn locations(
+    socket: &UdpSocket,
+    nearby: &[SocketAddr],
+    wait: Duration,
+) -> io::Result<BTreeSet<String>> {
+    let mut next = Instant::now();
+    let deadline = next + wait;
+    let mut locations = BTreeSet::new();
+    let mut buffer = [0u8; 2048];
+    while let Some(left) = deadline.checked_duration_since(Instant::now()) {
+        if !nearby.is_empty() && Instant::now() >= next {
+            next += Duration::from_secs(1);
+            for address in nearby {
+                let _ = ask(socket, *address, wait);
+            }
+        }
+        let pause = if nearby.is_empty() {
+            left
+        } else {
+            left.min(Duration::from_millis(200))
+        };
+        socket.set_read_timeout(Some(pause.max(Duration::from_millis(1))))?;
+        match socket.recv_from(&mut buffer) {
+            Ok((length, _)) => {
+                if let Some(location) = location(&String::from_utf8_lossy(&buffer[..length])) {
+                    locations.insert(location);
+                }
+            }
+            Err(error)
+                if matches!(
+                    error.kind(),
+                    io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut
+                ) => {}
+            // No one listens at an address that was asked.
+            Err(error) if error.kind() == io::ErrorKind::ConnectionRefused => {}
+            Err(error) => return Err(error),
+        }
+    }
+    Ok(locations)
 }
 
 /// The LOCATION header of a search's answer for a renderer.
@@ -223,6 +280,29 @@ mod tests {
         let server = answer.replace("MediaRenderer", "MediaServer");
         assert_eq!(location(&server), None);
         assert_eq!(location("NOTIFY * HTTP/1.1\r\n\r\n"), None);
+    }
+
+    #[test]
+    fn a_renderer_asked_at_its_own_address_is_found() {
+        let renderer = UdpSocket::bind("127.0.0.1:0").unwrap();
+        let address = renderer.local_addr().unwrap();
+        std::thread::spawn(move || {
+            let mut buffer = [0; 2048];
+            let (length, from) = renderer.recv_from(&mut buffer).unwrap();
+            let asked = String::from_utf8_lossy(&buffer[..length]);
+            assert!(asked.contains(&format!("HOST: {address}\r\n")), "{asked}");
+            let answer = format!(
+                "HTTP/1.1 200 OK\r\nLOCATION: http://{address}/it.xml\r\nST: {RENDERER}\r\n\r\n"
+            );
+            renderer.send_to(answer.as_bytes(), from).unwrap();
+        });
+        let socket = UdpSocket::bind("127.0.0.1:0").unwrap();
+        let none = SocketAddr::new(Ipv4Addr::LOCALHOST.into(), 9);
+        let found = locations(&socket, &[none, address], Duration::from_millis(300)).unwrap();
+        assert_eq!(
+            found.into_iter().collect::<Vec<_>>(),
+            [format!("http://{address}/it.xml")]
+        );
     }
 
     /// A speaker that keeps its renderer within a root device, as Sonos

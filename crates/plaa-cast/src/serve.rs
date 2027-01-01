@@ -14,6 +14,9 @@ use std::time::Duration;
 /// How long a connection may sit idle before it is let go.
 const IDLE: Duration = Duration::from_secs(30);
 
+/// Opens a file, anew for each request.
+pub type Open = fn(&Path) -> io::Result<File>;
+
 /// A file served until this is dropped.
 pub(crate) struct Served {
     url: String,
@@ -44,12 +47,18 @@ pub(crate) fn address_toward(host: &str) -> io::Result<IpAddr> {
     Ok(socket.local_addr()?.ip())
 }
 
-/// Serves `path` as `mime` on `ip`.
-pub(crate) fn serve(path: PathBuf, mime: &'static str, ip: IpAddr) -> io::Result<Served> {
+/// Serves `path`, named `name`, as `mime` on `ip`.
+pub(crate) fn serve(
+    path: PathBuf,
+    name: &Path,
+    open: Open,
+    mime: &'static str,
+    ip: IpAddr,
+) -> io::Result<Served> {
     let listener = TcpListener::bind((ip, 0))?;
     let address = listener.local_addr()?;
     let token = token();
-    let name = path
+    let name = name
         .extension()
         .map(|extension| format!("media.{}", extension.to_string_lossy()))
         .unwrap_or_else(|| "media".to_owned());
@@ -74,7 +83,7 @@ pub(crate) fn serve(path: PathBuf, mime: &'static str, ip: IpAddr) -> io::Result
                 let _ = std::thread::Builder::new()
                     .name("plaa-cast-client".into())
                     .spawn(move || {
-                        let _ = answer(stream, &path, &route, mime);
+                        let _ = answer(stream, &path, open, &route, mime);
                     });
             }
         })?;
@@ -99,7 +108,7 @@ fn token() -> String {
 }
 
 /// Answers one connection's requests for the file.
-fn answer(stream: TcpStream, path: &Path, route: &str, mime: &str) -> io::Result<()> {
+fn answer(stream: TcpStream, path: &Path, open: Open, route: &str, mime: &str) -> io::Result<()> {
     stream.set_read_timeout(Some(IDLE))?;
     let mut writer = stream.try_clone()?;
     let mut reader = BufReader::new(stream);
@@ -137,7 +146,7 @@ fn answer(stream: TcpStream, path: &Path, route: &str, mime: &str) -> io::Result
             )?;
             return Ok(());
         }
-        let mut file = File::open(path)?;
+        let mut file = open(path)?;
         let size = file.metadata()?.len();
         let (status, start, end) = match range.as_deref().and_then(|range| bytes(range, size)) {
             Some((start, end)) => ("206 Partial Content", start, end),
@@ -251,7 +260,15 @@ mod tests {
         let path = folder.join("clip.mp4");
         let content: Vec<u8> = (0..=255u8).cycle().take(10_000).collect();
         std::fs::write(&path, &content).unwrap();
-        let served = serve(path.clone(), mime(&path), "127.0.0.1".parse().unwrap()).unwrap();
+        let open = |path: &Path| File::open(path.with_file_name("clip.mp4"));
+        let served = serve(
+            path.with_file_name("42"),
+            &path,
+            open,
+            mime(&path),
+            "127.0.0.1".parse().unwrap(),
+        )
+        .unwrap();
         assert!(served.url().ends_with("/media.mp4"));
         let (status, body) = fetch(served.url(), None);
         assert_eq!((status.as_str(), body.len()), ("200", 10_000));

@@ -75,6 +75,12 @@ impl Plaa {
             return Task::none();
         }
         let media = match player.source() {
+            #[cfg(target_os = "android")]
+            Source::File(path) if path.starts_with("content:") => Media::Opened {
+                path: path.clone(),
+                name: scramble_media::android::name(path).unwrap_or_default(),
+                open: crate::android::open,
+            },
             Source::File(path) => Media::File(path.clone()),
             Source::Url(url) => Media::Url(url.clone()),
             // A stream plaa listens to, whose window offers no casting.

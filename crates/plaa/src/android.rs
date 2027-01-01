@@ -33,6 +33,7 @@ fn android_main(app: AndroidApp) {
             std::env::set_var("HOME", &home);
         }
         trust(&home.join("../cache/authorities.pem"));
+        crate::fontconfig::install(&home.join("../cache"));
     }
     with_activity(|env, activity| {
         let context = env
@@ -334,6 +335,27 @@ pub async fn open_files() -> Result<Vec<PathBuf>, String> {
         return Err("Android's file picker did not open".to_owned());
     }
     Ok(receiver.await.unwrap_or_default())
+}
+
+/// Opens a `content://` file to read.
+pub fn open(path: &std::path::Path) -> std::io::Result<std::fs::File> {
+    use std::os::fd::FromRawFd;
+    let address = path.to_string_lossy();
+    let descriptor = with_context(|env, context| {
+        let class = class(env, context, "run.plaa.PlaaActivity")?;
+        let address = env.new_string(&address)?;
+        env.call_static_method(
+            class,
+            "openFile",
+            "(Landroid/content/Context;Ljava/lang/String;)I",
+            &[JValue::Object(context), JValue::Object(&address)],
+        )?
+        .i()
+    })
+    .filter(|descriptor| *descriptor >= 0)
+    .ok_or(std::io::ErrorKind::NotFound)?;
+    // SAFETY: Java let go of it, so it is this file's alone.
+    Ok(unsafe { std::fs::File::from_raw_fd(descriptor) })
 }
 
 pub fn open_link(uri: &str) -> Result<(), String> {

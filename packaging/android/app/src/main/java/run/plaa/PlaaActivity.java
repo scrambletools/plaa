@@ -5,6 +5,7 @@ import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ContentResolver;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
@@ -14,6 +15,7 @@ import android.hardware.display.DisplayManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.ParcelFileDescriptor;
 import android.os.ext.SdkExtensions;
 import android.provider.MediaStore;
 import android.provider.OpenableColumns;
@@ -23,6 +25,7 @@ import android.view.WindowManager;
 
 import io.github.santuzius.icedandroid.IcedActivity;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -238,6 +241,15 @@ public class PlaaActivity extends IcedActivity {
             return cursor != null && cursor.moveToFirst() ? cursor.getString(0) : null;
         } catch (RuntimeException error) {
             return null;
+        }
+    }
+
+    static int openFile(Context context, String address) {
+        try (ParcelFileDescriptor file =
+                context.getContentResolver().openFileDescriptor(Uri.parse(address), "r")) {
+            return file == null ? -1 : file.detachFd();
+        } catch (IOException | RuntimeException error) {
+            return -1;
         }
     }
 

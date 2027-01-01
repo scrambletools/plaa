@@ -27,7 +27,7 @@ path=$(xcrun --sdk "$sdk" --show-sdk-path)
 export IPHONEOS_DEPLOYMENT_TARGET=$minimum FFMPEG_DIR="$ffmpeg"
 export "BINDGEN_EXTRA_CLANG_ARGS_${target//-/_}=-isysroot $path"
 flags="-L$ffmpeg/lib"
-for library in bz2 dav1d iconv z; do flags="$flags -l$library"; done
+for library in SvtAv1Enc bz2 c++ dav1d expat fontconfig freetype harfbuzz iconv mp3lame opus srt xml2 z zimg; do flags="$flags -l$library"; done
 for framework in AudioToolbox CoreMedia CoreVideo Security VideoToolbox; do
     flags="$flags -framework $framework"
 done
@@ -42,16 +42,16 @@ mkdir -p "$app/licenses/fonts" "$app/licenses/ffmpeg"
 cp "$root/target/$target/release/plaa" "$app/plaa"
 cp "$root/LICENSE" "$root/docs/THIRD-PARTY.md" "$root/docs/THIRD-PARTY-LICENSES.txt" "$app/licenses/"
 cp "$root"/packaging/licenses/* "$app/licenses/fonts/"
-cp "$root/packaging/ios/OFL-NotoSansCJK.txt" "$app/licenses/fonts/"
+cp "$root"/packaging/ios/OFL-*.txt "$app/licenses/fonts/"
 cp "$ffmpeg"/licenses/* "$ffmpeg/options.txt" "$app/licenses/ffmpeg/"
 
-# iOS has Chinese only in a font format plaa's text library can't draw.
+# iOS has Chinese and emoji only in font formats plaa's text library can't draw.
 fonts="$root/target/fonts"
 mkdir -p "$app/fonts" "$fonts"
-while read -r sum language; do
-    font="NotoSans$language-Regular.otf"
+while read -r sum address; do
+    font=$(basename "$address")
     [ -f "$fonts/$font" ] || curl -sSLf --retry 3 --retry-all-errors -o "$fonts/$font" \
-        "https://raw.githubusercontent.com/notofonts/noto-cjk/Sans2.004/Sans/SubsetOTF/$language/$font"
+        "https://raw.githubusercontent.com/$address"
     echo "$sum  $fonts/$font" | shasum -a 256 -c - >/dev/null || {
         echo "bundle.sh: $font is not the release" >&2
         rm -f "$fonts/$font"
@@ -59,8 +59,9 @@ while read -r sum language; do
     }
     cp "$fonts/$font" "$app/fonts/"
 done <<END
-faa6c9df652116dde789d351359f3d7e5d2285a2b2a1f04a2d7244df706d5ea9 SC
-5bab0cb3c1cf89dde07c4a95a4054b195afbcfe784d69d75c340780712237537 TC
+faa6c9df652116dde789d351359f3d7e5d2285a2b2a1f04a2d7244df706d5ea9 notofonts/noto-cjk/Sans2.004/Sans/SubsetOTF/SC/NotoSansSC-Regular.otf
+5bab0cb3c1cf89dde07c4a95a4054b195afbcfe784d69d75c340780712237537 notofonts/noto-cjk/Sans2.004/Sans/SubsetOTF/TC/NotoSansTC-Regular.otf
+15671215ab769fdc7162a045d56fd7d7e477c51b04e6b3c761d914d8fdd6cc44 googlefonts/noto-emoji/v2026-09-24-unicode18_0/2D/fonts/NotoColorEmoji.ttf
 END
 
 # The App Store refuses an icon with transparency.
@@ -121,7 +122,8 @@ cat >"$app/Info.plist" <<PLIST
     <key>LSSupportsOpeningDocumentsInPlace</key><true/>
     <key>NSMicrophoneUsageDescription</key><string>plaa records sound from the microphone when you ask it to record sound or the camera.</string>
     <key>NSCameraUsageDescription</key><string>plaa records the camera when you ask it to.</string>
-    <key>NSLocalNetworkUsageDescription</key><string>plaa plays streams on your network.</string>
+    <key>NSLocalNetworkUsageDescription</key><string>plaa plays streams on your network, and plays on its TVs and speakers.</string>
+    <key>NSBonjourServices</key><array><string>_googlecast._tcp</string></array>
     <key>NSHumanReadableCopyright</key><string>Copyright © 2026 Scramble Tools LLC</string>
     <key>UIApplicationSceneManifest</key>
     <dict>
@@ -196,6 +198,7 @@ cat >"$app/Info.plist" <<PLIST
 </plist>
 PLIST
 /usr/libexec/PlistBuddy -c "Merge $work/icon.plist" "$app/Info.plist"
+cp -R "$ffmpeg/Frameworks" "$app/"
 "$root/packaging/apple/check-encryption.sh" "$app"
 info() { plutil -replace "$1" -string "$2" "$app/Info.plist"; }
 info DTPlatformName "$sdk"
@@ -208,6 +211,7 @@ info DTXcode "$(xcodebuild -version | awk '/^Xcode/ {split($2, v, "."); printf "
 plutil -convert binary1 "$app/Info.plist"
 
 if [ "$sdk" = iphonesimulator ]; then
+    codesign --force --sign - "$app"/Frameworks/*.framework
     codesign --force --sign - "$app"
 fi
 echo "$app"

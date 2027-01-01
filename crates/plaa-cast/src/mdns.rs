@@ -7,6 +7,8 @@ use std::io;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr, UdpSocket};
 use std::time::{Duration, Instant};
 
+use crate::discovery::Device;
+
 /// Where mDNS questions go.
 const MDNS: SocketAddr = SocketAddr::new(IpAddr::V4(Ipv4Addr::new(224, 0, 0, 251)), 5353);
 
@@ -16,16 +18,6 @@ const PTR: u16 = 12;
 const TXT: u16 = 16;
 const SRV: u16 = 33;
 const A: u16 = 1;
-
-/// A Chromecast, as its answers describe it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct Device {
-    /// Its name, as the user gave it: TXT's `fn`.
-    pub name: String,
-    /// Its id: TXT's `id`, else its instance name.
-    pub id: String,
-    pub address: SocketAddr,
-}
 
 /// Asks for Chromecasts for `wait`.
 pub(crate) fn discover(wait: Duration) -> io::Result<Vec<Device>> {

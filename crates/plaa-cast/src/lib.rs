@@ -12,17 +12,20 @@
 mod castv2;
 mod discovery;
 mod http;
+#[cfg_attr(target_os = "ios", path = "mdns_ios.rs")]
 mod mdns;
 mod serve;
 #[cfg_attr(target_vendor = "apple", path = "tls_apple.rs")]
 mod tls;
 mod upnp;
 
-use std::path::PathBuf;
+use std::fs::File;
+use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, RecvTimeoutError, Sender};
 use std::time::{Duration, Instant};
 
 pub use discovery::{Renderer, discover};
+pub use serve::Open;
 pub use upnp::State;
 
 /// How often the renderer is asked how it stands.
@@ -33,10 +36,16 @@ const POLL: Duration = Duration::from_secs(1);
 const START_WAIT: Duration = Duration::from_secs(10);
 
 /// What to cast.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone)]
 pub enum Media {
     /// A file, served to the renderer.
     File(PathBuf),
+    /// A file named `name`, which `open` opens.
+    Opened {
+        path: PathBuf,
+        name: String,
+        open: Open,
+    },
     /// A stream's address, which the renderer reads itself.
     Url(String),
 }
@@ -154,14 +163,16 @@ fn run(
 ) -> Result<(), String> {
     let failed = |error: std::io::Error| error.to_string();
     // Held while the cast lasts.
+    let file = |path: PathBuf, name: &Path, open: Open| {
+        let mime = serve::mime(name);
+        let ip = serve::address_toward(&renderer.host()).map_err(failed)?;
+        let served = serve::serve(path, name, open, mime, ip).map_err(failed)?;
+        let url = served.url().to_owned();
+        Ok::<_, String>((Some(served), url, mime))
+    };
     let (_served, url, mime) = match media {
-        Media::File(path) => {
-            let mime = serve::mime(&path);
-            let ip = serve::address_toward(&renderer.host()).map_err(failed)?;
-            let served = serve::serve(path, mime, ip).map_err(failed)?;
-            let url = served.url().to_owned();
-            (Some(served), url, mime)
-        }
+        Media::File(path) => file(path.clone(), &path, |path| File::open(path))?,
+        Media::Opened { path, name, open } => file(path, Path::new(&name), open)?,
         Media::Url(url) => {
             let mime = stream_mime(&url);
             (None, url, mime)

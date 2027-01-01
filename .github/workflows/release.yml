@@ -1166,8 +1166,8 @@ jobs:
             "ndk;28.2.13676358" "platforms;android-36" >/dev/null
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >>"$GITHUB_ENV"
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libclang-dev meson ninja-build
-          echo "version=$(cat packaging/android/{ffmpeg,ndk}.sh | sha256sum | cut -c1-16)" >>"$GITHUB_OUTPUT"
+          sudo apt-get install -y --no-install-recommends autoconf automake gperf libclang-dev libtool meson ninja-build
+          echo "version=$(cat packaging/android/{ffmpeg,ndk}.sh packaging/mobile/libraries.sh | sha256sum | cut -c1-16)" >>"$GITHUB_OUTPUT"
       - id: ffmpeg
         uses: actions/cache@v4
         with:
