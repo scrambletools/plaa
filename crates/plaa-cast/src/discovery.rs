@@ -185,7 +185,9 @@ fn locations(
                     error.kind(),
                     io::ErrorKind::ConnectionRefused | io::ErrorKind::ConnectionReset
                 ) => {}
-            Err(error) => return Err(error),
+            Err(error) if nearby.is_empty() => return Err(error),
+            // One address's trouble leaves the others to answer.
+            Err(_) => std::thread::sleep(Duration::from_millis(20)),
         }
     }
     Ok(locations)

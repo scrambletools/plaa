@@ -13,12 +13,22 @@ use iced::{Task, window};
 use plaa_cast::{Event, Media, Session, State};
 use scramble_media::Source;
 
-use super::{Message, Plaa};
+use super::{Content, Message, Plaa};
 use crate::External;
-use crate::window::{Casting, Control};
+use crate::window::{Casting, Control, Menu};
 
 /// How long a search for renderers waits for their answers.
 const LOOK: Duration = Duration::from_secs(3);
+
+/// Adds to `found` those of `before` that did not answer this time.
+fn keep(found: &mut Vec<plaa_cast::Renderer>, before: &[plaa_cast::Renderer]) {
+    for renderer in before {
+        if found.iter().all(|found| found.id != renderer.id) {
+            found.push(renderer.clone());
+        }
+    }
+    found.sort_by_key(|renderer| renderer.name.to_lowercase());
+}
 
 impl Plaa {
     /// Looks for renderers, one search at a time, as the Cast menu opens;
@@ -33,6 +43,7 @@ impl Plaa {
             .spawn(|| {
                 let found = plaa_cast::discover(LOOK).unwrap_or_else(|error| {
                     eprintln!("plaa: looking for renderers: {error}");
+                    std::thread::sleep(LOOK);
                     Vec::new()
                 });
                 crate::post(External::CastFound(found));
@@ -42,9 +53,22 @@ impl Plaa {
         }
     }
 
-    pub(super) fn renderers_found(&mut self, found: Vec<plaa_cast::Renderer>) {
+    /// Shows what a search found, and searches on while the Cast menu stays
+    /// open, as some answer late.
+    pub(super) fn renderers_found(&mut self, mut found: Vec<plaa_cast::Renderer>) {
         self.cast_looking = false;
+        if std::mem::take(&mut self.cast_again)
+            && let Some(before) = self.renderers.as_deref()
+        {
+            keep(&mut found, before);
+        }
         self.renderers = Some(Arc::new(found));
+        if self.windows.values().any(|window| {
+            matches!(&window.content, Content::Player(player) if player.menu == Some(Menu::Cast))
+        }) {
+            self.cast_again = true;
+            self.look_for_renderers();
+        }
     }
 
     /// Casts window `id`'s file or stream to the renderer with id

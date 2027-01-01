@@ -192,6 +192,8 @@ pub struct Plaa {
     /// them runs.
     renderers: Option<std::sync::Arc<Vec<plaa_cast::Renderer>>>,
     cast_looking: bool,
+    /// The search under way goes on from one in the same menu.
+    cast_again: bool,
     /// Counts the casts, to tell a cast's events from an earlier one's.
     next_cast: u64,
     /// The model being added in Settings' Assistant tab.
@@ -507,6 +509,7 @@ impl Plaa {
             agents: agents::Agents::default(),
             renderers: None,
             cast_looking: false,
+            cast_again: false,
             next_cast: 0,
             model_form: assistant::ModelForm::default(),
             next_surface: 1,

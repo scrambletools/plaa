@@ -55,6 +55,8 @@
   the file can't be written.
 - On Windows, plaa started without a desktop, as by a service or winget's
   check of new packages, says so and ends instead of crashing.
+- The Cast menu goes on looking for TVs while it is open. It stopped after
+  3 seconds, and missed those that answer later.
 - Casting waits up to 30 seconds for a TV to start, as DLNA allows. It
   gave up on slower ones after 5.
 - Record Sound tries a microphone that didn't open again every few seconds,

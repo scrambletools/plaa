@@ -147,8 +147,15 @@ final class Touch: XCTestCase {
         open([given["VIDEO"]!])
         tap(201, 640, 0.5, "cast-bars")
         menu(310, 110, over: (300, 296), "more")
-        tap(322, 270, 8, "cast-menu")
+        tap(322, 270, 4, "cast-menu")
+        for _ in 0..<15 where !found() { Thread.sleep(forTimeInterval: 2) }
+        shot("cast-menu")
         tap(345, 322, 8, "casting")
+    }
+
+    // The TV's short name takes less room than the notes that none is found yet.
+    func found() -> Bool {
+        light(380, 308) && !light(200, 312)
     }
 
     func testFrames() throws {

@@ -61,6 +61,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        note("described")
         self.answer(DEVICE)
 
     def do_POST(self):
@@ -107,6 +108,7 @@ def search():
         text, whom = asked.recvfrom(2048)
         if b"M-SEARCH" not in text:
             continue
+        note("searched for")
         host = re.search(rb"HOST: ([0-9.]+)", text)[1].decode()
         if host.startswith("239."):
             toward = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
