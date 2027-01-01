@@ -14,9 +14,9 @@ use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
 
-use crate::tls::{self, Tls};
 use crate::upnp::State;
 use crate::{Command, Event, Status};
+use scramble_tls::{Stream, Trust};
 
 /// The Default Media Receiver, which plays a media address.
 const MEDIA_RECEIVER: &str = "CC1AD845";
@@ -143,7 +143,7 @@ fn varint(bytes: &mut &[u8]) -> Option<u64> {
 
 /// A connection to a Chromecast.
 struct Connection {
-    stream: Tls,
+    stream: Stream,
     next_request: u64,
     pinged: Instant,
 }
@@ -152,8 +152,8 @@ impl Connection {
     fn open(address: SocketAddr) -> io::Result<Connection> {
         let socket = TcpStream::connect_timeout(&address, ANSWER)?;
         socket.set_read_timeout(Some(ANSWER))?;
-        let stream = tls::connect(address, socket)?;
-        stream.get_ref().set_read_timeout(Some(POLL))?;
+        let stream = scramble_tls::connect(&address.ip().to_string(), socket, Trust::Anyone)?;
+        stream.socket().set_read_timeout(Some(POLL))?;
         let mut opened = Connection {
             stream,
             next_request: 1,

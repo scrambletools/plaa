@@ -173,8 +173,8 @@ On macOS and iOS plaa carries no encryption of its own, so that Apple's
 questions about it can be answered with the system's alone:
 
 - HTTPS, Chromecast and the page phones send files from use Secure
-  Transport, in plaa's code through `security-framework` and
-  `native-tls`, and in FFmpeg. It speaks TLS 1.2 at most.
+  Transport, in plaa's code through scramble-ui's
+  `scramble-tls` and `native-tls`, and in FFmpeg. It speaks TLS 1.2 at most.
 - FFmpeg's AES and DES, for encrypted HLS, MP4 and SRTP, and SRT's
   passphrases use CommonCrypto, by the patches in `packaging/apple`.
   FFmpeg's other ciphers are left out, and with them Audible's .aa files.

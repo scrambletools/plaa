@@ -4440,7 +4440,6 @@ dependencies = [
  "avb-media",
  "base64 0.22.1",
  "block2 0.6.2",
- "core-foundation 0.10.1",
  "dispatch2",
  "i18n-embed",
  "i18n-embed-fl",
@@ -4469,16 +4468,13 @@ dependencies = [
  "plaa-store",
  "png",
  "raw-window-handle",
- "rcgen",
  "rfd",
  "rmcp",
  "rust-embed",
- "rustls",
  "schemars",
  "scramble-media",
+ "scramble-tls",
  "scramble-ui",
- "security-framework",
- "security-framework-sys",
  "serde",
  "serde_json",
  "signal-hook",
@@ -4515,8 +4511,7 @@ name = "plaa-cast"
 version = "1.0.0"
 dependencies = [
  "roxmltree",
- "rustls",
- "security-framework",
+ "scramble-tls",
  "serde_json",
 ]
 
@@ -5381,6 +5376,19 @@ dependencies = [
  "serde",
  "serde_json",
  "sonora",
+]
+
+[[package]]
+name = "scramble-tls"
+version = "0.1.0"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=9ea2ce7b452463bb2ff392812c84807dd6c299d2#9ea2ce7b452463bb2ff392812c84807dd6c299d2"
+dependencies = [
+ "core-foundation 0.10.1",
+ "rcgen",
+ "rustls",
+ "rustls-platform-verifier",
+ "security-framework",
+ "security-framework-sys",
 ]
 
 [[package]]

@@ -14,8 +14,6 @@ mod discovery;
 mod http;
 mod mdns;
 mod serve;
-#[cfg_attr(target_vendor = "apple", path = "tls_apple.rs")]
-mod tls;
 mod upnp;
 
 use std::path::PathBuf;

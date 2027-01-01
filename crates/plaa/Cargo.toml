@@ -48,18 +48,9 @@ rmcp = { version = "3", default-features = false, features = ["server", "transpo
 tokio = { version = "1", features = ["rt", "sync"] }
 schemars = "1"
 base64 = "0.22"
-
 # The page phones send files from: HTTPS with a certificate plaa makes
-# itself, on the rustls plaa-cast uses, or on Apple's own TLS.
-[target.'cfg(not(target_vendor = "apple"))'.dependencies]
-rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
-rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs"] }
-
-[target.'cfg(target_vendor = "apple")'.dependencies]
-core-foundation = "0.10"
-rcgen = { version = "0.14", default-features = false }
-security-framework = "3"
-security-framework-sys = "2"
+# itself.
+scramble-tls = { workspace = true, features = ["server"] }
 
 # The file dialogs and screen sharing: the XDG desktop portal on Linux,
 # the system's own dialogs elsewhere, as prev has them.
