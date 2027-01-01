@@ -30,7 +30,7 @@ echo "HEALTH server $pid -> $(sh pidof system_server) aborts $n shot $(stat -c %
 ffmpeg -v error -y -f lavfi -i "testsrc2=s=1280x720:r=30:d=300" -f lavfi -i "sine=440:d=300" -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac "$shots/video.mp4"
 "$adb" push "$shots/video.mp4" /data/local/tmp/plaa-test.mp4 >/dev/null
 me=$(sh am get-current-user | tr -d '\r'); echo "user $me"
-ffmpeg -v error -y -i "$shots/video.mp4" -t 60 -c:v mpeg4 -q:v 4 -c:a copy "$shots/soft.mp4"; "$adb" push "$shots/soft.mp4" /data/local/tmp/plaa-soft.mp4 >/dev/null
+ffmpeg -v error -y -i "$shots/video.mp4" -t 60 -c:v mpeg4 -q:v 4 -c:a copy "$shots/soft.mp4"; ffmpeg -v error -y -i "$shots/video.mp4" -t 60 -vn -c:a copy "$shots/sound.mp4"; "$adb" push "$shots/sound.mp4" /data/local/tmp/plaa-sound.mp4 >/dev/null; "$adb" push "$shots/soft.mp4" /data/local/tmp/plaa-soft.mp4 >/dev/null
 "$adb" root >/dev/null; sleep 4; "$adb" wait-for-device
 sh "mkdir -p /data/media/$me/Movies; cp /data/local/tmp/plaa-*.mp4 /data/media/$me/Movies/; chown -R media_rw:media_rw /data/media/$me/Movies; chmod 664 /data/media/$me/Movies/*.mp4; ls -l /data/media/$me/Movies"
 "$adb" unroot >/dev/null; sleep 4; "$adb" wait-for-device
@@ -53,8 +53,8 @@ for w in "plaa dev" "Just once" "JUST ONCE"; do at=$(find "$w"); [ -n "$at" ] &&
 sleep 6; shot 04-video; echo "opened: $(state) $(bounds)"
 "$adb" logcat -d | grep -iE "goldfish|ccodec|mediacodec|c2\.|gralloc|RustStd" | tail -60
 open() { sh 'am start -W -a android.intent.action.VIEW -t vnd.android.document/directory -d content://com.android.externalstorage.documents/document/primary:Movies' >/dev/null; sleep 5; sh input tap $(find "$1"); sleep 6; sh input tap $(find "$2"); sleep 3; at=$(find "Just once"); [ -n "$at" ] && sh input tap $at; sleep 9; }
-open plaa-soft.mp4 "plaa dev"; shot 20-soft; words
-open plaa-test.mp4 Photos; shot 21-photos; words; sleep 5; shot 22-photos
+sh am force-stop $app; "$adb" logcat -c; open plaa-soft.mp4 "plaa dev"; shot 20-soft; sh input tap 850 500; sleep 1; shot 20-softbars; "$adb" logcat -d | grep -iE "goldfish|ccodec|RustStd|wgpu|adapter" | tail -20
+sh am force-stop $app; open plaa-sound.mp4 "plaa dev"; shot 21-sound; sh input tap 850 500; sleep 1; shot 21-soundbars
 exit 0
 t=$(tid)
 for s in "100 100 1700 1000" "200 100 800 900" "100 100 540 700" "200 100 1500 900"; do
