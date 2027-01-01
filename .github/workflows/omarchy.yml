@@ -6,20 +6,15 @@ on:
       tag:
         description: Release to use, such as v0.9.0
         required: true
-      push:
-        description: Put the branches on the fork
-        type: boolean
-        default: false
 
 permissions:
   contents: read
 
 env:
-  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+  TAG: ${{ inputs.tag }}
 
 jobs:
   prepare:
-    if: github.event_name != 'release' || !github.event.release.prerelease
     runs-on: ubuntu-24.04
     outputs:
       packages: ${{ steps.prepare.outputs.packages }}
@@ -94,38 +89,3 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PLAA_TEST_LATER: later
-
-  push:
-    needs: [prepare, build]
-    if: needs.prepare.outputs.packages != '' && (github.event_name == 'release' || inputs.push)
-    environment: release
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: omarchy
-          path: omarchy
-      - name: Put the branches on the fork
-        run: |
-          if [ -z "$KEY" ]; then
-            echo '::warning title=Not on the fork::OMARCHY_PKGS_KEY is not set in the environment "release", so the branches for Omarchy are only in the artifact "omarchy". See docs/RELEASING.md.'
-            exit
-          fi
-          key="$RUNNER_TEMP/key"
-          trap 'rm -f "$key"' EXIT
-          (umask 077 && printf '%s\n' "$KEY" >"$key")
-          export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
-          mkdir -p ~/.ssh
-          curl -sSf https://api.github.com/meta | jq -r '.ssh_keys[] | "github.com \(.)"' >>~/.ssh/known_hosts
-          git config --global user.name 'Scramble Tools'
-          git config --global user.email '162384439+scrambletoolsdev@users.noreply.github.com'
-          git clone -q --filter=blob:none https://github.com/omacom/omarchy-pkgs
-          cd omarchy-pkgs
-          while read -r branch; do
-            git checkout -q -B "$branch" "$(cat ../omarchy/base)"
-            git am -q "../omarchy/$branch.patch"
-            git push git@github.com:scrambletools/omarchy-pkgs.git "$branch"
-          done <../omarchy/branches
-          cat ../omarchy/summary.md >>"$GITHUB_STEP_SUMMARY"
-        env:
-          KEY: ${{ secrets.OMARCHY_PKGS_KEY }}
