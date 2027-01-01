@@ -24,8 +24,30 @@ static ASKING: Mutex<Option<oneshot::Sender<()>>> = Mutex::new(None);
 pub const MICROPHONE: &str = "android.permission.RECORD_AUDIO";
 pub const CAMERA: &str = "android.permission.CAMERA";
 
+struct Say;
+
+impl log::Log for Say {
+    fn enabled(&self, _: &log::Metadata<'_>) -> bool {
+        true
+    }
+
+    fn log(&self, record: &log::Record<'_>) {
+        let target = record.target();
+        if target.contains("wgpu") || target.contains("iced") || record.level() <= log::Level::Warn
+        {
+            for line in format!("{}", record.args()).lines() {
+                eprintln!("LOG {} {target}: {line}", record.level());
+            }
+        }
+    }
+
+    fn flush(&self) {}
+}
+
 #[unsafe(no_mangle)]
 fn android_main(app: AndroidApp) {
+    eprintln!("LOG set {}", log::set_logger(&Say).is_ok());
+    log::set_max_level(log::LevelFilter::Info);
     let _ = APP.set(app.clone());
     if let Some(home) = app.internal_data_path() {
         // SAFETY: nothing of plaa's reads the environment yet.
