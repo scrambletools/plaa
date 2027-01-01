@@ -3484,6 +3484,7 @@ fn recent_addresses<'a>(
 /// The width a start window needs for opening and connecting in one row;
 /// a narrower one puts connecting in a row below.
 const START_ONE_ROW: f32 = 640.0;
+const START_COLUMN: f32 = 720.0;
 
 /// The start window, `width` wide: what it can open and record, and, on
 /// an AVB network, the talkers to `connect` to, as the network stands and
@@ -3521,7 +3522,7 @@ fn start_view(
                     .into()
             })
             .collect();
-        if phone(width) {
+        if one_window() && width < START_COLUMN {
             return iced::widget::column(shown)
                 .spacing(12)
                 .align_x(Center)
@@ -3616,7 +3617,7 @@ fn start_view(
         .align_x(Center)
         .into()
     };
-    let content = container(
+    let content = container(component::scroll(
         column![
             icon::filled(Icon::Movie, 64).style(style::primary_text),
             scramble_ui::styled(crate::fl!("app-name"), Type::DisplaySmall),
@@ -3628,7 +3629,7 @@ fn start_view(
         ]
         .spacing(16)
         .align_x(Center),
-    )
+    ))
     .center(Fill)
     .padding([0, 24])
     .style(style::surface);

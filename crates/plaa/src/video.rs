@@ -886,7 +886,7 @@ impl Surface {
         let Some(staging) = self
             .staging
             .iter()
-            .find(|staging| staging.ready.load(Ordering::Acquire))
+            .find(|staging| probe() != "direct" && staging.ready.load(Ordering::Acquire))
         else {
             // Both still being copied from: wgpu stages this one itself.
             for (index, (texture, (width, height), format)) in self.textures.iter().enumerate() {
@@ -1027,11 +1027,44 @@ pub struct Pipeline {
 /// say nothing.
 const KEEP_UNUSED: Duration = Duration::from_secs(5);
 
+fn probe() -> String {
+    std::env::var("PLAA_DBG").unwrap_or_default()
+}
+
+fn probe_shader() -> String {
+    let source = include_str!("video.wgsl").to_owned();
+    let out = match probe().as_str() {
+        "red" | "full" => "vec4<f32>(1.0, 0.0, 0.0, 1.0)",
+        "uni" => "vec4<f32>(abs(uniforms.extent), uniforms.luma_scale * 0.5, 1.0)",
+        "row" => "vec4<f32>(abs(uniforms.row_r.xyz), 1.0)",
+        "luma" => "vec4<f32>(textureSampleLevel(plane0, picture_sampler, in.uv, 0.0).rrr, 1.0)",
+        "load" => {
+            "vec4<f32>(textureLoad(plane0, vec2<i32>(in.uv * vec2<f32>(textureDimensions(plane0))), 0).rrr, 1.0)"
+        }
+        "pixel" => "vec4<f32>(pixel * 500.0, 0.5, 1.0)",
+        "sampled" => "vec4<f32>(sample_plane(plane0, in.uv, pixel).rrr, 1.0)",
+        _ => return source,
+    };
+    let source = source.replace(
+        "    var encoded: vec3<f32>;",
+        &format!(
+            "    if uniforms.row_r.w >= -1.0 {{ return {out}; }}\n    var encoded: vec3<f32>;"
+        ),
+    );
+    if probe() == "full" {
+        return source.replace(
+            "    return out;",
+            "    out.position = vec4<f32>(corner * 2.0 - 1.0, 0.0, 1.0);\n    return out;",
+        );
+    }
+    source
+}
+
 impl shader::Pipeline for Pipeline {
     fn new(device: &wgpu::Device, queue: &wgpu::Queue, format: wgpu::TextureFormat) -> Self {
         let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("plaa video"),
-            source: wgpu::ShaderSource::Wgsl(include_str!("video.wgsl").into()),
+            source: wgpu::ShaderSource::Wgsl(probe_shader().into()),
         });
         let texture = |binding| wgpu::BindGroupLayoutEntry {
             binding,

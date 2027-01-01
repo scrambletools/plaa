@@ -54,7 +54,12 @@ sleep 6; shot 04-video; echo "opened: $(state) $(bounds)"
 "$adb" logcat -d | grep -iE "goldfish|ccodec|mediacodec|c2\.|gralloc|RustStd" | tail -60
 open() { sh 'am start -W -a android.intent.action.VIEW -t vnd.android.document/directory -d content://com.android.externalstorage.documents/document/primary:Movies' >/dev/null; sleep 5; sh input tap $(find "$1"); sleep 6; sh input tap $(find "$2"); sleep 3; at=$(find "Just once"); [ -n "$at" ] && sh input tap $at; sleep 9; }
 sh getprop | grep -iE "vulkan|egl|gralloc|hwui|angle"; sh cmd gpu vkjson | grep -E "deviceName|driverInfo|driverName|apiVersion" | head; sh dumpsys SurfaceFlinger | grep -m3 GLES
-sh am force-stop $app; open plaa-soft.mp4 "plaa dev"; shot 20-soft
+"$adb" root >/dev/null; sleep 4; "$adb" wait-for-device
+for b in none red full uni row luma load pixel sampled direct; do
+  sh am force-stop $app; sh "setprop wrap.$app 'PLAA_DBG=$b'"
+  open plaa-soft.mp4 "plaa dev"; shot 20-$b
+  sh input keyevent KEYCODE_SPACE; sleep 1
+done
 exit 0
 t=$(tid)
 for s in "100 100 1700 1000" "200 100 800 900" "100 100 540 700" "200 100 1500 900"; do

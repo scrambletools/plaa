@@ -53,6 +53,7 @@ public class PlaaActivity extends IcedActivity {
 
     private static boolean awake;
     private static boolean full;
+    private static boolean filled;
     private static boolean sideways;
     private static boolean dark;
 
@@ -371,8 +372,21 @@ public class PlaaActivity extends IcedActivity {
         } else {
             bars.show(WindowInsets.Type.systemBars());
         }
+        fillScreen();
         int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
                 | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
         bars.setSystemBarsAppearance(dark ? 0 : light, light);
+    }
+
+    private void fillScreen() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE || full == filled) {
+            return;
+        }
+        if (full && !isInMultiWindowMode()) {
+            return;
+        }
+        filled = full;
+        requestFullscreenMode(
+                full ? FULLSCREEN_MODE_REQUEST_ENTER : FULLSCREEN_MODE_REQUEST_EXIT, null);
     }
 }
