@@ -1,0 +1,117 @@
+name: Probe
+on:
+  push:
+    branches: [apple-encryption-probe]
+permissions:
+  contents: read
+env:
+  HOMEBREW_NO_AUTO_UPDATE: 1
+  HOMEBREW_NO_INSTALL_CLEANUP: 1
+jobs:
+  probe:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: brew install srt ffmpeg openssl@3 cmake pkgconf
+      - name: Phone page
+        if: always()
+        run: |
+          cd probe && cargo build 2>&1 | tail -3
+          cargo run >server.log 2>&1 &
+          sleep 5
+          cat server.log
+          openssl=$(brew --prefix openssl@3)/bin/openssl
+          $openssl x509 -inform der -in cert.der -noout -text -ext subjectAltName
+          $openssl x509 -inform der -in cert.der -out cert.pem
+          $openssl verify -CAfile cert.pem cert.pem
+          $openssl s_client -connect 127.0.0.1:8443 -CAfile cert.pem -verify_hostname localhost </dev/null | grep -E "Protocol|Cipher|Verif"
+          curl -sv --cacert cert.pem https://localhost:8443/ 2>&1 | tail -25
+          "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --ignore-certificate-errors --dump-dom https://127.0.0.1:8443/ 2>/dev/null &
+          sleep 15; kill %2 || true
+          cat server.log
+      - name: SRT against Homebrew's
+        if: always()
+        run: |
+          work=$PWD/../srt; mkdir -p "$work"
+          curl -sSLf https://github.com/Haivision/srt/archive/refs/tags/v1.5.7.tar.gz | tar -xz -C "$work" --strip-components=1
+          patch -d "$work" -p1 <packaging/apple/srt.patch
+          cmake -S "$work" -B "$work/build" -DCMAKE_BUILD_TYPE=Release -DENABLE_SHARED=OFF -DUSE_ENCLIB=commoncrypto -DCMAKE_POLICY_VERSION_MINIMUM=3.5 >/dev/null
+          cmake --build "$work/build" --parallel 4 >build.log 2>&1 || { tail -40 build.log; exit 1; }
+          cat >pair.py <<'P'
+          import hashlib, os, socket, subprocess, sys, time
+          ours, theirs = sys.argv[1:]
+          bad = 0
+          def run(sender, receiver, size, wrong=False):
+              port = 5000 + run.n; run.n += 10
+              rx = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); rx.bind(("127.0.0.1", port)); rx.settimeout(0.5)
+              tx = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+              key = "passphrase=correct-horse-battery"
+              other = "passphrase=another-horse-battery" if wrong else key
+              a = subprocess.Popen([receiver, f"srt://127.0.0.1:{port+1}?mode=listener&{key}", f"udp://127.0.0.1:{port}"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+              time.sleep(1)
+              b = subprocess.Popen([sender, f"udp://127.0.0.1:{port+2}?mode=listener", f"srt://127.0.0.1:{port+1}?mode=caller&{other}&pbkeylen={size}"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+              time.sleep(2)
+              sent = [os.urandom(1316) for _ in range(300)]
+              got = []
+              rx.setblocking(False)
+              for packet in sent:
+                  tx.sendto(packet, ("127.0.0.1", port + 2)); time.sleep(0.005)
+                  try:
+                      while True: got.append(rx.recv(2000))
+                  except BlockingIOError: pass
+              rx.settimeout(1)
+              try:
+                  while True: got.append(rx.recv(2000))
+              except TimeoutError: pass
+              a.kill(); b.kill()
+              return len(got), sum(1 for packet in got if packet in set(sent))
+          run.n = 0
+          for size in (16, 24, 32):
+              for name, s, r in (("ours->theirs", ours, theirs), ("theirs->ours", theirs, ours), ("ours->ours", ours, ours)):
+                  got, right = run(s, r, size)
+                  ok = got > 250 and got == right; bad += not ok
+                  print(size, name, got, right, "ok" if ok else "WRONG", flush=True)
+          got, right = run(theirs, ours, 16, True); bad += got != 0
+          print("wrong passphrase", got, flush=True)
+          sys.exit(bad)
+          P
+          find "$work/build" -name srt-live-transmit -type f
+          python3 pair.py "$(find "$work/build" -name srt-live-transmit -type f | head -1)" "$(brew --prefix srt)/bin/srt-live-transmit"
+      - name: FFmpeg with encrypted HLS, MP4 and SRTP
+        if: always()
+        run: |
+          work=$PWD/../ff; mkdir -p "$work"
+          curl -sSLf https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz | tar -xJ -C "$work" --strip-components=1
+          patch -s -d "$work" -p1 <packaging/apple/ffmpeg.patch
+          cd "$work"
+          ./configure --disable-autodetect --disable-doc --disable-debug --enable-securetransport --disable-demuxer=aa >/dev/null
+          make -j4 >make.log 2>&1 || { tail -40 make.log; exit 1; }
+          make fate-aes fate-aes_ctr fate-des 2>&1 | tail -5
+          brewed=$(brew --prefix ffmpeg)/bin/ffmpeg
+          $brewed -v error -f lavfi -i testsrc2=s=320x240:d=6 -f lavfi -i sine=d=6 -c:v mpeg4 -c:a aac -flags +bitexact clear.mp4
+          head -c 16 /dev/urandom >key.bin
+          printf 'https://localhost:9443/key.bin\nkey.bin\n' >key.info
+          hash() { "$1" -v error ${4:-} -i "$2" -map 0 -f streamhash ${3:-} -; }
+          $brewed -v error -i clear.mp4 -c copy -hls_time 2 -hls_playlist_type vod -hls_key_info_file key.info hls.m3u8
+          $brewed -v error -i clear.mp4 -c copy -encryption_scheme cenc-aes-ctr -encryption_key 00112233445566778899aabbccddeeff -encryption_kid 112233445566778899aabbccddeeff00 cenc.mp4
+          openssl=$(brew --prefix openssl@3)/bin/openssl
+          $openssl req -x509 -newkey rsa:2048 -nodes -subj /CN=localhost -days 2 -keyout k.pem -out c.pem 2>/dev/null
+          cat >serve.py <<'P'
+          import http.server, ssl
+          server = http.server.ThreadingHTTPServer(("127.0.0.1", 9443), http.server.SimpleHTTPRequestHandler)
+          context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); context.load_cert_chain("c.pem", "k.pem")
+          server.socket = context.wrap_socket(server.socket, server_side=True); server.serve_forever()
+          P
+          python3 serve.py >/dev/null 2>&1 &
+          sleep 2
+          for f in "$brewed" ./ffmpeg; do
+            echo "== $f"
+            "$f" -v error -i https://localhost:9443/hls.m3u8 -map 0 -c copy -f streamhash - || echo FAILED
+            "$f" -v error -decryption_key 00112233445566778899aabbccddeeff -i cenc.mp4 -map 0 -f streamhash - || echo FAILED
+          done
+          ./ffmpeg -v error -i https://github.com/favicon.ico -f null - && echo "https to github works"
+      - name: The assistant's provider
+        if: always()
+        run: cargo test -p plaa-assist -- --include-ignored --nocapture 2>&1 | tail -25

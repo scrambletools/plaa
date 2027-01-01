@@ -1,0 +1,12 @@
+[package]
+name="tlscheck"
+version="0.1.0"
+edition="2024"
+[workspace]
+[dependencies]
+core-foundation = "0.10"
+rcgen = { version = "0.14", default-features = false }
+security-framework = "3"
+security-framework-sys = "2"
+[dependencies.tempfile]
+version="3"
