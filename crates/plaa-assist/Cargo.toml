@@ -13,15 +13,22 @@ workspace = true
 [dependencies]
 # Pinned: plaa-assist is the only place that knows rig, so a new rig
 # touches only this crate.
-rig-core = { version = "=0.43.0", default-features = false, features = ["reqwest", "rustls"] }
-rig-reqwest = { version = "=0.43.0", default-features = false, features = ["rustls"] }
+rig-core = { version = "=0.43.0", default-features = false, features = ["reqwest"] }
+rig-reqwest = { version = "=0.43.0", default-features = false }
 tokio = { version = "1", features = ["macros", "rt", "sync", "time"] }
 # Already in through rig; asks local servers what they have.
-reqwest = { version = "0.13", default-features = false, features = ["blocking", "json", "rustls"] }
+reqwest = { version = "0.13", default-features = false, features = ["blocking", "json"] }
 futures = "0.3"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 base64 = "0.22"
+
+# https, by rustls or by Apple's own on its systems.
+[target.'cfg(not(target_vendor = "apple"))'.dependencies]
+rig-reqwest = { version = "=0.43.0", default-features = false, features = ["rustls"] }
+
+[target.'cfg(target_vendor = "apple")'.dependencies]
+rig-reqwest = { version = "=0.43.0", default-features = false, features = ["native-tls"] }
 
 [target.'cfg(not(any(target_os = "ios", target_os = "android")))'.dependencies]
 keyring = "4"

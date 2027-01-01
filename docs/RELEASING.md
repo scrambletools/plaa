@@ -115,7 +115,8 @@ are development builds, which keep their own.
   first page does the same. There is no plain archive, AppImage or
   Flatpak, as none can depend on the daemon's package, and an archive
   would hold one release's FFmpeg names.
-- **macOS:** FFmpeg and libass, from Homebrew, inside plaa.app, built on
+- **macOS:** plaa's own FFmpeg and SRT (`packaging/macos/ffmpeg.sh`), with
+  libass and the other libraries from Homebrew, inside plaa.app, built on
   the oldest macOS supported, macOS 15, as Homebrew builds them for the
   macOS it runs on and no longer builds for macOS 14; the app claims the newest macOS any of its parts needs, and
   the installer refuses an older one. `Contents/Resources/licenses/
@@ -162,10 +163,27 @@ and try its ARM64 one: September 2026's crashes as it loads
 (BtbN/FFmpeg-Builds#675). To move to a newer one, take its tag from
 BtbN's releases, the FFmpeg version from its file names, FFmpeg's
 commit from that version's hash, and the scripts' commit as the one
-BtbN tagged; then update the SHA-256 of both zips. The macOS and
-Windows builds carry FFmpeg as BtbN and Homebrew build it, with the
-x264 and x265 encoders, as other free players' downloads do
+BtbN tagged; then update the SHA-256 of both zips. The Windows builds and the macOS
+download carry FFmpeg with the x264 and x265 encoders, as other free players' downloads do
 (`docs/PLAN.md`, Risks).
+
+## Encryption on Apple's systems
+
+On macOS and iOS plaa carries no encryption of its own, so that Apple's
+questions about it can be answered with the system's alone:
+
+- HTTPS, Chromecast and the page phones send files from use Secure
+  Transport, in plaa's code through `security-framework` and
+  `native-tls`, and in FFmpeg. It speaks TLS 1.2 at most.
+- FFmpeg's AES and DES, for encrypted HLS, MP4 and SRTP, and SRT's
+  passphrases use CommonCrypto, by the patches in `packaging/apple`.
+  FFmpeg's other ciphers are left out, and with them Audible's .aa files.
+- What stays only hashes or checks signatures, as of updates.
+
+`packaging/apple/check-encryption.sh` runs on every app the bundle scripts
+make and stops when a program or library in it holds a cipher. The FFmpeg
+scripts also compare the patched ciphers with stock FFmpeg's results. A
+new FFmpeg or SRT needs its patch tried again.
 
 ## Steps
 

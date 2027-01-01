@@ -7,6 +7,7 @@ sha256=1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433
 dav1d=1.6.0
 dav1d_sha256=5df52713ac44bb3465aa423ff6000974a783ff09d6b0bff4099488ea30bdc061
 minimum=17.0
+apple=$(cd "$(dirname "$0")/../apple" && pwd)
 
 sdk=${1:?usage: ffmpeg.sh iphoneos|iphonesimulator PREFIX}
 prefix=${2:?usage: ffmpeg.sh iphoneos|iphonesimulator PREFIX}
@@ -56,8 +57,10 @@ meson setup build --cross-file "$work/cross.txt" --prefix "$prefix" --libdir lib
 ninja -C build install
 
 cd "$work/ffmpeg-$version"
+patch -p1 <"$apple/ffmpeg.patch"
 
 options=(
+    --disable-demuxer=aa
     --disable-autodetect
     --disable-debug
     --disable-doc
@@ -89,7 +92,7 @@ make -j"$(sysctl -n hw.ncpu)"
 make install
 
 mkdir -p "$prefix/licenses"
-cp COPYING.LGPLv2.1 LICENSE.md "$prefix/licenses/"
+cp COPYING.LGPLv2.1 LICENSE.md "$apple/ffmpeg.patch" "$prefix/licenses/"
 cp "$work/dav1d-$dav1d/COPYING" "$prefix/licenses/dav1d.txt"
 printf '%s\n' "${options[@]}" >"$prefix/options.txt"
 echo "$version" >"$prefix/version.txt"

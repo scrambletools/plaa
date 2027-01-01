@@ -6,9 +6,13 @@
 # Scramble Tools' Developer ID signatures and is notarized
 # (docs/RELEASING.md).
 #
-#   packaging/macos/bundle.sh [--pkg] [--app-store FFMPEG] [--out DIR]
+#   packaging/macos/bundle.sh [--pkg] [--ffmpeg FFMPEG | --app-store FFMPEG] [--out DIR]
 #
-# The libraries come from Homebrew (brew install ffmpeg libass): each one
+# --ffmpeg takes the FFmpeg that ffmpeg.sh --gpl put in the folder FFMPEG,
+# as releases do; it leaves encryption to macOS, which is then checked of
+# the whole app. Without it FFmpeg is Homebrew's (brew install ffmpeg).
+#
+# The other libraries come from Homebrew: each one
 # plaa links or loads, and each one those need, outside macOS itself,
 # goes into Contents/Frameworks, found there through @rpath. Homebrew
 # builds them for the macOS it runs on, so the app claims the newest
@@ -52,10 +56,12 @@ here="$root/packaging/macos"
 out="$root/target/macos"
 pkg=false
 store=
+ffmpeg=
 while [ $# -gt 0 ]; do
     case "$1" in
         --pkg) pkg=true ;;
-        --app-store) store=$(cd "$2" && pwd); shift ;;
+        --ffmpeg) ffmpeg=$(cd "$2" && pwd); shift ;;
+        --app-store) store=$(cd "$2" && pwd); ffmpeg=$store; shift ;;
         --out) out=$2; shift ;;
         *) echo "unknown option: $1" >&2; exit 2 ;;
     esac
@@ -72,10 +78,14 @@ brew=$(brew --prefix)
 
 target="$root/target"
 features=()
+# Apart from other builds, which link another FFmpeg.
+if [ -n "$ffmpeg" ]; then
+    target="$root/target/carried"
+    export PKG_CONFIG_PATH="$ffmpeg/lib/pkgconfig"
+fi
 if [ -n "$store" ]; then
-    # Apart from other builds, which link another FFmpeg.
     target="$root/target/app-store"
-    export PLAA_APP_STORE=1 PKG_CONFIG_PATH="$store/lib/pkgconfig"
+    export PLAA_APP_STORE=1
     features=(--features app-store)
 fi
 cargo build --release --locked -p plaa --manifest-path "$root/Cargo.toml" --target-dir "$target" ${features[@]+"${features[@]}"}
@@ -193,19 +203,27 @@ done
 # license files.
 {
     echo "plaa.app carries these libraries, built by Homebrew (https://brew.sh)."
-    if [ -n "$store" ]; then
-        echo "FFmpeg is built by plaa's packaging/macos/ffmpeg.sh, with the options in ffmpeg/options.txt."
+    if [ -n "$ffmpeg" ]; then
+        echo "FFmpeg and SRT are built by plaa's packaging/macos/ffmpeg.sh, with the options and patches in ffmpeg."
     fi
     echo "Each one's source is at the address given, and with plaa's releases."
     echo
     for real in "${copied[@]}"; do
         keg=${real%/lib/*}
-        if [ -n "$store" ] && [ "$keg" = "$store" ]; then
-            ffmpeg=$(cat "$store/version.txt")
-            printf '%s %s (ffmpeg): %s\n    %s\n' "$(basename "$real")" "$ffmpeg" LGPL-2.1-or-later \
-                "https://ffmpeg.org/releases/ffmpeg-$ffmpeg.tar.xz"
+        if [ -n "$ffmpeg" ] && [ "$keg" = "$ffmpeg" ]; then
             mkdir -p "$app/Contents/Resources/licenses/ffmpeg"
-            cp "$store"/licenses/* "$store/options.txt" "$app/Contents/Resources/licenses/ffmpeg/"
+            cp "$ffmpeg"/licenses/* "$ffmpeg/options.txt" "$app/Contents/Resources/licenses/ffmpeg/"
+            if [[ $(basename "$real") == libsrt.* ]]; then
+                built=$(cat "$ffmpeg/srt-version.txt")
+                printf '%s %s (srt): %s\n    %s\n' "$(basename "$real")" "$built" MPL-2.0 \
+                    "https://github.com/Haivision/srt/archive/refs/tags/v$built.tar.gz"
+                continue
+            fi
+            built=$(cat "$ffmpeg/version.txt")
+            license=LGPL-2.1-or-later
+            if grep -qx -- --enable-gpl "$ffmpeg/options.txt"; then license=GPL-2.0-or-later; fi
+            printf '%s %s (ffmpeg): %s\n    %s\n' "$(basename "$real")" "$built" "$license" \
+                "https://ffmpeg.org/releases/ffmpeg-$built.tar.xz"
             continue
         fi
         formula=$(basename "$(dirname "$keg")")
@@ -226,6 +244,10 @@ if [ -n "$store" ] && grep -E '^[^ ].*[^L]GPL' "$app/Contents/Resources/licenses
     grep -vE '^(libintl|libfribidi|liblzma|libgraphite2)\.' >&2; then
     echo "bundle.sh: the App Store edition cannot carry these libraries" >&2
     exit 1
+fi
+
+if [ -n "$ffmpeg" ]; then
+    "$root/packaging/apple/check-encryption.sh" "$app"
 fi
 
 # The icon: each size an .iconset asks for, from the PNGs the Linux

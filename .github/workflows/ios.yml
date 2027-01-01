@@ -34,7 +34,7 @@ jobs:
           xcode=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
           sudo xcode-select -s "$xcode"
           xcodebuild -version
-          echo "version=$( (xcodebuild -version; cat packaging/ios/ffmpeg.sh) | shasum -a 256 | cut -c1-16)" >>"$GITHUB_OUTPUT"
+          echo "version=$( (xcodebuild -version; cat packaging/ios/ffmpeg.sh packaging/apple/*) | shasum -a 256 | cut -c1-16)" >>"$GITHUB_OUTPUT"
           echo "LIBCLANG_PATH=$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/lib" >>"$GITHUB_ENV"
       - id: ffmpeg
         uses: actions/cache@v4

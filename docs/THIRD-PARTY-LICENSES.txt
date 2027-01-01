@@ -734,11 +734,12 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-aes 0.9.3, block-buffer 0.10.4, block-buffer 0.12.1, block-padding 0.4.2, cbc
-0.2.1, chacha20 0.10.2, cipher 0.5.2, const-oid 0.10.2, cpubits 0.1.1,
-cpufeatures 0.2.17, cpufeatures 0.3.1, crypto-common 0.1.7, crypto-common
-0.2.2, digest 0.10.7, digest 0.11.3, hkdf 0.13.0, hmac 0.13.0, hybrid-array
-0.4.15, inout 0.2.5, sha1 0.10.7, sha2 0.10.9, sha2 0.11.1, signature 3.0.0
+aes 0.9.3, base64ct 1.8.3, block-buffer 0.10.4, block-buffer 0.12.1,
+block-padding 0.4.2, cbc 0.2.1, chacha20 0.10.2, cipher 0.5.2, const-oid
+0.10.2, cpubits 0.1.1, cpufeatures 0.2.17, cpufeatures 0.3.1, crypto-common
+0.1.7, crypto-common 0.2.2, der 0.8.3, digest 0.10.7, digest 0.11.3, hkdf
+0.13.0, hmac 0.13.0, hybrid-array 0.4.15, inout 0.2.5, pem-rfc7468 1.0.0, sha2
+0.10.9, sha2 0.11.1, signature 3.0.0
 ==============================================================================
 
                               Apache License
@@ -994,30 +995,30 @@ errno 0.3.14, euclid 0.22.14, event-listener 5.4.2, event-listener-strategy
 1.2.3, futures-lite 2.6.1, futures-timer 3.0.4, gethostname 1.1.0, getopts
 0.2.24, gimli 0.34.0, glob 0.3.4, glow 0.16.0, hashbrown 0.12.3, hashbrown
 0.15.5, hashbrown 0.16.1, hashbrown 0.17.1, heck 0.5.0, hermit-abi 0.5.2,
-hermit-abi 0.5.3, httparse 1.10.1, hyper-rustls 0.27.10, id-arena 2.3.0, idna
-1.1.0, idna_adapter 1.2.2, indexmap 1.9.3, indexmap 2.13.1, indexmap 2.14.2,
-itertools 0.13.0, itertools 0.15.0, jni 0.21.1, jni 0.22.4, jni-macros 0.22.4,
-jobserver 0.1.35, js-sys 0.3.106, keyboard-types 0.8.3, khronos-egl 6.0.0,
-lazy_static 1.5.1, leb128fmt 0.1.0, linux-raw-sys 0.12.1, linux-raw-sys
-0.4.15, lock_api 0.4.14, log 0.4.29, log 0.4.34, metal 0.32.0, mime 0.3.17,
-muda 0.20.0, num 0.4.3, num-bigint 0.4.8, num-complex 0.4.6, num-derive 0.4.2,
-num-integer 0.1.47, num-iter 0.1.46, num-rational 0.4.2, num-traits 0.2.19,
-num_cpus 1.17.0, oid-registry 0.8.1, once_cell 1.21.4, openssl-probe 0.2.1,
-ordered-stream 0.2.0, parking 2.2.1, parking_lot 0.12.5, parking_lot_core
-0.9.12, percent-encoding 2.3.2, piper 0.2.5, pkg-config 0.3.34, plain 0.2.3,
-png 0.18.1, polling 3.11.0, pretty_env_logger 0.5.0, rayon 1.11.0, rayon-core
-1.13.0, regex 1.12.3, regex 1.13.1, regex-automata 0.4.14, regex-automata
-0.4.18, regex-syntax 0.8.10, regex-syntax 0.8.11, renderdoc-sys 1.1.0, ring
-0.17.14, roxmltree 0.20.0, rustc-demangle 0.1.28, rustc-hash 1.1.0,
-rustc_version 0.4.1, rusticata-macros 4.1.0, rustix 0.38.44, rustix 1.1.4,
-rustix 1.1.5, rustls 0.23.46, rustls-native-certs 0.8.5, scoped-tls 1.0.1,
-scopeguard 1.2.0, secret-service 5.2.0, security-framework 3.7.0,
-security-framework-sys 2.17.0, send_wrapper 0.6.0, serde_with 3.18.0,
-serde_with_macros 3.18.0, serde_yaml 0.8.26, signal-hook 0.3.18,
-signal-hook-registry 1.4.8, simd_cesu8 1.2.0, similar 3.2.0, smallvec 1.16.3,
-smol_str 0.2.2, socket2 0.6.5, stable_deref_trait 1.2.1, swash 0.2.10,
-system-configuration 0.7.0, system-configuration-sys 0.6.0, system-deps 7.0.8,
-tempfile 3.27.0, toml 0.5.11, ttf-parser 0.25.1, tungstenite 0.29.0,
+hermit-abi 0.5.3, httparse 1.10.1, hyper-rustls 0.27.10, hyper-tls 0.6.0,
+id-arena 2.3.0, idna 1.1.0, idna_adapter 1.2.2, indexmap 1.9.3, indexmap
+2.13.1, indexmap 2.14.2, itertools 0.13.0, itertools 0.15.0, jni 0.21.1, jni
+0.22.4, jni-macros 0.22.4, jobserver 0.1.35, js-sys 0.3.106, keyboard-types
+0.8.3, khronos-egl 6.0.0, lazy_static 1.5.1, leb128fmt 0.1.0, linux-raw-sys
+0.12.1, linux-raw-sys 0.4.15, lock_api 0.4.14, log 0.4.29, log 0.4.34, metal
+0.32.0, mime 0.3.17, muda 0.20.0, num 0.4.3, num-bigint 0.4.8, num-complex
+0.4.6, num-derive 0.4.2, num-integer 0.1.47, num-iter 0.1.46, num-rational
+0.4.2, num-traits 0.2.19, num_cpus 1.17.0, oid-registry 0.8.1, once_cell
+1.21.4, openssl-probe 0.2.1, ordered-stream 0.2.0, parking 2.2.1, parking_lot
+0.12.5, parking_lot_core 0.9.12, percent-encoding 2.3.2, piper 0.2.5,
+pkg-config 0.3.34, plain 0.2.3, png 0.18.1, polling 3.11.0, pretty_env_logger
+0.5.0, rayon 1.11.0, rayon-core 1.13.0, regex 1.12.3, regex 1.13.1,
+regex-automata 0.4.14, regex-automata 0.4.18, regex-syntax 0.8.10,
+regex-syntax 0.8.11, renderdoc-sys 1.1.0, ring 0.17.14, roxmltree 0.20.0,
+rustc-demangle 0.1.28, rustc-hash 1.1.0, rustc_version 0.4.1, rusticata-macros
+4.1.0, rustix 0.38.44, rustix 1.1.4, rustix 1.1.5, rustls 0.23.46,
+rustls-native-certs 0.8.5, scoped-tls 1.0.1, scopeguard 1.2.0, secret-service
+5.2.0, security-framework 3.7.0, security-framework-sys 2.17.0, send_wrapper
+0.6.0, serde_with 3.18.0, serde_with_macros 3.18.0, serde_yaml 0.8.26,
+signal-hook 0.3.18, signal-hook-registry 1.4.8, simd_cesu8 1.2.0, similar
+3.2.0, smallvec 1.16.3, smol_str 0.2.2, socket2 0.6.5, stable_deref_trait
+1.2.1, swash 0.2.10, system-configuration 0.7.0, system-configuration-sys
+0.6.0, system-deps 7.0.8, tempfile 3.27.0, toml 0.5.11, ttf-parser 0.25.1,
 unic-langid 0.9.6, unic-langid-impl 0.9.6, unicase 2.10.0, unicode-bidi
 0.3.18, unicode-segmentation 1.13.3, unicode-width 0.2.2, unicode-xid 0.2.6,
 url 2.5.9, uuid 1.28.0, vcpkg 0.2.15, version_check 0.9.5, wasi
@@ -1495,9 +1496,11 @@ anstyle-query 1.1.5, anstyle-wincon 3.0.11, clap 4.6.0, clap_builder 4.6.0,
 clap_derive 4.6.0, clap_lex 1.1.0, colorchoice 1.0.5, crc32fast 1.5.2,
 derive_builder 0.20.2, derive_builder_core 0.20.2, derive_builder_macro
 0.20.2, env_filter 1.0.1, env_logger 0.10.2, env_logger 0.11.10, foreign-types
-0.5.0, foreign-types-macros 0.2.4, foreign-types-shared 0.3.1, hex 0.4.3,
-humantime 2.3.0, is_terminal_polyfill 1.70.2, jni-sys 0.3.1, jni-sys 0.4.1,
-jni-sys-macros 0.4.1, once_cell_polyfill 1.70.2
+0.3.2, foreign-types 0.5.0, foreign-types-macros 0.2.4, foreign-types-shared
+0.1.1, foreign-types-shared 0.3.1, hex 0.4.3, humantime 2.3.0,
+is_terminal_polyfill 1.70.2, jni-sys 0.3.1, jni-sys 0.4.1, jni-sys-macros
+0.4.1, native-tls 0.2.18, once_cell_polyfill 1.70.2, openssl 0.10.83,
+openssl-macros 0.1.2
 ==============================================================================
 
                                  Apache License
@@ -3651,6 +3654,37 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
+base64ct 1.8.3
+==============================================================================
+
+Copyright (c) 2014 Steve "Sc00bz" Thomas (steve at tobtu dot com)
+Copyright (c) 2021-2025 The RustCrypto Project Developers
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+==============================================================================
 bindgen 0.72.1, bindgen 0.73.2
 ==============================================================================
 
@@ -4353,9 +4387,9 @@ DEALINGS IN THE SOFTWARE.
 cc 1.11.3, cc 1.2.59, cc 1.4.3, cfg-if 1.0.4, cfg-if 1.0.5, cmake 0.1.58,
 dlmalloc 0.2.14, find-msvc-tools 0.1.11, find-msvc-tools 0.1.15,
 find-msvc-tools 0.1.9, futures-timer 3.0.4, id-arena 2.3.0, jobserver 0.1.35,
-js-sys 0.3.106, openssl-probe 0.2.1, pkg-config 0.3.34, rustc-demangle 0.1.28,
-scoped-tls 1.0.1, socket2 0.6.5, toml 0.5.11, wasm-bindgen 0.2.129,
-wasm-bindgen-futures 0.4.79, wasm-bindgen-macro 0.2.129,
+js-sys 0.3.106, openssl-probe 0.2.1, openssl-sys 0.9.119, pkg-config 0.3.34,
+rustc-demangle 0.1.28, scoped-tls 1.0.1, socket2 0.6.5, toml 0.5.11,
+wasm-bindgen 0.2.129, wasm-bindgen-futures 0.4.79, wasm-bindgen-macro 0.2.129,
 wasm-bindgen-macro-support 0.2.129, wasm-bindgen-shared 0.2.129, web-sys
 0.3.106
 ==============================================================================
@@ -5526,7 +5560,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-const-oid 0.10.2, cpufeatures 0.3.1
+const-oid 0.10.2, cpufeatures 0.3.1, der 0.8.3
 ==============================================================================
 
 Copyright (c) 2020-2026 The RustCrypto Project Developers
@@ -9345,7 +9379,8 @@ Karoly Barta bartakarcsi@gmail.com
 Michael Evans http://www.evertype.com
 
 ==============================================================================
-foreign-types 0.5.0, foreign-types-macros 0.2.4, foreign-types-shared 0.3.1
+foreign-types 0.3.2, foreign-types 0.5.0, foreign-types-macros 0.2.4,
+foreign-types-shared 0.1.1, foreign-types-shared 0.3.1
 ==============================================================================
 
 Copyright (c) 2017 The foreign-types Developers
@@ -11310,6 +11345,30 @@ DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR
 PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS
 ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
+
+==============================================================================
+hyper-tls 0.6.0, pretty_env_logger 0.5.0
+==============================================================================
+
+Copyright (c) 2017 Sean McArthur
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
 
 ==============================================================================
 hyper-util 0.1.21
@@ -14445,6 +14504,30 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
+native-tls 0.2.18
+==============================================================================
+
+Copyright (c) 2016 The rust-native-tls Developers
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+==============================================================================
 ndk 0.9.0
 ==============================================================================
 
@@ -14665,6 +14748,50 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
+openssl 0.10.83
+==============================================================================
+
+Copyright 2011-2017 Google Inc.
+          2013 Jack Lloyd
+          2013-2014 Steven Fackler
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+==============================================================================
+openssl-macros 0.1.2
+==============================================================================
+
+Copyright (c) 2022 Steven Fackler
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+==============================================================================
 orbclient 0.3.55
 ==============================================================================
 
@@ -14733,6 +14860,36 @@ http://www.apache.org/licenses/LICENSE-2.0> or the MIT license
 <LICENSE-MIT or http://opensource.org/licenses/MIT>, at your
 option. All files in the project carrying such notice may not be
 copied, modified, or distributed except according to those terms.
+
+==============================================================================
+pem-rfc7468 1.0.0
+==============================================================================
+
+Copyright (c) 2021-2025 The RustCrypto Project Developers
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
 pin-utils 0.1.1
@@ -15495,30 +15652,6 @@ CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
-
-==============================================================================
-pretty_env_logger 0.5.0
-==============================================================================
-
-Copyright (c) 2017 Sean McArthur
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
 
 ==============================================================================
 proc-macro-error-attr3 3.1.1
@@ -17749,7 +17882,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-rig-core 0.43.0, rig-http 0.43.0, rig-reqwest 0.43.0, rig-tungstenite 0.43.0
+rig-core 0.43.0, rig-http 0.43.0, rig-reqwest 0.43.0
 ==============================================================================
 
 Copyright (c) 2024, Playgrounds Analytics Inc.
@@ -19405,7 +19538,7 @@ toml_edit 0.25.17+spec-1.1.0, toml_parser 1.1.5+spec-1.1.0, toml_writer
    limitations under the License.
 
 ==============================================================================
-sha1 0.10.7, sha2 0.10.9
+sha2 0.10.9
 ==============================================================================
 
 Copyright (c) 2006-2009 Graydon Hoare
@@ -20226,6 +20359,37 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
+tokio-native-tls 0.3.1, tracing 0.1.44, tracing-attributes 0.1.31,
+tracing-core 0.1.36
+==============================================================================
+
+Copyright (c) 2019 Tokio Contributors
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+==============================================================================
 tokio-rustls 0.26.6
 ==============================================================================
 
@@ -20462,31 +20626,6 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-tokio-tungstenite 0.29.0
-==============================================================================
-
-Copyright (c) 2017 Daniel Abramov
-Copyright (c) 2017 Alexey Galakhov
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-
-==============================================================================
 tower 0.5.3, tower-layer 0.3.3, tower-service 0.3.3
 ==============================================================================
 
@@ -20521,36 +20660,6 @@ tower-http 0.6.11
 ==============================================================================
 
 Copyright (c) 2019-2021 Tower Contributors
-
-Permission is hereby granted, free of charge, to any
-person obtaining a copy of this software and associated
-documentation files (the "Software"), to deal in the
-Software without restriction, including without
-limitation the rights to use, copy, modify, merge,
-publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software
-is furnished to do so, subject to the following
-conditions:
-
-The above copyright notice and this permission notice
-shall be included in all copies or substantial portions
-of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
-ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
-TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
-PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
-SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
-IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-DEALINGS IN THE SOFTWARE.
-
-==============================================================================
-tracing 0.1.44, tracing-attributes 0.1.31, tracing-core 0.1.36
-==============================================================================
-
-Copyright (c) 2019 Tokio Contributors
 
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
@@ -20632,31 +20741,6 @@ ttf-parser 0.25.1
 ==============================================================================
 
 Copyright (c) 2018 Yevhenii Reizner
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-
-==============================================================================
-tungstenite 0.29.0
-==============================================================================
-
-Copyright (c) 2017 Alexey Galakhov
-Copyright (c) 2016 Jason Housley
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -22851,7 +22935,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-webpki-root-certs 1.0.10, webpki-roots 0.26.11, webpki-roots 1.0.10
+webpki-root-certs 1.0.10
 ==============================================================================
 
 # Community Data License Agreement - Permissive - Version 2.0

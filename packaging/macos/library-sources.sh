@@ -1,5 +1,5 @@
 #!/bin/bash
-# Fetches the source of each library that the app's libraries.txt files name, into one archive.
+# Fetches the source of each library that the app's libraries.txt files name, with plaa's patches, into one archive.
 set -euo pipefail
 
 usage='usage: library-sources.sh ARCHIVE LIST...'
@@ -9,7 +9,7 @@ shift
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-cp "$@" "$work/"
+cp "$@" "$(dirname "$0")"/../apple/*.patch "$work/"
 urls=$(awk '$1 ~ /^https?:/ {print $1}' "$@" | sort -u)
 [ -n "$urls" ] || { echo "library-sources.sh: no addresses in $*" >&2; exit 1; }
 

@@ -28,7 +28,8 @@ RUST = ROOT / "packaging" / "rust-library.json"
 
 # What is built in or carried but not a Rust crate, or a crate patched.
 BUNDLED = [
-    ("FFmpeg", "GPL-3.0-or-later, as built with its GPL parts", "plays, decodes and encodes; the system's on Linux, carried on Windows (BtbN's build) and macOS (Homebrew's) with the libraries it is built with, each package naming them and carrying their licenses", "https://ffmpeg.org"),
+    ("FFmpeg", "GPL-3.0-or-later, as built with its GPL parts", "plays, decodes and encodes; the system's on Linux, carried on Windows (BtbN's build), and on macOS and iOS (plaa's own, with packaging/apple/ffmpeg.patch) with the libraries it is built with, each package naming them and carrying their licenses", "https://ffmpeg.org"),
+    ("SRT", "MPL-2.0", "SRT streams; carried on macOS with packaging/apple/srt.patch", "https://github.com/Haivision/srt"),
     ("libass", "ISC", "ASS and SSA subtitles; the system's on Linux, carried on Windows and macOS", "https://github.com/libass/libass"),
     ("FreeType", "FTL OR GPL-2.0-or-later", "glyphs for libass; carried on Windows and macOS", "https://freetype.org"),
     ("HarfBuzz", "MIT", "text shaping for libass; carried on Windows and macOS", "https://harfbuzz.github.io"),

@@ -196,6 +196,7 @@ cat >"$app/Info.plist" <<PLIST
 </plist>
 PLIST
 /usr/libexec/PlistBuddy -c "Merge $work/icon.plist" "$app/Info.plist"
+"$root/packaging/apple/check-encryption.sh" "$app"
 info() { plutil -replace "$1" -string "$2" "$app/Info.plist"; }
 info DTPlatformName "$sdk"
 info DTSDKName "$sdk$(xcrun --sdk "$sdk" --show-sdk-version)"

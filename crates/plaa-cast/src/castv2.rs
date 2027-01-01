@@ -10,15 +10,11 @@
 
 use std::io::{self, Read, Write};
 use std::net::{SocketAddr, TcpStream};
-use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use rustls::client::danger::{HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier};
-use rustls::crypto::CryptoProvider;
-use rustls::pki_types::{CertificateDer, ServerName, UnixTime};
-use rustls::{ClientConfig, ClientConnection, DigitallySignedStruct, SignatureScheme, StreamOwned};
 use serde_json::{Value, json};
 
+use crate::tls::{self, Tls};
 use crate::upnp::State;
 use crate::{Command, Event, Status};
 
@@ -145,58 +141,6 @@ fn varint(bytes: &mut &[u8]) -> Option<u64> {
     None
 }
 
-/// Takes the device's certificate, whatever signed it, while checking the
-/// handshake's signatures with it.
-#[derive(Debug)]
-struct AnyCertificate(Arc<CryptoProvider>);
-
-impl ServerCertVerifier for AnyCertificate {
-    fn verify_server_cert(
-        &self,
-        _: &CertificateDer<'_>,
-        _: &[CertificateDer<'_>],
-        _: &ServerName<'_>,
-        _: &[u8],
-        _: UnixTime,
-    ) -> Result<ServerCertVerified, rustls::Error> {
-        Ok(ServerCertVerified::assertion())
-    }
-
-    fn verify_tls12_signature(
-        &self,
-        message: &[u8],
-        certificate: &CertificateDer<'_>,
-        signed: &DigitallySignedStruct,
-    ) -> Result<HandshakeSignatureValid, rustls::Error> {
-        rustls::crypto::verify_tls12_signature(
-            message,
-            certificate,
-            signed,
-            &self.0.signature_verification_algorithms,
-        )
-    }
-
-    fn verify_tls13_signature(
-        &self,
-        message: &[u8],
-        certificate: &CertificateDer<'_>,
-        signed: &DigitallySignedStruct,
-    ) -> Result<HandshakeSignatureValid, rustls::Error> {
-        rustls::crypto::verify_tls13_signature(
-            message,
-            certificate,
-            signed,
-            &self.0.signature_verification_algorithms,
-        )
-    }
-
-    fn supported_verify_schemes(&self) -> Vec<SignatureScheme> {
-        self.0.signature_verification_algorithms.supported_schemes()
-    }
-}
-
-type Tls = StreamOwned<ClientConnection, TcpStream>;
-
 /// A connection to a Chromecast.
 struct Connection {
     stream: Tls,
@@ -206,19 +150,12 @@ struct Connection {
 
 impl Connection {
     fn open(address: SocketAddr) -> io::Result<Connection> {
-        let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
-        let config = ClientConfig::builder_with_provider(provider.clone())
-            .with_safe_default_protocol_versions()
-            .map_err(io::Error::other)?
-            .dangerous()
-            .with_custom_certificate_verifier(Arc::new(AnyCertificate(provider)))
-            .with_no_client_auth();
-        let name = ServerName::IpAddress(address.ip().into());
-        let connection = ClientConnection::new(Arc::new(config), name).map_err(io::Error::other)?;
         let socket = TcpStream::connect_timeout(&address, ANSWER)?;
-        socket.set_read_timeout(Some(POLL))?;
+        socket.set_read_timeout(Some(ANSWER))?;
+        let stream = tls::connect(address, socket)?;
+        stream.get_ref().set_read_timeout(Some(POLL))?;
         let mut opened = Connection {
-            stream: StreamOwned::new(connection, socket),
+            stream,
             next_request: 1,
             pinged: Instant::now(),
         };
@@ -544,5 +481,65 @@ mod tests {
         let status = json!({ "type": "MEDIA_STATUS", "status": [{ "mediaSessionId": 7, "playerState": "PLAYING" }] });
         assert_eq!(media_session(&status), Some(7));
         assert_eq!(media_session(&json!({ "status": [] })), None);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn messages_arrive_over_tls_whatever_the_certificate() {
+        use std::process::{Command, Stdio};
+
+        let dir = std::env::temp_dir().join(format!("plaa-cast-tls-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let made = Command::new("openssl")
+            .args(["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-subj"])
+            .args(["/CN=a-chromecast", "-days", "2", "-keyout", "key.pem"])
+            .args(["-out", "cert.pem"])
+            .current_dir(&dir)
+            .output()
+            .unwrap();
+        assert!(made.status.success(), "{made:?}");
+        let port = std::net::TcpListener::bind(("127.0.0.1", 0))
+            .and_then(|listener| listener.local_addr())
+            .unwrap()
+            .port();
+        let mut device = Command::new("openssl")
+            .args(["s_server", "-quiet", "-key", "key.pem", "-cert", "cert.pem"])
+            .args(["-accept", &port.to_string()])
+            .current_dir(&dir)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let address = SocketAddr::from(([127, 0, 0, 1], port));
+        let mut connection = (0..50)
+            .find_map(|_| {
+                std::thread::sleep(Duration::from_millis(100));
+                Connection::open(address).ok()
+            })
+            .expect("a connection");
+
+        let sent = Message::new(PLATFORM, CONNECTION, &json!({ "type": "CONNECT" })).encode();
+        let mut arrived = vec![0; 4 + sent.len()];
+        device
+            .stdout
+            .as_mut()
+            .unwrap()
+            .read_exact(&mut arrived)
+            .unwrap();
+        assert_eq!(arrived[..4], (sent.len() as u32).to_be_bytes());
+        assert_eq!(arrived[4..], sent);
+
+        connection.pinged = Instant::now();
+        assert_eq!(connection.receive().unwrap(), None, "nothing came yet");
+        let answer = Message::new(SENDER, RECEIVER, &json!({ "requestId": 1, "said": "so" }));
+        let body = answer.encode();
+        let stdin = device.stdin.as_mut().unwrap();
+        stdin.write_all(&(body.len() as u32).to_be_bytes()).unwrap();
+        stdin.write_all(&body).unwrap();
+        stdin.flush().unwrap();
+        assert_eq!(connection.answer(1).unwrap()["said"], "so");
+        let _ = device.kill();
+        let _ = device.wait();
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

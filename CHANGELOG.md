@@ -38,6 +38,10 @@
   and Settings, Network says what to install. AVB turns on once they are
   there, without restarting plaa.
 - Releases carry avb-endpointd 0.8.0's packages.
+- On a Mac, plaa uses the encryption built into macOS in place of its own.
+  A phone that sends files to plaa asks once more to accept its
+  certificate. Audible's .aa files no longer open there.
+- The download for the Mac plays SRT and DASH streams.
 
 ### Fixed
 

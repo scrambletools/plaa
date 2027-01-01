@@ -11,10 +11,9 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
-use rustls::pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};
-use rustls::{ServerConfig, ServerConnection, StreamOwned};
 use scramble_ui::scheme::Scheme;
 
+use crate::phone_tls::{self, Identity, Tls};
 use crate::playlist::{self, Kind};
 
 /// The page, with its text and the extensions it sends put in as served.
@@ -31,8 +30,6 @@ const QUIET_TIMEOUT: Duration = Duration::from_secs(30);
 const PROGRESS_EVERY: Duration = Duration::from_millis(250);
 /// The longest file name kept, in characters.
 const MAX_NAME_CHARS: usize = 120;
-
-type Tls = StreamOwned<ServerConnection, TcpStream>;
 
 /// Where each kind of file is saved.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -150,7 +147,7 @@ impl Server {
             names.push(format!("{host}.local"));
             names.push(host.clone());
         }
-        let tls = tls_config(cert_dir, &names)?;
+        let tls = Arc::new(phone_tls::identity(cert_dir, &names)?);
         let port = listener.local_addr().map_or(port, |a| a.port());
         let mut urls: Vec<String> = address
             .map(|ip| format!("https://{ip}:{port}/"))
@@ -216,8 +213,7 @@ impl Drop for Server {
 /// A key for the page's address: 20 random hex digits.
 pub fn new_key() -> String {
     let mut bytes = [0u8; 10];
-    let provider = rustls::crypto::aws_lc_rs::default_provider();
-    if provider.secure_random.fill(&mut bytes).is_err() {
+    if !phone_tls::random(&mut bytes) {
         let nanos = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |since| since.as_nanos());
@@ -307,56 +303,33 @@ fn hostname() -> Option<String> {
     (!name.is_empty() && !name.contains(char::is_whitespace)).then(|| name.to_owned())
 }
 
-/// The TLS setup: the certificate in `dir` when it names every one of
-/// `names`, or a new self-signed one for them, kept there for next time.
-fn tls_config(dir: &Path, names: &[String]) -> Result<Arc<ServerConfig>, String> {
-    let (cert, key) = certificate(dir, names)?;
-    let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
-    let config = ServerConfig::builder_with_provider(provider)
-        .with_safe_default_protocol_versions()
-        .map_err(|err| err.to_string())?
-        .with_no_client_auth()
-        .with_single_cert(vec![cert], key)
-        .map_err(|err| err.to_string())?;
-    Ok(Arc::new(config))
-}
-
-fn certificate(
-    dir: &Path,
-    names: &[String],
-) -> Result<(CertificateDer<'static>, PrivateKeyDer<'static>), String> {
-    let cert_path = dir.join("cert.der");
-    let key_path = dir.join("key.der");
-    let names_path = dir.join("names.txt");
-    let kept = std::fs::read_to_string(&names_path).unwrap_or_default();
-    let kept: Vec<&str> = kept.lines().collect();
-    if names.iter().all(|name| kept.contains(&name.as_str()))
-        && let (Ok(cert), Ok(key)) = (std::fs::read(&cert_path), std::fs::read(&key_path))
-    {
-        return Ok((
-            CertificateDer::from(cert),
-            PrivatePkcs8KeyDer::from(key).into(),
-        ));
-    }
-    // Every name it was made for before too, so an address that comes and
-    // goes keeps the certificate a phone was told to trust.
-    let mut all: Vec<String> = kept.iter().map(|name| (*name).to_owned()).collect();
+/// Every name the certificate kept in `dir` was made for, and `names`: an
+/// address that comes and goes keeps the certificate a phone was told to
+/// trust. False when it lacks one of `names`.
+pub(crate) fn certificate_names(dir: &Path, names: &[String]) -> (Vec<String>, bool) {
+    let kept = std::fs::read_to_string(dir.join("names.txt")).unwrap_or_default();
+    let mut all: Vec<String> = kept.lines().map(str::to_owned).collect();
+    let before = all.len();
     for name in names {
         if !all.contains(name) {
             all.push(name.clone());
         }
     }
-    let made = rcgen::generate_simple_self_signed(all.clone()).map_err(|err| err.to_string())?;
-    let cert = made.cert.der().to_vec();
-    let key = made.signing_key.serialize_der();
+    let same = all.len() == before;
+    (all, same)
+}
+
+/// Keeps a certificate made for `names` and its key in `dir`.
+pub(crate) fn keep_certificate(
+    dir: &Path,
+    names: &[String],
+    (cert_file, cert): (&str, &[u8]),
+    (key_file, key): (&str, &[u8]),
+) -> Result<(), String> {
     std::fs::create_dir_all(dir).map_err(|err| format!("{}: {err}", dir.display()))?;
-    write_private(&key_path, &key)?;
-    std::fs::write(&cert_path, &cert).map_err(|err| err.to_string())?;
-    std::fs::write(&names_path, all.join("\n") + "\n").map_err(|err| err.to_string())?;
-    Ok((
-        CertificateDer::from(cert),
-        PrivatePkcs8KeyDer::from(key).into(),
-    ))
+    write_private(&dir.join(key_file), key)?;
+    std::fs::write(dir.join(cert_file), cert).map_err(|err| err.to_string())?;
+    std::fs::write(dir.join("names.txt"), names.join("\n") + "\n").map_err(|err| err.to_string())
 }
 
 /// Writes a private key only its owner may read.
@@ -376,7 +349,7 @@ fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
 }
 
 /// Accepts connections until told to stop, each on a thread of its own.
-fn run(listener: &TcpListener, tls: &Arc<ServerConfig>, shared: &Arc<Shared>, stop: &AtomicBool) {
+fn run(listener: &TcpListener, tls: &Arc<Identity>, shared: &Arc<Shared>, stop: &AtomicBool) {
     if listener.set_nonblocking(true).is_err() {
         return;
     }
@@ -387,7 +360,7 @@ fn run(listener: &TcpListener, tls: &Arc<ServerConfig>, shared: &Arc<Shared>, st
                 let _ = std::thread::Builder::new()
                     .name("phone-client".into())
                     .spawn(move || {
-                        let _ = serve(stream, tls, &shared);
+                        let _ = serve(stream, &tls, &shared);
                     });
             }
             Err(err) if err.kind() == io::ErrorKind::WouldBlock => {
@@ -434,14 +407,13 @@ impl Request {
     }
 }
 
-fn serve(stream: TcpStream, tls: Arc<ServerConfig>, shared: &Shared) -> io::Result<()> {
+fn serve(stream: TcpStream, tls: &Identity, shared: &Shared) -> io::Result<()> {
     // On macOS and Windows a connection takes the listener's non-blocking
     // mode.
     stream.set_nonblocking(false)?;
     stream.set_nodelay(true)?;
     stream.set_read_timeout(Some(QUIET_TIMEOUT))?;
-    let connection = ServerConnection::new(tls).map_err(io::Error::other)?;
-    let mut stream = StreamOwned::new(connection, stream);
+    let mut stream = phone_tls::accept(stream, tls)?;
     let head = read_head(&mut stream)?;
     let Some(request) = Request::parse(&head) else {
         return respond(&mut stream, "400 Bad Request", TEXT, b"bad request");
@@ -804,69 +776,16 @@ fn respond(stream: &mut Tls, status: &str, kind: &str, body: &[u8]) -> io::Resul
     );
     stream.write_all(head.as_bytes())?;
     stream.write_all(body)?;
-    stream.conn.send_close_notify();
-    stream.flush()
+    phone_tls::close(stream)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use rustls::client::danger::{HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier};
-    use rustls::pki_types::{ServerName, UnixTime};
-    use rustls::{ClientConfig, ClientConnection, DigitallySignedStruct, SignatureScheme};
-
-    #[derive(Debug)]
-    struct TrustAll;
-
-    impl ServerCertVerifier for TrustAll {
-        fn verify_server_cert(
-            &self,
-            _: &CertificateDer<'_>,
-            _: &[CertificateDer<'_>],
-            _: &ServerName<'_>,
-            _: &[u8],
-            _: UnixTime,
-        ) -> Result<ServerCertVerified, rustls::Error> {
-            Ok(ServerCertVerified::assertion())
-        }
-
-        fn verify_tls12_signature(
-            &self,
-            _: &[u8],
-            _: &CertificateDer<'_>,
-            _: &DigitallySignedStruct,
-        ) -> Result<HandshakeSignatureValid, rustls::Error> {
-            Ok(HandshakeSignatureValid::assertion())
-        }
-
-        fn verify_tls13_signature(
-            &self,
-            _: &[u8],
-            _: &CertificateDer<'_>,
-            _: &DigitallySignedStruct,
-        ) -> Result<HandshakeSignatureValid, rustls::Error> {
-            Ok(HandshakeSignatureValid::assertion())
-        }
-
-        fn supported_verify_schemes(&self) -> Vec<SignatureScheme> {
-            rustls::crypto::aws_lc_rs::default_provider()
-                .signature_verification_algorithms
-                .supported_schemes()
-        }
-    }
 
     fn ask(port: u16, request: &[u8]) -> String {
-        let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
-        let config = ClientConfig::builder_with_provider(provider)
-            .with_safe_default_protocol_versions()
-            .unwrap()
-            .dangerous()
-            .with_custom_certificate_verifier(Arc::new(TrustAll))
-            .with_no_client_auth();
-        let name = ServerName::try_from("localhost").unwrap();
-        let connection = ClientConnection::new(Arc::new(config), name).unwrap();
         let socket = TcpStream::connect(("127.0.0.1", port)).unwrap();
-        let mut stream = StreamOwned::new(connection, socket);
+        let mut stream = phone_tls::tests::connect(socket);
         stream.write_all(request).unwrap();
         let mut answer = Vec::new();
         let _ = stream.read_to_end(&mut answer);

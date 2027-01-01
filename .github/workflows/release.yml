@@ -302,8 +302,9 @@ jobs:
 
   macos:
     # plaa.app in an installer package for Apple Silicon and one for Intel
-    # Macs, each carrying Homebrew's FFmpeg and libass, built on the oldest
-    # macOS supported, as Homebrew builds them for the macOS it runs on;
+    # Macs, each carrying the FFmpeg of packaging/macos/ffmpeg.sh and
+    # Homebrew's libraries, built on the oldest macOS supported, as
+    # Homebrew builds them for the macOS it runs on;
     # the package also lets plaa reach the network for AVB
     # (packaging/macos). The sources of the libraries each carries go with
     # the release. Once the repository variable MACOS_APP_IDENTITY is set
@@ -321,8 +322,8 @@ jobs:
           - arch: arm64
             runner: macos-15
           # GitHub's last Intel runner. Homebrew makes no Intel bottles
-          # since 7.0, so it builds FFmpeg, libass and the formulae they
-          # need from source here, which takes hours; packaging/macos/
+          # since 7.0, so it builds libass and the libraries FFmpeg
+          # uses from source here, which takes hours; packaging/macos/
           # homebrew-cache.sh keeps the builds of each set of versions.
           # A tag's run sees only its own cache and main's, so running
           # this workflow by hand on main fills it for the next tag.
@@ -331,14 +332,18 @@ jobs:
     runs-on: ${{ matrix.runner }}
     env:
       SIGNING: ${{ vars.MACOS_APP_IDENTITY != '' }}
+      FORMULAE: cmake dav1d fontconfig freetype harfbuzz lame libass libvpx opus pkgconf svt-av1 x264 x265 zimg
     steps:
       - uses: actions/checkout@v4
+      - if: matrix.arch == 'x86_64'
+        run: echo "FORMULAE=$FORMULAE nasm" >>"$GITHUB_ENV"
       - name: Homebrew's formulae
         id: formulae
         run: |
           brew update
           echo "HOMEBREW_NO_AUTO_UPDATE=1" >>"$GITHUB_ENV"
-          echo "key=$(packaging/macos/homebrew-cache.sh key ffmpeg libass pkgconf)" >>"$GITHUB_OUTPUT"
+          # shellcheck disable=SC2086
+          echo "key=$(packaging/macos/homebrew-cache.sh key $FORMULAE)" >>"$GITHUB_OUTPUT"
       - if: matrix.arch == 'x86_64'
         id: kegs
         uses: actions/cache/restore@v4
@@ -355,40 +360,52 @@ jobs:
       - if: matrix.arch == 'x86_64'
         name: The runner's Python out of Homebrew's way
         run: find /usr/local/bin -maxdepth 1 -lname '*Library/Frameworks/Python.framework/*' -print -delete
-      - name: FFmpeg and libass
+      - name: The libraries FFmpeg uses, and libass
         id: brew
         run: |
           # On Intel the post-install steps of some formulae it builds, such
           # as ca-certificates' and python's, fail, and brew exits 1 though
           # every formula is installed; none of those steps matter here, so
           # it is the formulae that are checked.
-          brew install ffmpeg libass pkgconf || echo "::warning::brew install exited $?"
-          for formula in ffmpeg libass pkgconf; do
+          # shellcheck disable=SC2086
+          brew install $FORMULAE || echo "::warning::brew install exited $?"
+          for formula in $FORMULAE; do
               [ -n "$(brew list --versions "$formula")" ] || {
                   echo "::error::$formula is not installed"
                   exit 1
               }
           done
-          echo "versions=$(brew list --versions ffmpeg libass | cut -d' ' -f2 | paste -sd- -)" >>"$GITHUB_OUTPUT"
+          # shellcheck disable=SC2086
+          echo "versions=$( (brew list --versions $FORMULAE; cat packaging/macos/ffmpeg.sh packaging/apple/*) | shasum -a 256 | cut -c1-16)" >>"$GITHUB_OUTPUT"
       # Kept at once, so a later step that fails does not cost the build;
       # a cache that cannot be kept only costs the next run time.
       - if: matrix.arch == 'x86_64' && steps.kegs.outputs.cache-hit != 'true'
         name: Keep Homebrew's builds
         id: keep
         continue-on-error: true
-        run: packaging/macos/homebrew-cache.sh save ~/homebrew-kegs ffmpeg libass pkgconf
+        # shellcheck disable=SC2086
+        run: packaging/macos/homebrew-cache.sh save ~/homebrew-kegs $FORMULAE
       - if: steps.keep.outcome == 'success'
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
           path: ~/homebrew-kegs
           key: homebrew-${{ matrix.arch }}-${{ steps.formulae.outputs.key }}
+      - id: ffmpeg
+        uses: actions/cache@v4
+        with:
+          path: ~/plaa-ffmpeg
+          key: ffmpeg-macos-${{ matrix.arch }}-${{ steps.brew.outputs.versions }}
+      - if: steps.ffmpeg.outputs.cache-hit != 'true'
+        name: FFmpeg
+        run: packaging/macos/ffmpeg.sh --gpl ~/plaa-ffmpeg
       - uses: dtolnay/rust-toolchain@stable
       # Build scripts keep Homebrew's Cellar paths, which name the version,
-      # so new FFmpeg or libass versions need a cache of their own.
+      # so new versions need a cache of their own.
       - uses: Swatinem/rust-cache@v2
         with:
           key: macos-${{ matrix.arch }}-${{ steps.brew.outputs.versions }}
+          cache-directories: target/carried
       - name: libclang for bindgen
         run: echo "LIBCLANG_PATH=$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/lib" >>"$GITHUB_ENV"
       # A keychain of its own holding the two Developer ID identities, for
@@ -431,7 +448,7 @@ jobs:
             echo "PLAA_NOTARY_ISSUER=$NOTARY_ISSUER"
           } >>"$GITHUB_ENV"
       - name: App and installer package
-        run: packaging/macos/bundle.sh --pkg --out dist
+        run: packaging/macos/bundle.sh --ffmpeg ~/plaa-ffmpeg --pkg --out dist
         env:
           PLAA_PRODUCTION: '1'
       - name: Check that it runs
@@ -800,7 +817,7 @@ jobs:
             runner: macos-15-intel
     runs-on: ${{ matrix.runner }}
     env:
-      FORMULAE: dav1d fontconfig freetype harfbuzz lame libass libvpx opus pkgconf srt svt-av1 zimg
+      FORMULAE: cmake dav1d fontconfig freetype harfbuzz lame libass libvpx opus pkgconf svt-av1 x264 x265 zimg
     steps:
       - uses: actions/checkout@v4
       - if: matrix.arch == 'x86_64'
@@ -817,7 +834,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ~/homebrew-kegs
-          key: homebrew-app-store-${{ matrix.arch }}-${{ steps.formulae.outputs.key }}
+          key: homebrew-${{ matrix.arch }}-${{ steps.formulae.outputs.key }}
       - if: steps.kegs.outputs.cache-hit == 'true'
         name: Homebrew's builds, from the cache
         run: packaging/macos/homebrew-cache.sh restore ~/homebrew-kegs
@@ -837,7 +854,7 @@ jobs:
               }
           done
           # shellcheck disable=SC2086
-          echo "versions=$( (brew list --versions $FORMULAE; cat packaging/macos/ffmpeg.sh) | shasum -a 256 | cut -c1-16)" >>"$GITHUB_OUTPUT"
+          echo "versions=$( (brew list --versions $FORMULAE; cat packaging/macos/ffmpeg.sh packaging/apple/*) | shasum -a 256 | cut -c1-16)" >>"$GITHUB_OUTPUT"
       - if: matrix.arch == 'x86_64' && steps.kegs.outputs.cache-hit != 'true'
         name: Keep Homebrew's builds
         id: keep
@@ -849,7 +866,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: ~/homebrew-kegs
-          key: homebrew-app-store-${{ matrix.arch }}-${{ steps.formulae.outputs.key }}
+          key: homebrew-${{ matrix.arch }}-${{ steps.formulae.outputs.key }}
       - id: ffmpeg
         uses: actions/cache@v4
         with:
