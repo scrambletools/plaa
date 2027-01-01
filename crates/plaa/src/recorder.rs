@@ -5,7 +5,8 @@
 //! from and in.
 
 use std::path::PathBuf;
-use std::time::Duration;
+use std::thread::JoinHandle;
+use std::time::{Duration, Instant};
 
 use iced::widget::{container, image, opaque, progress_bar, slider, space, stack, toggler};
 use iced::{Center, Element, Fill, Theme};
@@ -108,6 +109,16 @@ pub struct Recorder {
     /// A camera's latest picture as the window shows it, mirrored, and
     /// its count.
     pub preview: Option<(u64, image::Handle)>,
+    /// The next try at an input device that would not open.
+    pub retry: Option<Retry>,
+}
+
+/// How long after an input device would not open it is tried again.
+const RETRY: Duration = Duration::from_secs(3);
+
+pub enum Retry {
+    At(Instant),
+    Opening(JoinHandle<Result<Microphone, String>>),
 }
 
 /// A screen or window plaa offers to record, where it lists them itself,
@@ -169,6 +180,7 @@ impl Recorder {
             listener: None,
             naming: None,
             preview: None,
+            retry: None,
         }
     }
 
@@ -188,6 +200,7 @@ impl Recorder {
             listener: None,
             naming: None,
             preview: None,
+            retry: None,
         }
     }
 
@@ -203,6 +216,34 @@ impl Recorder {
         match &self.screen {
             Some(screen) => screen.capture.as_ref().is_ok_and(Capture::is_recording),
             None => self.microphone().is_some_and(Microphone::is_recording),
+        }
+    }
+
+    /// Tries an input device that would not open again, as one plugged in
+    /// since or slow to start: whether it has opened now.
+    pub fn open_again(&mut self, device: Option<&str>) -> bool {
+        if !matches!(self.microphone, Some(Err(_))) || self.is_recording() || self.saving {
+            return false;
+        }
+        match self.retry.take() {
+            Some(Retry::Opening(thread)) if thread.is_finished() => {
+                if let Ok(opened) = thread.join() {
+                    self.microphone = Some(opened);
+                }
+                self.microphone().is_some()
+            }
+            Some(Retry::At(at)) if Instant::now() >= at => {
+                let device = device.map(str::to_owned);
+                self.retry = std::thread::Builder::new()
+                    .spawn(move || Microphone::open(device.as_deref()))
+                    .ok()
+                    .map(Retry::Opening);
+                false
+            }
+            waiting => {
+                self.retry = waiting.or_else(|| Some(Retry::At(Instant::now() + RETRY)));
+                false
+            }
         }
     }
 
@@ -1131,7 +1172,7 @@ fn video_menus<'a>(video: Format, rate: u32, busy: bool) -> Element<'a, Recorder
 
 #[cfg(test)]
 mod tests {
-    use super::meter_position;
+    use super::{Recorder, Retry, meter_position};
 
     #[test]
     fn the_meter_reads_in_decibels() {
@@ -1140,5 +1181,19 @@ mod tests {
         // Half the level is 6 dB down, a tenth of the way along 60.
         assert!((meter_position(0.5) - 0.9).abs() < 0.01);
         assert_eq!(meter_position(0.0001), 0.0);
+    }
+
+    #[test]
+    fn an_input_device_that_did_not_open_is_tried_again() {
+        let mut recorder = Recorder::open(Some("no such device"));
+        recorder.microphone = None;
+        assert!(!recorder.open_again(None));
+        assert!(recorder.retry.is_none());
+        recorder.microphone = Some(Err("the input device did not open".into()));
+        assert!(!recorder.open_again(None));
+        assert!(matches!(recorder.retry, Some(Retry::At(_))));
+        recorder.retry = Some(Retry::At(std::time::Instant::now()));
+        assert!(!recorder.open_again(None));
+        assert!(matches!(recorder.retry, Some(Retry::Opening(_))));
     }
 }

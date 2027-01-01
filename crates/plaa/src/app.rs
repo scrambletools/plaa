@@ -1763,8 +1763,17 @@ impl Plaa {
             #[cfg(any(target_os = "linux", target_os = "android"))]
             Message::ScreenShared(id, result) => self.screen_shared(id, result),
             Message::MeterTick => {
+                let gain = self.gain();
+                let device = self.settings.microphone.as_deref();
                 for window in self.windows.values_mut() {
                     if let Content::Recorder(recorder) = &mut window.content {
+                        if recorder.open_again(device)
+                            && let Some(microphone) = recorder.microphone()
+                        {
+                            microphone.set_gain(gain);
+                            microphone.set_leveled(self.settings.level_automatically);
+                            self.input_devices = scramble_media::record::input_devices();
+                        }
                         recorder.tick();
                     }
                 }

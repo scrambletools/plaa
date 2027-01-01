@@ -57,6 +57,8 @@
   check of new packages, says so and ends instead of crashing.
 - Casting waits up to 30 seconds for a TV to start, as DLNA allows. It
   gave up on slower ones after 5.
+- Record Sound tries a microphone that didn't open again every few seconds,
+  as one that is slow to start or plugged in later.
 - On a Mac whose FFmpeg has no x264 or x265, Export still offers H.264
   and HEVC with graphics cards turned off.
 - On Linux, plaa's packages ask for the libraries it needs on X11.
