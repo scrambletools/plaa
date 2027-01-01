@@ -30,8 +30,9 @@ echo "HEALTH server $pid -> $(sh pidof system_server) aborts $n shot $(stat -c %
 ffmpeg -v error -y -f lavfi -i "testsrc2=s=1280x720:r=30:d=300" -f lavfi -i "sine=440:d=300" -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac "$shots/video.mp4"
 "$adb" push "$shots/video.mp4" /data/local/tmp/plaa-test.mp4 >/dev/null
 me=$(sh am get-current-user | tr -d '\r'); echo "user $me"
+ffmpeg -v error -y -i "$shots/video.mp4" -t 60 -c:v mpeg4 -q:v 4 -c:a copy "$shots/soft.mp4"; "$adb" push "$shots/soft.mp4" /data/local/tmp/plaa-soft.mp4 >/dev/null
 "$adb" root >/dev/null; sleep 4; "$adb" wait-for-device
-sh "mkdir -p /data/media/$me/Movies; cp /data/local/tmp/plaa-test.mp4 /data/media/$me/Movies/; chown -R media_rw:media_rw /data/media/$me/Movies; chmod 664 /data/media/$me/Movies/plaa-test.mp4; ls -l /data/media/$me/Movies"
+sh "mkdir -p /data/media/$me/Movies; cp /data/local/tmp/plaa-*.mp4 /data/media/$me/Movies/; chown -R media_rw:media_rw /data/media/$me/Movies; chmod 664 /data/media/$me/Movies/*.mp4; ls -l /data/media/$me/Movies"
 "$adb" unroot >/dev/null; sleep 4; "$adb" wait-for-device
 sh content call --user $me --uri content://media --method scan_volume --arg external_primary >/dev/null
 free=; [ $kind = tablet ] && free="--windowingMode 5"
@@ -50,6 +51,11 @@ at=$(find plaa-test.mp4); echo "file at $at"; words
 sh input tap $at; sleep 6; shot 04-opening; words
 for w in "plaa dev" "Just once" "JUST ONCE"; do at=$(find "$w"); [ -n "$at" ] && { sh input tap $at; sleep 4; }; done
 sleep 6; shot 04-video; echo "opened: $(state) $(bounds)"
+"$adb" logcat -d | grep -iE "goldfish|ccodec|mediacodec|c2\.|gralloc|RustStd" | tail -60
+open() { sh 'am start -W -a android.intent.action.VIEW -t vnd.android.document/directory -d content://com.android.externalstorage.documents/document/primary:Movies' >/dev/null; sleep 5; sh input tap $(find "$1"); sleep 6; sh input tap $(find "$2"); sleep 3; at=$(find "Just once"); [ -n "$at" ] && sh input tap $at; sleep 9; }
+open plaa-soft.mp4 "plaa dev"; shot 20-soft; words
+open plaa-test.mp4 Photos; shot 21-photos; words; sleep 5; shot 22-photos
+exit 0
 t=$(tid)
 for s in "100 100 1700 1000" "200 100 800 900" "100 100 540 700" "200 100 1500 900"; do
   sh am task resize "$t" $s; sleep 3; shot "05-video-$(tr ' ' - <<<"$s")"; echo "$(bounds) $(state)"
