@@ -395,11 +395,19 @@ tap 837 2206 2 speed
 tap 800 2069 2 next-frame
 "$adb" shell cmd media_session dispatch play
 sleep 2
-tap 540 1800 1 float-bars
-tap 840 261 1 more-again
-tap 869 954 4 small-window
-"$adb" shell dumpsys activity activities | grep -q 'mode=pinned\|WindowingMode=pinned\|windowingMode=pinned' ||
-    { echo "plaa has no small window" >&2; failed=1; }
+floats() {
+    "$adb" shell dumpsys activity activities | grep 'mode=pinned\|WindowingMode=pinned\|windowingMode=pinned' >/dev/null
+}
+# A slow emulator may hide the bars again before the menu opens.
+for _ in 1 2 3; do
+    "$adb" shell input tap 540 1800
+    sleep 0.5
+    tap 840 261 1 more-again
+    tap 869 954 4 small-window
+    if floats; then break; fi
+    sleep 5
+done
+floats || { echo "plaa has no small window" >&2; failed=1; }
 session | grep -qE 'state=(PLAYING|3)' || { echo "the small window does not play" >&2; failed=1; }
 sleep 8
 shot small-window-later
@@ -503,15 +511,15 @@ if [ -n "${PLAA_STORE_FILM:-}" ]; then
     up 640 300
     sleep 8
     shot store/tablet-1-playing
-    up 838 48
+    up 794 48
     sleep 10
     shot store/tablet-3-export
     show video 'Big Buck Bunny' 14
     up 640 300
     sleep 8
-    up 794 48
+    up 750 48
     sleep 5
-    up 839 100
+    up 795 100
     sleep 12
     "$adb" shell input swipe 2096 "$ends" 1700 "$ends" 4000
     sleep 5

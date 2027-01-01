@@ -62,21 +62,21 @@ final class Shots: XCTestCase {
 
     func testTrimming() {
         film()
-        tap(phone ? -245 - wide : -421, phone ? 111 : 80, 2)
-        tap(phone ? -202 - wide : -400, phone ? 161 : 130, 4)
+        tap(phone ? -245 - wide : -530, phone ? 111 : 80, 2)
+        tap(phone ? -202 - wide : -509, phone ? 161 : 130, 4)
         shot("2-trimming")
     }
 
     func testExport() {
         film()
-        tap(phone ? -201 - wide : -377, phone ? 111 : 80, 3)
+        tap(phone ? -201 - wide : -486, phone ? 111 : 80, 3)
         shot("3-export")
     }
 
     func testInspector() {
         film()
         if phone { tap(-92, 111, 2) }
-        tap(phone ? -80 : -224, phone ? 270 : 80, 3)
+        tap(phone ? -80 : -268, phone ? 322 : 80, 3)
         shot("4-inspector")
     }
 
