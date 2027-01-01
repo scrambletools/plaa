@@ -40,7 +40,7 @@ for path in sorted(APP.rglob("*")):
     checked += 1
     uses = b"_CCCrypt\0" in content
     common_crypto |= uses
-    if b"_av_aes_init\0" in content and not uses:
+    if path.name.startswith("libavutil") and not uses:
         found.append(f"{path.name} has FFmpeg's AES")
     if path.name.startswith(LIBRARIES):
         found.append(f"{path.name} is an encryption library")
