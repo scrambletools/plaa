@@ -19,13 +19,13 @@ curl -fsSL --retry 5 -o "$work/film.zip" \
 unzip -q "$work/film.zip" -d "$work/film"
 rm "$work/film.zip"
 mv "$work"/film/*.mp4 "$work/film.mp4"
-# A scene, cut to the shape of the room it gets on the screen: CROP is ffmpeg's width:height:left:top.
+# scene FOLDER CROP [SCALE]: a scene cut to the shape of the room it gets on the screen.
 scene() {
     mkdir -p "$work/$1"
-    ffmpeg -v error -y -ss 78 -i "$work/film.mp4" -t 60 -map 0:v:0 -map 0:a:0 -ac 2 -vf "crop=$2" \
+    ffmpeg -v error -y -ss 78 -i "$work/film.mp4" -t 60 -map 0:v:0 -map 0:a:0 -ac 2 -vf "crop=$2,scale=${3:-iw:ih}" \
         -c:v libx264 -preset fast -crf 16 -pix_fmt yuv420p -c:a aac "$work/$1/Big Buck Bunny.mp4"
 }
-scene iPhone 994:2160:905:0
+scene iPhone 994:2160:940:0 1080:-2
 scene iPhone/Films 2592:2160:130:0
 scene iPad 2880:2160:200:0
 scene iPad/Films 2208:2160:320:0

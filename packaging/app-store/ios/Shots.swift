@@ -55,7 +55,7 @@ final class Shots: XCTestCase {
         tap(phone ? 201 : 400, phone ? -234 : -200, 0.5)
         if phone { tap(92, -82) } else { tap(40, -70) }
         // The same frame however long the Mac took.
-        if phone { tap(size.width > 420 ? 117 : 112, -154, 2) } else { tap(323, -70, 2) }
+        if phone { tap(size.width > 420 ? 117 : 112, -154, 6) } else { tap(323, -70, 6) }
     }
 
     func testPlaying() {
@@ -88,10 +88,9 @@ final class Shots: XCTestCase {
         Thread.sleep(forTimeInterval: 4)
         shot("5-prism")
         open("Big Buck Bunny.m4a", phone ? .portrait : .landscapeLeft)
+        tap(size.width / 2, size.height / 2, 0.5)
+        // Beside the cover, an iPad's wide screen has room for the inspector.
+        if !phone { tap(-268, 80, 2) }
         shot("6-sound")
-        if !phone {
-            tap(-268, 80, 3)
-            shot("7-sound-inspector")
-        }
     }
 }
