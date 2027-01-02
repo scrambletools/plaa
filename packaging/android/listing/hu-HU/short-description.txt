@@ -1,0 +1,1 @@
+Videó és hang lejátszása, vágása, exportálása és felvétele. Fiók nélkül.

@@ -1,0 +1,41 @@
+plaa memainkan video dan muzik anda, dan membolehkan anda memangkas, mengeksport dan merakamnya, dalam satu aplikasi yang ringkas.
+
+MEMAINKAN HAMPIR SEMUANYA
+• MP4, MKV, WebM, MOV, AVI, MP3, FLAC, AAC, Opus dan banyak lagi, dinyahkod oleh perkakasan peranti anda sendiri jika boleh
+• Sari kata, disimpan sebagai teks atau gambar, dalam gaya yang diberi oleh penciptanya
+• Bab dalam fail, serta trek bunyi dan sari katanya dalam bahasa pilihan anda
+• Strim: alamat HTTP, HLS, DASH, RTSP dan SRT
+• Terus bermain di belakang aplikasi lain dan semasa skrin dimatikan, dengan kawalan dalam pemberitahuan, pada skrin kunci dan pada fon kepala
+• Tetingkap kecil di atas aplikasi lain, dan dua jari untuk mengezum
+
+EDIT DAN EKSPORT
+• Pangkas video, atau potong kepada klip dan susun semula
+• Putar dan balikkan gambar
+• Eksport ke H.264, HEVC atau AV1 jika peranti anda boleh mengekodnya, buat GIF, atau simpan bunyinya sahaja
+
+RAKAM
+• Mikrofon anda, dengan meter aras
+• Kamera hadapan atau belakang, dengan bunyi
+• Skrin anda, dengan mikrofon jika mahu
+• Rakaman disimpan bersama muzik dan filem lain pada peranti anda
+
+LIHAT BUNYI ANDA
+• Kulit album dengan spektrum langsung atau bentuk gelombang
+• Prisma, babak tiga dimensi yang bergerak mengikut muzik
+
+HANTAR
+• Hantar apa yang anda mainkan ke Chromecast, atau ke TV atau pembesar suara DLNA, pada rangkaian anda
+
+PEMBANTU, JIKA ANDA MAHU
+• Tambah model daripada penyedia yang anda ada akaun, atau satu pada pelayan anda sendiri, dan tanya tentang apa yang dimainkan, atau minta ia melangkau, mengedit dan mengeksport untuk anda
+• Dimatikan sehingga anda menyediakannya; kunci anda disulitkan pada peranti anda
+
+MILIK ANDA SAHAJA
+• Tiada iklan, tiada akaun dan tiada penjejakan
+• Fail anda kekal pada peranti anda melainkan anda menghantarnya ke mana-mana
+• Mikrofon, kamera dan skrin digunakan hanya untuk merakam, setelah anda membenarkannya
+• Sumber terbuka di bawah GNU GPL 3.0, di github.com/scrambletools/plaa
+
+plaa juga ada untuk Linux, Windows dan macOS, di plaa.run.
+
+Tangkapan skrin menunjukkan Big Buck Bunny, © copyright 2008, Blender Foundation / www.bigbuckbunny.org. Dilesenkan di bawah CC BY 3.0: https://creativecommons.org/licenses/by/3.0/

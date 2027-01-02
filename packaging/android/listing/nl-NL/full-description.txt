@@ -1,0 +1,41 @@
+plaa speelt je video's en muziek af en laat je ze bijknippen, exporteren en opnemen, in één eenvoudige app.
+
+SPEELT BIJNA ALLES AF
+• MP4, MKV, WebM, MOV, AVI, MP3, FLAC, AAC, Opus en nog veel meer, waar mogelijk gedecodeerd door de hardware van je apparaat
+• Ondertiteling, opgeslagen als tekst of als afbeeldingen, in de stijl van de makers
+• De hoofdstukken van het bestand, en de geluids- en ondertitelsporen in de talen van je voorkeur
+• Streams: HTTP-, HLS-, DASH-, RTSP- en SRT-adressen
+• Speelt door achter andere apps en met het scherm uit, met bediening in je meldingen, op het vergrendelscherm en op je koptelefoon
+• Een klein venster boven je andere apps, en zoomen met twee vingers
+
+BEWERKEN EN EXPORTEREN
+• Knip een video bij, of knip hem in clips en zet die in een andere volgorde
+• Draai en spiegel het beeld
+• Exporteer naar H.264, HEVC of AV1 als je apparaat dat codeert, maak een gif of bewaar alleen het geluid
+
+OPNEMEN
+• Je microfoon, met een niveaumeter
+• Je camera, voor of achter, met geluid
+• Je scherm, met de microfoon als je wilt
+• Opnamen komen bij de andere muziek en films op je apparaat
+
+ZIE JE GELUID
+• De hoes met een live spectrum of de golfvorm
+• Prisma, een driedimensionale scène die meebeweegt met de muziek
+
+CASTEN
+• Stuur wat je afspeelt naar een Chromecast, of naar een tv of luidspreker met DLNA, in je netwerk
+
+EEN ASSISTENT, ALS JE ER EEN WILT
+• Voeg een model toe van een aanbieder waar je een account hebt, of een op je eigen server, en vraag naar wat er speelt, of laat het voor je spoelen, bewerken en exporteren
+• Uit totdat je hem instelt; je sleutel wordt versleuteld op je apparaat
+
+ALLEEN VAN JOU
+• Geen advertenties, geen accounts en geen tracking
+• Je bestanden blijven op je apparaat, tenzij je ze ergens heen stuurt
+• De microfoon, camera en het scherm worden alleen gebruikt om op te nemen, nadat je dat toestaat
+• Open source onder de GNU GPL 3.0, op github.com/scrambletools/plaa
+
+plaa is er ook voor Linux, Windows en macOS, op plaa.run.
+
+De schermafbeeldingen tonen Big Buck Bunny, © copyright 2008, Blender Foundation / www.bigbuckbunny.org. Gelicentieerd onder CC BY 3.0: https://creativecommons.org/licenses/by/3.0/

@@ -1,0 +1,41 @@
+plaa videolarınızı ve müziğinizi oynatır; tek bir sade uygulamada kırpmanızı, dışa aktarmanızı ve kaydetmenizi sağlar.
+
+NEREDEYSE HER ŞEYİ OYNATIR
+• MP4, MKV, WebM, MOV, AVI, MP3, FLAC, AAC, Opus ve daha pek çoğu; mümkün olduğunda cihazınızın kendi donanımıyla çözülür
+• Metin ya da resim olarak kaydedilmiş altyazılar, yazarlarının verdiği biçimde
+• Dosyanın bölümleri ile tercih ettiğiniz dillerdeki ses ve altyazı parçaları
+• Akışlar: HTTP, HLS, DASH, RTSP ve SRT adresleri
+• Diğer uygulamaların arkasında ve ekran kapalıyken oynatmayı sürdürür; denetimler bildirimlerde, kilit ekranında ve kulaklıktadır
+• Diğer uygulamalarınızın üzerinde küçük bir pencere ve iki parmakla yakınlaştırma
+
+DÜZENLEYİN VE DIŞA AKTARIN
+• Bir videoyu kırpın ya da kliplere bölüp yeniden sıralayın
+• Görüntüyü döndürün ve çevirin
+• Cihazınız kodlayabiliyorsa H.264, HEVC veya AV1 olarak dışa aktarın, GIF yapın ya da yalnızca sesi kaydedin
+
+KAYDEDİN
+• Mikrofonunuz, seviye göstergesiyle
+• Ön veya arka kameranız, sesiyle
+• Ekranınız, isterseniz mikrofonla
+• Kayıtlar cihazınızdaki diğer müzik ve filmlerin yanına kaydedilir
+
+SESİNİZİ GÖRÜN
+• Canlı spektrum veya dalga biçimiyle kapak resmi
+• Prizma, müzikle birlikte hareket eden üç boyutlu bir sahne
+
+YAYINLAYIN
+• Oynattığınızı ağınızdaki bir Chromecast'e ya da DLNA destekli bir televizyona veya hoparlöre gönderin
+
+İSTERSENİZ BİR ASİSTAN
+• Hesabınız olan bir sağlayıcıdan ya da kendi sunucunuzdan bir model ekleyin; oynatılanı sorun ya da sizin için sarmasını, düzenlemesini ve dışa aktarmasını isteyin
+• Siz ayarlayana kadar kapalıdır; anahtarınız cihazınızda şifrelenir
+
+YALNIZCA SİZİN
+• Reklam yok, hesap yok, izleme yok
+• Bir yere göndermediğiniz sürece dosyalarınız cihazınızda kalır
+• Mikrofon, kamera ve ekran yalnızca siz izin verdikten sonra, kayıt için kullanılır
+• GNU GPL 3.0 lisanslı açık kaynak: github.com/scrambletools/plaa
+
+plaa, Linux, Windows ve macOS için de plaa.run adresinde.
+
+Ekran görüntülerinde Big Buck Bunny, © copyright 2008, Blender Foundation / www.bigbuckbunny.org yer alıyor. CC BY 3.0 lisanslıdır: https://creativecommons.org/licenses/by/3.0/

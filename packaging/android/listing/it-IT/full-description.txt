@@ -1,0 +1,41 @@
+plaa riproduce i tuoi video e la tua musica, e ti permette di rifinirli, esportarli e registrarli in un'unica app semplice.
+
+RIPRODUCE QUASI TUTTO
+• MP4, MKV, WebM, MOV, AVI, MP3, FLAC, AAC, Opus e molti altri, decodificati dall'hardware del tuo dispositivo quando è possibile
+• Sottotitoli, salvati come testo o come immagini, nello stile scelto dai loro autori
+• I capitoli del file e le sue tracce audio e di sottotitoli nelle lingue che preferisci
+• Flussi: indirizzi HTTP, HLS, DASH, RTSP e SRT
+• Continua dietro le altre app e a schermo spento, con i controlli nelle notifiche, sulla schermata di blocco e sulle cuffie
+• Una piccola finestra sopra le altre app, e due dita per ingrandire
+
+MODIFICA ED ESPORTA
+• Rifinisci un video, oppure taglialo in clip e riordinale
+• Ruota e capovolgi l'immagine
+• Esporta in H.264, HEVC o AV1 se il tuo dispositivo lo codifica, crea una GIF o salva solo l'audio
+
+REGISTRA
+• Il microfono, con un indicatore di livello
+• La fotocamera, anteriore o posteriore, con l'audio
+• Lo schermo, con il microfono se vuoi
+• Le registrazioni finiscono tra la musica e i film del tuo dispositivo
+
+GUARDA IL TUO AUDIO
+• La copertina con uno spettro dal vivo o la forma d'onda
+• Prisma, una scena in tre dimensioni che si muove con la musica
+
+TRASMETTI
+• Invia ciò che riproduci a un Chromecast, o a una TV o a un altoparlante DLNA, sulla tua rete
+
+UN ASSISTENTE, SE LO VUOI
+• Aggiungi un modello di un fornitore presso cui hai un account, o uno sul tuo server, e chiedigli di ciò che è in riproduzione, oppure fagli cercare, modificare ed esportare per te
+• Disattivato finché non lo configuri; la tua chiave è cifrata sul tuo dispositivo
+
+SOLTANTO TUO
+• Niente pubblicità, niente account e niente tracciamento
+• I tuoi file restano sul dispositivo, a meno che non li invii da qualche parte
+• Microfono, fotocamera e schermo servono solo per registrare, dopo il tuo consenso
+• Open source con licenza GNU GPL 3.0, su github.com/scrambletools/plaa
+
+plaa c'è anche per Linux, Windows e macOS, su plaa.run.
+
+Le schermate mostrano Big Buck Bunny, © copyright 2008, Blender Foundation / www.bigbuckbunny.org. Con licenza CC BY 3.0: https://creativecommons.org/licenses/by/3.0/

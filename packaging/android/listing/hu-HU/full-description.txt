@@ -1,0 +1,41 @@
+A plaa lejátssza a videóidat és a zenédet, és lehetővé teszi a vágást, az exportálást és a felvételt, egyetlen egyszerű alkalmazásban.
+
+SZINTE MINDENT LEJÁTSZIK
+• MP4, MKV, WebM, MOV, AVI, MP3, FLAC, AAC, Opus és még sok más, ahol lehet, az eszközöd hardvere dekódolja
+• Szövegként vagy képként tárolt feliratok, a szerzőik által adott stílusban
+• A fájl fejezetei, valamint hang- és feliratsávjai az általad kedvelt nyelveken
+• Adatfolyamok: HTTP-, HLS-, DASH-, RTSP- és SRT-címek
+• Más alkalmazások mögött és kikapcsolt képernyővel is tovább játszik, vezérlőkkel az értesítésekben, a zárolási képernyőn és a fejhallgatón
+• Kis ablak a többi alkalmazás felett, és nagyítás két ujjal
+
+SZERKESZTÉS ÉS EXPORTÁLÁS
+• Vágj meg egy videót, vagy vágd klipekre, és rendezd át őket
+• Forgasd és tükrözd a képet
+• Exportálj H.264, HEVC vagy AV1 formátumba, ha az eszközöd kódolja, készíts GIF-et, vagy mentsd csak a hangot
+
+FELVÉTEL
+• A mikrofon, szintjelzővel
+• Az elülső vagy a hátsó kamera, hanggal
+• A képernyő, ha szeretnéd, mikrofonnal
+• A felvételek az eszközöd többi zenéje és filmje közé kerülnek
+
+LÁSD A HANGOT
+• A borító élő spektrummal vagy a hullámformával
+• Prizma, egy háromdimenziós jelenet, amely a zenével együtt mozog
+
+ÁTKÜLDÉS
+• Küldd át, amit lejátszol, egy Chromecastra, vagy egy DLNA-t támogató tévére vagy hangszóróra a hálózatodon
+
+ASSZISZTENS, HA SZERETNÉL
+• Adj hozzá egy modellt egy szolgáltatótól, ahol van fiókod, vagy egyet a saját szerveredről, és kérdezz arról, ami szól, vagy kérd meg, hogy tekerjen, szerkesszen és exportáljon helyetted
+• Kikapcsolva marad, amíg be nem állítod; a kulcsodat az eszközöd titkosítva tárolja
+
+CSAK A TIÉD
+• Nincs reklám, nincs fiók és nincs nyomkövetés
+• A fájljaid az eszközödön maradnak, hacsak el nem küldöd őket valahová
+• A mikrofont, a kamerát és a képernyőt csak felvételhez használja, miután engedélyezted
+• Nyílt forráskódú a GNU GPL 3.0 alatt: github.com/scrambletools/plaa
+
+A plaa Linuxra, Windowsra és macOS-re is elérhető a plaa.run oldalon.
+
+A képernyőképeken Big Buck Bunny, © copyright 2008, Blender Foundation / www.bigbuckbunny.org látható. Licenc: CC BY 3.0: https://creativecommons.org/licenses/by/3.0/

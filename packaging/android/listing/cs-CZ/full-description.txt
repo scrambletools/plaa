@@ -1,0 +1,41 @@
+plaa přehrává vaše videa a hudbu a umožňuje je ořezávat, exportovat a nahrávat, v jedné jednoduché aplikaci.
+
+PŘEHRAJE TÉMĚŘ VŠECHNO
+• MP4, MKV, WebM, MOV, AVI, MP3, FLAC, AAC, Opus a mnoho dalších, kde to jde, dekódované přímo hardwarem vašeho zařízení
+• Titulky, uložené jako text nebo jako obrázky, ve stylu, který jim dali autoři
+• Kapitoly souboru a jeho zvukové stopy a titulky v jazycích, kterým dáváte přednost
+• Streamy: adresy HTTP, HLS, DASH, RTSP a SRT
+• Hraje dál za jinými aplikacemi i s vypnutou obrazovkou, s ovládáním v oznámeních, na zamykací obrazovce a na sluchátkách
+• Malé okno nad ostatními aplikacemi a přiblížení dvěma prsty
+
+UPRAVUJTE A EXPORTUJTE
+• Ořízněte video nebo ho rozstříhejte na klipy a změňte jejich pořadí
+• Otočte a převraťte obraz
+• Exportujte do H.264, HEVC nebo AV1, pokud je vaše zařízení kóduje, vytvořte GIF nebo uložte jen zvuk
+
+NAHRÁVEJTE
+• Mikrofon s ukazatelem úrovně
+• Kameru, přední nebo zadní, se zvukem
+• Obrazovku, podle přání s mikrofonem
+• Nahrávky se ukládají k ostatní hudbě a filmům v zařízení
+
+PODÍVEJTE SE NA SVŮJ ZVUK
+• Obal s živým spektrem nebo zvukovou vlnou
+• Hranol, trojrozměrná scéna, která se hýbe s hudbou
+
+ODESÍLEJTE
+• Pošlete, co přehráváte, na Chromecast nebo na televizi či reproduktor s DLNA ve vaší síti
+
+ASISTENT, POKUD HO CHCETE
+• Přidejte model od poskytovatele, u kterého máte účet, nebo model na vlastním serveru a ptejte se na to, co hraje, nebo ho nechte přetáčet, upravovat a exportovat za vás
+• Vypnutý, dokud ho nenastavíte; váš klíč je v zařízení zašifrovaný
+
+JEN VAŠE
+• Žádné reklamy, žádné účty a žádné sledování
+• Vaše soubory zůstávají v zařízení, pokud je sami někam nepošlete
+• Mikrofon, kamera a obrazovka slouží jen k nahrávání, až to povolíte
+• Otevřený zdrojový kód pod licencí GNU GPL 3.0, na github.com/scrambletools/plaa
+
+plaa je také pro Linux, Windows a macOS, na plaa.run.
+
+Snímky obrazovky ukazují Big Buck Bunny, © copyright 2008, Blender Foundation / www.bigbuckbunny.org. Pod licencí CC BY 3.0: https://creativecommons.org/licenses/by/3.0/

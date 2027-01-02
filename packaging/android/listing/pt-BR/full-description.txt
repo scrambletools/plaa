@@ -1,0 +1,41 @@
+O plaa reproduz seus vídeos e músicas e permite aparar, exportar e gravar, em um único app simples.
+
+REPRODUZ QUASE TUDO
+• MP4, MKV, WebM, MOV, AVI, MP3, FLAC, AAC, Opus e muitos outros, decodificados pelo hardware do seu dispositivo quando possível
+• Legendas, salvas como texto ou como imagens, no estilo que os autores deram a elas
+• Os capítulos do arquivo e suas faixas de som e legendas nos idiomas que você prefere
+• Streams: endereços HTTP, HLS, DASH, RTSP e SRT
+• Continua tocando atrás de outros apps e com a tela desligada, com controles nas notificações, na tela de bloqueio e nos fones de ouvido
+• Uma janela pequena sobre seus outros apps, e dois dedos para ampliar
+
+EDITE E EXPORTE
+• Apare um vídeo, ou corte-o em clipes e reordene-os
+• Gire e espelhe a imagem
+• Exporte para H.264, HEVC ou AV1 se o seu dispositivo codificar, crie um GIF ou salve só o som
+
+GRAVE
+• Seu microfone, com medidor de nível
+• Sua câmera, frontal ou traseira, com som
+• Sua tela, com o microfone se quiser
+• As gravações ficam com as músicas e os filmes do seu dispositivo
+
+VEJA O SEU SOM
+• A capa com um espectro ao vivo ou a forma de onda
+• Prisma, uma cena em três dimensões que se move com a música
+
+TRANSMITA
+• Envie o que está reproduzindo para um Chromecast, ou para uma TV ou caixa de som com DLNA, na sua rede
+
+UM ASSISTENTE, SE VOCÊ QUISER
+• Adicione um modelo de um provedor em que você tem conta, ou um no seu próprio servidor, e pergunte sobre o que está tocando, ou peça que ele avance, edite e exporte para você
+• Desativado até você configurar; sua chave é criptografada no seu dispositivo
+
+SÓ SEU
+• Sem anúncios, sem contas e sem rastreamento
+• Seus arquivos ficam no seu dispositivo, a menos que você os envie para algum lugar
+• O microfone, a câmera e a tela são usados só para gravar, depois que você permite
+• Código aberto sob a GNU GPL 3.0, em github.com/scrambletools/plaa
+
+O plaa também existe para Linux, Windows e macOS, em plaa.run.
+
+As capturas de tela mostram Big Buck Bunny, © copyright 2008, Blender Foundation / www.bigbuckbunny.org. Licenciado sob CC BY 3.0: https://creativecommons.org/licenses/by/3.0/

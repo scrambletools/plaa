@@ -1,0 +1,41 @@
+plaa phát video và nhạc của bạn, đồng thời cho bạn cắt bớt, xuất và ghi, trong một ứng dụng đơn giản.
+
+PHÁT GẦN NHƯ MỌI THỨ
+• MP4, MKV, WebM, MOV, AVI, MP3, FLAC, AAC, Opus và nhiều định dạng khác, được phần cứng trên thiết bị của bạn giải mã khi có thể
+• Phụ đề, lưu dưới dạng văn bản hoặc hình ảnh, theo kiểu mà tác giả đã đặt
+• Các chương của tệp, cùng các bản âm thanh và phụ đề theo ngôn ngữ bạn ưa dùng
+• Luồng phát: địa chỉ HTTP, HLS, DASH, RTSP và SRT
+• Tiếp tục phát phía sau ứng dụng khác và khi tắt màn hình, với nút điều khiển trong thông báo, trên màn hình khóa và trên tai nghe
+• Một cửa sổ nhỏ trên các ứng dụng khác, và dùng hai ngón tay để phóng to
+
+CHỈNH SỬA VÀ XUẤT
+• Cắt bớt video, hoặc chia thành các đoạn rồi sắp xếp lại
+• Xoay và lật hình
+• Xuất sang H.264, HEVC hoặc AV1 nếu thiết bị của bạn mã hóa được, tạo GIF, hoặc chỉ lưu âm thanh
+
+GHI
+• Micrô của bạn, kèm thước đo mức âm
+• Camera trước hoặc sau, kèm âm thanh
+• Màn hình của bạn, kèm micrô nếu muốn
+• Bản ghi được lưu cùng nhạc và phim khác trên thiết bị của bạn
+
+NHÌN THẤY ÂM THANH
+• Ảnh bìa với phổ tần trực tiếp hoặc dạng sóng
+• Lăng kính, một cảnh ba chiều chuyển động theo nhạc
+
+TRUYỀN
+• Gửi nội dung đang phát tới Chromecast, hoặc tới TV hay loa hỗ trợ DLNA, trên mạng của bạn
+
+TRỢ LÝ, NẾU BẠN MUỐN
+• Thêm một mô hình từ nhà cung cấp mà bạn có tài khoản, hoặc trên máy chủ của riêng bạn, rồi hỏi về nội dung đang phát, hoặc để nó tua, chỉnh sửa và xuất giúp bạn
+• Tắt cho đến khi bạn thiết lập; khóa của bạn được mã hóa trên thiết bị
+
+CHỈ CỦA RIÊNG BẠN
+• Không quảng cáo, không tài khoản và không theo dõi
+• Tệp của bạn ở lại trên thiết bị, trừ khi bạn gửi đi đâu đó
+• Micrô, camera và màn hình chỉ được dùng để ghi, sau khi bạn cho phép
+• Mã nguồn mở theo GNU GPL 3.0, tại github.com/scrambletools/plaa
+
+plaa cũng có cho Linux, Windows và macOS, tại plaa.run.
+
+Ảnh chụp màn hình có Big Buck Bunny, © copyright 2008, Blender Foundation / www.bigbuckbunny.org. Được cấp phép theo CC BY 3.0: https://creativecommons.org/licenses/by/3.0/

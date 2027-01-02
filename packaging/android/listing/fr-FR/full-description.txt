@@ -1,0 +1,41 @@
+plaa lit vos vidéos et votre musique, et vous permet de les raccourcir, de les exporter et d’en enregistrer, dans une seule application simple.
+
+LIT PRESQUE TOUT
+• MP4, MKV, WebM, MOV, AVI, MP3, FLAC, AAC, Opus et bien d’autres, décodés par le matériel de votre appareil quand c’est possible
+• Les sous-titres, enregistrés sous forme de texte ou d’images, dans le style voulu par leurs auteurs
+• Les chapitres du fichier, et ses pistes audio et de sous-titres dans vos langues préférées
+• Les flux : adresses HTTP, HLS, DASH, RTSP et SRT
+• Continue de jouer derrière les autres applications et écran éteint, avec des commandes dans les notifications, sur l’écran verrouillé et sur le casque
+• Une petite fenêtre par-dessus vos autres applications, et deux doigts pour zoomer
+
+MODIFIER ET EXPORTER
+• Raccourcissez une vidéo, ou découpez-la en clips et réordonnez-les
+• Faites pivoter et retournez l’image
+• Exportez en H.264, HEVC ou AV1 si votre appareil l’encode, créez un GIF ou enregistrez le son seul
+
+ENREGISTRER
+• Votre micro, avec un indicateur de niveau
+• Votre caméra, avant ou arrière, avec le son
+• Votre écran, avec le micro si vous le souhaitez
+• Les enregistrements rejoignent la musique et les films de votre appareil
+
+VOYEZ VOTRE SON
+• La pochette avec un spectre en direct ou la forme d’onde
+• Prisme, une scène en trois dimensions qui bouge avec la musique
+
+DIFFUSER
+• Envoyez ce que vous lisez vers un Chromecast, ou vers un téléviseur ou une enceinte compatible DLNA, sur votre réseau
+
+UN ASSISTANT, SI VOUS EN VOULEZ UN
+• Ajoutez un modèle d’un fournisseur chez qui vous avez un compte, ou un modèle sur votre propre serveur, et posez des questions sur ce qui est lu, ou demandez-lui de naviguer, de modifier et d’exporter pour vous
+• Désactivé tant que vous ne le configurez pas ; votre clé est chiffrée sur votre appareil
+
+RIEN QU’À VOUS
+• Ni publicité, ni compte, ni suivi
+• Vos fichiers restent sur votre appareil, sauf si vous les envoyez quelque part
+• Le micro, la caméra et l’écran ne servent qu’à enregistrer, une fois que vous l’autorisez
+• Open source sous licence GNU GPL 3.0, sur github.com/scrambletools/plaa
+
+plaa existe aussi pour Linux, Windows et macOS, sur plaa.run.
+
+Les captures d’écran montrent Big Buck Bunny, © copyright 2008, Blender Foundation / www.bigbuckbunny.org. Sous licence CC BY 3.0 : https://creativecommons.org/licenses/by/3.0/

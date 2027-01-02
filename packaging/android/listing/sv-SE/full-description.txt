@@ -1,0 +1,41 @@
+plaa spelar upp dina videor och din musik och låter dig beskära, exportera och spela in, i en enda enkel app.
+
+SPELAR NÄSTAN ALLT
+• MP4, MKV, WebM, MOV, AVI, MP3, FLAC, AAC, Opus och många fler, avkodade av enhetens egen hårdvara där det går
+• Undertexter, sparade som text eller som bilder, i den stil upphovspersonerna gav dem
+• Filens kapitel, och dess ljud- och undertextspår på de språk du föredrar
+• Strömmar: HTTP-, HLS-, DASH-, RTSP- och SRT-adresser
+• Spelar vidare bakom andra appar och med skärmen av, med kontroller i aviseringarna, på låsskärmen och på hörlurarna
+• Ett litet fönster ovanpå dina andra appar, och två fingrar för att zooma
+
+REDIGERA OCH EXPORTERA
+• Beskär en video, eller dela den i klipp och ändra ordningen
+• Vrid och spegelvänd bilden
+• Exportera till H.264, HEVC eller AV1 om din enhet kodar det, gör en GIF eller spara bara ljudet
+
+SPELA IN
+• Mikrofonen, med nivåmätare
+• Kameran, fram eller bak, med ljud
+• Skärmen, med mikrofonen om du vill
+• Inspelningar sparas med enhetens övriga musik och filmer
+
+SE DITT LJUD
+• Omslaget med ett levande spektrum eller vågformen
+• Prisma, en tredimensionell scen som rör sig med musiken
+
+CASTA
+• Skicka det du spelar till en Chromecast, eller till en tv eller högtalare med DLNA, i ditt nätverk
+
+EN ASSISTENT, OM DU VILL HA EN
+• Lägg till en modell från en leverantör där du har ett konto, eller en på din egen server, och fråga om det som spelas, eller låt den spola, redigera och exportera åt dig
+• Av tills du ställer in den; din nyckel krypteras på din enhet
+
+BARA DITT
+• Ingen reklam, inga konton och ingen spårning
+• Dina filer stannar på din enhet om du inte skickar dem någonstans
+• Mikrofonen, kameran och skärmen används bara för att spela in, när du har tillåtit det
+• Öppen källkod under GNU GPL 3.0, på github.com/scrambletools/plaa
+
+plaa finns också för Linux, Windows och macOS, på plaa.run.
+
+Skärmbilderna visar Big Buck Bunny, © copyright 2008, Blender Foundation / www.bigbuckbunny.org. Licensierad under CC BY 3.0: https://creativecommons.org/licenses/by/3.0/

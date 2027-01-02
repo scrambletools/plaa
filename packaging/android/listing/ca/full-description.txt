@@ -1,0 +1,41 @@
+plaa reprodueix els teus vídeos i la teva música, i et permet escurçar-los, exportar-los i gravar-los en una sola aplicació senzilla.
+
+REPRODUEIX GAIREBÉ TOT
+• MP4, MKV, WebM, MOV, AVI, MP3, FLAC, AAC, Opus i molts més, descodificats pel maquinari del teu dispositiu quan és possible
+• Subtítols, desats com a text o com a imatges, amb l'estil que els van donar els autors
+• Els capítols del fitxer, i les seves pistes de so i de subtítols en les llengües que prefereixes
+• Transmissions: adreces HTTP, HLS, DASH, RTSP i SRT
+• Continua sonant darrere d'altres aplicacions i amb la pantalla apagada, amb controls a les notificacions, a la pantalla de bloqueig i als auriculars
+• Una finestra petita sobre les altres aplicacions, i dos dits per ampliar
+
+EDITA I EXPORTA
+• Escurça un vídeo, o talla'l en clips i reordena'ls
+• Gira i capgira la imatge
+• Exporta a H.264, HEVC o AV1 si el teu dispositiu ho codifica, fes un GIF o desa només el so
+
+GRAVA
+• El micròfon, amb un indicador de nivell
+• La càmera, frontal o posterior, amb so
+• La pantalla, amb el micròfon si vols
+• Les gravacions es desen amb la música i les pel·lícules del teu dispositiu
+
+MIRA EL TEU SO
+• La caràtula amb un espectre en directe o la forma d'ona
+• Prisma, una escena en tres dimensions que es mou amb la música
+
+EMET
+• Envia el que reprodueixes a un Chromecast, o a un televisor o altaveu amb DLNA, a la teva xarxa
+
+UN ASSISTENT, SI EN VOLS UN
+• Afegeix un model d'un proveïdor on tinguis compte, o un al teu propi servidor, i pregunta-li pel que es reprodueix, o fes que avanci, editi i exporti per tu
+• Desactivat fins que el configuris; la teva clau es xifra al teu dispositiu
+
+NOMÉS TEU
+• Sense anuncis, sense comptes i sense seguiment
+• Els teus fitxers es queden al teu dispositiu, tret que els enviïs enlloc
+• El micròfon, la càmera i la pantalla només s'usen per gravar, quan ho permets
+• Codi obert sota la GNU GPL 3.0, a github.com/scrambletools/plaa
+
+plaa també hi és per a Linux, Windows i macOS, a plaa.run.
+
+Les captures mostren Big Buck Bunny, © copyright 2008, Blender Foundation / www.bigbuckbunny.org. Amb llicència CC BY 3.0: https://creativecommons.org/licenses/by/3.0/

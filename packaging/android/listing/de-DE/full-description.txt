@@ -1,0 +1,41 @@
+plaa spielt Ihre Videos und Musik ab und lässt Sie sie in einer einfachen App trimmen, exportieren und aufnehmen.
+
+SPIELT FAST ALLES AB
+• MP4, MKV, WebM, MOV, AVI, MP3, FLAC, AAC, Opus und viele mehr, wo möglich von der Hardware Ihres Geräts decodiert
+• Untertitel, als Text oder als Bilder gespeichert, im Stil ihrer Autoren
+• Die Kapitel der Datei sowie ihre Ton- und Untertitelspuren in Ihren bevorzugten Sprachen
+• Streams: HTTP-, HLS-, DASH-, RTSP- und SRT-Adressen
+• Spielt hinter anderen Apps und bei ausgeschaltetem Bildschirm weiter, mit Steuerung in den Benachrichtigungen, auf dem Sperrbildschirm und am Kopfhörer
+• Ein kleines Fenster über Ihren anderen Apps und Zoomen mit zwei Fingern
+
+BEARBEITEN UND EXPORTIEREN
+• Trimmen Sie ein Video oder zerlegen Sie es in Clips und ordnen Sie sie neu
+• Drehen und spiegeln Sie das Bild
+• Exportieren Sie in H.264, HEVC oder AV1, sofern Ihr Gerät es codiert, machen Sie ein GIF daraus oder speichern Sie nur den Ton
+
+AUFNEHMEN
+• Ihr Mikrofon, mit Pegelanzeige
+• Ihre Kamera, vorn oder hinten, mit Ton
+• Ihren Bildschirm, auf Wunsch mit Mikrofon
+• Aufnahmen landen bei der Musik und den Filmen auf Ihrem Gerät
+
+SEHEN SIE IHREN TON
+• Das Cover mit einem Live-Spektrum oder der Wellenform
+• Prisma, eine dreidimensionale Szene, die sich mit der Musik bewegt
+
+STREAMEN
+• Senden Sie, was gerade läuft, an einen Chromecast oder an einen Fernseher oder Lautsprecher mit DLNA in Ihrem Netzwerk
+
+EIN ASSISTENT, WENN SIE EINEN MÖCHTEN
+• Fügen Sie ein Modell eines Anbieters hinzu, bei dem Sie ein Konto haben, oder eines auf Ihrem eigenen Server, und fragen Sie nach dem, was läuft, oder lassen Sie es für Sie springen, bearbeiten und exportieren
+• Aus, bis Sie ihn einrichten; Ihr Schlüssel wird auf Ihrem Gerät verschlüsselt
+
+GEHÖRT NUR IHNEN
+• Keine Werbung, keine Konten und kein Tracking
+• Ihre Dateien bleiben auf Ihrem Gerät, es sei denn, Sie senden sie irgendwohin
+• Mikrofon, Kamera und Bildschirm werden nur für Aufnahmen verwendet, sobald Sie es erlauben
+• Open Source unter der GNU GPL 3.0, auf github.com/scrambletools/plaa
+
+plaa gibt es auch für Linux, Windows und macOS, auf plaa.run.
+
+Die Screenshots zeigen Big Buck Bunny, © copyright 2008, Blender Foundation / www.bigbuckbunny.org. Lizenziert unter CC BY 3.0: https://creativecommons.org/licenses/by/3.0/

@@ -1,0 +1,41 @@
+plaa afspiller dine videoer og din musik og lader dig beskære, eksportere og optage dem i én enkel app.
+
+AFSPILLER NÆSTEN ALT
+• MP4, MKV, WebM, MOV, AVI, MP3, FLAC, AAC, Opus og mange flere, afkodet af enhedens egen hardware, hvor det er muligt
+• Undertekster, gemt som tekst eller som billeder, i den stil, deres forfattere gav dem
+• Filens kapitler og dens lyd- og undertekstspor på de sprog, du foretrækker
+• Streams: HTTP-, HLS-, DASH-, RTSP- og SRT-adresser
+• Spiller videre bag andre apps og med slukket skærm, med knapper i dine notifikationer, på låseskærmen og på hovedtelefoner
+• Et lille vindue over dine andre apps, og to fingre til at zoome
+
+REDIGER OG EKSPORTER
+• Beskær en video, eller klip den i klip, og byt om på dem
+• Drej og spejlvend billedet
+• Eksporter til H.264, HEVC eller AV1, hvis din enhed koder det, lav en GIF, eller gem kun lyden
+
+OPTAG
+• Din mikrofon, med niveaumåler
+• Dit kamera, foran eller bagpå, med lyd
+• Din skærm, med mikrofonen, hvis du vil
+• Optagelser gemmes sammen med enhedens øvrige musik og film
+
+SE DIN LYD
+• Coveret med et levende spektrum eller bølgeformen
+• Prisme, en tredimensionel scene, der bevæger sig med musikken
+
+CAST
+• Send det, du afspiller, til en Chromecast eller til et tv eller en højttaler med DLNA på dit netværk
+
+EN ASSISTENT, HVIS DU VIL HAVE EN
+• Tilføj en model fra en udbyder, du har en konto hos, eller en på din egen server, og spørg om det, der spiller, eller få den til at spole, redigere og eksportere for dig
+• Slået fra, indtil du sætter den op; din nøgle krypteres på din enhed
+
+KUN DIT
+• Ingen reklamer, ingen konti og ingen sporing
+• Dine filer bliver på din enhed, medmindre du sender dem et sted hen
+• Mikrofon, kamera og skærm bruges kun til at optage, når du har givet lov
+• Open source under GNU GPL 3.0, på github.com/scrambletools/plaa
+
+plaa findes også til Linux, Windows og macOS, på plaa.run.
+
+Skærmbillederne viser Big Buck Bunny, © copyright 2008, Blender Foundation / www.bigbuckbunny.org. Licenseret under CC BY 3.0: https://creativecommons.org/licenses/by/3.0/

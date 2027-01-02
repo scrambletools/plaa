@@ -1,0 +1,41 @@
+plaa toistaa videosi ja musiikkisi, ja sillä voit rajata, viedä ja tallentaa, kaikki yhdessä yksinkertaisessa sovelluksessa.
+
+TOISTAA MELKEIN KAIKEN
+• MP4, MKV, WebM, MOV, AVI, MP3, FLAC, AAC, Opus ja monta muuta, laitteesi oman laitteiston purkamina aina kun se on mahdollista
+• Tekstitykset, tekstinä tai kuvina tallennetut, tekijöidensä antamassa tyylissä
+• Tiedoston luvut sekä sen ääni- ja tekstitysraidat haluamillasi kielillä
+• Suoratoistot: HTTP-, HLS-, DASH-, RTSP- ja SRT-osoitteet
+• Jatkaa toistoa muiden sovellusten takana ja näyttö sammutettuna; säätimet ovat ilmoituksissa, lukitusnäytöllä ja kuulokkeissa
+• Pieni ikkuna muiden sovellusten päällä, ja zoomaus kahdella sormella
+
+MUOKKAA JA VIE
+• Rajaa video tai leikkaa se leikkeiksi ja järjestä ne uudelleen
+• Kierrä ja peilaa kuvaa
+• Vie H.264-, HEVC- tai AV1-muotoon, jos laitteesi koodaa sitä, tee GIF tai tallenna pelkkä ääni
+
+TALLENNA
+• Mikrofoni, tasomittarin kera
+• Kamera, etu- tai takakamera, äänen kanssa
+• Näyttö, halutessasi mikrofonin kanssa
+• Tallenteet menevät laitteesi muun musiikin ja elokuvien joukkoon
+
+NÄE ÄÄNESI
+• Kansikuva ja elävä spektri tai aaltomuoto
+• Prisma, kolmiulotteinen näkymä, joka liikkuu musiikin mukana
+
+LÄHETÄ
+• Lähetä toistettava Chromecastiin tai DLNA-televisioon tai -kaiuttimeen verkossasi
+
+AVUSTAJA, JOS HALUAT SELLAISEN
+• Lisää malli palveluntarjoajalta, jolla sinulla on tili, tai omalta palvelimeltasi, ja kysy toistettavasta tai anna sen kelata, muokata ja viedä puolestasi
+• Pois päältä, kunnes otat sen käyttöön; avaimesi salataan laitteellasi
+
+VAIN SINUN
+• Ei mainoksia, ei tilejä eikä seurantaa
+• Tiedostosi pysyvät laitteellasi, ellet lähetä niitä jonnekin
+• Mikrofonia, kameraa ja näyttöä käytetään vain tallentamiseen, kun olet sallinut sen
+• Avointa lähdekoodia GNU GPL 3.0 -lisenssillä: github.com/scrambletools/plaa
+
+plaa on saatavilla myös Linuxille, Windowsille ja macOS:lle osoitteessa plaa.run.
+
+Kuvakaappauksissa näkyy Big Buck Bunny, © copyright 2008, Blender Foundation / www.bigbuckbunny.org. Lisenssi CC BY 3.0: https://creativecommons.org/licenses/by/3.0/

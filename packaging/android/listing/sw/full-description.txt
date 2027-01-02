@@ -1,0 +1,41 @@
+plaa hucheza video na muziki wako, na hukuwezesha kufupisha, kuhamisha na kurekodi, katika programu moja rahisi.
+
+HUCHEZA KARIBU KILA KITU
+• MP4, MKV, WebM, MOV, AVI, MP3, FLAC, AAC, Opus na nyingine nyingi, zikisimbuliwa na maunzi ya kifaa chako inapowezekana
+• Manukuu, yaliyohifadhiwa kama maandishi au picha, kwa mtindo wa waandishi wake
+• Sura za faili, na nyimbo zake za sauti na manukuu katika lugha unazopendelea
+• Mitiririko: anwani za HTTP, HLS, DASH, RTSP na SRT
+• Huendelea kucheza nyuma ya programu nyingine na skrini ikiwa imezimwa, na vidhibiti kwenye arifa, skrini iliyofungwa na vipokea sauti
+• Dirisha dogo juu ya programu zako nyingine, na vidole viwili kukuza
+
+HARIRI NA UHAMISHE
+• Fupisha video, au ikate kuwa klipu na uzipange upya
+• Zungusha na ugeuze picha
+• Hamisha kwa H.264, HEVC au AV1 ikiwa kifaa chako huisimba, tengeneza GIF, au hifadhi sauti pekee
+
+REKODI
+• Maikrofoni yako, pamoja na kipimo cha kiwango
+• Kamera yako, ya mbele au ya nyuma, pamoja na sauti
+• Skrini yako, pamoja na maikrofoni ukitaka
+• Rekodi huhifadhiwa pamoja na muziki na filamu nyingine za kifaa chako
+
+ONA SAUTI YAKO
+• Jalada lenye wigo wa moja kwa moja au umbo la wimbi
+• Prizimu, mandhari ya pande tatu inayosonga na muziki
+
+TUMA
+• Tuma unachocheza kwenye Chromecast, au kwenye TV au spika inayotumia DLNA, kwenye mtandao wako
+
+MSAIDIZI, UKIMTAKA
+• Ongeza modeli kutoka kwa mtoa huduma ambako una akaunti, au iliyo kwenye seva yako mwenyewe, na uulize kuhusu kinachochezwa, au iambie isogeze, ihariri na kuhamisha kwa niaba yako
+• Imezimwa hadi uiweke; ufunguo wako husimbwa kwenye kifaa chako
+
+YAKO PEKE YAKO
+• Hakuna matangazo, hakuna akaunti na hakuna ufuatiliaji
+• Faili zako hubaki kwenye kifaa chako isipokuwa uzitume mahali
+• Maikrofoni, kamera na skrini hutumiwa kurekodi tu, baada ya wewe kuruhusu
+• Programu huria chini ya GNU GPL 3.0, kwenye github.com/scrambletools/plaa
+
+plaa ipo pia kwa Linux, Windows na macOS, kwenye plaa.run.
+
+Picha za skrini zinaonyesha Big Buck Bunny, © copyright 2008, Blender Foundation / www.bigbuckbunny.org. Imepewa leseni ya CC BY 3.0: https://creativecommons.org/licenses/by/3.0/

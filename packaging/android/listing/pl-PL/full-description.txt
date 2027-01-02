@@ -1,0 +1,41 @@
+plaa odtwarza filmy i muzykę oraz pozwala je przycinać, eksportować i nagrywać, w jednej prostej aplikacji.
+
+ODTWARZA PRAWIE WSZYSTKO
+• MP4, MKV, WebM, MOV, AVI, MP3, FLAC, AAC, Opus i wiele innych, w miarę możliwości dekodowane sprzętowo przez Twoje urządzenie
+• Napisy, zapisane jako tekst lub jako obrazy, w stylu nadanym przez autorów
+• Rozdziały pliku oraz jego ścieżki dźwięku i napisów w preferowanych językach
+• Strumienie: adresy HTTP, HLS, DASH, RTSP i SRT
+• Gra dalej za innymi aplikacjami i przy wyłączonym ekranie, ze sterowaniem w powiadomieniach, na ekranie blokady i na słuchawkach
+• Małe okno nad innymi aplikacjami i powiększanie dwoma palcami
+
+EDYTUJ I EKSPORTUJ
+• Przytnij film albo potnij go na klipy i zmień ich kolejność
+• Obracaj i odbijaj obraz
+• Eksportuj do H.264, HEVC lub AV1, jeśli Twoje urządzenie je koduje, zrób GIF albo zapisz sam dźwięk
+
+NAGRYWAJ
+• Mikrofon, ze wskaźnikiem poziomu
+• Kamerę, przednią lub tylną, z dźwiękiem
+• Ekran, z mikrofonem, jeśli chcesz
+• Nagrania trafiają do muzyki i filmów na Twoim urządzeniu
+
+ZOBACZ SWÓJ DŹWIĘK
+• Okładka z widmem na żywo lub przebiegiem fali
+• Pryzmat, trójwymiarowa scena, która porusza się z muzyką
+
+PRZESYŁAJ
+• Wyślij to, co odtwarzasz, na Chromecast albo na telewizor lub głośnik z DLNA w Twojej sieci
+
+ASYSTENT, JEŚLI GO CHCESZ
+• Dodaj model od dostawcy, u którego masz konto, albo model na własnym serwerze, i pytaj o to, co jest odtwarzane, lub każ mu przewijać, edytować i eksportować za Ciebie
+• Wyłączony, dopóki go nie skonfigurujesz; Twój klucz jest szyfrowany na urządzeniu
+
+TYLKO TWOJE
+• Bez reklam, bez kont i bez śledzenia
+• Twoje pliki zostają na urządzeniu, chyba że gdzieś je wyślesz
+• Mikrofon, kamera i ekran służą tylko do nagrywania, gdy na to zezwolisz
+• Otwarty kod na licencji GNU GPL 3.0, na github.com/scrambletools/plaa
+
+plaa jest też dostępna dla systemów Linux, Windows i macOS, na plaa.run.
+
+Zrzuty ekranu pokazują Big Buck Bunny, © copyright 2008, Blender Foundation / www.bigbuckbunny.org. Na licencji CC BY 3.0: https://creativecommons.org/licenses/by/3.0/

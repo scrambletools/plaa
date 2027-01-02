@@ -1,0 +1,41 @@
+plaa memutar video dan musik Anda, serta memungkinkan Anda memangkas, mengekspor, dan merekamnya, dalam satu aplikasi sederhana.
+
+MEMUTAR HAMPIR SEMUANYA
+• MP4, MKV, WebM, MOV, AVI, MP3, FLAC, AAC, Opus, dan banyak lagi, didekode oleh perangkat keras Anda sendiri jika memungkinkan
+• Subtitel, yang disimpan sebagai teks atau gambar, dengan gaya dari pembuatnya
+• Bab dalam file, serta trek suara dan subtitelnya dalam bahasa pilihan Anda
+• Streaming: alamat HTTP, HLS, DASH, RTSP, dan SRT
+• Terus memutar di balik aplikasi lain dan saat layar mati, dengan kontrol di notifikasi, di layar kunci, dan di headphone
+• Jendela kecil di atas aplikasi lain, dan dua jari untuk memperbesar
+
+EDIT DAN EKSPOR
+• Pangkas video, atau potong menjadi klip dan susun ulang
+• Putar dan balik gambar
+• Ekspor ke H.264, HEVC, atau AV1 jika perangkat Anda dapat mengodekannya, buat GIF, atau simpan suaranya saja
+
+REKAM
+• Mikrofon Anda, dengan pengukur level
+• Kamera depan atau belakang, dengan suara
+• Layar Anda, dengan mikrofon jika mau
+• Rekaman disimpan bersama musik dan film lain di perangkat Anda
+
+LIHAT SUARA ANDA
+• Sampul dengan spektrum langsung atau bentuk gelombang
+• Prisma, adegan tiga dimensi yang bergerak mengikuti musik
+
+TRANSMISIKAN
+• Kirim yang sedang diputar ke Chromecast, atau ke TV atau speaker DLNA, di jaringan Anda
+
+ASISTEN, JIKA ANDA MAU
+• Tambahkan model dari penyedia tempat Anda punya akun, atau di server Anda sendiri, lalu tanyakan tentang yang sedang diputar, atau minta ia melompat, mengedit, dan mengekspor untuk Anda
+• Nonaktif sampai Anda menyiapkannya; kunci Anda dienkripsi di perangkat Anda
+
+HANYA MILIK ANDA
+• Tanpa iklan, tanpa akun, dan tanpa pelacakan
+• File Anda tetap di perangkat Anda kecuali Anda mengirimkannya ke suatu tempat
+• Mikrofon, kamera, dan layar hanya digunakan untuk merekam, setelah Anda mengizinkannya
+• Sumber terbuka dengan lisensi GNU GPL 3.0, di github.com/scrambletools/plaa
+
+plaa juga tersedia untuk Linux, Windows, dan macOS, di plaa.run.
+
+Tangkapan layar menampilkan Big Buck Bunny, © copyright 2008, Blender Foundation / www.bigbuckbunny.org. Dilisensikan dengan CC BY 3.0: https://creativecommons.org/licenses/by/3.0/

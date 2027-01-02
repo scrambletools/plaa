@@ -1,0 +1,41 @@
+O plaa reproduz os seus vídeos e músicas e permite apará-los, exportá-los e gravá-los, numa única aplicação simples.
+
+REPRODUZ QUASE TUDO
+• MP4, MKV, WebM, MOV, AVI, MP3, FLAC, AAC, Opus e muitos outros, descodificados pelo hardware do seu dispositivo quando possível
+• Legendas, guardadas como texto ou como imagens, no estilo que os autores lhes deram
+• Os capítulos do ficheiro e as suas faixas de som e legendas nos idiomas que prefere
+• Transmissões: endereços HTTP, HLS, DASH, RTSP e SRT
+• Continua a tocar atrás de outras aplicações e com o ecrã desligado, com controlos nas notificações, no ecrã de bloqueio e nos auscultadores
+• Uma janela pequena sobre as suas outras aplicações, e dois dedos para ampliar
+
+EDITE E EXPORTE
+• Apare um vídeo, ou corte-o em clipes e reordene-os
+• Rode e inverta a imagem
+• Exporte para H.264, HEVC ou AV1 se o seu dispositivo o codificar, crie um GIF ou guarde só o som
+
+GRAVE
+• O seu microfone, com medidor de nível
+• A sua câmara, frontal ou traseira, com som
+• O seu ecrã, com o microfone se quiser
+• As gravações ficam com as músicas e os filmes do seu dispositivo
+
+VEJA O SEU SOM
+• A capa com um espetro em direto ou a forma de onda
+• Prisma, uma cena em três dimensões que se move com a música
+
+TRANSMITA
+• Envie o que está a reproduzir para um Chromecast, ou para uma TV ou coluna com DLNA, na sua rede
+
+UM ASSISTENTE, SE O QUISER
+• Adicione um modelo de um fornecedor onde tem conta, ou um no seu próprio servidor, e pergunte sobre o que está a tocar, ou peça-lhe que avance, edite e exporte por si
+• Desativado até o configurar; a sua chave é encriptada no seu dispositivo
+
+SÓ SEU
+• Sem anúncios, sem contas e sem rastreio
+• Os seus ficheiros ficam no seu dispositivo, a menos que os envie para algum lado
+• O microfone, a câmara e o ecrã são usados apenas para gravar, depois de o permitir
+• Código aberto sob a GNU GPL 3.0, em github.com/scrambletools/plaa
+
+O plaa também existe para Linux, Windows e macOS, em plaa.run.
+
+As capturas de ecrã mostram Big Buck Bunny, © copyright 2008, Blender Foundation / www.bigbuckbunny.org. Licenciado sob CC BY 3.0: https://creativecommons.org/licenses/by/3.0/

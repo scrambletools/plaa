@@ -1,0 +1,41 @@
+plaa îți redă videoclipurile și muzica și îți permite să le scurtezi, să le exporți și să înregistrezi, într-o singură aplicație simplă.
+
+REDĂ APROAPE ORICE
+• MP4, MKV, WebM, MOV, AVI, MP3, FLAC, AAC, Opus și multe altele, decodate de hardware-ul dispozitivului tău acolo unde se poate
+• Subtitrări, salvate ca text sau ca imagini, în stilul dat de autorii lor
+• Capitolele fișierului și pistele lui de sunet și de subtitrare în limbile pe care le preferi
+• Fluxuri: adrese HTTP, HLS, DASH, RTSP și SRT
+• Continuă redarea în spatele altor aplicații și cu ecranul stins, cu comenzi în notificări, pe ecranul de blocare și pe căști
+• O fereastră mică deasupra celorlalte aplicații și două degete pentru mărire
+
+EDITEAZĂ ȘI EXPORTĂ
+• Scurtează un videoclip sau taie-l în clipuri și reordonează-le
+• Rotește și oglindește imaginea
+• Exportă în H.264, HEVC sau AV1 dacă dispozitivul tău le codează, fă un GIF sau salvează doar sunetul
+
+ÎNREGISTREAZĂ
+• Microfonul, cu indicator de nivel
+• Camera, din față sau din spate, cu sunet
+• Ecranul, cu microfonul dacă vrei
+• Înregistrările se salvează lângă muzica și filmele de pe dispozitiv
+
+VEZI-ȚI SUNETUL
+• Coperta cu un spectru live sau cu forma de undă
+• Prismă, o scenă tridimensională care se mișcă odată cu muzica
+
+PROIECTEAZĂ
+• Trimite ce redai către un Chromecast sau către un televizor ori o boxă cu DLNA, în rețeaua ta
+
+UN ASISTENT, DACĂ VREI UNUL
+• Adaugă un model de la un furnizor la care ai cont sau unul de pe propriul server și întreabă-l despre ce se redă ori pune-l să deruleze, să editeze și să exporte pentru tine
+• Oprit până îl configurezi; cheia ta este criptată pe dispozitiv
+
+DOAR AL TĂU
+• Fără reclame, fără conturi și fără urmărire
+• Fișierele tale rămân pe dispozitiv, dacă nu le trimiți tu undeva
+• Microfonul, camera și ecranul sunt folosite doar pentru înregistrare, după ce permiți
+• Open source sub GNU GPL 3.0, la github.com/scrambletools/plaa
+
+plaa există și pentru Linux, Windows și macOS, la plaa.run.
+
+Capturile de ecran arată Big Buck Bunny, © copyright 2008, Blender Foundation / www.bigbuckbunny.org. Licențiat sub CC BY 3.0: https://creativecommons.org/licenses/by/3.0/

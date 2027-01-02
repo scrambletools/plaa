@@ -1,0 +1,41 @@
+plaa spiller av videoene og musikken din, og lar deg klippe til, eksportere og ta opp, i én enkel app.
+
+SPILLER AV NESTEN ALT
+• MP4, MKV, WebM, MOV, AVI, MP3, FLAC, AAC, Opus og mange flere, dekodet av enhetens egen maskinvare der det går
+• Undertekster, lagret som tekst eller som bilder, i stilen de fikk av forfatterne
+• Filens kapitler, og lyd- og undertekstsporene på språkene du foretrekker
+• Strømmer: HTTP-, HLS-, DASH-, RTSP- og SRT-adresser
+• Spiller videre bak andre apper og med skjermen av, med kontroller i varslene, på låseskjermen og på hodetelefonene
+• Et lite vindu over de andre appene, og to fingre for å zoome
+
+REDIGER OG EKSPORTER
+• Klipp til en video, eller del den i klipp og bytt om på dem
+• Roter og speilvend bildet
+• Eksporter til H.264, HEVC eller AV1 hvis enheten koder det, lag en GIF, eller lagre bare lyden
+
+TA OPP
+• Mikrofonen, med nivåmåler
+• Kameraet, foran eller bak, med lyd
+• Skjermen, med mikrofonen hvis du vil
+• Opptak lagres sammen med den andre musikken og filmene på enheten
+
+SE LYDEN DIN
+• Omslaget med et levende spektrum eller bølgeformen
+• Prisme, en tredimensjonal scene som beveger seg med musikken
+
+CAST
+• Send det du spiller av, til en Chromecast, eller til en TV eller høyttaler med DLNA, på nettverket ditt
+
+EN ASSISTENT, HVIS DU VIL HA EN
+• Legg til en modell fra en leverandør du har konto hos, eller en på din egen server, og spør om det som spilles, eller få den til å spole, redigere og eksportere for deg
+• Av til du setter den opp; nøkkelen din krypteres på enheten
+
+BARE DITT
+• Ingen reklame, ingen kontoer og ingen sporing
+• Filene dine blir på enheten, med mindre du sender dem et sted
+• Mikrofonen, kameraet og skjermen brukes bare til opptak, når du har tillatt det
+• Åpen kildekode under GNU GPL 3.0, på github.com/scrambletools/plaa
+
+plaa finnes også for Linux, Windows og macOS, på plaa.run.
+
+Skjermbildene viser Big Buck Bunny, © copyright 2008, Blender Foundation / www.bigbuckbunny.org. Lisensiert under CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
