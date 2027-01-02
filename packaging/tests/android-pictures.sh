@@ -1,11 +1,11 @@
 #!/bin/bash
-# Google Play's pictures of plaa in each LANGUAGE, in OUT/LANGUAGE/images. DEVICES picks some, and SHRINK over 2 makes the large ones smaller.
+# Google Play's pictures of plaa in each LANGUAGE, in OUT/LANGUAGE/images. DEVICES picks some, and TWELFTHS under 12 makes the large ones smaller.
 set -uo pipefail
 
 apk=${1:?usage: android-pictures.sh APK FILMS OUT LANGUAGE...}
 films=$2
 devices=${DEVICES:-phone tablet desktop}
-shrink=${SHRINK:-2}
+twelfths=${TWELFTHS:-8}
 out=$3
 shift 3
 here=$(cd "$(dirname "$0")" && pwd)
@@ -43,9 +43,11 @@ sleep 3
 "$adb" wait-for-device
 
 "$adb" install "$apk"
-sh mkdir -p /sdcard/Movies/Tall
+ffmpeg -v error -y -i "$films/wide.mp4" -vf scale=-2:1080 -preset veryfast -crf 18 -c:a copy "$out/small.mp4"
+sh mkdir -p /sdcard/Movies/Tall /sdcard/Movies/Small
 "$adb" push "$films/wide.mp4" "/sdcard/Movies/Big Buck Bunny.mp4" >/dev/null
 "$adb" push "$films/tall.mp4" "/sdcard/Movies/Tall/Big Buck Bunny.mp4" >/dev/null
+"$adb" push "$out/small.mp4" "/sdcard/Movies/Small/Big Buck Bunny.mp4" >/dev/null
 "$adb" push "$films/sound.m4a" "/sdcard/Music/Big Buck Bunny.m4a" >/dev/null
 sh content call --uri content://media --method scan_volume --arg external_primary >/dev/null
 sh settings put secure immersive_mode_confirmations confirmed
@@ -58,6 +60,7 @@ media() {
 }
 wide=$(media video Movies)
 tall=$(media video Tall)
+small=$(media video Small)
 sound=$(media audio Music)
 
 # Opens a file, VISUALIZER and APPEARANCE set, and pauses a film after SECONDS.
@@ -122,24 +125,32 @@ shot() {
     "$adb" exec-out screencap -p >"$file"
     echo "$language $folder $1 $(sh pidof $app) $(identify -format '%wx%h' "$file")"
 }
+drag() {
+    sh input motionevent DOWN "$1" "$3"
+    for place in 1 2 3 4; do
+        sh input motionevent MOVE $(($1 + ($2 - $1) * place / 4)) "$3"
+        sleep 1
+    done
+    sh input motionevent UP "$2" "$3"
+}
 handles() {
     "$adb" exec-out screencap -p >"$out/trim.png"
     local first last y
     read -r first last y < <(python3 "$here/trim-handles.py" "$out/trim.png" $(((density + 160) / 320)))
     echo "$language handles ${first:-none} ${last:-} ${y:-}"
     [ -n "${first:-}" ] || return 0
-    local part=$(((last - first) / 4))
-    sh input swipe "$last" "$y" $((last - part)) "$y" 2000
-    sleep $((slow * 2))
-    sh input swipe "$first" "$y" $((first + part)) "$y" 2000
+    local step=$(((last - first) / 5))
+    drag "$last" $((last - step)) "$y"
+    sleep $((slow * 4))
+    drag "$first" $((first + step)) "$y"
     sleep $((slow * 8))
 }
 # SIZE DENSITY LEFT RIGHT TOOLBAR WIDTH, then the slider: FROM TO HEIGHT
 screen() {
     local size
-    size="$((${1%x*} * 2 / half))x$((${1#*x} * 2 / half))"
+    size="$((${1%x*} * part / 12))x$((${1#*x} * part / 12))"
     sh wm size "$size"
-    density=$(($2 * 2 / half)) left=$(($3 * 2 / half)) right=$(($4 * 2 / half)) bar=$(($5 * 2 / half))
+    density=$(($2 * part / 12)) left=$(($3 * part / 12)) right=$(($4 * part / 12)) bar=$(($5 * part / 12))
     width=$6 from=$7 to=$8 slider=$9
     sh wm density "$density"
     sleep 10
@@ -154,6 +165,7 @@ screen() {
 pictures() {
     local film=$1 moment=$2
     shift 2
+    [ "$film" = "$tall" ] && export=$tall || export=$small
     film "$film" "$moment"
     shot 1-playing
     film "$film" 12
@@ -161,7 +173,7 @@ pictures() {
     tap "$2" 52 4
     handles
     shot 2-trimming
-    film "$film" 15
+    film "$export" 15
     tap "$3" 0 8
     shot 3-export
     film "$wide" 11
@@ -174,6 +186,7 @@ pictures() {
     [ "$folder" != phoneScreenshots ] || sh wm density 660
     open audio "$sound" 12
     tap $((width / 2)) 250 1
+    [ "$folder" = phoneScreenshots ] || tap $(($4 - 44)) 0 3
     shot 6-sound
 }
 
@@ -189,7 +202,7 @@ for language in "$@"; do
     sh setprop persist.sys.locale "$locale"
 
     window=
-    half=2
+    part=12
     if [[ $devices = *phone* ]]; then
         folder=phoneScreenshots
         slow=3
@@ -197,8 +210,8 @@ for language in "$@"; do
         pictures "$tall" 40 289 244 245 80 88 212
     fi
 
-    half=$shrink
-    slow=$((half > 2 ? 5 : 8))
+    part=$twelfths
+    slow=5
     if [[ $devices = *tablet* ]]; then
         folder=tenInchScreenshots
         screen 7680x4320 960 0 7680 432 1280 210 983 568
@@ -208,7 +221,7 @@ for language in "$@"; do
     [[ $language = en-US && $devices = *desktop* ]] || continue
     folder=desktopScreenshots
     screen 7680x4320 801 600 7080 678 1294 200 987 631
-    at() { echo $(($1 * 2 / half)); }
+    at() { echo $(($1 * part / 12)); }
     window="$(at 600) $(at 234) $(at 7080) $(at 4083)"
     pictures "$wide" 40 530 485 486 270
     for picture in "$out/$language/images/$folder"/*.png; do
@@ -232,4 +245,4 @@ for folder in "$out"/*/images/tenInchScreenshots; do
         convert "$picture" -resize 3840x2160 -quality 90 "$folder/../sevenInchScreenshots/$(basename "$picture")"
     done
 done
-rm -f "$out/window.png" "$out/trim.png" "$out/settings.toml"
+rm -f "$out/small.mp4" "$out/window.png" "$out/trim.png" "$out/settings.toml"

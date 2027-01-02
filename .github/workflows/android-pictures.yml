@@ -11,12 +11,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { languages: en-US, devices: phone, shrink: 2 }
-          - { languages: en-US, devices: tablet, shrink: 2, height: 1080 }
-          - { languages: en-US, devices: tablet, shrink: 3 }
-          - { languages: en-US, devices: tablet, shrink: 4 }
-          - { languages: en-US, devices: desktop, shrink: 3 }
-          - { languages: en-US, devices: desktop, shrink: 4 }
+          - { languages: en-US, devices: tablet, twelfths: 10 }
+          - { languages: en-US, devices: tablet, twelfths: 9 }
+          - { languages: en-US, devices: tablet, twelfths: 8 }
+          - { languages: en-US, devices: desktop, twelfths: 10 }
+          - { languages: en-US, devices: desktop, twelfths: 9 }
+          - { languages: en-US, devices: desktop, twelfths: 8 }
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
@@ -37,19 +37,15 @@ jobs:
       - if: steps.films.outputs.cache-hit != 'true'
         run: packaging/tests/android-films.sh ~/store-films
       - run: for name in wide tall; do echo "shot film-$name $(base64 -w0 ~/store-films/$name.jpg)"; done
-      - if: matrix.height
-        run: |
-          ffmpeg -v error -i ~/store-films/wide.mp4 -vf scale=-2:${{ matrix.height }} -c:a copy -crf 18 -preset veryfast small.mp4
-          mv small.mp4 ~/store-films/wide.mp4
       - env:
           DEVICES: ${{ matrix.devices }}
-          SHRINK: ${{ matrix.shrink }}
+          TWELFTHS: ${{ matrix.twelfths }}
         run: |
           sudo chmod 666 /dev/kvm
           packaging/tests/android-pictures.sh dist/plaa-x86_64.apk ~/store-films pictures ${{ matrix.languages }}
       - if: always()
         id: name
-        run: echo "name=pictures-$(echo ${{ matrix.languages }} | tr ' ' '_')-${{ matrix.devices }}-${{ matrix.shrink }}" >>"$GITHUB_OUTPUT"
+        run: echo "name=pictures-$(echo ${{ matrix.languages }} | tr ' ' '_')-${{ matrix.devices }}-${{ matrix.twelfths }}" >>"$GITHUB_OUTPUT"
       - if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -60,7 +56,7 @@ jobs:
           for language in ${{ matrix.languages }}; do
             for kind in phone tenInch desktop; do
               montage pictures/$language/images/${kind}Screenshots/*.jpg -tile 3x -geometry 560x+4+4 -quality 70 sheet.jpg || continue
-              echo "shot sheet-$language-$kind-${{ matrix.shrink }} $(base64 -w0 sheet.jpg)"
+              echo "shot sheet-$language-$kind-${{ matrix.twelfths }} $(base64 -w0 sheet.jpg)"
             done
           done
           find pictures -name '*.jpg' -size +7900k -o -name '*.jpg' -printf 'size %s %p\n'
