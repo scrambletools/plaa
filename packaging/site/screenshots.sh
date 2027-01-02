@@ -301,7 +301,7 @@ shot_updates() {
     click 928 32
     click 543 152
     point 480 300 down
-    take updates
+    take updates 3 '100 300'
 }
 
 for name in start playing cast record assistant settings updates connect network; do

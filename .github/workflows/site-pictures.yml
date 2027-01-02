@@ -15,6 +15,7 @@ env:
   RUN: 53231377840
   FILM: https://download.blender.org/demo/movies/BBB/bbb_sunflower_2160p_30fps_normal.mp4.zip
   AVB: https://github.com/scrambletools/Linux-AVB-Endpoint/releases/download/avb-endpointd-v0.8.0/avb-endpointd_0.8.0-1_amd64.deb
+  GPTPD: https://github.com/scrambletools/plaa/releases/download/v0.9.0/gptpd_0.2.5-1_amd64.deb
 
 jobs:
   pictures:
@@ -30,14 +31,13 @@ jobs:
           gh run download "$RUN" -n linux-ubuntu-24-04-x86_64 -D work/plaa &
           curl -fsSL --retry 5 -o work/film.zip "$FILM" &
           curl -fsSL --retry 5 -o work/avb.deb "$AVB"
+          curl -fsSL --retry 5 -o work/gptpd.deb "$GPTPD"
           sudo apt-get update -q
           wait
           find work/plaa -type f
-          sudo apt-get install -yq --no-install-recommends $(find ./work/plaa -name 'plaa_*.deb') \
+          sudo apt-get install -yq --no-install-recommends ./work/avb.deb ./work/gptpd.deb $(find ./work/plaa -name 'plaa_*.deb') \
               sway grim wtype ffmpeg pulseaudio pulseaudio-utils pipewire pipewire-bin wireplumber \
               libasound2-plugins mesa-vulkan-drivers iproute2 webp
-          # Without its gptpd, which a runner can't start.
-          sudo dpkg -x work/avb.deb /
           unzip -q work/film.zip -d work/film
       - name: Take the pictures
         run: sudo bash packaging/site/screenshots.sh "$(command -v plaa)" work/film/*.mp4 work/out
