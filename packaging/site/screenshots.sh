@@ -300,9 +300,7 @@ shot_updates() {
     sleep 2
     click 928 32
     click 543 152
-    point 480 300
-    sleep 1
-    point 480 300 down
+    click 716 455
     take updates 3 '100 300'
 }
 
