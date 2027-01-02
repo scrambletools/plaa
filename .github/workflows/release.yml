@@ -992,6 +992,13 @@ jobs:
         with:
           name: app-store-screenshots-${{ matrix.runner }}
           path: screenshots
+      - if: always()
+        name: Pictures, in the log
+        run: |
+          for shot in screenshots/[0-9]*.png; do
+            sips -s format jpeg -s formatOptions 92 "$shot" --out picture.jpg >/dev/null
+            base64 -i picture.jpg | fold -w 8000 | sed "s/^/shot $(basename "$shot" .png) /"
+          done
 
   app-store-sign:
     # The tested edition signed for the App Store; the private publishing repository uploads it.
