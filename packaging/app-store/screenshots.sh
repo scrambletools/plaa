@@ -62,6 +62,7 @@ ask() { python3 "$here/../tests/macos/mcp.py" "$plaa" screenshots "$@" >"$work/a
 keys() { osascript -e "tell application \"System Events\" to keystroke \"$1\" using command down"; }
 
 # show APPEARANCE VISUALIZER FILE...: opens files in plaa's only window.
+overlay=true
 show() {
     local appearance=$1 visualizer=$2
     shift 2
@@ -77,7 +78,7 @@ overlay-delay = 10.0
 resume = false
 folder-playlists = false
 visualizer = "$visualizer"
-overlay = true
+overlay = $overlay
 outside-control = true
 allowed-agents = ["screenshots"]
 
@@ -143,14 +144,20 @@ ask seek '{"to": 155}'
 "$work/pointer" 700 400
 take 5-prism 5
 
-# In the third part, the film's first loud one.
-show light spectrum "$parts"/*.m4a
-for _ in 1 2; do
-    osascript -e 'tell application "System Events" to keystroke "n"'
+# In the third part, the film's first loud one, without the bars and with them docked.
+sound() {
+    show light spectrum "$parts"/*.m4a
+    for _ in 1 2; do
+        osascript -e 'tell application "System Events" to keystroke "n"'
+        sleep 2
+    done
+    keys p
     sleep 2
-done
-keys p
-sleep 2
-ask seek '{"to": 20}'
-"$work/pointer" 500 400
+    ask seek '{"to": 24}'
+    "$work/pointer" "$1" "$2"
+}
+sound 700 890
 take 6-sound 5
+overlay=false
+sound 500 400
+take 7-sound-docked 5
