@@ -1,9 +1,6 @@
 name: Site pictures
 
 on:
-  push:
-    branches: [site-1.0]
-    paths: [.github/workflows/site-pictures.yml, packaging/site/**]
   workflow_dispatch:
 
 permissions:

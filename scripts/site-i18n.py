@@ -609,6 +609,21 @@ def fill_release(out, release, pkgbuild, shown):
     )
 
 
+def smaller(image, source, page, up):
+    """The image tag with the smaller copies beside it for the browser to choose from."""
+    copies = [
+        (width, name)
+        for width in (960, 1440, 1920)
+        if (SITE / (name := source.replace(".webp", f"-{width}.webp"))).is_file()
+    ]
+    if not copies:
+        return image
+    full = int(re.search(r' width="(\d+)"', image).group(1))
+    sizes = "(max-width: 860px) 100vw, 860px" if page == "tour.html" else "(max-width: 1080px) 100vw, 1080px"
+    choices = ", ".join(f"{up}{name} {width}w" for width, name in [*copies, (full, source)])
+    return image[:-1] + f' srcset="{choices}" sizes="{sizes}">'
+
+
 def build_page(page, language, names, source_texts, release, pkgbuild, shown):
     source, found = segments(page)
     found_translations = {} if language == "en" else translations(language)
@@ -630,7 +645,8 @@ def build_page(page, language, names, source_texts, release, pkgbuild, shown):
     )
     out = re.sub(
         r'(<img class="(shot[^"]*)" src="([^"]+)"[^>]*>)',
-        lambda match: f'<a class="shot-link" href="{match.group(3)}">{match.group(1)}'
+        lambda match: f'<a class="shot-link" href="{match.group(3)}">'
+        + smaller(match.group(1), match.group(3), page, "" if language == "en" else "../")
         + ("" if "wordless" in match.group(2).split()
            else f'<span class="shot-note" aria-hidden="true">{shot_note}</span>')
         + "</a>",

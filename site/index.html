@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>plaa: a media player for Linux, Windows and macOS that plays on the network</title>
-<meta name="description" content="plaa is a free, open source video and audio player, similar to QuickTime Player and IINA, that edits and exports, records, casts to TVs and speakers, sends and listens to AVB and Milan network audio, and lets AI agents such as Claude Code control it over MCP.">
+<title>plaa: a media player for Linux, Windows, macOS and Android</title>
+<meta name="description" content="plaa is an open source video and audio player, similar to QuickTime Player and IINA. It edits, exports and records, casts to TVs and speakers, and sends and plays AVB and Milan network audio. Its assistant or a coding agent can control it.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -25,15 +25,15 @@
   <section class="hero">
     <img class="hero-icon" src="icon.svg" alt="The plaa icon" width="128" height="128">
     <h1>plaa</h1>
-    <p class="lede"><span class="lede-first">Simple media player that plays everything well.</span>
-      <span class="lede-rest">Video, audio, streams and web video, edited, exported and recorded, on your screen,
-      on a TV or speaker, or across an AVB network, by yourself or with your favorite AI&nbsp;agent.</span></p>
+    <p class="lede"><span class="lede-first">A media player that also edits, records and casts.</span>
+      <span class="lede-rest">Play files, streams and web video on your screen, on a TV or speaker, or across an AVB network.
+      Use the controls yourself, or ask the assistant.</span></p>
     <p class="actions">
       <a class="button filled" href="#download">Download plaa 0.6.0</a>
       <a class="button tonal" href="https://github.com/scrambletools/plaa">Source on GitHub</a>
     </p>
-    <p class="small">Free and open source under the GPL 3 on Linux, Windows and macOS. In 38 languages, including right-to-left.</p>
-    <img class="shot hero-shot wordless" src="screenshots/playing.webp" alt="plaa in dark mode, paused on Big Buck Bunny's meadow, where three rodents peek out from behind a rock, with the toolbar floating over the picture and the timeline, volume and playback controls floating below" width="2048" height="1280">
+    <p class="small">Open source under the GPL 3, for Linux, Windows, macOS and Android. In 38 languages, including right-to-left ones.</p>
+    <img class="shot hero-shot wordless" src="screenshots/playing.webp" alt="plaa on a Mac, paused on Big Buck Bunny's meadow, where three rodents look out from behind a rock, with its toolbar and playback controls floating over the picture" width="2880" height="1800">
   </section>
 
   <section id="features" class="features">
@@ -53,7 +53,7 @@
       </article>
       <article>
         <h3>Record</h3>
-        <p>A microphone or what the computer plays, the screen or a window with sound if you like, and a camera, as QuickTime Player does, in formats you choose.</p>
+        <p>Record a microphone or what the computer plays, the screen or a window, with sound if you like, or your camera, up to 4K if it supports that. You choose the format.</p>
       </article>
       <article>
         <h3>A visualizer for sound</h3>
@@ -68,8 +68,8 @@
         <p>Ask about what plays in a chat panel, and the assistant looks at it and plays, seeks, edits, mixes in sound, puts it through filters or exports it for you. Use a local model that stays on your computer, or a cloud model from Anthropic, OpenAI or Google with your own key.</p>
       </article>
       <article>
-        <h3>AI agents</h3>
-        <p>Agents such as Claude Code see what plays, read any part of it, and control and edit the plaa you are using over MCP. plaa lets an agent in only once you allow it, and asks before the steps you choose.</p>
+        <h3>Coding agents</h3>
+        <p>A coding agent that uses MCP can see what plays, read any part of it, and control and edit the plaa you are using. plaa lets an agent in only once you allow it, and asks before the steps you choose.</p>
       </article>
       <article>
         <h3>Floating controls</h3>
@@ -81,14 +81,15 @@
       </article>
       <article>
         <h3>Updates when you ask</h3>
-        <p>Check for Updates in Settings looks on GitHub for a newer plaa, and only when you click it. Update and Restart installs it over the copy you have, from the Windows installer or zip, the Mac package, or a Linux .deb or .rpm, after checking every file against a list signed with plaa's own key.</p>
+        <p>Check for Updates in Settings looks on GitHub for a newer plaa, and only when you click it. Update and Restart installs it over the copy you have, from the Windows installer or zip, the Mac package, or a Linux package, after checking every file against a list signed with plaa's own key.</p>
       </article>
     </div>
     <div class="gallery">
-      <figure><img class="shot" src="screenshots/edit.webp" alt="Editing Big Buck Bunny: the film as a strip of pictures below a flying squirrel, cut into three clips with the middle one chosen, beside the cut and delete buttons and Done" width="2048" height="1280" loading="lazy"><figcaption>Trim, split and arrange clips</figcaption></figure>
-      <figure><img class="shot" src="screenshots/inspector.webp" alt="The inspector beside the picture, listing the file's name, folder, size, format, duration and bit rate, its H.264 video decoded on the graphics card, and its MP3 sound" width="2048" height="1280" loading="lazy"><figcaption>The inspector: the file and its streams</figcaption></figure>
-      <figure><img class="shot wordless" src="screenshots/sound.webp" alt="plaa in dark mode playing a sound file: its cover, a still of Big Buck Bunny frowning, its title and artist, and its spectrum below" width="2048" height="1280" loading="lazy"><figcaption>A sound file's cover, tags and spectrum</figcaption></figure>
-      <figure><img class="shot wordless" src="screenshots/prism.webp" alt="Prism: a glowing sphere with rainbow cutouts over a neon grid, with bars of the spectrum streaming past it" width="2048" height="1280" loading="lazy"><figcaption>Prism, moved by the music</figcaption></figure>
+      <figure><img class="shot" src="screenshots/edit.webp" alt="Edit mode on a Mac: the film split into three clips on the timeline, with Split, Delete and Done beside them, and the flying squirrel above" width="2880" height="1800" loading="lazy"><figcaption>Trim, split and arrange clips</figcaption></figure>
+      <figure><img class="shot" src="screenshots/export.webp" alt="The Export dialog: H.264, HEVC, AV1, GIF or Sound only, in sizes from 2160p to 480p" width="2880" height="1800" loading="lazy"><figcaption>Export the video, its sound or a GIF</figcaption></figure>
+      <figure><img class="shot" src="screenshots/inspector.webp" alt="The inspector open beside the film, with the file's name, size and format, and its video and audio streams" width="2880" height="1800" loading="lazy"><figcaption>The inspector: the file and its streams</figcaption></figure>
+      <figure><img class="shot wordless" src="screenshots/prism.webp" alt="Prism moving with the film's music: a colorful ring turning over a grid of light" width="2880" height="1800" loading="lazy"><figcaption>Prism, moved by the music</figcaption></figure>
+      <figure><img class="shot" src="screenshots/sound.webp" alt="A sound file playing, with its cover picture, title, artist and spectrum, beside a playlist of thirteen parts" width="2880" height="1800" loading="lazy"><figcaption>A playlist, with the cover and the spectrum of what plays</figcaption></figure>
     </div>
     <p class="more"><a class="button tonal" href="tour.html">Take the tour</a></p>
   </section>
@@ -131,7 +132,7 @@
   <section id="download" class="download">
     <h2>Download</h2>
     <p data-when="packages">plaa 0.6.0 for Linux, Windows and macOS. Every file is on the <a href="https://github.com/scrambletools/plaa/releases/latest">release page</a>, with <a href="https://github.com/scrambletools/plaa/releases/download/v0.6.0/SHA256SUMS" data-asset="SHA256SUMS">checksums</a>. On Linux each package uses its release's own FFmpeg; on Windows and macOS plaa carries its own.</p>
-    <p data-when="bundles">plaa 0.6.0 for Linux, Windows and macOS. Every file is on the <a href="https://github.com/scrambletools/plaa/releases/latest">release page</a>, with <a href="https://github.com/scrambletools/plaa/releases/download/v0.6.0/SHA256SUMS" data-asset="SHA256SUMS">checksums</a>.</p>
+    <p data-when="bundles">plaa 0.6.0 for Linux, Windows, macOS and Android. Every file is on the <a href="https://github.com/scrambletools/plaa/releases/latest">release page</a>, with <a href="https://github.com/scrambletools/plaa/releases/download/v0.6.0/SHA256SUMS" data-asset="SHA256SUMS">checksums</a>.</p>
     <div class="table">
       <table>
         <thead><tr><th>System</th><th>Download</th><th>Install</th></tr></thead>
@@ -200,10 +201,9 @@
   </section>
 </main>
 <footer>
-  <p>plaa is free software under the <a href="https://github.com/scrambletools/plaa/blob/main/LICENSE">GNU GPL-3.0</a>.
-    Made by <a href="https://github.com/scrambletools">Scramble Tools</a>.
-    The screenshots show <a href="https://peach.blender.org/">Big Buck Bunny</a>, © 2008 Blender Foundation, under
-    <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.
+  <p>© 2026 <a href="https://github.com/scrambletools">Scramble Tools LLC</a>. plaa is open source under the <a href="https://github.com/scrambletools/plaa/blob/main/LICENSE">GNU GPL-3.0</a>.
+    The screenshots show <a href="https://peach.blender.org/">Big Buck Bunny</a>, © 2008 Blender Foundation, in the 2013 Sunflower version
+    by Janus Bager Kristensen, under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, scaled down on small screens and cropped for the cover picture.
     <a href="#code-signing">Code signing policy</a> · <a href="#privacy">Privacy</a></p>
 </footer>
 </body>

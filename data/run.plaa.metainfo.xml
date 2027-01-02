@@ -13,9 +13,9 @@
 
   <description>
     <p>
-      plaa is a fast, lightweight media player, similar to QuickTime
-      Player and IINA. It plays nearly every video and audio format through
-      FFmpeg, decoding on the graphics card where it can.
+      plaa is a media player, similar to QuickTime Player and IINA. It plays
+      nearly every video and audio format through FFmpeg, decoding on the
+      graphics card where it can.
     </p>
     <ul>
       <li>One window per file, with controls that float over the picture and slide away while you watch</li>
@@ -32,7 +32,9 @@
       <li>Material 3 design, with colors from the system accent color</li>
     </ul>
     <p>
-      The screenshots show Big Buck Bunny, © 2008 Blender Foundation, under CC BY 3.0.
+      The screenshots show Big Buck Bunny, © 2008 Blender Foundation, in the
+      2013 Sunflower version by Janus Bager Kristensen, under CC BY 3.0,
+      cropped for the cover picture.
     </p>
   </description>
 
@@ -45,23 +47,27 @@
   <screenshots>
     <screenshot type="default">
       <caption>A video playing, its controls floating over the picture</caption>
-      <image>https://plaa.run/screenshots/playing.png</image>
+      <image>https://plaa.run/screenshots/playing.jpg</image>
     </screenshot>
     <screenshot>
       <caption>Trimming, splitting and arranging clips</caption>
-      <image>https://plaa.run/screenshots/edit.png</image>
+      <image>https://plaa.run/screenshots/edit.jpg</image>
+    </screenshot>
+    <screenshot>
+      <caption>Exporting the video, its sound or a GIF</caption>
+      <image>https://plaa.run/screenshots/export.jpg</image>
     </screenshot>
     <screenshot>
       <caption>The inspector: the file and its streams</caption>
-      <image>https://plaa.run/screenshots/inspector.png</image>
-    </screenshot>
-    <screenshot>
-      <caption>A sound file's cover, tags and spectrum</caption>
-      <image>https://plaa.run/screenshots/sound.png</image>
+      <image>https://plaa.run/screenshots/inspector.jpg</image>
     </screenshot>
     <screenshot>
       <caption>Prism, moved by the music</caption>
-      <image>https://plaa.run/screenshots/prism.png</image>
+      <image>https://plaa.run/screenshots/prism.jpg</image>
+    </screenshot>
+    <screenshot>
+      <caption>A playlist, with the cover and the spectrum of what plays</caption>
+      <image>https://plaa.run/screenshots/sound.jpg</image>
     </screenshot>
   </screenshots>
 

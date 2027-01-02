@@ -2,8 +2,8 @@
 
 # plaa
 
-A fast, open source media player for Linux, Windows and macOS, similar to
-QuickTime Player and IINA. Built in Rust with [iced](https://iced.rs) and
+An open source media player for Linux, Windows, macOS and Android, similar
+to QuickTime Player and IINA. Built in Rust with [iced](https://iced.rs) and
 [FFmpeg](https://ffmpeg.org), sharing its look with
 [prev](https://github.com/scrambletools/prev) and
 [triib](https://github.com/scrambletools/triib) through
@@ -12,7 +12,7 @@ QuickTime Player and IINA. Built in Rust with [iced](https://iced.rs) and
 Download it from [plaa.run](https://plaa.run#download) or the
 [release page](https://github.com/scrambletools/plaa/releases/latest).
 
-![plaa in dark mode, paused on Big Buck Bunny's meadow, where three rodents peek out from behind a rock, with the toolbar floating over the picture and the timeline, volume and playback controls floating below](site/screenshots/playing.webp)
+![plaa on a Mac, paused on Big Buck Bunny's meadow, where three rodents look out from behind a rock, with its toolbar and playback controls floating over the picture](site/screenshots/playing.webp)
 
 ## Features
 
@@ -238,13 +238,13 @@ Download it from [plaa.run](https://plaa.run#download) or the
   are there in the others, kept in `~/.config/scramble/assistant.toml`
   (`%APPDATA%\scramble\` on Windows, `~/Library/Application Support/scramble/`
   on macOS); each app chooses which one it uses.
-- **AI agents**: `plaa --mcp` serves plaa's tools over MCP, so Claude
-  Code or a local model in an MCP client can see what plays in the plaa
+- **Coding agents**: `plaa --mcp` serves plaa's tools over MCP, so a
+  coding agent or another MCP client can see what plays in the plaa
   you are using and read any part of it, and play, pause, seek, loop,
   change the volume and tracks, open files and close windows, edit and
   export. plaa asks you before it lets an agent in, and before the kinds
   of call you choose. plaa bundles no model and listens on no network.
-  See [Using plaa with AI agents](#using-plaa-with-ai-agents).
+  See [Using plaa with coding agents](#using-plaa-with-coding-agents).
 
 ### Planned
 
@@ -255,15 +255,14 @@ while a screen recording runs hidden. The
 ## Packages
 
 Each release has packages for Debian 13, Ubuntu 24.04 and 26.04 and
-Fedora 44 (x86_64, ARM64 and RISC-V), a PKGBUILD for Arch
-(x86_64 and ARM64),
+Fedora 44 (x86_64, ARM64 and RISC-V), Arch (x86_64 and ARM64),
 Windows (an MSI and a zip, x64 and ARM64) and macOS (Apple Silicon and
 Intel, macOS 15 and later), each installed, upgraded, run, made to play
-a video and removed in a clean system before the release goes out. The
-PKGBUILD, which builds plaa from source, also lists
-riscv64, for Arch Linux RISC-V, which no test runs.
-On Linux the packages use the system's FFmpeg, each built for its
-release; on Windows and macOS they carry their own. Download them from
+a video and removed in a clean system before the release goes out, and an
+APK for Android 11 and later. A PKGBUILD builds plaa from source on Arch,
+also for RISC-V, which no test runs.
+On Debian, Ubuntu and Fedora the packages use the system's FFmpeg, each
+built for its release; on Arch, Windows and macOS they carry their own. Download them from
 [plaa.run](https://plaa.run#download), which says how to install each,
 or the [release page](https://github.com/scrambletools/plaa/releases/latest).
 [Releasing](docs/RELEASING.md) says how they are made and checked, and
@@ -469,13 +468,13 @@ record-sound, record-screen and record-camera, and on macOS
 open-library. A shortcut the settings give one action is taken from any
 other that had it by default.
 
-## Using plaa with AI agents
+## Using plaa with coding agents
 
-Add plaa to an agent as an MCP server that runs `plaa --mcp`. For Claude
-Code:
+In the agent's settings, add an MCP server with the command `plaa` and the
+argument `--mcp`. Many agents read it from a file such as this:
 
-```sh
-claude mcp add plaa -- plaa --mcp
+```json
+{ "mcpServers": { "plaa": { "command": "plaa", "args": ["--mcp"] } } }
 ```
 
 Where `plaa` is not on the path, give its whole path:
