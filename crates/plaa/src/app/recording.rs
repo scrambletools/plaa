@@ -6,8 +6,9 @@ use std::time::Duration;
 
 use iced::widget::operation;
 use iced::{Element, Size, Task, window};
+use scramble_media::call::FULL_SIZE;
 use scramble_media::capture::{Capture, VideoEncoding};
-use scramble_media::export::{Format, Sound};
+use scramble_media::export::{self, Format, Sound};
 use scramble_media::record::{Microphone, RecordEvent};
 use scramble_media::{Quality, Source};
 
@@ -92,17 +93,23 @@ fn offered_screen(offered: recorder::Offered) -> recorder::Screen {
         window: offered.window,
         offered: Some(offered),
         camera: None,
+        full: false,
     }
 }
 
-/// What recording `camera` takes: its pictures, or why they would not
-/// come.
-fn camera_screen(camera: scramble_media::capture::Camera) -> recorder::Screen {
+/// What recording `camera` takes: its pictures, the largest it has up to
+/// 4K when `full`, or why they would not come.
+fn camera_screen(camera: scramble_media::capture::Camera, full: bool) -> recorder::Screen {
     recorder::Screen {
-        capture: Capture::camera(&camera),
+        capture: if full {
+            Capture::camera_up_to(&camera, FULL_SIZE)
+        } else {
+            Capture::camera(&camera)
+        },
         window: false,
         offered: None,
         camera: Some(camera),
+        full,
         #[cfg(any(target_os = "linux", target_os = "android"))]
         _sharing: None,
     }
@@ -301,6 +308,7 @@ impl Plaa {
             window: false,
             offered: None,
             camera: None,
+            full: false,
             _sharing: Some(sharing),
         };
         let sound = (self.settings.screen_sound
@@ -338,6 +346,7 @@ impl Plaa {
             window: sharing.window,
             offered: None,
             camera: None,
+            full: false,
             _sharing: Some(sharing),
         };
         let sound = self
@@ -383,7 +392,7 @@ impl Plaa {
             .settings
             .camera_sound
             .then_some(self.settings.microphone.as_deref());
-        let recorder = Recorder::screen(camera_screen(camera), sound);
+        let recorder = Recorder::screen(camera_screen(camera, self.camera_full()), sound);
         self.show_recorder(id, recorder, CAMERA_RECORDER_SIZE).1
     }
 
@@ -404,6 +413,46 @@ impl Plaa {
         Format::from_key(&self.settings.screen_format)
             .filter(|format| Format::VIDEO.contains(format))
             .unwrap_or(Format::H264)
+    }
+
+    /// Whether cameras open for their largest pictures: as Settings say,
+    /// where an encoder here takes pictures that large.
+    fn camera_full(&self) -> bool {
+        let (width, height) = FULL_SIZE;
+        let takes = |size| {
+            let hardware = self.settings.hardware_decoding;
+            export::encoder(self.recording_video(), size, false, hardware).is_some()
+        };
+        // A phone held upright gives upright pictures.
+        self.settings.camera_full
+            && takes((width, height))
+            && (!cfg!(any(target_os = "android", target_os = "ios")) || takes((height, width)))
+    }
+
+    /// Opens the cameras shown again where Settings now want another size
+    /// of them; a recording keeps its own.
+    pub(crate) fn fit_cameras(&mut self) {
+        let full = self.camera_full();
+        for window in self.windows.values_mut() {
+            let Content::Recorder(recorder) = &mut window.content else {
+                continue;
+            };
+            if recorder.is_recording() || recorder.saving {
+                continue;
+            }
+            let Some(camera) = recorder
+                .screen
+                .as_ref()
+                .filter(|screen| screen.full != full)
+                .and_then(|screen| screen.camera.clone())
+            else {
+                continue;
+            };
+            // It closes before it opens again.
+            recorder.screen = None;
+            recorder.preview = None;
+            recorder.screen = Some(camera_screen(camera, full));
+        }
     }
 
     pub(super) fn recorder_view<'a>(
@@ -561,6 +610,7 @@ impl Plaa {
         };
         let sound_folder = self.settings.sound_recordings.clone();
         let video_folder = self.settings.video_recordings.clone();
+        let full = matches!(control, RecorderControl::Camera(_)) && self.camera_full();
         // One recording hides at a time.
         let can_hide = self.hidden.is_none();
         let Some(window) = self.windows.get_mut(&id) else {
@@ -661,7 +711,7 @@ impl Plaa {
                 recorder.screen = None;
                 recorder.preview = None;
                 self.settings.camera = Some(camera.id.clone());
-                recorder.screen = Some(camera_screen(camera));
+                recorder.screen = Some(camera_screen(camera, full));
                 self.save_settings();
             }
             RecorderControl::Choose(offered) => {
@@ -747,6 +797,7 @@ impl Plaa {
             RecorderControl::Video(format) => {
                 self.settings.screen_format = format.key().to_owned();
                 self.save_settings();
+                self.fit_cameras();
             }
             RecorderControl::Rate(rate) => {
                 self.settings.screen_rate = rate;
@@ -943,6 +994,43 @@ mod tests {
         let path = dir.path().join(file);
         std::fs::write(&path, b"sound").unwrap();
         path
+    }
+
+    #[test]
+    fn a_camera_records_at_its_full_size() {
+        let (width, height) = FULL_SIZE;
+        let camera = scramble_media::capture::Camera {
+            input: "lavfi".to_owned(),
+            id: format!("testsrc2=s={width}x{height}:r=5,realtime"),
+            name: "test".to_owned(),
+        };
+        let screen = camera_screen(camera, true);
+        assert!(screen.full);
+        let mut capture = screen.capture.unwrap();
+        let waited = std::time::Instant::now();
+        while capture.size().is_none() && waited.elapsed() < Duration::from_secs(10) {
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        assert_eq!(capture.size(), Some(FULL_SIZE));
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("Camera recording.mp4");
+        let (saved, done) = std::sync::mpsc::channel();
+        let encoding = VideoEncoding {
+            format: Format::H264,
+            hardware: false,
+            rate: Some(30),
+        };
+        capture
+            .record(None, encoding, path, Duration::ZERO, move |event| {
+                let _ = saved.send(event);
+            })
+            .unwrap();
+        std::thread::sleep(Duration::from_secs(1));
+        capture.stop();
+        let RecordEvent::Finished(result) = done.recv_timeout(Duration::from_secs(60)).unwrap();
+        let info = scramble_media::info::MediaInfo::probe(&result.unwrap()).unwrap();
+        let picture = &info.video[0];
+        assert_eq!((picture.width, picture.height), FULL_SIZE);
     }
 
     #[test]

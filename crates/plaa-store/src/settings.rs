@@ -106,6 +106,9 @@ pub struct Settings {
     /// from, by the id FFmpeg opens it by; the first there is when none,
     /// or when it is gone.
     pub camera: Option<String>,
+    /// Whether camera recordings take the camera's largest pictures, up to
+    /// 4K, rather than 1080p at most.
+    pub camera_full: bool,
     /// Whether camera recordings take the sound of the recording input.
     pub camera_sound: bool,
     /// Whether recordings even out their sound's level.
@@ -195,6 +198,7 @@ impl Default for Settings {
             screen_format: "h264".to_owned(),
             screen_rate: 60,
             camera: None,
+            camera_full: false,
             camera_sound: true,
             level_automatically: false,
             input_gains: BTreeMap::new(),

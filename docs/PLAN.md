@@ -304,7 +304,9 @@ cameras on Linux and Windows (one each where Linux has several nodes,
 its doubled name tidied) and AVFoundation on macOS, where FFmpeg cannot.
 v4l2 is asked for MJPEG at 1080p and 30 pictures a second first, as raw
 pictures of that size come slowly over USB, then smaller, then as the
-camera likes; avfoundation needs a rate the camera offers. Each picture
+camera likes; avfoundation needs a rate the camera offers. With Record
+at full resolution on, the camera opens at the largest size it gives
+smoothly, up to 4K, where an encoder here takes that. Each picture
 is also made a small RGBA preview, which the window shows mirrored, as
 people expect to see themselves; the recording is as the camera sees.
 `PLAA_TEST_CAMERA` adds FFmpeg's test picture as the first camera, for

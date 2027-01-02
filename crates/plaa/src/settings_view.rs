@@ -110,6 +110,7 @@ pub enum SettingsMessage {
     Microphone(Option<String>),
     /// The camera recordings take pictures from, by id.
     Camera(String),
+    CameraFull(bool),
     /// The sound inputs and cameras there are, as listed off the window's
     /// thread.
     CaptureDevices(
@@ -1231,6 +1232,12 @@ impl Plaa {
             component::section(crate::fl!("record-camera")),
             note(crate::fl!("settings-camera-note")),
             pick,
+            switch_row(
+                crate::fl!("settings-camera-full"),
+                crate::fl!("settings-camera-full-note"),
+                self.settings.camera_full,
+                SettingsMessage::CameraFull,
+            ),
         ]
         .spacing(12)
         .into()
@@ -2116,6 +2123,10 @@ impl Plaa {
             }
             SettingsMessage::Microphone(id) => self.settings.microphone = id,
             SettingsMessage::Camera(id) => self.settings.camera = Some(id),
+            SettingsMessage::CameraFull(on) => {
+                self.settings.camera_full = on;
+                self.fit_cameras();
+            }
             SettingsMessage::CaptureDevices(inputs, cameras) => {
                 self.input_devices = inputs;
                 self.cameras = cameras;

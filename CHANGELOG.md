@@ -29,6 +29,8 @@
 - On iPhone, iPad and Android, Open asks whether to choose from the photo
   library or from files. On a Mac, Photo Library in the File menu opens
   videos from the library.
+- Settings' General tab can record the camera at its full resolution, up
+  to 4K. Without it, camera recordings stay at 1080p at most.
 - Settings links to the privacy policy.
 - For Linux, one download holds plaa, avb-endpointd and gptpd, and `sh
   install.sh` in it installs them. A newer avb-endpointd or gptpd stays.
