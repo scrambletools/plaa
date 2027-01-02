@@ -13,7 +13,7 @@ Everything a release ships is built from this repository:
 | `docs/THIRD-PARTY-FFMPEG.txt` | The license texts of the libraries inside the Windows and Arch packages' FFmpeg. When that build changes, the release workflow's `ffmpeg-sources` job fails and keeps the new file as `ffmpeg-notices`, to commit here |
 | `scripts/dist-install.sh` | Installs a build of plaa and the files above into a system layout; the Linux packages use it |
 | `packaging/linux/` | Debian and RPM packages, each built by `build.sh` in a container of the release it is for and made with nfpm (`packaging/nfpm.yaml`); they depend on avb-endpointd and run `avb-check` |
-| `packaging/arch/plaa/` | AUR package, whose install script does the same |
+| `packaging/arch/plaa/` | The release's `PKGBUILD`, whose install script does the same |
 | `packaging/arch/website/` | The website's Arch package, the same with its own FFmpeg |
 | `packaging/windows/` | Windows MSI (WiX 5) and zip, made by `build.ps1`, carrying FFmpeg's DLLs and libass's, which `libass.ps1` builds with vcpkg; `ffmpeg-sources.sh` gathers the sources of the FFmpeg build |
 | `packaging/macos/` | plaa.app, carrying FFmpeg and libass, and its installer package, made by `bundle.sh --pkg` around `distribution.xml`, signed and notarized as [macOS signing](#macos-signing) says, with the BPF access helper |
@@ -22,7 +22,7 @@ Everything a release ships is built from this repository:
 | `packaging/android/` | plaa for Android, as [Google Play](#google-play) says |
 | `packaging/tests/` | The installer tests: each package installed, upgraded, run, made to play a video and removed in a clean system, as [Installer tests](#installer-tests) says |
 | `site/`, `.github/workflows/site.yml` | The website, plaa.run, published to GitHub Pages whenever it changes on main and when a release is published, its download table filled in from the latest release |
-| `BUILD`, `.gitattributes` | The commit, which `git archive` and GitHub's source archives write into `BUILD` for the version line of a build without `.git`, as the AUR's |
+| `BUILD`, `.gitattributes` | The commit, which `git archive` and GitHub's source archives write into `BUILD` for the version line of a build without `.git`, as the PKGBUILD's |
 
 The Linux packages are built for x86_64 and ARM64 on GitHub's runners of
 that architecture, the Windows ones for x64 and ARM64, and the macOS
@@ -214,11 +214,14 @@ in the app, with `ITSAppUsesNonExemptEncryption` false.
    `SHA256SUMS`, and a `PKGBUILD` with the source checksum filled in,
    beside its `plaa.install`. Check that the draft has every file, try the
    update to it on a Mac with
-   `gh workflow run mac-update.yml -f draft=vX.Y.Z`, and leave it a
-   draft. The owner approves publishing it with the Publish button on
-   Scramble Tools' admin site, which covers no store; until that works, it
-   stays a draft. Never change a published file: a fix takes a new version.
-   Publishing rebuilds
+   `gh workflow run mac-update.yml -f draft=vX.Y.Z`, and add Android's
+   download, as [Google Play](#google-play) says. Then the shared
+   process takes the version and the tag's run, which has to have
+   succeeded, checks the draft and marks it ready. From then on nothing
+   in it may change, its text included. The owner publishes it with the
+   Publish button on Scramble Tools' admin site, which covers no store;
+   until that works, it stays a draft. Never change a published file: a fix
+   takes a new version. Publishing rebuilds
    plaa.run, whose download table
    lists the release's files: a row for each kind of package it has, a
    .deb or .rpm row for each distribution, and the Arch row's processors
@@ -227,12 +230,7 @@ in the app, with `ITSAppUsesNonExemptEncryption` false.
    new kind of package. For the Mac App Store, run the publishing
    repository's upload within a day, while GitHub keeps the signed
    package, as [The App Store edition](#the-app-store-edition) says.
-6. AUR: in a clone of `ssh://aur@aur.archlinux.org/plaa.git`, replace
-   `PKGBUILD` with the one from the release and copy
-   `packaging/arch/plaa/plaa.install`, run
-   `makepkg --printsrcinfo >.SRCINFO`, build it once with `makepkg`,
-   commit and push.
-7. Stores: everything that goes to one, test builds included, goes through
+6. Stores: everything that goes to one, test builds included, goes through
    the shared process, as [Stores](#stores) says.
 
 ## Stores
@@ -241,8 +239,9 @@ The private repository `scrambletools/publishing` sends every build that
 goes to the App Store, TestFlight, Google Play, the Microsoft Store or
 winget, test builds included, and its README has the steps. Homebrew's tap
 and Omarchy follow the shared process too. Nothing in this repository
-uploads to any of them, and nobody does by hand, except where that README
-says an app's first version has to be.
+uploads to any of them, and nobody does by hand, except that Google Play's
+first public release and the Microsoft Store's first submission can only be
+sent by hand, each with the owner's approval.
 
 Builds for internal testers that pass its check need no approval of their
 own. Sending a version to a store's review, or to winget, takes the owner's
@@ -293,8 +292,8 @@ Omarchy release.
 **winget**: the [shared process](#stores) writes the manifests of
 `ScrambleTools.plaa` for the published release's MSIs and submits them. The
 description, file types and other details are carried over from the version
-winget has. plaa's first version is winget-pkgs' pull request 485660, made
-by hand.
+winget has. plaa's first version is winget-pkgs' pull request 485660, which
+the shared process moves to 1.0 once that is public.
 
 **The Microsoft Store**: the Store charges only for an MSIX package, so the
 $4.99 edition is one. `packaging/windows/store/build.ps1`
@@ -488,20 +487,31 @@ casts to a TV it makes up (`packaging/tests/renderer.py`) and records.
 The release workflow builds the bundle for each tag and signs it with
 plaa's upload key; run it by hand with only google-play to have the bundle
 alone. It is the run's artifact `google-play-package`,
-kept for one day. If the release is published later than that, rerun the
+kept for one day. If it is uploaded later than that, rerun the
 run's `google-play-sign` job first.
 
-The [shared process](#stores) uploads that bundle, for internal testing or
-as a draft on the production track. Sending changes to Google for review
-needs the owner's approval, on test tracks as well. After a draft, its run
-holds the APK that Google signed with the key phones know plaa by. Add that
-to the GitHub release and have plaa.run built again, whose download table
-offers it:
+The bundle's version code is 1,000,000 for the major version, 10,000 for the
+minor and 100 for the patch, plus the number of the release workflow's run.
+A tag's bundle is therefore higher than every one built before it; send no
+newer test build until the release is out. Google takes each code once, so a
+bundle that went to internal testing is moved on from there, not uploaded
+again.
+
+The [shared process](#stores) uploads that bundle, first for internal
+testing. Sending changes to Google for review needs the owner's approval, on
+test tracks as well. Its run keeps the APK that Google signed with the key
+phones know plaa by, `android-apk`, for seven days. Put it in the draft
+release, and its checksum with the others, before the draft is marked ready:
 
 ```
+mv path/to/the.apk plaa-X.Y.Z-android.apk
 gh release upload vX.Y.Z plaa-X.Y.Z-android.apk
-gh workflow run site.yml --ref main
+gh release download vX.Y.Z -p SHA256SUMS
+sha256sum plaa-X.Y.Z-android.apk >>SHA256SUMS
+gh release upload vX.Y.Z SHA256SUMS --clobber
 ```
+
+plaa.run's download table then offers it.
 
 As both have one key, a copy from plaa.run and one from Google Play can
 each update the other. The one from plaa.run does not look for new versions
