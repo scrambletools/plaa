@@ -1,0 +1,101 @@
+name: Android videos
+on:
+  push:
+    branches: [android-videos]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: NDK
+        id: ndk
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
+            "ndk;28.2.13676358" "platforms;android-36" >/dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >>"$GITHUB_ENV"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg autoconf automake gperf libclang-dev libtool meson ninja-build
+          echo "version=$(cat packaging/android/{ffmpeg,ndk}.sh packaging/mobile/libraries.sh | sha256sum | cut -c1-16)" >>"$GITHUB_OUTPUT"
+      - id: ffmpeg
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/plaa-ffmpeg
+          key: ffmpeg-android-x86_64-${{ steps.ndk.outputs.version }}
+      - if: steps.ffmpeg.outputs.cache-hit != 'true'
+        name: FFmpeg
+        run: packaging/android/ffmpeg.sh x86_64 ~/plaa-ffmpeg/x86_64
+      - if: steps.ffmpeg.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/plaa-ffmpeg
+          key: ${{ steps.ffmpeg.outputs.cache-primary-key }}
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: x86_64
+          cache-on-failure: true
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.3"
+      - name: App
+        run: |
+          packaging/android/build.sh apk ~/plaa-ffmpeg x86_64
+          mkdir -p dist
+          cp packaging/android/app/build/outputs/apk/debug/*.apk dist/plaa-x86_64.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plaa-x86_64
+          path: dist/
+  videos:
+    needs: build
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: plaa-x86_64
+          path: dist
+      - run: sudo apt-get update >/dev/null; sudo apt-get install -y --no-install-recommends ffmpeg bc >/dev/null
+      # Big Buck Bunny, (c) 2008 Blender Foundation, CC BY 3.0.
+      - id: film
+        uses: actions/cache@v4
+        with:
+          path: ~/store-film
+          key: store-film-2
+      - if: steps.film.outputs.cache-hit != 'true'
+        name: A minute of film
+        continue-on-error: true
+        run: |
+          film=big_buck_bunny_720p_h264.mov
+          mkdir -p ~/store-film
+          curl -sSfL --retry 3 -o film.zip \
+            "https://download.blender.org/peach/bigbuckbunny_movies/$film.zip"
+          unzip -q -o -j film.zip "*$film"
+          ffmpeg -v error -y -ss 145 -t 60 -i "$film" -c:v libx264 -pix_fmt yuv420p \
+            -c:a aac -ac 2 store.mp4
+          ffmpeg -v error -y -ss 160 -i "$film" -frames:v 1 -vf 'crop=ih:ih,scale=720:720' cover.jpg
+          ffmpeg -v error -y -i store.mp4 -i cover.jpg -map 0:a -map 1:v -c:a copy -c:v copy \
+            -disposition:v attached_pic -metadata title='Big Buck Bunny' \
+            -metadata artist='Jan Morgenstern' store.m4a
+          mv store.mp4 store.m4a ~/store-film/
+      - run: |
+          sudo chmod 666 /dev/kvm
+          packaging/tests/android-videos.sh dist/plaa-x86_64.apk shots ~/store-film/store.mp4
+      - if: always()
+        run: |
+          shopt -s nullglob
+          for shot in shots/*.png; do
+            echo "shot $(basename "$shot" .png) $(ffmpeg -v error -i "$shot" -vf scale=-2:900 -q:v 5 -f mjpeg - | base64 -w0)"
+          done
+          for take in playback recording; do
+            [ -f shots/$take.mp4 ] && base64 -w 4000 shots/$take.mp4 | sed "s/^/film $take /"
+          done
+          exit 0
