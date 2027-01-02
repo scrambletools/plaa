@@ -256,7 +256,7 @@ keeps as artifacts for that repository to take:
 |---|---|---|
 | `app-store-package` | Mac App Store, TestFlight | 1 day |
 | `app-store-package-ios` | App Store, TestFlight | 1 day |
-| `google-play-package` | Google Play | 1 day |
+| `google-play-package` | Google Play | 30 days for a tag, else 1 |
 | `microsoft-store-package` | Microsoft Store | 7 days |
 
 winget takes the MSIs of the published release, so they must never be
@@ -487,8 +487,8 @@ casts to a TV it makes up (`packaging/tests/renderer.py`) and records.
 The release workflow builds the bundle for each tag and signs it with
 plaa's upload key; run it by hand with only google-play to have the bundle
 alone. It is the run's artifact `google-play-package`,
-kept for one day. If it is uploaded later than that, rerun the
-run's `google-play-sign` job first.
+kept for 30 days for a tag, as the release takes the same bundle again after
+internal testing, and otherwise for one.
 
 The bundle's version code is 1,000,000 for the major version, 10,000 for the
 minor and 100 for the patch, plus the number of the release workflow's run.
