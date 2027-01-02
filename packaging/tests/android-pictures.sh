@@ -162,7 +162,7 @@ for language in "$@"; do
     sh setprop persist.sys.locale "$locale"
 
     window=
-    screen 1080x1920 420 0 1080 261
+    screen 1080x1920 420 0 1080 187
     fresh
     shot phone-6-start
     open video "$video" 7
@@ -178,7 +178,8 @@ for language in "$@"; do
     button 245
     sleep 4
     shot phone-4-export
-    sh input keyevent KEYCODE_BACK
+    open video "$video" 11
+    tap 540 1350
     sleep 2
     button 289
     sleep 3
@@ -188,6 +189,7 @@ for language in "$@"; do
     shot phone-3-trimming
     open audio "$audio" 10
     shot phone-5-sound
+    [ -z "${PHONE_ONLY:-}" ] || continue
 
     screen 2560x1440 320 0 2560 144
     fresh

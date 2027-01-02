@@ -46,7 +46,7 @@ jobs:
           mv store.mp4 store.m4a ~/store-film/
       - run: |
           sudo chmod 666 /dev/kvm
-          packaging/tests/android-pictures.sh dist/plaa-x86_64.apk ~/store-film/store.mp4 ~/store-film/store.m4a \
+          PHONE_ONLY=1 packaging/tests/android-pictures.sh dist/plaa-x86_64.apk ~/store-film/store.mp4 ~/store-film/store.m4a \
             pictures ${{ matrix.languages }}
       - if: always()
         id: name
