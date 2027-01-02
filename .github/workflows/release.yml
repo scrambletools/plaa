@@ -1276,7 +1276,7 @@ jobs:
 
   release:
     if: github.ref_type == 'tag'
-    needs: [linux, aur, windows, ffmpeg-sources, macos, linux-install, arch-install, windows-install, windows-clean, macos-install]
+    needs: [linux, aur, windows, ffmpeg-sources, macos, linux-install, arch-install, windows-install, windows-clean, macos-install, app-store]
     # For UPDATE_SIGNING_KEY, which signs the update manifest.
     environment: release
     runs-on: ubuntu-24.04
@@ -1290,7 +1290,7 @@ jobs:
       - name: Collect files and notes
         run: |
           mkdir -p upload
-          cp artifacts/linux-*/* artifacts/windows-*/* artifacts/macos-*/* artifacts/ffmpeg-sources/* upload/
+          cp artifacts/linux-*/* artifacts/windows-*/* artifacts/macos-*/* artifacts/ffmpeg-sources/* artifacts/app-store-sources/* upload/
           # The PKGBUILD and its install file, to build the Arch package.
           cp artifacts/aur/* upload/
           cp artifacts/arch-*/* upload/
@@ -1337,20 +1337,5 @@ jobs:
           if [ -s notes.md ]; then notes=(--notes-file notes.md); else notes=(--generate-notes); fi
           gh release create "$GITHUB_REF_NAME" upload/* \
             --draft --title "plaa ${GITHUB_REF_NAME#v}" "${notes[@]}"
-        env:
-          GH_TOKEN: ${{ github.token }}
-
-  app-store-sources:
-    # Added once both are there, as the release does not wait for the App Store edition.
-    needs: [release, app-store]
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: app-store-sources
-          path: sources
-      - run: gh release upload "$GITHUB_REF_NAME" sources/* --clobber -R "$GITHUB_REPOSITORY"
         env:
           GH_TOKEN: ${{ github.token }}

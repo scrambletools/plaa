@@ -1,6 +1,5 @@
 {
   "source": "local",
-  "sync": false,
   "upstream": {
     "watch": {
       "github": "scrambletools/plaa",

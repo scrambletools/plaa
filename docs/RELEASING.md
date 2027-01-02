@@ -18,7 +18,6 @@ Everything a release ships is built from this repository:
 | `packaging/windows/` | Windows MSI (WiX 5) and zip, made by `build.ps1`, carrying FFmpeg's DLLs and libass's, which `libass.ps1` builds with vcpkg; `ffmpeg-sources.sh` gathers the sources of the FFmpeg build |
 | `packaging/macos/` | plaa.app, carrying FFmpeg and libass, and its installer package, made by `bundle.sh --pkg` around `distribution.xml`, signed and notarized as [macOS signing](#macos-signing) says, with the BPF access helper |
 | `.github/workflows/release.yml` | Builds all of them for a tag and drafts the GitHub release once the installer tests pass |
-| `.github/workflows/winget.yml` | Shows a published release's manifests for winget, as [winget and the Microsoft Store](#winget-and-the-microsoft-store) says |
 | `packaging/omarchy/`, `.github/workflows/omarchy.yml` | Prepare a published release for Omarchy, as [Omarchy](#omarchy) says |
 | `packaging/android/` | plaa for Android, as [Google Play](#google-play) says |
 | `packaging/tests/` | The installer tests: each package installed, upgraded, run, made to play a video and removed in a clean system, as [Installer tests](#installer-tests) says |
@@ -148,8 +147,8 @@ are development builds, which keep their own.
 The release offers the corresponding source of everything GPL it
 carries: each macOS job attaches the sources Homebrew built from
 (`*-macos-arm64-library-sources.tar` and
-`*-macos-x86_64-library-sources.tar`), and the App Store edition's are
-added once it is built (`*-mac-app-store-library-sources.tar`); the
+`*-macos-x86_64-library-sources.tar`), and the App Store edition's
+(`*-mac-app-store-library-sources.tar`); the
 Windows jobs attach the source archives vcpkg built from
 (`*-windows-library-sources.zip`) and, for FFmpeg, FFmpeg's source at
 the commit of the build, BtbN's scripts at theirs and each library
@@ -209,12 +208,18 @@ in the app, with `ITSAppUsesNonExemptEncryption` false.
    `gh workflow run release.yml -f only=windows`.
 4. Before plaa's next release, check that a triib newer than 1.8.0 is
    out: 1.8.0 cannot be installed beside plaa's Linux packages.
-5. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`. The workflow
+5. Ask the owner. One yes that names the version, such as "plaa 1.0.0",
+   covers the tag and publishing its GitHub release; nothing else is needed
+   for the downloads, and it covers no store.
+   Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`. The workflow
    checks that the tag matches `Cargo.toml`, builds the packages and
-   drafts a release with them, `SHA256SUMS`, and a `PKGBUILD` with the
-   source checksum filled in, beside its `plaa.install`. Check the draft,
-   try the update to it on a Mac with
-   `gh workflow run mac-update.yml -f draft=vX.Y.Z`, and publish it. Publishing rebuilds plaa.run, whose download table
+   drafts a release with them, the sources of their libraries,
+   `SHA256SUMS`, and a `PKGBUILD` with the source checksum filled in,
+   beside its `plaa.install`. Check that the draft has every file, try the
+   update to it on a Mac with
+   `gh workflow run mac-update.yml -f draft=vX.Y.Z`, and publish it. Never
+   change a published file: a fix takes a new version. Publishing rebuilds
+   plaa.run, whose download table
    lists the release's files: a row for each kind of package it has, a
    .deb or .rpm row for each distribution, and the Arch row's processors
    from the PKGBUILD's `arch=()`. The pages need a change only
@@ -237,8 +242,13 @@ goes to the App Store, TestFlight, Google Play, the Microsoft Store or
 winget, test builds included, and its README has the steps. Homebrew's tap
 and Omarchy follow the shared process too. Nothing in this repository
 uploads to any of them, and nobody does by hand, except where that README
-says an app's first version has to be. Each submission needs the owner's
-approval.
+says an app's first version has to be.
+
+Builds for internal testers that pass its check need no approval of their
+own. Sending a version to a store's review, or to winget, takes the owner's
+code there, and a version that passes review still needs the owner's yes to
+go live. Google Play's first version goes live as soon as it passes, so
+there that yes comes before the review.
 
 This repository builds, tests and signs the packages, which the tag's run
 keeps as artifacts for that repository to take:
@@ -271,22 +281,20 @@ the x86_64 package without avb-endpointd and then with it. Prepare a
 release with `gh workflow run omarchy.yml -f tag=vX.Y.Z`: the branch is a
 patch in the run's artifact `omarchy`, and nothing is sent anywhere.
 
-The package carries `"sync": false` in `packaging/omarchy/plaa.json`, which
-Omarchy keeps beside the recipe. Without it, Omarchy's bot would follow
-our GitHub releases and publish each one by itself. Omarchy still rebuilds
-plaa by itself when FFmpeg moves (`rebuild_on`). A merged package is in
+Only the first request is ours to send, and it needs the owner's approval.
+Once Omarchy carries plaa, its bot follows our GitHub releases, as
+`packaging/omarchy/plaa.json`, kept beside the recipe, tells it, and
+rebuilds plaa when FFmpeg moves (`rebuild_on`). A merged package is in
 Omarchy's `edge` channel within minutes, and reaches everyone with the next
 Omarchy release.
 
 ## winget and the Microsoft Store
 
-**winget**: publishing a release runs `.github/workflows/winget.yml`,
-which has Microsoft's `wingetcreate` write the manifests of
-`ScrambleTools.plaa` for the release's MSIs, as an artifact to look at.
-Submitting is the [shared process](#stores)'s. The description, file types
-and other details are carried over from the version winget has. plaa's first
-version is winget-pkgs' pull request 485660, made by hand, and until that
-is merged the workflow fails.
+**winget**: the [shared process](#stores) writes the manifests of
+`ScrambleTools.plaa` for the published release's MSIs and submits them. The
+description, file types and other details are carried over from the version
+winget has. plaa's first version is winget-pkgs' pull request 485660, made
+by hand.
 
 **The Microsoft Store**: the Store charges only for an MSIX package, so the
 $4.99 edition is one. `packaging/windows/store/build.ps1`
@@ -414,9 +422,9 @@ have no hardware encoder to test H.264 and HEVC exports with. Run the
 workflow by hand with only app-store to try it. Once a tag's edition has passed its tests,
 `packaging/macos/app-store-sign.sh` signs it with Scramble Tools' shared
 Apple certificates and the run keeps it as the artifact
-`app-store-package`. The release for plaa.run does not wait for it, but
-the sources of the edition's libraries go with that release, so publish
-the release before the App Store edition. The
+`app-store-package`. The sources of the edition's libraries go with the
+release for plaa.run, which waits for the app-store job but not for the
+signing, so publish that release before the App Store edition. The
 private publishing repository uploads that package to App Store Connect,
 which sends nothing to review. GitHub keeps the artifact for one day, so
 the upload has to follow within it; after that, rerun app-store-sign in
@@ -445,8 +453,8 @@ last a year.
 
 An upload reaches nobody by itself, and preparing a version in App Store
 Connect can be automated. Two steps each need Scramble Tools' owner to
-approve them first, for every version, and no workflow may take them:
-submitting the version for Apple's review, and releasing it once Apple
+approve them first, for every version, through the [shared process](#stores):
+submitting the version for Apple's review, with the owner's code, and releasing it once Apple
 has approved it. Choose "Manually release this version" before
 submitting, so that an approved version waits for the second.
 

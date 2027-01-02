@@ -54,9 +54,6 @@ It links FFmpeg, so it is rebuilt when FFmpeg moves. Everything it requires is i
 https://github.com/scrambletools/plaa/releases/tag/$tag
 
 Tested by building it with \`bin/build\` for x86_64 and aarch64."
-[ -n "$has" ] || body="$body
-
-\`\"sync\": false\`: we send each new version ourselves, as a pull request, once we have approved it."
 {
     echo "## plaa $tag for Omarchy"
     echo
