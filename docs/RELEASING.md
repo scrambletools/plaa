@@ -208,17 +208,17 @@ in the app, with `ITSAppUsesNonExemptEncryption` false.
    `gh workflow run release.yml -f only=windows`.
 4. Before plaa's next release, check that a triib newer than 1.8.0 is
    out: 1.8.0 cannot be installed beside plaa's Linux packages.
-5. Ask the owner. One yes that names the version, such as "plaa 1.0.0",
-   covers the tag and publishing its GitHub release; nothing else is needed
-   for the downloads, and it covers no store.
-   Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`. The workflow
+5. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`. The workflow
    checks that the tag matches `Cargo.toml`, builds the packages and
    drafts a release with them, the sources of their libraries,
    `SHA256SUMS`, and a `PKGBUILD` with the source checksum filled in,
    beside its `plaa.install`. Check that the draft has every file, try the
    update to it on a Mac with
-   `gh workflow run mac-update.yml -f draft=vX.Y.Z`, and publish it. Never
-   change a published file: a fix takes a new version. Publishing rebuilds
+   `gh workflow run mac-update.yml -f draft=vX.Y.Z`, and leave it a
+   draft. The owner approves publishing it with the Publish button on
+   Scramble Tools' admin site, which covers no store; until that works, it
+   stays a draft. Never change a published file: a fix takes a new version.
+   Publishing rebuilds
    plaa.run, whose download table
    lists the release's files: a row for each kind of package it has, a
    .deb or .rpm row for each distribution, and the Arch row's processors
