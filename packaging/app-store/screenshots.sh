@@ -144,20 +144,15 @@ ask seek '{"to": 155}'
 "$work/pointer" 700 400
 take 5-prism 5
 
-# In the third part, the film's first loud one, without the bars and with them docked.
-sound() {
-    show light spectrum "$parts"/*.m4a
-    for _ in 1 2; do
-        osascript -e 'tell application "System Events" to keystroke "n"'
-        sleep 2
-    done
-    keys p
-    sleep 2
-    ask seek '{"to": 24}'
-    "$work/pointer" "$1" "$2"
-}
-sound 700 890
-take 6-sound 5
+# In the third part, the film's first loud one, with the bars docked, which would cover the spectrum.
 overlay=false
-sound 500 400
-take 7-sound-docked 5
+show light spectrum "$parts"/*.m4a
+for _ in 1 2; do
+    osascript -e 'tell application "System Events" to keystroke "n"'
+    sleep 2
+done
+keys p
+sleep 2
+ask seek '{"to": 24}'
+"$work/pointer" 500 400
+take 6-sound 5
