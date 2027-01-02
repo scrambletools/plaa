@@ -89,43 +89,49 @@ TOML
     done
     sleep "$seconds"
     [ "$kind" = audio ] || sh cmd media_session dispatch pause
-    sleep 3
+    for _ in $(seq 30); do
+        sleep "$slow"
+        "$adb" exec-out screencap -p >"$out/trim.png"
+        [ "$(convert "$out/trim.png" -gravity center -crop 50%x50%+0+0 -resize 1x1! -format '%[fx:int(255*mean)]' info:)" -gt 6 ] &&
+            break
+    done
 }
 # Places are in dp, from the window's end and from the toolbar's middle.
 tap() {
     local x=$((right - $1 * density / 160))
     [ -z "$mirrored" ] || x=$((right + left - x))
     sh input tap "$x" $((bar + $2 * density / 160))
-    sleep "${3:-5}"
+    sleep $((slow * ${3:-2}))
 }
+# Opens a film and stops it at SECONDS of its minute.
 film() {
-    open video "$1" "$seconds"
-    tap $((width / 2)) $((height / 2))
+    open video "$1" 2
+    tap $((width / 2)) 250
+    tap $((width - from - (to - from) * $2 / 60)) "$slider" 4
 }
 shot() {
     local file="$out/$language/images/$folder/$1.png"
     mkdir -p "$(dirname "$file")"
-    sleep "${2:-3}"
     "$adb" exec-out screencap -p >"$file"
     echo "$language $folder $1 $(sh pidof $app) $(identify -format '%wx%h' "$file")"
 }
 handles() {
     "$adb" exec-out screencap -p >"$out/trim.png"
-    local from to y
-    read -r from to y < <(python3 "$here/trim-handles.py" "$out/trim.png" $((density / 320)))
-    echo "$language handles ${from:-none} ${to:-} ${y:-}"
-    [ -n "${from:-}" ] || return 0
-    local part=$(((to - from) / 5))
-    sh input swipe "$to" "$y" $((to - part)) "$y" 2000
-    sleep 3
-    sh input swipe "$from" "$y" $((from + part)) "$y" 2000
-    sleep 5
+    local first last y
+    read -r first last y < <(python3 "$here/trim-handles.py" "$out/trim.png" $((density / 320)))
+    echo "$language handles ${first:-none} ${last:-} ${y:-}"
+    [ -n "${first:-}" ] || return 0
+    local part=$(((last - first) / 5))
+    sh input swipe "$last" "$y" $((last - part)) "$y" 2000
+    sleep $((slow * 2))
+    sh input swipe "$first" "$y" $((first + part)) "$y" 2000
+    sleep $((slow * 3))
 }
-# SIZE DENSITY LEFT RIGHT TOOLBAR WIDTH HEIGHT
+# SIZE DENSITY LEFT RIGHT TOOLBAR WIDTH, then the slider: FROM TO HEIGHT
 screen() {
     sh wm size "$1"
     sh wm density "$2"
-    density=$2 left=$3 right=$4 bar=$5 width=$6 height=$7
+    density=$2 left=$3 right=$4 bar=$5 width=$6 from=$7 to=$8 slider=$9
     sleep 10
     sh wm size
     demo exit
@@ -136,30 +142,31 @@ screen() {
     demo network -e wifi show -e fully true -e level 4 -e mobile hide
 }
 pictures() {
-    local film=$1
-    shift
-    film "$film"
+    local film=$1 moment=$2
+    shift 2
+    film "$film" "$moment"
     shot 1-playing
-    film "$film"
+    film "$film" 12
     tap "$1" 0
-    tap "$2" 52 8
+    tap "$2" 52 4
     handles
     shot 2-trimming
-    film "$film"
-    tap "$3" 0
+    film "$film" 15
+    tap "$3" 0 8
     shot 3-export
-    open audio "$sound" 4
-    shot 6-sound
-    open audio "$sound" 4 prism dark
-    shot 5-prism
-    film "$film"
-    [ -z "${5:-}" ] || tap "$5" 0 3
-    tap "$4" "${6:-0}"
+    film "$wide" "$((moment + 2))"
+    [ -z "${5:-}" ] || tap "$5" 0
+    tap "$4" "${6:-0}" 3
     shot 4-inspector
+    open audio "$sound" 4 prism dark
+    [ -z "${5:-}" ] || tap $((width / 2)) 250 1
+    shot 5-prism
+    open audio "$sound" 6
+    tap $((width / 2)) 250 1
+    shot 6-sound
 }
 
 sh input keyevent KEYCODE_HOME
-seconds=8
 for language in "$@"; do
     mirrored=
     case $language in
@@ -172,18 +179,20 @@ for language in "$@"; do
 
     window=
     folder=phoneScreenshots
-    screen 2160x3840 840 0 2160 374 411 380
-    pictures "$tall" 289 244 245 80 88 212
+    screen 2160x3840 840 0 2160 374 411 70 336 516
+    slow=2
+    pictures "$tall" 9 289 244 245 80 88 212
 
     folder=tenInchScreenshots
-    screen 7680x4320 960 0 7680 432 1280 250
-    pictures "$wide" 530 485 486 270
+    screen 7680x4320 960 0 7680 432 1280 210 983 568
+    slow=8
+    pictures "$wide" 38 530 485 486 270
 
     [ "$language" = en-US ] || continue
     folder=desktopScreenshots
-    screen 7680x4320 801 600 7080 678 1294 250
+    screen 7680x4320 801 600 7080 678 1294 200 987 631
     window="600 234 7080 4083"
-    pictures "$wide" 530 485 486 270
+    pictures "$wide" 38 530 485 486 270
     for picture in "$out/$language/images/$folder"/*.png; do
         convert "$picture" -crop 6480x3849+600+234 +repage \
             \( -size 6480x3849 xc:black -fill white -draw 'roundrectangle 0,0,6479,3848,72,72' \) \

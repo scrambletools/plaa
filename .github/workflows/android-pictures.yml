@@ -12,7 +12,7 @@ jobs:
       matrix:
         languages: ["en-US"]
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -27,9 +27,10 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/store-films
-          key: store-films-1
+          key: store-films-2
       - if: steps.films.outputs.cache-hit != 'true'
         run: packaging/tests/android-films.sh ~/store-films
+      - run: for name in wide tall; do echo "shot film-$name $(base64 -w0 ~/store-films/$name.jpg)"; done
       - run: |
           sudo chmod 666 /dev/kvm
           packaging/tests/android-pictures.sh dist/plaa-x86_64.apk ~/store-films pictures ${{ matrix.languages }}

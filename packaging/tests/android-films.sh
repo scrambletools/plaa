@@ -13,12 +13,15 @@ unzip -q "$work/film.zip" -d "$work/film"
 rm "$work/film.zip"
 film=$(ls "$work"/film/*.mp4)
 cut() {
-    ffmpeg -v error -y -ss 105 -i "$film" -t 60 -map 0:v:0 -map 0:a:0 -ac 2 "${@:2}" \
+    ffmpeg -v error -y -ss 75 -i "$film" -t 60 -map 0:v:0 -map 0:a:0 -ac 2 "${@:2}" \
         -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p -c:a aac "$out/$1.mp4"
 }
 cut wide
-cut tall -vf 'crop=ih*9/16:ih'
+cut tall -vf 'crop=ih*9/16:ih:iw*0.37-ow/2:0'
 ffmpeg -v error -y -ss 67 -i "$film" -frames:v 1 -vf 'crop=ih:ih' -q:v 2 "$work/cover.jpg"
 ffmpeg -v error -y -ss 110 -i "$film" -i "$work/cover.jpg" -map 0:a:0 -map 1:v -t 120 \
     -c:a aac -b:a 192k -ac 2 -c:v copy -disposition:v attached_pic -metadata title='Big Buck Bunny' \
     -metadata artist='Jan Morgenstern' "$out/sound.m4a"
+for name in wide tall; do
+    ffmpeg -v error -y -i "$out/$name.mp4" -vf 'fps=1/2,scale=-2:180,tile=8x4' -frames:v 1 "$out/$name.jpg"
+done
