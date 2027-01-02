@@ -126,7 +126,9 @@ Download it from [plaa.run](https://plaa.run#download) or the
 - **Record a camera** (Ctrl+Alt+M), as QuickTime Player's New Movie
   Recording: the camera's picture shows, mirrored, as it records, with
   the sound of a microphone if chosen, in the screen recording's formats
-  and rates; the recording itself is as the camera sees. Screen and
+  and rates; the recording itself is as the camera sees, at 1080p at
+  most, or as large as the camera gives, up to 4K, with Record at full
+  resolution on in Settings. Screen and
   camera recordings go to a folder apart from sound's, Videos (Movies
   on macOS) unless Settings choose another, and are named the same way.
 - **Send from a phone**: with Send from a Phone on in Settings, Storage,

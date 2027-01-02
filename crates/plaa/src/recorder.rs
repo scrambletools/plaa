@@ -157,6 +157,8 @@ pub struct Screen {
     pub offered: Option<Offered>,
     /// The camera this records, rather than a screen.
     pub camera: Option<Camera>,
+    /// The camera was opened for its largest pictures.
+    pub full: bool,
     /// Keeps a screen shared, until dropped.
     #[cfg(target_os = "linux")]
     pub _sharing: Option<crate::screen_share::Sharing>,
