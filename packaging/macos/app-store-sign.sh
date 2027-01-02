@@ -42,12 +42,10 @@ app="$work/plaa.app"
 ditto "$(find "$work/package" -type d -name plaa.app | head -1)" "$app"
 info() { plutil -extract "$1" raw "$app/Contents/Info.plist"; }
 plutil -replace CFBundleVersion -string "${PLAA_BUILD:?}" "$app/Contents/Info.plist"
-# Apple offers a build with TFInternalTestingOnly to internal testers only, never to the App Store.
-if [ "${GITHUB_REF_TYPE:-}" != tag ]; then
-    "$(dirname "$0")/../apple/check-encryption.sh" "$app"
-    plutil -replace TFInternalTestingOnly -bool true "$app/Contents/Info.plist"
-    plutil -replace ITSAppUsesNonExemptEncryption -bool false "$app/Contents/Info.plist"
-fi
+"$(dirname "$0")/../apple/check-encryption.sh" "$app"
+plutil -replace ITSAppUsesNonExemptEncryption -bool false "$app/Contents/Info.plist"
+# Apple offers a build with this key to internal testers only, never to the App Store.
+[ "${GITHUB_REF_TYPE:-}" = tag ] || plutil -replace TFInternalTestingOnly -bool true "$app/Contents/Info.plist"
 
 profile="$app/Contents/embedded.provisionprofile"
 printf '%s' "${APP_STORE_PROFILE:?}" | base64 --decode >"$profile"

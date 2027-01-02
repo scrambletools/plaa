@@ -189,9 +189,8 @@ cipher. Its `ffmpeg.sh` builds the Mac's FFmpeg and SRT and compares the
 patched ciphers with stock FFmpeg's results. A new FFmpeg or SRT needs its
 patch tried again, there first.
 
-Signing a trial from main runs that check again and answers Apple's question
-in the app, with `ITSAppUsesNonExemptEncryption` false. A version from a tag
-is signed without an answer.
+Signing for the App Store runs that check again and answers Apple's question
+in the app, with `ITSAppUsesNonExemptEncryption` false.
 
 ## Steps
 
