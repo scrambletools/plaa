@@ -33,9 +33,11 @@ jobs:
           sudo apt-get update -q
           wait
           find work/plaa -type f
-          sudo apt-get install -yq --no-install-recommends ./work/avb.deb $(find ./work/plaa -name 'plaa_*.deb') \
+          sudo apt-get install -yq --no-install-recommends $(find ./work/plaa -name 'plaa_*.deb') \
               sway grim wtype ffmpeg pulseaudio pulseaudio-utils pipewire pipewire-bin wireplumber \
               libasound2-plugins mesa-vulkan-drivers iproute2 webp
+          # Without its gptpd, which a runner can't start.
+          sudo dpkg -x work/avb.deb /
           unzip -q work/film.zip -d work/film
       - name: Take the pictures
         run: sudo bash packaging/site/screenshots.sh "$(command -v plaa)" work/film/*.mp4 work/out
