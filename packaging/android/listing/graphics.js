@@ -34,8 +34,8 @@ const square = `<style>body { margin: 0; background: #fff; }
     await page.screenshot({ path: file });
     require('fs').unlinkSync(source);
   };
-  await save(path.join(__dirname, 'en-US/graphics/icon.png'), square, 512, 512);
+  await save(path.join(__dirname, 'en-US/images/icon.png'), square, 512, 512);
   for (const [language, tagline] of Object.entries(taglines))
-    await save(path.join(__dirname, language, 'graphics/banner.png'), banner(language, tagline), 1024, 500);
+    await save(path.join(__dirname, language, 'images/featureGraphic.png'), banner(language, tagline), 1024, 500);
   await browser.close();
 })();

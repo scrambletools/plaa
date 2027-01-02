@@ -1,0 +1,1 @@
+A player for video and music that can also trim, export and record.

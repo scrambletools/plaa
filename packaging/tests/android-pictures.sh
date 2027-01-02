@@ -1,12 +1,11 @@
 #!/bin/bash
-# Google Play's pictures of plaa in each LANGUAGE, in OUT/LANGUAGE.
+# Google Play's pictures of plaa in each LANGUAGE, in OUT/LANGUAGE/images.
 set -uo pipefail
 
-apk=${1:?usage: android-pictures.sh APK FILM SOUND OUT LANGUAGE...}
-film=$2
-sound=$3
-out=$4
-shift 4
+apk=${1:?usage: android-pictures.sh APK FILMS OUT LANGUAGE...}
+films=$2
+out=$3
+shift 3
 here=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$out"
 image="system-images;android-35;google_apis;x86_64"
@@ -19,7 +18,7 @@ mkdir -p "$ANDROID_AVD_HOME"
 printf 'y\n%.0s' {1..50} | "$bin/sdkmanager" --install emulator platform-tools "$image" >/dev/null
 echo no | "$bin/avdmanager" create avd --force --name pictures --package "$image" --device pixel_tablet
 "$ANDROID_HOME/emulator/emulator" -avd pictures -no-window -no-audio -no-snapshot -no-boot-anim \
-    -cores 4 -memory 6144 -gpu swiftshader_indirect >"$out/emulator.txt" 2>&1 &
+    -cores 4 -memory 8192 -gpu swiftshader_indirect >"$out/emulator.txt" 2>&1 &
 emulator=$!
 trap '"$adb" logcat -d | grep -E "RustStd|AndroidRuntime: FATAL|F DEBUG" | tail -n 30; kill $emulator' EXIT
 sh() { "$adb" shell "$@"; }
@@ -42,72 +41,78 @@ sleep 3
 "$adb" wait-for-device
 
 "$adb" install "$apk"
-"$adb" push "$film" "/sdcard/Movies/Big Buck Bunny.mp4" >/dev/null
-"$adb" push "$sound" "/sdcard/Music/Big Buck Bunny.m4a" >/dev/null
+sh mkdir -p /sdcard/Movies/Tall
+"$adb" push "$films/wide.mp4" "/sdcard/Movies/Big Buck Bunny.mp4" >/dev/null
+"$adb" push "$films/tall.mp4" "/sdcard/Movies/Tall/Big Buck Bunny.mp4" >/dev/null
+"$adb" push "$films/sound.m4a" "/sdcard/Music/Big Buck Bunny.m4a" >/dev/null
 sh content call --uri content://media --method scan_volume --arg external_primary >/dev/null
-sh settings put secure theme_customization_overlay_packages \
-    "'{\"android.theme.customization.system_palette\":\"757575\",\"android.theme.customization.accent_color\":\"757575\",\"android.theme.customization.color_source\":\"preset\",\"android.theme.customization.theme_style\":\"MONOCHROMATIC\"}'"
 sh settings put secure immersive_mode_confirmations confirmed
 sh settings put global sysui_demo_allowed 1
-demo() { sh am broadcast -a com.android.systemui.demo "$@" >/dev/null; }
+demo() { sh am broadcast -a com.android.systemui.demo -e command "$@" >/dev/null; }
 
 media() {
-    echo "content://media/external/$1/media/$(sh content query \
-        --uri "content://media/external/$1/media" --projection _id:_display_name |
-        grep 'Big Buck Bunny' | sed -n 's/.*_id=\([0-9]*\).*/\1/p' | head -1)"
+    echo "content://media/external/$1/media/$(sh content query --uri "content://media/external/$1/media" \
+        --projection _id:_data | grep "$2/Big Buck Bunny" | sed -n 's/.*_id=\([0-9]*\).*/\1/p' | head -1)"
 }
-video=$(media video)
-audio=$(media audio)
+wide=$(media video Movies)
+tall=$(media video Tall)
+sound=$(media audio Music)
 
-window=
-fresh() {
-    sh am force-stop $app
-    sh am start -W ${window:+--windowingMode 5} -n "$app/run.plaa.PlaaActivity" >/dev/null
-    sleep 5
-    place
-}
-place() {
-    [ -n "$window" ] || return 0
-    local task
-    task=$(sh am stack list | grep "$app/" | head -1 | sed -n 's/.*taskId=\([0-9]*\).*/\1/p')
-    sh am task resize "$task" $window
-    sleep 2
-}
+# Opens a file, VISUALIZER and APPEARANCE set, and pauses a film after SECONDS.
 open() {
+    local kind=$1 uri=$2 seconds=$3 visualizer=${4:-spectrum} appearance=${5:-light} home
     sh am force-stop $app
-    sh su 2000 am start -W ${window:+--windowingMode 5} -a android.intent.action.VIEW -t "$1/mp4" -d "$2" \
+    home=$(sh run-as $app pwd | tr -d '\r')
+    cat >"$out/settings.toml" <<TOML
+appearance = "$appearance"
+system-accent = false
+accent-color = "#757575"
+overlay-delay = 10.0
+animations = false
+resume = false
+folder-playlists = false
+visualizer = "$visualizer"
+TOML
+    "$adb" push "$out/settings.toml" /data/local/tmp/settings.toml >/dev/null
+    sh run-as $app mkdir -p files/.config
+    sh chmod 644 /data/local/tmp/settings.toml
+    sh run-as $app cp /data/local/tmp/settings.toml files/.config/plaa-dev.toml
+    sh su 2000 am start -W ${window:+--windowingMode 5} -a android.intent.action.VIEW -t "$kind/mp4" -d "$uri" \
         --grant-read-uri-permission -n "$app/run.plaa.PlaaActivity" >/dev/null
-    place
-    for _ in $(seq 20); do
+    if [ -n "$window" ]; then
+        sh am task resize "$(sh am stack list | grep "$app/" | head -1 |
+            sed -n 's/.*taskId=\([0-9]*\).*/\1/p')" $window
+    fi
+    for _ in $(seq 40); do
         sh dumpsys media_session | grep -A 25 "plaa $app" | grep -q 'state=PLAYING\|state=3' && break
         sleep 0.5
     done
-    sleep "$3"
-    [ "$1" = audio ] || sh cmd media_session dispatch pause
-    sleep 2
+    sleep "$seconds"
+    [ "$kind" = audio ] || sh cmd media_session dispatch pause
+    sleep 3
 }
+# Places are in dp, from the window's end and from the toolbar's middle.
 tap() {
-    local x=$1
-    [ -z "$mirrored" ] || x=$((right + left - $1))
-    sh input tap "$x" "$2"
+    local x=$((right - $1 * density / 160))
+    [ -z "$mirrored" ] || x=$((right + left - x))
+    sh input tap "$x" $((bar + $2 * density / 160))
+    sleep "${3:-5}"
 }
-# A button of the toolbar by its distance from the toolbar's end, and what lies under it.
-button() { tap $((right - $1 * density / 160)) $((bar + ${2:-0} * density / 160)); }
+film() {
+    open video "$1" "$seconds"
+    tap $((width / 2)) $((height / 2))
+}
 shot() {
-    "$adb" exec-out screencap -p >"$out/$language/$1.png"
-    echo "$language $1 $(sh pidof $app)"
+    local file="$out/$language/images/$folder/$1.png"
+    mkdir -p "$(dirname "$file")"
+    sleep "${2:-3}"
+    "$adb" exec-out screencap -p >"$file"
+    echo "$language $folder $1 $(sh pidof $app) $(identify -format '%wx%h' "$file")"
 }
-trim() {
-    button 530
-    sleep 4
-    button 485 52
-    sleep 7
-    drag
-}
-drag() {
+handles() {
     "$adb" exec-out screencap -p >"$out/trim.png"
     local from to y
-    read -r from to y < <(python3 "$here/trim-handles.py" "$out/trim.png")
+    read -r from to y < <(python3 "$here/trim-handles.py" "$out/trim.png" $((density / 320)))
     echo "$language handles ${from:-none} ${to:-} ${y:-}"
     [ -n "${from:-}" ] || return 0
     local part=$(((to - from) / 5))
@@ -116,42 +121,46 @@ drag() {
     sh input swipe "$from" "$y" $((from + part)) "$y" 2000
     sleep 5
 }
+# SIZE DENSITY LEFT RIGHT TOOLBAR WIDTH HEIGHT
 screen() {
     sh wm size "$1"
     sh wm density "$2"
-    density=$2
-    left=$3
-    right=$4
-    bar=$5
-    sleep 6
-    demo -e command exit
-    demo -e command enter
-    demo -e command clock -e hhmm 1000
-    demo -e command notifications -e visible false
-    demo -e command battery -e level 100 -e plugged false
-    demo -e command network -e wifi show -e fully true -e level 4 -e mobile hide
+    density=$2 left=$3 right=$4 bar=$5 width=$6 height=$7
+    sleep 10
+    sh wm size
+    demo exit
+    demo enter
+    demo clock -e hhmm 1000
+    demo notifications -e visible false
+    demo battery -e level 100 -e plugged false
+    demo network -e wifi show -e fully true -e level 4 -e mobile hide
 }
-large() {
-    open video "$video" 7
-    tap 1280 600
-    sleep 4
-    shot "$1-1-playing"
-    open video "$video" 11
-    tap 1280 600
-    sleep 3
-    button 486
-    sleep 6
-    shot "$1-3-export"
-    open video "$video" 11
-    tap 1280 600
-    sleep 3
-    trim
-    shot "$1-2-trimming"
+pictures() {
+    local film=$1
+    shift
+    film "$film"
+    shot 1-playing
+    film "$film"
+    tap "$1" 0
+    tap "$2" 52 8
+    handles
+    shot 2-trimming
+    film "$film"
+    tap "$3" 0
+    shot 3-export
+    open audio "$sound" 4
+    shot 4-sound
+    open audio "$sound" 4 prism dark
+    shot 5-prism
+    film "$film"
+    [ -z "${5:-}" ] || tap "$5" 0 3
+    tap "$4" "${6:-0}"
+    shot 6-inspector
 }
 
 sh input keyevent KEYCODE_HOME
+seconds=8
 for language in "$@"; do
-    mkdir -p "$out/$language"
     mirrored=
     case $language in
         iw-IL) locale=he-IL ;;
@@ -162,66 +171,35 @@ for language in "$@"; do
     sh setprop persist.sys.locale "$locale"
 
     window=
-    screen 1080x1920 420 0 1080 187
-    fresh
-    shot phone-6-start
-    open video "$video" 7
-    tap 540 1350
-    sleep 2
-    shot phone-1-playing
-    tap 954 1726
-    sleep 6
-    shot phone-2-full-screen
-    open video "$video" 11
-    tap 540 1350
-    sleep 2
-    button 245
-    sleep 4
-    shot phone-4-export
-    open video "$video" 11
-    tap 540 1350
-    sleep 2
-    button 289
-    sleep 3
-    button 244 52
-    sleep 4
-    drag
-    shot phone-3-trimming
-    open audio "$audio" 10
-    shot phone-5-sound
-    [ -z "${PHONE_ONLY:-}" ] || continue
+    folder=phoneScreenshots
+    screen 2160x3840 840 0 2160 374 411 380
+    pictures "$tall" 289 244 245 80 88 212
 
-    screen 2560x1440 320 0 2560 144
-    fresh
-    shot tablet-5-start
-    large tablet
-    open audio "$audio" 10
-    shot tablet-4-sound
+    folder=tenInchScreenshots
+    screen 7680x4320 960 0 7680 432 1280 250
+    pictures "$wide" 530 485 486 270
 
-    screen 2560x1440 267 200 2360 226
-    window="200 78 2360 1361"
-    large desktop
-    open video "$video" 7
-    tap 1280 600
-    sleep 3
-    button 270
-    sleep 6
-    shot desktop-4-inspector
-    open audio "$audio" 10
-    shot desktop-5-sound
-done
-
-for language in "$@"; do
-    for picture in "$out/$language"/desktop-*.png; do
-        convert "$picture" -crop 2160x1283+200+78 +repage \
-            \( -size 2160x1283 xc:black -fill white -draw 'roundrectangle 0,0,2159,1282,24,24' \) \
+    [ "$language" = en-US ] || continue
+    folder=desktopScreenshots
+    screen 7680x4320 801 600 7080 678 1294 250
+    window="600 234 7080 4083"
+    pictures "$wide" 530 485 486 270
+    for picture in "$out/$language/images/$folder"/*.png; do
+        convert "$picture" -crop 6480x3849+600+234 +repage \
+            \( -size 6480x3849 xc:black -fill white -draw 'roundrectangle 0,0,6479,3848,72,72' \) \
             -alpha off -compose CopyOpacity -composite "$out/window.png"
-        convert "$here/../app-store/background.png" -resize 2560x1440! \
-            \( "$out/window.png" -background black -shadow 60x30+0+20 \) -geometry +140+38 -composite \
-            "$out/window.png" -geometry +200+78 -composite "$picture"
-    done
-    for picture in "$out/$language"/*.png; do
-        convert "$picture" -quality 90 "${picture%.png}.jpg" && rm "$picture"
+        convert "$here/../app-store/background.png" -resize 7680x4320! \
+            \( "$out/window.png" -background black -shadow 60x90+0+60 \) -geometry +420+114 -composite \
+            "$out/window.png" -geometry +600+234 -composite "$picture"
     done
 done
-rm -f "$out/window.png" "$out/trim.png"
+find "$out" -path '*/images/*' -name '*.png' | while read -r picture; do
+    convert "$picture" -sampling-factor 4:2:0 -quality 88 "${picture%.png}.jpg" && rm "$picture"
+done
+for folder in "$out"/*/images/tenInchScreenshots; do
+    mkdir -p "$folder/../sevenInchScreenshots"
+    for picture in "$folder"/*.jpg; do
+        convert "$picture" -resize 3840x2160 -quality 90 "$folder/../sevenInchScreenshots/$(basename "$picture")"
+    done
+done
+rm -f "$out/window.png" "$out/trim.png" "$out/settings.toml"
