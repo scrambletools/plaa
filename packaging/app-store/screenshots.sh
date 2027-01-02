@@ -136,7 +136,7 @@ show light spectrum "$film"
 ask pause
 ask seek '{"to": 290}'
 keys i
-take 6-inspector 6
+take 4-inspector 6
 
 show dark prism "$sound"
 ask seek '{"to": 155}'
@@ -153,4 +153,4 @@ keys p
 sleep 2
 ask seek '{"to": 20}'
 "$work/pointer" 500 400
-take 4-sound 5
+take 6-sound 5
