@@ -149,13 +149,13 @@ pictures() {
     tap "$3" 0
     shot 3-export
     open audio "$sound" 4
-    shot 4-sound
+    shot 6-sound
     open audio "$sound" 4 prism dark
     shot 5-prism
     film "$film"
     [ -z "${5:-}" ] || tap "$5" 0 3
     tap "$4" "${6:-0}"
-    shot 6-inspector
+    shot 4-inspector
 }
 
 sh input keyevent KEYCODE_HOME
