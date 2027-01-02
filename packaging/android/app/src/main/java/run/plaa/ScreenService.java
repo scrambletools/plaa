@@ -41,6 +41,7 @@ public class ScreenService extends Service {
     private static ScreenService running;
     private static String[] labels;
 
+    private boolean letGo;
     private MediaProjection projection;
     private VirtualDisplay display;
     private ImageReader reader;
@@ -61,6 +62,33 @@ public class ScreenService extends Service {
         ScreenService service = running;
         if (service != null) {
             service.mainHandler().post(service::stopSelf);
+        }
+    }
+
+    /** Stops for plaa, which may already ask to share again. */
+    static void letGo() {
+        ScreenService service = running;
+        if (service != null) {
+            service.mainHandler().post(() -> {
+                service.letGo = true;
+                service.stopSelf();
+            });
+        }
+    }
+
+    /** Lets plaa use the microphone behind other apps too. */
+    static void listen() {
+        ScreenService service = running;
+        if (service != null) {
+            service.mainHandler().post(() -> {
+                try {
+                    service.startForeground(NOTIFICATION, service.notification(),
+                            ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
+                                    | ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
+                } catch (RuntimeException error) {
+                    Log.w("plaa", "the microphone behind other apps", error);
+                }
+            });
         }
     }
 
@@ -186,7 +214,9 @@ public class ScreenService extends Service {
         if (thread != null) {
             thread.quitSafely();
         }
-        nativeShared(false);
+        if (!letGo) {
+            nativeShared(false);
+        }
         super.onDestroy();
     }
 

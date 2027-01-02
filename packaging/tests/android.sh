@@ -99,6 +99,7 @@ shot back
 
 "$adb" shell pm grant "$app" android.permission.RECORD_AUDIO
 "$adb" shell pm grant "$app" android.permission.CAMERA
+"$adb" shell pm grant "$app" android.permission.POST_NOTIFICATIONS
 fresh() {
     "$adb" shell am force-stop "$app"
     "$adb" shell am start -W -n "$app/run.plaa.PlaaActivity" >/dev/null
@@ -226,6 +227,8 @@ tap 540 1631 4 sharing
 press 'Next|Start|Start now|Share screen|Start recording' shared || true
 tap 540 1670 4 screen-recording
 "$adb" shell dumpsys activity services "$app" | grep -m1 'ScreenService' || { echo "no screen is being recorded" >&2; failed=1; }
+"$adb" shell dumpsys notification --noredact | grep "NotificationRecord.*$app" | grep -q 'channel=recording' ||
+    { echo "no notification to stop the recording with" >&2; failed=1; }
 "$adb" shell input swipe 540 1800 540 900 300
 sleep 2
 "$adb" shell am start -W -n "$app/run.plaa.PlaaActivity" >/dev/null

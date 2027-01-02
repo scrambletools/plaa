@@ -28,6 +28,9 @@ pub enum RecorderControl {
     Toggle,
     /// Records from this input device, or the system's default.
     Microphone(Option<String>),
+    /// Android asked whether plaa may use the microphone.
+    #[cfg_attr(not(target_os = "android"), expect(dead_code))]
+    MicrophoneAnswered(Option<String>),
     /// A screen recording takes no sound.
     Silent,
     Format(Sound),
