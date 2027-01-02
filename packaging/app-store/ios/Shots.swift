@@ -87,10 +87,11 @@ final class Shots: XCTestCase {
         open("Big Buck Bunny.m4a", phone ? .portrait : .landscapeLeft, visualizer: "prism", dark: true, delay: 1)
         Thread.sleep(forTimeInterval: 4)
         shot("5-prism")
-        open("Big Buck Bunny.m4a", phone ? .portrait : .landscapeLeft)
+        // An iPhone's floating bars would cover the spectrum.
+        open("Big Buck Bunny.m4a", phone ? .portrait : .landscapeLeft, visualizer: phone ? "cover" : "spectrum")
         tap(size.width / 2, size.height / 2, 0.5)
         // Beside the cover, an iPad's wide screen has room for the inspector.
-        if !phone { tap(-268, 80, 2) }
+        if !phone { tap(-226, 80, 2) }
         shot("6-sound")
     }
 }

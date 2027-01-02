@@ -1101,6 +1101,8 @@ jobs:
           for shot in screenshots/*.png; do
             sips -s format jpeg -s formatOptions 90 "$shot" --out picture.jpg >/dev/null
             base64 -i picture.jpg | fold -w 8000 | sed "s/^/shot $(basename "$shot" .png) /"
+            # The log loses lines that come too fast.
+            sleep 5
           done
 
   ios-sign:
