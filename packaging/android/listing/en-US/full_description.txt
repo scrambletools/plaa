@@ -1,44 +1,42 @@
-plaa plays the video and music on your phone, tablet or laptop. It can also trim, export and record.
+plaa plays your videos and music. You can also use it to trim a video, convert it to another format or make a recording.
 
-PLAY
-• MP4, MKV, WebM, MOV, AVI, MP3, FLAC, AAC, Opus and many other formats, using your device's hardware decoder when it can
-• Text and picture subtitles in their original style
-• Chapters, and sound and subtitle tracks in the languages you prefer
-• HTTP, HLS, DASH, RTSP and SRT streams
+PLAYING
+• Opens MP4, MKV, WebM, MOV, AVI, MP3, FLAC, AAC, Opus and many other formats
+• Uses your device's own video hardware where it can
+• Shows subtitles, chapters and separate sound tracks, and picks the languages you prefer
+• Plays streams from HTTP, HLS, DASH, RTSP and SRT addresses
+• Changes the speed from a quarter to three times without changing the pitch
 • Keeps playing behind other apps and with the screen off, with controls in your notifications, on the lock screen and on headphones
-• Plays in a small window over other apps
-• Pinch to zoom in on the picture
+• Keeps a small window on top of your other apps
 
-EDIT AND EXPORT
-• Trim a video, or cut it into clips and put them in a different order
-• Turn or flip the picture
+The controls float over the picture and slide away while you watch. Pinch to zoom in.
+
+EDITING AND EXPORTING
+• Trim a video, or split it into clips and put them in another order
+• Rotate or flip the picture
 • Export to H.264, HEVC or AV1 if your device can encode it
 • Make a GIF, or save only the sound
 
-RECORD
-• Record your microphone and watch its level
-• Record video with the front or back camera
+RECORDING
 • Record your screen, with your voice if you like
-• Find your recordings with the other music and movies on your device
+• Record with the front or back camera
+• Record a microphone, with a level meter
 
-SEE YOUR MUSIC
-• Show the cover with a live spectrum or waveform
+Recordings are saved with the other music and movies on your device.
+
+MUSIC
+• See the cover with a live spectrum or the waveform
 • Switch to Prism, a 3D scene that moves with the music
 
-CAST
-• Send what you're playing to a Chromecast, or to a TV or speaker that supports DLNA, on your network
+CASTING
+Send what you're playing to a Chromecast, or to a TV or speaker on your network that supports DLNA.
 
-ASSISTANT (OPTIONAL)
-• Connect a model from a provider you have an account with, or one on your own server
-• Ask about what's playing, or have the assistant seek, edit and export for you
-• It's off until you set it up, and your key is encrypted on your device
+ASSISTANT
+You can connect an AI model, either one on your own server or one from a provider you have an account with. Ask it about what's playing, or have it find a scene, edit or export for you. The assistant is off until you set it up, and your key is encrypted on your device.
 
 PRIVACY
-• plaa has no ads, accounts or tracking
-• Your files stay on your device unless you send them somewhere
-• plaa uses the microphone, camera and screen only to record, and only after you allow it
-• The source code is public under the GNU GPL 3.0 at github.com/scrambletools/plaa
+plaa has no ads, accounts or tracking. Your files stay on your device unless you cast them, share them or use an online model with the assistant. plaa uses the microphone, camera and screen only to record, and only after you allow it. It is open source, and its code is at github.com/scrambletools/plaa.
 
 plaa also runs on Linux, Windows and macOS. Find out more at plaa.run.
 
-The screenshots show Big Buck Bunny, © copyright 2008, Blender Foundation / www.bigbuckbunny.org, cut and cropped. It is licensed under CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
+The screenshots show Big Buck Bunny, © copyright 2008, Blender Foundation / www.bigbuckbunny.org, in the 2013 Sunflower version by Janus Bager Kristensen, cut and cropped. It is licensed under CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
