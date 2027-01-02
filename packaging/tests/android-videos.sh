@@ -45,7 +45,7 @@ playback() {
     touch_ 175 825; sleep 2; shot picked
     find 'Add.*|Done|Select.*'; sleep 1; mark "The video plays"; sleep 6; shot playing
     mark "The user leaves plaa: it plays on, with its controls in the notifications"; sh input keyevent KEYCODE_HOME; sleep 4; shot home
-    sh input swipe 540 20 540 1500 400; sleep 6; shot shade
+    sh cmd statusbar expand-notifications; sleep 6; shot shade
     sh dumpsys activity services $app | grep -E 'ServiceRecord|isForeground|types=' | head -6
     mark "Pausing and playing from the notification"; touch_ 932 747; sleep 3; shot paused
     touch_ 932 747; sleep 4; shot resumed
@@ -60,15 +60,15 @@ recording() {
     mark "Android asks about notifications, then about sharing the screen"; find 'Allow'; sleep 4; shot sharing
     find 'Start|Share screen|Next'; sleep 4; shot recorder
     mark "The user adds the microphone"; touch_ 540 1316; sleep 2; shot sounds
-    touch_ ${MIC:-540 1560}; sleep 3; shot microphone
+    touch_ 540 1640; sleep 3; shot microphone
     find 'While using the app'; sleep 4; shot hearing
-    mark "Record starts it, and plaa goes behind"; touch_ ${RECORD:-540 1760}; sleep 5; shot recording
+    mark "Record starts it, and plaa goes behind"; touch_ 540 1651; sleep 5; shot recording
     sh dumpsys activity services $app | grep -E 'ServiceRecord|isForeground|types=' | head -6
     mark "The screen and the microphone are recorded while other apps are used"
     sh input swipe 540 1700 540 500 300; sleep 4; shot drawer
     sh input keyevent KEYCODE_HOME; sleep 2
     mark "The notification shows for as long as it records, and stops it"
-    sh input swipe 540 20 540 1500 400; sleep 4; shot shade
+    sh cmd statusbar expand-notifications; sleep 4; shot shade
     sh dumpsys notification --noredact | grep "NotificationRecord.*$app"
     find 'Stop recording'; sleep 3; shot stopped
     sh cmd statusbar collapse; sleep 1
