@@ -66,7 +66,7 @@ export XCURSOR_THEME=none XCURSOR_PATH=$HOME/.icons
 python3 "$root/packaging/tests/renderer.py" 8099 /mnt/tv.log '' 'Living Room TV' &
 python3 "$root/packaging/tests/renderer.py" 8098 /mnt/speaker.log '' 'Kitchen Speaker' &
 python3 "$here/model.py" 8080 &
-ffmpeg -v error -y -ss 150 -t 60 -i "$film" -vn -ac 2 /mnt/sound.wav
+ffmpeg -v error -y -ss 110 -t 60 -i "$film" -vn -ac 2 -af loudnorm=I=-14 /mnt/sound.wav
 
 settings() {
     local suffix
@@ -290,7 +290,7 @@ shot_settings() {
     ask seek '{"to": 290}'
     sleep 2
     click 928 32
-    take settings
+    take settings 3 '100 300'
 }
 
 shot_updates() {
@@ -300,6 +300,8 @@ shot_updates() {
     sleep 2
     click 928 32
     click 543 152
+    point 480 300
+    sleep 1
     point 480 300 down
     take updates 3 '100 300'
 }
