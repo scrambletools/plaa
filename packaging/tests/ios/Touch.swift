@@ -195,6 +195,22 @@ final class Touch: XCTestCase {
         tap(201, 638, 4, "recorded")
     }
 
+    // iOS may end an app some ten seconds after its microphone opened while its sound played, though not each time.
+    func testRecordingFromAVideo() throws {
+        try XCTSkipIf(given["KIND"] != "iPhone")
+        for round in 1...Int(given["ROUNDS"] ?? "20")! {
+            open([given["VIDEO"]!])
+            tap(201, 640, 0.5, "video-bars")
+            menu(48, 111, over: (150, 185), "video-open")
+            tap(140, 268, 3, "video-sound")
+            for _ in 0..<15 where !ready() { Thread.sleep(forTimeInterval: 2) }
+            XCTAssertTrue(ready(), "round \(round): the microphone did not open")
+            Thread.sleep(forTimeInterval: 12)
+            XCTAssertEqual(plaa.state, .runningForeground, "round \(round): plaa stopped")
+            print("round \(round) done")
+        }
+    }
+
     // The record button is red once the microphone is open.
     func ready() -> Bool {
         let found = color(178, 638)

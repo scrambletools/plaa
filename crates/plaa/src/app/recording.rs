@@ -2,7 +2,8 @@
 //! controls, and naming and playing the recording once it is saved.
 
 use std::path::{Path, PathBuf};
-use std::time::Duration;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 use iced::widget::operation;
 use iced::{Element, Size, Task, window};
@@ -184,7 +185,30 @@ impl Plaa {
         self.open_sound_recorder(id)
     }
 
+    /// Closes what plays in the one window before `action` opens the microphone, as iOS may end an app that does both.
+    fn quiet_first(&mut self, id: window::Id, action: Action) -> Option<Task<Message>> {
+        if !super::one_window() {
+            return None;
+        }
+        let Content::Player(playing) = &self.windows.get(&id)?.content else {
+            return None;
+        };
+        let player = playing.player.clone();
+        self.back_to_start(id);
+        let (closed, closes) = iced::futures::channel::oneshot::channel();
+        std::thread::spawn(move || {
+            close_last(player, CLOSING);
+            let _ = closed.send(());
+        });
+        Some(Task::perform(closes, move |_| {
+            Message::Answered(id, action)
+        }))
+    }
+
     pub(super) fn open_sound_recorder(&mut self, id: window::Id) -> Task<Message> {
+        if let Some(quiet) = self.quiet_first(id, Action::RecordSound) {
+            return quiet;
+        }
         let recorder = Recorder::open(self.settings.microphone.as_deref());
         self.show_recorder(id, recorder, RECORDER_SIZE).1
     }
@@ -378,6 +402,11 @@ impl Plaa {
     }
 
     pub(super) fn show_camera_recorder(&mut self, id: window::Id) -> Task<Message> {
+        if self.settings.camera_sound
+            && let Some(quiet) = self.quiet_first(id, Action::RecordCamera)
+        {
+            return quiet;
+        }
         self.cameras = scramble_media::capture::cameras();
         let chosen = self
             .settings
@@ -881,10 +910,14 @@ impl Plaa {
             .parent()
             .map(|folder| plaa_store::paths::shown(folder).display().to_string())
             .unwrap_or_default();
-        let recording = self
-            .windows
-            .get(&id)
-            .is_some_and(|window| matches!(window.content, Content::Recorder(_)));
+        let recording = match self.windows.get_mut(&id).map(|window| &mut window.content) {
+            Some(Content::Recorder(recorder)) => {
+                // The microphone closes before the player's sound opens.
+                recorder.microphone = None;
+                true
+            }
+            _ => false,
+        };
         if recording && let Some(list) = Playlist::new(vec![Source::File(path)], 0) {
             self.open_player(
                 id,
@@ -962,6 +995,22 @@ impl Plaa {
     }
 }
 
+/// How long what plays may take to close before a recorder opens anyway.
+const CLOSING: Duration = Duration::from_secs(2);
+
+/// Waits up to `most` until nothing else has `kept`, as the last frame drawn may, and drops it.
+fn close_last<T>(mut kept: Arc<T>, most: Duration) {
+    let began = Instant::now();
+    loop {
+        match Arc::try_unwrap(kept) {
+            Ok(last) => return drop(last),
+            Err(_) if began.elapsed() >= most => return,
+            Err(shared) => kept = shared,
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+}
+
 /// Window `id` `by` wider, or narrower when negative, from `size`.
 fn widen(id: window::Id, size: Size, by: f32) -> Task<Message> {
     super::resize(id, Size::new((size.width + by).max(1.0), size.height))
@@ -1015,6 +1064,24 @@ mod tests {
         let path = dir.path().join(file);
         std::fs::write(&path, b"sound").unwrap();
         path
+    }
+
+    #[test]
+    fn what_plays_closes_once_nothing_else_has_it() {
+        struct Closes(std::sync::mpsc::Sender<()>);
+        impl Drop for Closes {
+            fn drop(&mut self) {
+                let _ = self.0.send(());
+            }
+        }
+        let (sender, closed) = std::sync::mpsc::channel();
+        let player = Arc::new(Closes(sender));
+        let drawn = player.clone();
+        let closing = std::thread::spawn(move || close_last(player, Duration::from_secs(10)));
+        assert!(closed.recv_timeout(Duration::from_millis(100)).is_err());
+        drop(drawn);
+        closing.join().unwrap();
+        assert!(closed.try_recv().is_ok());
     }
 
     #[test]

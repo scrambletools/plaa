@@ -281,7 +281,6 @@ pub enum Message {
     Recorder(window::Id, crate::recorder::RecorderControl),
     /// Time for the recording windows' meters to move.
     MeterTick,
-    #[cfg(target_os = "android")]
     Answered(window::Id, Action),
     ExportFormat(window::Id, scramble_media::export::Format),
     /// The Export dialog's size: the picture's shorter side, or its own.
@@ -1391,11 +1390,9 @@ impl Plaa {
                 self.encoders.insert(encoding, found);
                 Task::none()
             }
-            #[cfg(target_os = "android")]
             Message::Answered(id, Action::RecordCamera) => self.show_camera_recorder(id),
             #[cfg(target_os = "android")]
             Message::Answered(id, Action::RecordScreen) => self.share_screen(id),
-            #[cfg(target_os = "android")]
             Message::Answered(id, _) => self.open_sound_recorder(id),
             Message::ExportFormat(id, format) => {
                 self.choose_format(id, format);
