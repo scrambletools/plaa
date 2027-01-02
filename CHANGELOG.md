@@ -71,6 +71,8 @@
   before about 2012, where it quit as it opened its window.
 - plaa draws on the processor where the graphics card can't show its
   window, instead of quitting.
+- A model's server can't redirect the assistant to another server, which
+  would get the chat and, with some providers, the API key.
 
 ## [0.9.0] - 2026-12-28
 
