@@ -11,12 +11,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { languages: en-US, devices: tablet, twelfths: 10 }
+          - { languages: en-US, devices: phone, twelfths: 12 }
           - { languages: en-US, devices: tablet, twelfths: 9 }
-          - { languages: en-US, devices: tablet, twelfths: 8 }
-          - { languages: en-US, devices: desktop, twelfths: 10 }
-          - { languages: en-US, devices: desktop, twelfths: 9 }
           - { languages: en-US, devices: desktop, twelfths: 8 }
+          - { languages: en-US, devices: desktop, twelfths: 9 }
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
@@ -57,6 +55,10 @@ jobs:
             for kind in phone tenInch desktop; do
               montage pictures/$language/images/${kind}Screenshots/*.jpg -tile 3x -geometry 560x+4+4 -quality 70 sheet.jpg || continue
               echo "shot sheet-$language-$kind-${{ matrix.twelfths }} $(base64 -w0 sheet.jpg)"
+              for picture in pictures/$language/images/${kind}Screenshots/*.jpg; do
+                convert $picture -resize 1600x1600 -quality 82 small.jpg
+                echo "shot $kind-${{ matrix.twelfths }}-$(basename $picture .jpg) $(base64 -w0 small.jpg)"
+              done
             done
           done
           find pictures -name '*.jpg' -size +7900k -o -name '*.jpg' -printf 'size %s %p\n'

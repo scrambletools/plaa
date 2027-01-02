@@ -1,11 +1,10 @@
 #!/bin/bash
-# Google Play's pictures of plaa in each LANGUAGE, in OUT/LANGUAGE/images. DEVICES picks some, and TWELFTHS under 12 makes the large ones smaller.
+# Google Play's pictures of plaa in each LANGUAGE, in OUT/LANGUAGE/images. DEVICES picks some, and TWELFTHS sets how large the large ones are: film stays black in the emulator above 9.
 set -uo pipefail
 
 apk=${1:?usage: android-pictures.sh APK FILMS OUT LANGUAGE...}
 films=$2
 devices=${DEVICES:-phone tablet desktop}
-twelfths=${TWELFTHS:-8}
 out=$3
 shift 3
 here=$(cd "$(dirname "$0")" && pwd)
@@ -210,7 +209,7 @@ for language in "$@"; do
         pictures "$tall" 40 289 244 245 80 88 212
     fi
 
-    part=$twelfths
+    part=${TWELFTHS:-9}
     slow=5
     if [[ $devices = *tablet* ]]; then
         folder=tenInchScreenshots
@@ -219,6 +218,7 @@ for language in "$@"; do
     fi
 
     [[ $language = en-US && $devices = *desktop* ]] || continue
+    part=${TWELFTHS:-8}
     folder=desktopScreenshots
     screen 7680x4320 801 600 7080 678 1294 200 987 631
     at() { echo $(($1 * part / 12)); }
