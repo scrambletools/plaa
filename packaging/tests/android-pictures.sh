@@ -175,9 +175,14 @@ pictures() {
     film "$export" 15
     tap "$3" 0 8
     shot 3-export
-    film "$wide" 11
-    [ -z "${5:-}" ] || tap "$5" 0
-    tap "$4" "${6:-0}" 3
+    for _ in 1 2 3; do
+        film "$wide" 11
+        [ -z "${5:-}" ] || tap "$5" 0 3
+        tap "$4" "${6:-0}" 3
+        "$adb" exec-out screencap -p >"$out/trim.png"
+        [ "$(convert "$out/trim.png" -crop "50x200+$((right - 150))+$((bar + 400 * density / 160))" -resize 1x1! \
+            -format '%[fx:int(255*mean)]' info:)" -gt 190 ] && break
+    done
     shot 4-inspector
     open audio "$sound" 4 prism dark
     tap $((width / 2)) 250 1
@@ -218,7 +223,6 @@ for language in "$@"; do
     fi
 
     [[ $language = en-US && $devices = *desktop* ]] || continue
-    part=${TWELFTHS:-8}
     folder=desktopScreenshots
     screen 7680x4320 801 600 7080 678 1294 200 987 631
     at() { echo $(($1 * part / 12)); }

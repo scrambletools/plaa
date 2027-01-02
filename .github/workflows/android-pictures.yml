@@ -12,9 +12,6 @@ jobs:
       matrix:
         include:
           - { languages: en-US, devices: phone, twelfths: 12 }
-          - { languages: en-US, devices: tablet, twelfths: 9 }
-          - { languages: en-US, devices: desktop, twelfths: 8 }
-          - { languages: en-US, devices: desktop, twelfths: 9 }
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
