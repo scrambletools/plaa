@@ -164,7 +164,7 @@ pictures() {
     film "$film" 15
     tap "$3" 0 8
     shot 3-export
-    film "$wide" "$((moment + 2))"
+    film "$wide" 11
     [ -z "${5:-}" ] || tap "$5" 0
     tap "$4" "${6:-0}" 3
     shot 4-inspector
