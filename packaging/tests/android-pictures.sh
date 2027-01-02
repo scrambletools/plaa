@@ -1,9 +1,11 @@
 #!/bin/bash
-# Google Play's pictures of plaa in each LANGUAGE, in OUT/LANGUAGE/images.
+# Google Play's pictures of plaa in each LANGUAGE, in OUT/LANGUAGE/images. DEVICES picks some, and SHRINK over 2 makes the large ones smaller.
 set -uo pipefail
 
 apk=${1:?usage: android-pictures.sh APK FILMS OUT LANGUAGE...}
 films=$2
+devices=${DEVICES:-phone tablet desktop}
+shrink=${SHRINK:-2}
 out=$3
 shift 3
 here=$(cd "$(dirname "$0")" && pwd)
@@ -88,13 +90,18 @@ TOML
         sleep 0.5
     done
     sleep "$seconds"
+    visible
     [ "$kind" = audio ] || sh cmd media_session dispatch pause
-    for _ in $(seq 30); do
+    visible || sh "logcat -d -t 200 --pid=\$(pidof $app)"
+}
+visible() {
+    for _ in $(seq 10); do
         sleep "$slow"
         "$adb" exec-out screencap -p >"$out/trim.png"
         [ "$(convert "$out/trim.png" -gravity center -crop 50%x50%+0+0 -resize 1x1! -format '%[fx:int(255*mean)]' info:)" -gt 6 ] &&
-            break
+            return
     done
+    return 1
 }
 # Places are in dp, from the window's end and from the toolbar's middle.
 tap() {
@@ -107,7 +114,7 @@ tap() {
 film() {
     open video "$1" 2
     tap $((width / 2)) 250
-    tap $((width - from - (to - from) * $2 / 60)) "$slider" 4
+    tap $((width - from - (to - from) * $2 / 60)) "$slider" 8
 }
 shot() {
     local file="$out/$language/images/$folder/$1.png"
@@ -118,20 +125,23 @@ shot() {
 handles() {
     "$adb" exec-out screencap -p >"$out/trim.png"
     local first last y
-    read -r first last y < <(python3 "$here/trim-handles.py" "$out/trim.png" $((density / 320)))
+    read -r first last y < <(python3 "$here/trim-handles.py" "$out/trim.png" $(((density + 160) / 320)))
     echo "$language handles ${first:-none} ${last:-} ${y:-}"
     [ -n "${first:-}" ] || return 0
-    local part=$(((last - first) / 5))
+    local part=$(((last - first) / 4))
     sh input swipe "$last" "$y" $((last - part)) "$y" 2000
     sleep $((slow * 2))
     sh input swipe "$first" "$y" $((first + part)) "$y" 2000
-    sleep $((slow * 3))
+    sleep $((slow * 8))
 }
 # SIZE DENSITY LEFT RIGHT TOOLBAR WIDTH, then the slider: FROM TO HEIGHT
 screen() {
-    sh wm size "$1"
-    sh wm density "$2"
-    density=$2 left=$3 right=$4 bar=$5 width=$6 from=$7 to=$8 slider=$9
+    local size
+    size="$((${1%x*} * 2 / half))x$((${1#*x} * 2 / half))"
+    sh wm size "$size"
+    density=$(($2 * 2 / half)) left=$(($3 * 2 / half)) right=$(($4 * 2 / half)) bar=$(($5 * 2 / half))
+    width=$6 from=$7 to=$8 slider=$9
+    sh wm density "$density"
     sleep 10
     sh wm size
     demo exit
@@ -159,9 +169,10 @@ pictures() {
     tap "$4" "${6:-0}" 3
     shot 4-inspector
     open audio "$sound" 4 prism dark
-    [ -z "${5:-}" ] || tap $((width / 2)) 250 1
+    tap $((width / 2)) 250 1
     shot 5-prism
-    open audio "$sound" 6
+    [ "$folder" != phoneScreenshots ] || sh wm density 660
+    open audio "$sound" 12
     tap $((width / 2)) 250 1
     shot 6-sound
 }
@@ -178,34 +189,44 @@ for language in "$@"; do
     sh setprop persist.sys.locale "$locale"
 
     window=
-    folder=phoneScreenshots
-    screen 2160x3840 840 0 2160 374 411 70 336 516
-    slow=2
-    pictures "$tall" 9 289 244 245 80 88 212
+    half=2
+    if [[ $devices = *phone* ]]; then
+        folder=phoneScreenshots
+        slow=3
+        screen 2160x3840 840 0 2160 374 411 70 336 516
+        pictures "$tall" 40 289 244 245 80 88 212
+    fi
 
-    folder=tenInchScreenshots
-    screen 7680x4320 960 0 7680 432 1280 210 983 568
-    slow=8
-    pictures "$wide" 38 530 485 486 270
+    half=$shrink
+    slow=$((half > 2 ? 5 : 8))
+    if [[ $devices = *tablet* ]]; then
+        folder=tenInchScreenshots
+        screen 7680x4320 960 0 7680 432 1280 210 983 568
+        pictures "$wide" 40 530 485 486 270
+    fi
 
-    [ "$language" = en-US ] || continue
+    [[ $language = en-US && $devices = *desktop* ]] || continue
     folder=desktopScreenshots
     screen 7680x4320 801 600 7080 678 1294 200 987 631
-    window="600 234 7080 4083"
-    pictures "$wide" 38 530 485 486 270
+    at() { echo $(($1 * 2 / half)); }
+    window="$(at 600) $(at 234) $(at 7080) $(at 4083)"
+    pictures "$wide" 40 530 485 486 270
     for picture in "$out/$language/images/$folder"/*.png; do
-        convert "$picture" -crop 6480x3849+600+234 +repage \
-            \( -size 6480x3849 xc:black -fill white -draw 'roundrectangle 0,0,6479,3848,72,72' \) \
+        convert "$picture" -crop "$(at 6480)x$(at 3849)+$(at 600)+$(at 234)" +repage \
+            \( -size "$(at 6480)x$(at 3849)" xc:black -fill white \
+            -draw "roundrectangle 0,0,$(at 6479),$(at 3848),$(at 72),$(at 72)" \) \
             -alpha off -compose CopyOpacity -composite "$out/window.png"
-        convert "$here/../app-store/background.png" -resize 7680x4320! \
-            \( "$out/window.png" -background black -shadow 60x90+0+60 \) -geometry +420+114 -composite \
-            "$out/window.png" -geometry +600+234 -composite "$picture"
+        convert "$here/../app-store/background.png" -resize "$(at 7680)x$(at 4320)!" \
+            \( "$out/window.png" -background black -shadow "60x$(at 90)+0+$(at 60)" \) \
+            -geometry "+$(at 420)+$(at 114)" -composite \
+            "$out/window.png" -geometry "+$(at 600)+$(at 234)" -composite "$picture"
     done
 done
 find "$out" -path '*/images/*' -name '*.png' | while read -r picture; do
     convert "$picture" -sampling-factor 4:2:0 -quality 88 "${picture%.png}.jpg" && rm "$picture"
 done
 for folder in "$out"/*/images/tenInchScreenshots; do
+    [ -d "$folder" ] || continue
     mkdir -p "$folder/../sevenInchScreenshots"
     for picture in "$folder"/*.jpg; do
         convert "$picture" -resize 3840x2160 -quality 90 "$folder/../sevenInchScreenshots/$(basename "$picture")"
