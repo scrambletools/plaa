@@ -1,7 +1,7 @@
-"""renderer.py PORT LOG [FETCH]: a TV on the network that fetches what it is told to play.
+"""renderer.py PORT LOG [FETCH [NAME]]: a TV on the network that fetches what it is told to play.
 
 FETCH is a command that connects its input and output to port {1} of {0}, for a device that
-this computer can't reach.
+this computer can't reach; empty, it fetches by itself.
 """
 import re
 import socket
@@ -14,16 +14,18 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 port, log = int(sys.argv[1]), sys.argv[2]
 fetch = sys.argv[3] if len(sys.argv) > 3 else None
+name = sys.argv[4] if len(sys.argv) > 4 else "Test TV"
+identity = "plaa-" + name.lower().replace(" ", "-")
 state = "STOPPED"
 
 SERVICE = "urn:schemas-upnp-org:service:%s:1"
 DEVICE = """<?xml version="1.0"?>
 <root xmlns="urn:schemas-upnp-org:device-1-0"><device>
 <deviceType>urn:schemas-upnp-org:device:MediaRenderer:1</deviceType>
-<friendlyName>Test TV</friendlyName><UDN>uuid:plaa-test-tv</UDN><serviceList>
+<friendlyName>%s</friendlyName><UDN>uuid:%s</UDN><serviceList>
 <service><serviceType>%s</serviceType><controlURL>/control</controlURL></service>
 <service><serviceType>%s</serviceType><controlURL>/control</controlURL></service>
-</serviceList></device></root>""" % (SERVICE % "AVTransport", SERVICE % "RenderingControl")
+</serviceList></device></root>""" % (name, identity, SERVICE % "AVTransport", SERVICE % "RenderingControl")
 
 
 def note(text):
@@ -117,8 +119,8 @@ def search():
         asked.sendto(
             (
                 "HTTP/1.1 200 OK\r\nLOCATION: http://%s:%d/device.xml\r\n"
-                "ST: urn:schemas-upnp-org:device:MediaRenderer:1\r\nUSN: uuid:plaa-test-tv\r\n\r\n"
-                % (host, port)
+                "ST: urn:schemas-upnp-org:device:MediaRenderer:1\r\nUSN: uuid:%s\r\n\r\n"
+                % (host, port, identity)
             ).encode(),
             whom,
         )

@@ -1,0 +1,53 @@
+name: Site pictures
+
+on:
+  push:
+    branches: [site-1.0]
+    paths: [.github/workflows/site-pictures.yml, packaging/site/**]
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+env:
+  # The Release run whose plaa the pictures show.
+  RUN: 53231377840
+  FILM: https://download.blender.org/demo/movies/BBB/bbb_sunflower_2160p_30fps_normal.mp4.zip
+  AVB: https://github.com/scrambletools/Linux-AVB-Endpoint/releases/download/avb-endpointd-v0.8.0/avb-endpointd_0.8.0-1_amd64.deb
+
+jobs:
+  pictures:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: plaa, the film and the tools
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p work/out work/plaa
+          gh run download "$RUN" -n linux-ubuntu-24-04-x86_64 -D work/plaa &
+          curl -fsSL --retry 5 -o work/film.zip "$FILM" &
+          curl -fsSL --retry 5 -o work/avb.deb "$AVB"
+          sudo apt-get update -q
+          wait
+          find work/plaa -type f
+          sudo apt-get install -yq --no-install-recommends ./work/avb.deb $(find ./work/plaa -name 'plaa_*.deb') \
+              sway grim wtype ffmpeg pulseaudio pulseaudio-utils pipewire pipewire-bin wireplumber \
+              libasound2-plugins mesa-vulkan-drivers iproute2 webp
+          unzip -q work/film.zip -d work/film
+      - name: Take the pictures
+        run: sudo bash packaging/site/screenshots.sh "$(command -v plaa)" work/film/*.mp4 work/out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site-pictures
+          path: work/out
+      - name: The pictures in this log
+        run: |
+          cd work/out
+          for picture in *.png; do
+              name=${picture%.png}
+              cwebp -quiet -preset picture -q 88 -sharp_yuv "$picture" -o "$name.webp"
+              echo "shot $name $(base64 -w0 "$name.webp")"
+          done
