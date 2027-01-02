@@ -21,7 +21,7 @@ for y in range(height // 2, height):
         if x < width and same(at, start):
             continue
         length = (at - start) // 3
-        if length > width // 6 and 40 < data[start + 1] < 140:
+        if width // 6 < length < width and data[start + 1] < 140:
             runs[y] = (start // 3 - y * width, length)
         start = at
 

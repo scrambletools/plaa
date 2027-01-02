@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        languages: ["he-IL", "de-DE"]
+        languages: ["iw-IL", "de-DE"]
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -60,7 +60,7 @@ jobs:
         run: |
           for language in ${{ matrix.languages }}; do
             for kind in phone tablet desktop; do
-              montage pictures/$language/$kind-*.* -tile 6x -geometry 560x+4+4 -quality 70 sheet.jpg || continue
+              montage pictures/$language/$kind-*.* -tile 3x -geometry 560x+4+4 -quality 70 sheet.jpg || continue
               echo "shot sheet-$language-$kind $(base64 -w0 sheet.jpg)"
             done
           done

@@ -78,34 +78,53 @@ open() {
     sh su 2000 am start -W ${window:+--windowingMode 5} -a android.intent.action.VIEW -t "$1/mp4" -d "$2" \
         --grant-read-uri-permission -n "$app/run.plaa.PlaaActivity" >/dev/null
     place
+    for _ in $(seq 20); do
+        sh dumpsys media_session | grep -A 25 "plaa $app" | grep -q 'state=PLAYING\|state=3' && break
+        sleep 0.5
+    done
     sleep "$3"
     [ "$1" = audio ] || sh cmd media_session dispatch pause
     sleep 2
 }
-keys() { sh input keycombination KEYCODE_CTRL_LEFT "KEYCODE_$1"; }
-tap() { sh input tap "$1" "$2"; }
+tap() {
+    local x=$1
+    [ -z "$mirrored" ] || x=$((right + left - $1))
+    sh input tap "$x" "$2"
+}
+# A button of the toolbar by its distance from the toolbar's end, and what lies under it.
+button() { tap $((right - $1 * density / 160)) $((bar + ${2:-0} * density / 160)); }
 shot() {
     "$adb" exec-out screencap -p >"$out/$language/$1.png"
     echo "$language $1 $(sh pidof $app)"
 }
 trim() {
-    keys T
+    button 530
+    sleep 4
+    button 485 52
     sleep 7
+    drag
+}
+drag() {
     "$adb" exec-out screencap -p >"$out/trim.png"
-    local left right y
-    read -r left right y < <(python3 "$here/trim-handles.py" "$out/trim.png")
-    echo "$language handles ${left:-none} ${right:-} ${y:-}"
-    [ -n "${left:-}" ] || return 0
-    local part=$(((right - left) / 5))
-    sh input swipe "$right" "$y" $((right - part)) "$y" 2000
+    local from to y
+    read -r from to y < <(python3 "$here/trim-handles.py" "$out/trim.png")
+    echo "$language handles ${from:-none} ${to:-} ${y:-}"
+    [ -n "${from:-}" ] || return 0
+    local part=$(((to - from) / 5))
+    sh input swipe "$to" "$y" $((to - part)) "$y" 2000
     sleep 3
-    sh input swipe "$left" "$y" $((left + part)) "$y" 2000
+    sh input swipe "$from" "$y" $((from + part)) "$y" 2000
     sleep 5
 }
 screen() {
     sh wm size "$1"
     sh wm density "$2"
+    density=$2
+    left=$3
+    right=$4
+    bar=$5
     sleep 6
+    demo -e command exit
     demo -e command enter
     demo -e command clock -e hhmm 1000
     demo -e command notifications -e visible false
@@ -113,78 +132,91 @@ screen() {
     demo -e command network -e wifi show -e fully true -e level 4 -e mobile hide
 }
 large() {
-    open video "$video" "$wait"
-    tap "$1" "$2"
+    open video "$video" 7
+    tap 1280 600
     sleep 4
-    shot "$3-1-playing"
-    keys E
-    sleep 5
-    shot "$3-3-export"
-    open video "$video" "$wait"
-    tap "$1" "$2"
+    shot "$1-1-playing"
+    open video "$video" 11
+    tap 1280 600
+    sleep 3
+    button 486
+    sleep 6
+    shot "$1-3-export"
+    open video "$video" 11
+    tap 1280 600
     sleep 3
     trim
-    shot "$3-2-trimming"
+    shot "$1-2-trimming"
 }
 
 sh input keyevent KEYCODE_HOME
-wait=14
 for language in "$@"; do
     mkdir -p "$out/$language"
-    sh setprop persist.sys.locale "$language"
+    mirrored=
+    case $language in
+        iw-IL) locale=he-IL ;;
+        no-NO) locale=nb-NO ;;
+        *) locale=$language ;;
+    esac
+    case $language in ar | fa | iw-IL | ur) mirrored=1 ;; esac
+    sh setprop persist.sys.locale "$locale"
 
     window=
-    screen 1080x1920 420
+    screen 1080x1920 420 0 1080 261
     fresh
     shot phone-6-start
-    open video "$video" 9
+    open video "$video" 7
     tap 540 1350
     sleep 2
     shot phone-1-playing
-    sh input keyevent KEYCODE_F
+    tap 954 1726
     sleep 6
     shot phone-2-full-screen
-    open video "$video" 12
+    open video "$video" 11
     tap 540 1350
     sleep 2
-    keys E
+    button 245
     sleep 4
     shot phone-4-export
     sh input keyevent KEYCODE_BACK
     sleep 2
-    trim
+    button 289
+    sleep 3
+    button 244 52
+    sleep 4
+    drag
     shot phone-3-trimming
-    open audio "$audio" 12
+    open audio "$audio" 10
     shot phone-5-sound
 
-    screen 2560x1440 320
+    screen 2560x1440 320 0 2560 144
     fresh
     shot tablet-5-start
-    large 1280 600 tablet
-    open audio "$audio" 12
+    large tablet
+    open audio "$audio" 10
     shot tablet-4-sound
 
-    screen 2560x1440 213
-    window="200 120 2360 1380"
-    large 1280 600 desktop
-    open video "$video" "$wait"
+    screen 2560x1440 267 200 2360 226
+    window="200 78 2360 1361"
+    large desktop
+    open video "$video" 7
     tap 1280 600
-    sleep 2
-    keys I
-    sleep 5
+    sleep 3
+    button 270
+    sleep 6
     shot desktop-4-inspector
-    open audio "$audio" 12
+    open audio "$audio" 10
     shot desktop-5-sound
 done
 
 for language in "$@"; do
     for picture in "$out/$language"/desktop-*.png; do
-        convert "$picture" -crop 2160x1260+200+120 +repage \
-            \( -size 2160x1260 xc:black -fill white -draw 'roundrectangle 0,0,2159,1259,24,24' \) \
+        convert "$picture" -crop 2160x1283+200+78 +repage \
+            \( -size 2160x1283 xc:black -fill white -draw 'roundrectangle 0,0,2159,1282,24,24' \) \
             -alpha off -compose CopyOpacity -composite "$out/window.png"
         convert "$here/../app-store/background.png" -resize 2560x1440! \
-            \( "$out/window.png" -background black -shadow 60x30+0+20 \) -geometry +140+50 -composite \
-            "$out/window.png" -geometry +200+90 -composite "$picture"
+            \( "$out/window.png" -background black -shadow 60x30+0+20 \) -geometry +140+38 -composite \
+            "$out/window.png" -geometry +200+78 -composite "$picture"
     done
     for picture in "$out/$language"/*.png; do
         convert "$picture" -quality 90 "${picture%.png}.jpg" && rm "$picture"
