@@ -266,11 +266,13 @@ impl Plaa {
         }
         #[cfg(target_os = "android")]
         {
-            let sound = self.settings.screen_sound;
-            if sound
-                && let Some(ask) =
-                    ask_first(id, Action::RecordScreen, &[crate::android::MICROPHONE])
-            {
+            use crate::android::{MICROPHONE, NOTIFICATIONS};
+            let permissions: &'static [&'static str] = if self.settings.screen_sound {
+                &[NOTIFICATIONS, MICROPHONE]
+            } else {
+                &[NOTIFICATIONS]
+            };
+            if let Some(ask) = ask_first(id, Action::RecordScreen, permissions) {
                 return ask;
             }
             self.share_screen(id)
@@ -726,7 +728,16 @@ impl Plaa {
                 #[cfg(not(any(windows, target_os = "macos")))]
                 let _ = offered;
             }
-            RecorderControl::Microphone(device) => {
+            #[cfg(target_os = "android")]
+            RecorderControl::Microphone(device)
+                if !crate::android::allowed(&[crate::android::MICROPHONE]) =>
+            {
+                return Task::perform(
+                    crate::android::ask(&[crate::android::MICROPHONE]),
+                    move |()| Message::Recorder(id, RecorderControl::MicrophoneAnswered(device)),
+                );
+            }
+            RecorderControl::Microphone(device) | RecorderControl::MicrophoneAnswered(device) => {
                 if recorder.is_recording() || recorder.saving {
                     return Task::none();
                 }
@@ -742,7 +753,11 @@ impl Plaa {
                 }
                 match &recorder.screen {
                     Some(screen) if screen.camera.is_some() => self.settings.camera_sound = true,
-                    Some(_) => self.settings.screen_sound = true,
+                    Some(_) => {
+                        self.settings.screen_sound = true;
+                        #[cfg(target_os = "android")]
+                        crate::android::listen();
+                    }
                     None => {}
                 }
                 self.settings.microphone = device;

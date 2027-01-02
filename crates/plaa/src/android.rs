@@ -23,6 +23,7 @@ static ASKING: Mutex<Option<oneshot::Sender<()>>> = Mutex::new(None);
 
 pub const MICROPHONE: &str = "android.permission.RECORD_AUDIO";
 pub const CAMERA: &str = "android.permission.CAMERA";
+pub const NOTIFICATIONS: &str = "android.permission.POST_NOTIFICATIONS";
 
 #[unsafe(no_mangle)]
 fn android_main(app: AndroidApp) {
@@ -470,12 +471,21 @@ pub struct ScreenSharing(());
 impl Drop for ScreenSharing {
     fn drop(&mut self) {
         SCREEN.lock().unwrap_or_else(PoisonError::into_inner).take();
-        with_context(|env, context| {
-            let class = class(env, context, "run.plaa.ScreenService")?;
-            env.call_static_method(class, "stop", "()V", &[])?;
-            Ok(())
-        });
+        screen_service("letGo");
     }
+}
+
+fn screen_service(method: &str) {
+    with_context(|env, context| {
+        let class = class(env, context, "run.plaa.ScreenService")?;
+        env.call_static_method(class, method, "()V", &[])?;
+        Ok(())
+    });
+}
+
+/// A microphone chosen after Android shared the screen records behind other apps too.
+pub fn listen() {
+    screen_service("listen");
 }
 
 /// Asks to record the screen, with `sound` from the microphone: whether Android shares it.
