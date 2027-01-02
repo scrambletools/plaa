@@ -6,58 +6,11 @@ permissions:
   contents: read
   actions: read
 jobs:
-  build:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v4
-      - name: NDK
-        id: ndk
-        run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
-            "ndk;28.2.13676358" "platforms;android-36" >/dev/null
-          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >>"$GITHUB_ENV"
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ffmpeg autoconf automake gperf libclang-dev libtool meson ninja-build
-          echo "version=$(cat packaging/android/{ffmpeg,ndk}.sh packaging/mobile/libraries.sh | sha256sum | cut -c1-16)" >>"$GITHUB_OUTPUT"
-      - id: ffmpeg
-        uses: actions/cache/restore@v4
-        with:
-          path: ~/plaa-ffmpeg
-          key: ffmpeg-android-x86_64-${{ steps.ndk.outputs.version }}
-      - if: steps.ffmpeg.outputs.cache-hit != 'true'
-        name: FFmpeg
-        run: packaging/android/ffmpeg.sh x86_64 ~/plaa-ffmpeg/x86_64
-      - if: steps.ffmpeg.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: ~/plaa-ffmpeg
-          key: ${{ steps.ffmpeg.outputs.cache-primary-key }}
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: x86_64-linux-android
-      - uses: Swatinem/rust-cache@v2
-        with:
-          key: x86_64
-          cache-on-failure: true
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.14.3"
-      - name: App
-        run: |
-          packaging/android/build.sh apk ~/plaa-ffmpeg x86_64
-          mkdir -p dist
-          cp packaging/android/app/build/outputs/apk/debug/*.apk dist/plaa-x86_64.apk
-      - uses: actions/upload-artifact@v4
-        with:
-          name: plaa-x86_64
-          path: dist/
   pictures:
-    needs: build
     strategy:
       fail-fast: false
       matrix:
-        languages: ["de-DE he-IL", "ja-JP"]
+        languages: ["he-IL", "de-DE"]
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -66,6 +19,8 @@ jobs:
         with:
           name: plaa-x86_64
           path: dist
+          run-id: 53266259556
+          github-token: ${{ github.token }}
       - run: sudo apt-get update >/dev/null; sudo apt-get install -y --no-install-recommends ffmpeg imagemagick >/dev/null
       # Big Buck Bunny, (c) 2008 Blender Foundation, CC BY 3.0.
       - id: film

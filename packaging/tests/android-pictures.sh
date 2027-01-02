@@ -46,7 +46,7 @@ sleep 3
 "$adb" push "$sound" "/sdcard/Music/Big Buck Bunny.m4a" >/dev/null
 sh content call --uri content://media --method scan_volume --arg external_primary >/dev/null
 sh settings put secure theme_customization_overlay_packages \
-    "'{\"android.theme.customization.system_palette\":\"7048E8\",\"android.theme.customization.accent_color\":\"7048E8\",\"android.theme.customization.color_source\":\"preset\",\"android.theme.customization.theme_style\":\"TONAL_SPOT\"}'"
+    "'{\"android.theme.customization.system_palette\":\"757575\",\"android.theme.customization.accent_color\":\"757575\",\"android.theme.customization.color_source\":\"preset\",\"android.theme.customization.theme_style\":\"MONOCHROMATIC\"}'"
 sh settings put secure immersive_mode_confirmations confirmed
 sh settings put global sysui_demo_allowed 1
 demo() { sh am broadcast -a com.android.systemui.demo "$@" >/dev/null; }
@@ -75,7 +75,7 @@ place() {
 }
 open() {
     sh am force-stop $app
-    sh am start -W ${window:+--windowingMode 5} -a android.intent.action.VIEW -t "$1/mp4" -d "$2" \
+    sh su 2000 am start -W ${window:+--windowingMode 5} -a android.intent.action.VIEW -t "$1/mp4" -d "$2" \
         --grant-read-uri-permission -n "$app/run.plaa.PlaaActivity" >/dev/null
     place
     sleep "$3"

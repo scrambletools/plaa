@@ -9,20 +9,29 @@ width, height = map(int, size.strip().split(","))
 data = subprocess.check_output(["ffmpeg", "-v", "error", "-i", name, "-pix_fmt", "rgb24", "-f", "rawvideo", "-"])
 
 
-def accent(at):
-    r, g, b = data[at : at + 3]
-    return b - g > 35 and 60 < r < 130 and b < 190
+def same(at, other):
+    return all(abs(data[at + i] - data[other + i]) < 8 for i in range(3))
 
 
-best = (0, 0, 0)
+runs = {}
 for y in range(height // 2, height):
-    start = None
+    start = 3 * y * width
     for x in range(width + 1):
-        if x < width and accent(3 * (y * width + x)):
-            start = x if start is None else start
-        elif start is not None:
-            best = max(best, (x - start, start, y))
-            start = None
-length, left, top = best
-if length > width // 4:
-    print(left + 8, left + length - 8, top + 50)
+        at = 3 * (y * width + x)
+        if x < width and same(at, start):
+            continue
+        length = (at - start) // 3
+        if length > width // 6 and 40 < data[start + 1] < 140:
+            runs[y] = (start // 3 - y * width, length)
+        start = at
+
+
+def like(y, run):
+    return y in runs and all(abs(a - b) < 6 for a, b in zip(runs[y], run))
+
+
+for y, run in runs.items():
+    below = next((d for d in range(40, 200) if like(y + d, run)), None)
+    if below and not any(like(y + d, run) for d in range(below // 3, below - 12)):
+        print(run[0] + 8, sum(run) - 8, y + below // 2)
+        break
