@@ -12,7 +12,7 @@ pub const PRODUCTION: bool = option_env!("PLAA_PRODUCTION").is_some();
 pub const APP_STORE: bool = cfg!(any(target_os = "ios", target_os = "android"))
     || cfg!(target_os = "macos") && option_env!("PLAA_APP_STORE").is_some();
 
-const APP_DIR: &str = if PRODUCTION { "plaa" } else { "plaa-dev" };
+const APP_DIR: &str = if PRODUCTION { "plaa" } else { "plaa" };
 
 #[cfg(not(any(windows, target_vendor = "apple")))]
 fn xdg_dir(variable: &str, fallback_under_home: &str) -> Option<PathBuf> {

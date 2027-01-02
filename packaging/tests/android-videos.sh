@@ -26,7 +26,11 @@ for key in $(sh cmd notification list | tr -d '\r' | grep '|android|'); do sh "c
 live=; started=
 shot() { [ -n "$live" ] || { "$adb" exec-out screencap -p >"$shots/$take-$1.png"; echo "== $take-$1 $(sh pidof $app)"; }; }
 mark() { [ -z "$live" ] || echo "mark $take $(echo "$(date +%s.%N) - $started" | bc) $*"; }
-touch_() { sh input tap $1 $2; }
+since() { echo "$(date +%s.%N) - $started" | bc; }
+touch_() {
+    local from; from=$([ -z "$live" ] || since)
+    sh input tap $1 $2; [ -z "$live" ] || echo "mark $take tap $from $(since) $1 $2"
+}
 find() {
     local l t r b
     for _ in 1 2 3 4 5 6; do
@@ -51,7 +55,7 @@ playback() {
     mark "Pausing and playing from the notification"; touch_ 932 747; sleep 3; shot paused
     touch_ 932 747; sleep 4; shot resumed
     mark "Tapping it opens plaa again"; touch_ 400 690; sleep 6; shot back
-    mark "Pausing in plaa ends playback in the background"; touch_ 540 1300; sleep 2; shot controls
+    mark "Pausing in plaa ends playback in the background"; touch_ 540 1300; sleep 2; touch_ 237 2203; sleep 4; shot controls
     mark end
 }
 recording() {
@@ -66,7 +70,7 @@ recording() {
     mark "Record starts it, and plaa goes behind"; touch_ 540 1771; sleep 6; shot recording
     sh dumpsys activity services $app | grep -E 'ServiceRecord|isForeground|types=' | head -6
     mark "The screen and the microphone are recorded while other apps are used"
-    sh input swipe 540 1700 540 500 300; sleep 4; shot drawer
+    sh am start -a android.settings.SETTINGS >/dev/null; sleep 5; sh input swipe 540 1700 540 700 600; sleep 3; shot drawer
     sh input keyevent KEYCODE_HOME; sleep 2
     mark "The notification shows for as long as it records, and stops it"
     sh cmd statusbar expand-notifications; sleep 4; shot shade
@@ -74,7 +78,7 @@ recording() {
     find 'Stop recording'; sleep 3; shot stopped
     sh cmd statusbar collapse; sleep 1
     mark "The recording is saved on the phone"
-    sh am start -W -n $app/run.plaa.PlaaActivity >/dev/null; sleep 5; shot saved
+    sh am start -W -n $app/run.plaa.PlaaActivity >/dev/null; sleep $((live ? 10 : 5)); shot saved
     mark end
 }
 refused() {
