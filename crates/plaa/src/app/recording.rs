@@ -737,6 +737,12 @@ impl Plaa {
                     move |()| Message::Recorder(id, RecorderControl::MicrophoneAnswered(device)),
                 );
             }
+            #[cfg(target_os = "android")]
+            RecorderControl::MicrophoneAnswered(_)
+                if !crate::android::allowed(&[crate::android::MICROPHONE]) =>
+            {
+                return Task::none();
+            }
             RecorderControl::Microphone(device) | RecorderControl::MicrophoneAnswered(device) => {
                 if recorder.is_recording() || recorder.saving {
                     return Task::none();
