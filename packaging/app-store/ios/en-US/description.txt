@@ -1,0 +1,37 @@
+plaa plays your videos and music. You can also use it to trim a video, convert it to another format or make a recording.
+
+PLAYING
+• Opens MP4, MKV, WebM, MOV, AVI, MP3, FLAC, Opus and many other formats, from Files or your photo library
+• Uses the video hardware in your iPhone or iPad where it can
+• Shows subtitles, chapters and separate sound tracks, and picks the languages you prefer
+• Plays streams from HTTP, HLS, DASH, RTSP and SRT addresses
+• Changes the speed from a quarter to three times without changing the pitch
+• Keeps a small window on top of your other apps with Picture in Picture
+• Zooms into the picture as you pinch
+
+The controls float over the picture and slide away while you watch.
+
+EDITING AND EXPORTING
+• Trim a video, or split it into clips and put them in another order
+• Rotate or flip the picture
+• Export to H.264, HEVC or AV1, at the original size or smaller
+• Make a GIF, or save only the sound
+
+RECORDING
+• Record your camera, up to 4K if it supports that
+• Record the microphone, with a level meter and automatic leveling
+
+MUSIC
+• See the cover with a live spectrum or the waveform
+• Switch to Prism, a 3D scene that moves with the music
+
+CASTING
+Send what you're playing to a Chromecast, or to a TV or speaker on your network that supports DLNA.
+
+ASSISTANT
+You can connect an AI model, either one on your own server or one from a provider you have an account with. Ask it about what's playing, or have it find a scene, edit or export for you. The assistant is off until you set it up, and your key is kept in the keychain.
+
+PRIVACY
+plaa has no ads, accounts or tracking. Your files stay on your device unless you cast them, share them or use an online model with the assistant. plaa is open source, and its code is at github.com/scrambletools/plaa.
+
+The screenshots show Big Buck Bunny, © copyright 2008, Blender Foundation / www.bigbuckbunny.org, in the 2013 Sunflower version by Janus Bager Kristensen, cut and cropped. It is licensed under CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
