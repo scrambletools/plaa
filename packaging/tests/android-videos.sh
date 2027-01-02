@@ -22,28 +22,29 @@ sh settings put global sysui_demo_allowed 1
 demo() { sh am broadcast -a com.android.systemui.demo "$@" >/dev/null; }
 demo -e command enter; demo -e command clock -e hhmm 1000; demo -e command battery -e level 100 -e plugged false; demo -e command network -e wifi show -e fully true -e level 4 -e mobile hide
 
+for key in $(sh cmd notification list | tr -d '\r' | grep '|android|'); do sh "cmd notification snooze --for 7200000 '$key'"; done
 live=; started=
-declare -A spots
 shot() { [ -n "$live" ] || { "$adb" exec-out screencap -p >"$shots/$take-$1.png"; echo "== $take-$1 $(sh pidof $app)"; }; }
 mark() { [ -z "$live" ] || echo "mark $take $(echo "$(date +%s.%N) - $started" | bc) $*"; }
 touch_() { sh input tap $1 $2; }
 find() {
-    local key="$take $1" l t r b
-    if [ -z "${spots[$key]:-}" ]; then
+    local l t r b
+    for _ in 1 2 3 4 5 6; do
         sh uiautomator dump /sdcard/w.xml >/dev/null 2>&1
         read -r l t r b < <(sh cat /sdcard/w.xml | tr '>' '\n' | grep -E "(text|content-desc)=\"($1)\"" | head -1 | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p')
-        if [ -z "${l:-}" ]; then echo "no $1 on the screen; there is: $(sh cat /sdcard/w.xml | grep -oE '(text|content-desc)="[^"]+"' | tr '\n' ' ' | cut -c1-900)"; return; fi
-        spots[$key]="$(((l + r) / 2)) $(((t + b) / 2))"; echo "$key at ${spots[$key]}"
-    fi
-    touch_ ${spots[$key]}
+        if [ -n "${l:-}" ]; then
+            echo "$take $1 at $(((l + r) / 2)) $(((t + b) / 2))"; touch_ $(((l + r) / 2)) $(((t + b) / 2)); return
+        fi
+        sleep 1
+    done
+    echo "no $1 on the screen; there is: $(sh cat /sdcard/w.xml | grep -oE '(text|content-desc)="[^"]+"' | tr '\n' ' ' | cut -c1-900)"
 }
 playback() {
     take=playback
     mark "plaa opens"; sh am start -W -n $app/run.plaa.PlaaActivity >/dev/null; sleep 5; shot start
     mark "The user taps Open and picks a video"; touch_ 540 1095; sleep 2; shot open
-    touch_ 270 1104; sleep 4; shot library
-    touch_ 175 825; sleep 2; shot picked
-    find 'Add.*|Done|Select.*'; sleep 1; mark "The video plays"; sleep 6; shot playing
+    touch_ 400 1228; sleep 5; shot library
+    find 'Big Buck Bunny.mp4'; sleep 2; mark "The video plays"; sleep 6; shot playing
     mark "The user leaves plaa: it plays on, with its controls in the notifications"; sh input keyevent KEYCODE_HOME; sleep 4; shot home
     sh cmd statusbar expand-notifications; sleep 6; shot shade
     sh dumpsys activity services $app | grep -E 'ServiceRecord|isForeground|types=' | head -6
@@ -58,11 +59,11 @@ recording() {
     sh am start -W -n $app/run.plaa.PlaaActivity >/dev/null; mark "The user taps Record Screen"; sleep 3; shot start
     touch_ 540 1631; sleep 4; shot notifications
     mark "Android asks about notifications, then about sharing the screen"; find 'Allow'; sleep 4; shot sharing
-    find 'Start|Share screen|Next'; sleep 4; shot recorder
-    mark "The user adds the microphone"; touch_ 540 1316; sleep 2; shot sounds
-    touch_ 540 1640; sleep 3; shot microphone
-    find 'While using the app'; sleep 4; shot hearing
-    mark "Record starts it, and plaa goes behind"; touch_ 540 1651; sleep 5; shot recording
+    find 'Start|Share screen|Next'; sleep 6; shot recorder
+    mark "The user adds the microphone"; touch_ 540 1316; sleep 3; shot sounds
+    touch_ 540 1640; sleep 4; shot microphone
+    find 'While using the app'; sleep 6; shot hearing
+    mark "Record starts it, and plaa goes behind"; touch_ 540 1771; sleep 6; shot recording
     sh dumpsys activity services $app | grep -E 'ServiceRecord|isForeground|types=' | head -6
     mark "The screen and the microphone are recorded while other apps are used"
     sh input swipe 540 1700 540 500 300; sleep 4; shot drawer
@@ -75,6 +76,13 @@ recording() {
     mark "The recording is saved on the phone"
     sh am start -W -n $app/run.plaa.PlaaActivity >/dev/null; sleep 5; shot saved
     mark end
+}
+refused() {
+    take=refused
+    sh am start -W -n $app/run.plaa.PlaaActivity >/dev/null; sleep 4
+    touch_ 540 1631; sleep 3; find 'Allow'; sleep 3; find 'Start'; sleep 6
+    touch_ 540 1316; sleep 3; touch_ 540 1640; sleep 4
+    find 'Don.t allow'; sleep 4; shot after
 }
 clean() { sh am force-stop $app; sh pm clear $app >/dev/null; sh "rm -rf /sdcard/Movies/plaa*"; sh input keyevent KEYCODE_HOME; sleep 3; }
 for flow in playback recording; do
@@ -90,4 +98,5 @@ for flow in playback recording; do
     ffprobe -v error -show_entries format=duration -of csv=p=0 "$shots/$flow-raw.mp4" | sed "s/^/length $flow /"
     ffmpeg -v error -y -i "$shots/$flow-raw.mp4" -vf scale=720:-2,fps=30 -c:v libx264 -crf 23 -preset slow -pix_fmt yuv420p "$shots/$flow.mp4"
 done
+clean; refused
 exit 0
